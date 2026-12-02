@@ -5,7 +5,10 @@ import {
     WishLabelRepository,
     WishRepository,
 } from '@cocooning/couple-server-business-logic/wishlist';
-import { PairedCouplePrismaProvider } from './secondary/providers';
+import {
+    fetchWishLinkReaderProvider,
+    PairedCouplePrismaProvider,
+} from './secondary/providers';
 import {
     WishClaimPrismaRepository,
     WishLabelPrismaRepository,
@@ -19,8 +22,10 @@ const adapters = [
     { provide: PairedCoupleProvider, useClass: PairedCouplePrismaProvider },
 ];
 
+const providers = [...adapters, fetchWishLinkReaderProvider];
+
 @Module({
-    providers: adapters,
-    exports: adapters.map(({ provide }) => provide),
+    providers,
+    exports: providers.map(({ provide }) => provide),
 })
 export class WishlistSecondaryModule {}

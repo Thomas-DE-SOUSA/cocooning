@@ -13,8 +13,10 @@ import { ListMyWishesUseCase } from '../../application/use-cases/list-my-wishes.
 import { ListPartnerWishesUseCase } from '../../application/use-cases/list-partner-wishes.use-case';
 import { ListWishLabelsUseCase } from '../../application/use-cases/list-wish-labels.use-case';
 import { MarkWishClaimPurchasedUseCase } from '../../application/use-cases/mark-wish-claim-purchased.use-case';
+import { PreviewWishLinkUseCase } from '../../application/use-cases/preview-wish-link.use-case';
 import { RemoveWishPhotoUseCase } from '../../application/use-cases/remove-wish-photo.use-case';
 import { RestoreWishUseCase } from '../../application/use-cases/restore-wish.use-case';
+import { SetWishPhotoFromLinkUseCase } from '../../application/use-cases/set-wish-photo-from-link.use-case';
 import { SetWishPhotoUseCase } from '../../application/use-cases/set-wish-photo.use-case';
 import { SetWishAsideUseCase } from '../../application/use-cases/set-wish-aside.use-case';
 import { UnclaimWishUseCase } from '../../application/use-cases/unclaim-wish.use-case';
@@ -84,12 +86,27 @@ export class WishlistTestContext extends WishlistTestFakes {
         return new SetWishPhotoUseCase(...this.photoDependencies());
     }
 
+    setWishPhotoFromLinkUseCase(): SetWishPhotoFromLinkUseCase {
+        return new SetWishPhotoFromLinkUseCase(
+            this.wishRepository,
+            this.preconditions,
+            this.wishLinkReader,
+            this.photoFiles,
+            this.dateTimeProvider,
+            this.eventPublishingService,
+        );
+    }
+
     removeWishPhotoUseCase(): RemoveWishPhotoUseCase {
         return new RemoveWishPhotoUseCase(...this.photoDependencies());
     }
 
     getWishPhotoFileUseCase(): GetWishPhotoFileUseCase {
         return new GetWishPhotoFileUseCase(this.preconditions, this.photoFiles);
+    }
+
+    previewWishLinkUseCase(): PreviewWishLinkUseCase {
+        return new PreviewWishLinkUseCase(this.wishLinkReader);
     }
 
     claimWishUseCase(): ClaimWishUseCase {

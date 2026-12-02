@@ -5,6 +5,7 @@ import {
     WishClaimRepository,
     WishLabelPreconditionService,
     WishLabelRepository,
+    WishLinkReader,
     WishPhotoFileService,
     WishPreconditionService,
     WishRepository,
@@ -27,6 +28,7 @@ export type WishlistDependencies = {
     readonly labelRepository: WishLabelRepository;
     readonly labelPreconditions: WishLabelPreconditionService;
     readonly photoFiles: WishPhotoFileService;
+    readonly linkReader: WishLinkReader;
     readonly unitOfWork: UnitOfWork;
     readonly clock: DateTimeProvider;
     readonly publishing: EventPublishingService;
@@ -36,6 +38,7 @@ const DEPENDENCIES = [
     WishRepository,
     WishClaimRepository,
     WishLabelRepository,
+    WishLinkReader,
     FileStorage,
     UnitOfWork,
     DateTimeProvider,
@@ -48,6 +51,7 @@ const collect = (
     repository: WishRepository,
     claimRepository: WishClaimRepository,
     labelRepository: WishLabelRepository,
+    linkReader: WishLinkReader,
     fileStorage: FileStorage,
     unitOfWork: UnitOfWork,
     clock: DateTimeProvider,
@@ -64,6 +68,7 @@ const collect = (
         labelRepository,
         labelPreconditions: new WishLabelPreconditionService(labelRepository),
         photoFiles: new WishPhotoFileService(fileStorage),
+        linkReader,
         unitOfWork,
         clock,
         publishing: new EventPublishingService(publisher, logger),

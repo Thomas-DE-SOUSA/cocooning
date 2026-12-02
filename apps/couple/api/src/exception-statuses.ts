@@ -149,6 +149,10 @@ export const EXCEPTION_STATUSES: ExceptionStatusTable = {
         HttpStatus.UNPROCESSABLE_ENTITY,
     [WishlistExceptionCodeEnum.WISH_PHOTO_TOO_LARGE]:
         HttpStatus.UNPROCESSABLE_ENTITY,
+    [WishlistExceptionCodeEnum.WISH_LINK_UNREADABLE]:
+        HttpStatus.UNPROCESSABLE_ENTITY,
+    [WishlistExceptionCodeEnum.WISH_LINK_FORBIDDEN]:
+        HttpStatus.UNPROCESSABLE_ENTITY,
     [WishlistExceptionCodeEnum.WISH_CLAIM_NOT_FOUND]: HttpStatus.NOT_FOUND,
     [WishlistExceptionCodeEnum.WISH_CLAIM_OWN_WISH]: HttpStatus.FORBIDDEN,
     [WishlistExceptionCodeEnum.WISH_CLAIM_WISH_SET_ASIDE]: HttpStatus.CONFLICT,

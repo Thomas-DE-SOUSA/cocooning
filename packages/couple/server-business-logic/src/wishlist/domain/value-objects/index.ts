@@ -3,6 +3,7 @@ export * from './wish-details';
 export * from './wish-id.vo';
 export * from './wish-label-id.vo';
 export * from './wish-label-name.vo';
+export * from './wish-link-preview';
 export * from './wish-link.vo';
 export * from './wish-note.vo';
 export * from './wish-photo';
