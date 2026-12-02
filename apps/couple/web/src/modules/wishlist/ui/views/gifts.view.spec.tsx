@@ -1,7 +1,9 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { WithI18n } from '@/testing/with-i18n';
 import { presentWishlistTabs } from '../../presenters/wishlist-query.presenter';
 import type { GiftRow } from '../../view-models/gift-row.view-model';
+import { PurchaseBox } from '../components/purchase-box';
 import { GiftsView } from './gifts.view';
 
 const aGift = (change: Partial<GiftRow>): GiftRow => ({
@@ -25,16 +27,28 @@ const aGift = (change: Partial<GiftRow>): GiftRow => ({
 });
 
 function renderGifts(gifts: readonly GiftRow[]) {
+    const toggled: string[] = [];
     render(
         <WithI18n>
             <GiftsView
                 tabs={presentWishlistTabs('GIFTS', 1)}
                 summary={{ toBuyCount: 1, boughtCount: 1, totalLeft: '55 €' }}
                 gifts={gifts}
-                purchaseBoxOf={() => null}
+                purchaseBoxOf={(gift) =>
+                    gift.isSetAside ? null : (
+                        <PurchaseBox
+                            label="Acheté"
+                            isPurchased={gift.purchased}
+                            isPending={false}
+                            isBusy={false}
+                            onToggle={() => toggled.push(gift.wishId)}
+                        />
+                    )
+                }
             />
         </WithI18n>,
     );
+    return { toggled, user: userEvent.setup() };
 }
 
 describe('Feature: « À offrir » (R8, R10)', () => {
@@ -68,10 +82,30 @@ describe('Feature: « À offrir » (R8, R10)', () => {
         ).toBe('https://shop.example/chemise');
     });
 
-    it('keeps a gift set aside, greyed, with « ne l’achète pas »', () => {
+    it('R8: ticks « Acheté », and shows a gift bought struck through', async () => {
+        const { toggled, user } = renderGifts([
+            aGift({}),
+            aGift({ wishId: 'mat', title: 'Tapis de yoga', purchased: true }),
+        ]);
+
+        const boxes = screen.getAllByRole('button', { name: 'Acheté' });
+        expect(boxes.map((box) => box.getAttribute('aria-pressed'))).toEqual([
+            'false',
+            'true',
+        ]);
+        expect(
+            screen.getByRole('link', { name: 'Tapis de yoga' }).className,
+        ).toContain('line-through');
+        await user.click(boxes[0] ?? document.body);
+
+        expect(toggled).toEqual(['shirt']);
+    });
+
+    it('R10: keeps a gift set aside, greyed, with « ne l’achète pas » and no box', () => {
         renderGifts([aGift({ isSetAside: true })]);
 
         expect(screen.getByText(/ne l'achète pas/)).toBeTruthy();
+        expect(screen.queryByRole('button', { name: 'Acheté' })).toBeNull();
     });
 
     it('says when nothing is claimed yet', () => {

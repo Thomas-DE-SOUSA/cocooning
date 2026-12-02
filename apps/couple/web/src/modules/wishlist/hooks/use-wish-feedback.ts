@@ -15,7 +15,7 @@ import {
 
 type Options = {
     // What follows a success or a stale wish: close a sheet, leave a deleted wish's page; the page is read again after.
-    readonly onSettled: (command: WishCommand) => void;
+    readonly onSettled: ((command: WishCommand) => void) | null;
 };
 
 // A toast after each command, then the page read again (decision 0036).
@@ -24,7 +24,7 @@ export function useWishFeedback({ onSettled }: Options) {
     const router = useRouter();
     const settle = useCallback(
         (command: WishCommand) => {
-            onSettled(command);
+            onSettled?.(command);
             router.refresh();
         },
         [onSettled, router],
