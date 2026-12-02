@@ -69,3 +69,4 @@ Le registre unique des décisions du domaine `couple`, dans l'ordre chronologiqu
 | 0057 | frontend | [Couleurs des étiquettes et feuille imbriquée de l'agenda](frontend/0057-ecran-pour-qui-et-etiquettes.md) | technique | acceptée | 2026-11-26 | Thomas De Sousa |
 | 0058 | notes | [L'onglet Listes, des notes à cocher](notes/0058-listes-sur-les-notes.md) | produit | acceptée | 2026-11-26 | Thomas De Sousa |
 | 0059 | frontend | [L'écran des listes coche les lignes dans le document Yjs de la note](frontend/0059-ecran-des-listes.md) | technique | acceptée | 2026-11-26 | Thomas De Sousa |
+| 0060 | wishlist | [Les envies, des fiches que l'autre peut offrir en secret](wishlist/0060-envies-du-couple.md) | produit | acceptée | 2026-12-02 | Thomas De Sousa |

@@ -44,6 +44,7 @@ export default {
                 'notes',
                 'agenda',
                 'messaging',
+                'wishlist',
                 // Apps
                 'api',
                 'web',
