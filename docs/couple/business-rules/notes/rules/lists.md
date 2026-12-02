@@ -1,6 +1,6 @@
 # Règles des listes
 
-Les listes de courses et de tâches de l'onglet Listes : des notes à cocher. À lire avant de toucher aux listes ou à l'onglet Listes. Les envies auront leurs propres règles.
+Les listes de courses et de tâches de l'onglet Listes : des notes à cocher. À lire avant de toucher aux listes ou à l'onglet Listes. Les envies ont leurs propres règles : [règles des envies](../../wishlist/rules.md).
 
 ## Les listes
 
