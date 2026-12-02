@@ -3,7 +3,7 @@ import { defaultCache, PAGES_CACHE_NAME } from '@serwist/next/worker';
 import type { PrecacheEntry, SerwistGlobalConfig } from 'serwist';
 import { NetworkOnly, Serwist } from 'serwist';
 import { openAppAt } from './sw-notification-click';
-import { isInstantPhotoRequest, isPageRequest } from './sw-page-request';
+import { isCouplePhotoRequest, isPageRequest } from './sw-page-request';
 import {
     notificationUrlOf,
     PUSH_NOTIFICATION_ICON,
@@ -34,7 +34,7 @@ const serwist = new Serwist({
         },
         {
             matcher: ({ url, sameOrigin }) =>
-                isInstantPhotoRequest(url.pathname, sameOrigin),
+                isCouplePhotoRequest(url.pathname, sameOrigin),
             handler: new NetworkOnly(),
         },
         ...defaultCache,

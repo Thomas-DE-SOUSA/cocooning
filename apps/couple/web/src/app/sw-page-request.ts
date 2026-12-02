@@ -5,11 +5,14 @@ type PageRequest = {
     readonly headers: { get(name: string): string | null };
 };
 
-// The fixed part of the photo route, before its :instantPhotoId.
-const INSTANT_PHOTO_PATH_PREFIX = WebRouterEnum.INSTANT_PHOTO_FILE.slice(
-    0,
-    WebRouterEnum.INSTANT_PHOTO_FILE.indexOf(':'),
-);
+const fixedHeadOf = (route: string): string =>
+    route.slice(0, route.indexOf(':'));
+
+// The fixed part of each photo route, before its parameter: a photo of the feed, the photo of a wish.
+const COUPLE_PHOTO_PATH_PREFIXES = [
+    fixedHeadOf(WebRouterEnum.INSTANT_PHOTO_FILE),
+    fixedHeadOf(WebRouterEnum.WISH_PHOTO_FILE),
+];
 
 // A page or its RSC payload carries the couple's data read for the session: always from the network (decision 0036).
 export function isPageRequest(
@@ -20,10 +23,14 @@ export function isPageRequest(
     return request.mode === 'navigate' || request.headers.get('RSC') === '1';
 }
 
-// A photo of the feed is the couple's data too: never kept by the service worker, so none survives a sign-out.
-export function isInstantPhotoRequest(
+// A photo of the feed or of a wish is the couple's data too: never kept by the service worker, so none survives a
+// sign-out.
+export function isCouplePhotoRequest(
     pathname: string,
     sameOrigin: boolean,
 ): boolean {
-    return sameOrigin && pathname.startsWith(INSTANT_PHOTO_PATH_PREFIX);
+    return (
+        sameOrigin &&
+        COUPLE_PHOTO_PATH_PREFIXES.some((prefix) => pathname.startsWith(prefix))
+    );
 }
