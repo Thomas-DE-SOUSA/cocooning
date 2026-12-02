@@ -3,7 +3,7 @@ import type { NoteListIndexResponse } from '@cocooning/couple-contract/notes';
 import type { NoteListKind } from '@cocooning/couple-shared-kernel/enums';
 import type { Result } from '@cocooning/shared-kernel/utils';
 
-// Decision 0058: the three sections of the Lists tab; Envies has no list yet (a later lot).
+// Decision 0058: the three sections of the Lists tab; Envies is the wishlist module's (decision 0062).
 export const NoteListsSectionEnum = {
     GROCERIES: 'GROCERIES',
     TASKS: 'TASKS',
@@ -28,11 +28,10 @@ export type NoteListCard = {
     readonly openItemCount: number;
 };
 
-export type NoteListsReading = Result<NoteListIndexResponse, ApiError> | null;
+export type NoteListsReading = Result<NoteListIndexResponse, ApiError>;
 
 export const NoteListsStepEnum = {
     LISTS: 'LISTS',
-    WISHES: 'WISHES',
     UNAVAILABLE: 'UNAVAILABLE',
 } as const;
 
@@ -43,10 +42,6 @@ export type NoteListsScreenViewModel =
           readonly kind: NoteListKind;
           readonly shared: readonly NoteListCard[];
           readonly mine: readonly NoteListCard[];
-      }
-    | {
-          readonly step: typeof NoteListsStepEnum.WISHES;
-          readonly tabs: readonly NoteListsSectionTab[];
       }
     | {
           readonly step: typeof NoteListsStepEnum.UNAVAILABLE;

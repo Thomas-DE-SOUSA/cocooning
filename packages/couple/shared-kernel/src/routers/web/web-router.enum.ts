@@ -6,6 +6,7 @@ import { MessagingRouteEnum } from './messaging.route';
 import { NotesRouteEnum } from './notes.route';
 import { OfflineRouteEnum } from './offline.route';
 import { PairingRouteEnum } from './pairing.route';
+import { WishlistRouteEnum } from './wishlist.route';
 
 export const WEB_ROUTE_GROUPS = [
     AgendaRouteEnum,
@@ -15,6 +16,7 @@ export const WEB_ROUTE_GROUPS = [
     NotesRouteEnum,
     OfflineRouteEnum,
     PairingRouteEnum,
+    WishlistRouteEnum,
 ] as const satisfies readonly RouteGroup[];
 
 export const WebRouterEnum = {
@@ -25,4 +27,5 @@ export const WebRouterEnum = {
     ...NotesRouteEnum,
     ...OfflineRouteEnum,
     ...PairingRouteEnum,
+    ...WishlistRouteEnum,
 } as const satisfies RouteGroup;

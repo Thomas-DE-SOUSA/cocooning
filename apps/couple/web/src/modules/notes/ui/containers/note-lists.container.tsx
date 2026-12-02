@@ -30,14 +30,6 @@ export function NoteListsContainer({ viewModel }: Props) {
             </>
         );
     }
-    if (viewModel.step === NoteListsStepEnum.WISHES) {
-        return (
-            <NoteListsHomeView
-                tabs={viewModel.tabs}
-                lists={null}
-            />
-        );
-    }
     return <NoteListsSectionContainer viewModel={viewModel} />;
 }
 

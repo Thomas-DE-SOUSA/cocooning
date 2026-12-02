@@ -81,10 +81,4 @@ describe('Feature: the home of the Lists tab (R28)', () => {
 
         expect(screen.getByText(/Pas encore de liste de tâches/)).toBeTruthy();
     });
-
-    it('announces the wishes for later', () => {
-        renderHome(null, 'WISHES');
-
-        expect(screen.getByText('Les envies arrivent bientôt.')).toBeTruthy();
-    });
 });

@@ -1,0 +1,104 @@
+'use client';
+
+import { cn } from '@cocooning/design-system';
+import { Check, Lock } from 'lucide-react';
+import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
+import { WISHLIST_NAMESPACE } from '../../data/wishlist-i18n-namespace';
+import type { LongPressHandlers } from '../../view-models/long-press.view-model';
+import type { WishCard } from '../../view-models/wish-card.view-model';
+import { WishHearts } from './wish-hearts';
+import { WishLabelChip } from './wish-label-chip';
+import { WishPhoto } from './wish-photo';
+
+type Props = {
+    readonly card: WishCard;
+    readonly pressHandlers: LongPressHandlers | null;
+};
+
+const BADGE =
+    'absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold text-foreground';
+
+// R4, R6, R7, R9: a card of the grid; a long press on my own wish opens its actions (decision 0062).
+export function WishCardItem({ card, pressHandlers }: Props) {
+    const { t } = useTranslation(WISHLIST_NAMESPACE);
+    return (
+        <li className="flex">
+            <Link
+                href={card.href}
+                {...pressHandlers}
+                className={cn(
+                    'flex flex-1 touch-manipulation flex-col rounded-2xl text-foreground select-none [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-ring',
+                    card.isSetAside
+                        ? 'border border-dashed border-input bg-background'
+                        : 'border border-border bg-card',
+                )}
+            >
+                <WishPhoto
+                    photoSrc={card.photoSrc}
+                    tint={card.tint}
+                    isSetAside={card.isSetAside}
+                    className="h-29 rounded-t-2xl"
+                    iconClassName="size-11"
+                >
+                    <WishHearts
+                        count={card.hearts}
+                        label={t(`levels.${card.desireLevel}`)}
+                        className={cn(
+                            'absolute top-2 right-2 rounded-full bg-card px-1.5 py-1',
+                            card.isSetAside
+                                ? 'text-label-none'
+                                : 'text-primary',
+                        )}
+                    />
+                    {card.isSetAside ? (
+                        <span
+                            className={cn(BADGE, 'border border-input bg-card')}
+                        >
+                            <Lock
+                                aria-hidden
+                                className="size-3.5"
+                            />
+                            {t('card.setAside')}
+                        </span>
+                    ) : null}
+                    {!card.isSetAside && card.claimedByMe ? (
+                        <span
+                            className={cn(
+                                BADGE,
+                                'border-2 border-label-sage bg-secondary',
+                            )}
+                        >
+                            <Check
+                                aria-hidden
+                                className="size-3.5"
+                            />
+                            {t('card.claimedByMe')}
+                        </span>
+                    ) : null}
+                </WishPhoto>
+                <span className="flex flex-col gap-1.5 px-3 pt-2.5 pb-3">
+                    <span
+                        className={cn(
+                            'leading-tight font-semibold',
+                            card.isSetAside ? 'text-muted-foreground' : null,
+                        )}
+                    >
+                        {card.title}
+                    </span>
+                    <span className="flex items-center justify-between gap-1.5">
+                        <span className="text-sm font-semibold text-muted-foreground">
+                            {card.price}
+                        </span>
+                        {card.labelName === null || card.isSetAside ? null : (
+                            <WishLabelChip
+                                name={card.labelName}
+                                tint={card.tint}
+                            />
+                        )}
+                    </span>
+                </span>
+            </Link>
+        </li>
+    );
+}

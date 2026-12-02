@@ -30,7 +30,7 @@ export const presentNoteListsTabs = (
         isCurrent: section === current,
     }));
 
-// Envies reads no list yet (decision 0058, a later lot).
+// Envies holds no note list: the wishlist module shows it (decision 0062).
 export const noteListKindOf = (
     section: NoteListsSection,
 ): NoteListKind | null =>
