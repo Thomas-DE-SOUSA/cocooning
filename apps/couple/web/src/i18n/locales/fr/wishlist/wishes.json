@@ -1,0 +1,83 @@
+{
+    "title": "Envies",
+    "views": {
+        "label": "Listes d'envies",
+        "MINE": "Mes envies",
+        "PARTNER": "Ses envies",
+        "GIFTS": "À offrir",
+        "giftsCount": "À offrir · {{count}}"
+    },
+    "filter": {
+        "label": "Filtrer par étiquette",
+        "all": "Toutes"
+    },
+    "levels": {
+        "HIGH": "Coup de cœur",
+        "MEDIUM": "Très envie",
+        "LOW": "Petite envie"
+    },
+    "grid": {
+        "empty": {
+            "MINE": "Pas encore d'envie. Touche « + » pour ajouter la première.",
+            "PARTNER": "Ton âme sœur n'a pas encore d'envie."
+        },
+        "emptyFiltered": "Aucune envie avec cette étiquette."
+    },
+    "card": {
+        "setAside": "Mis de côté",
+        "claimedByMe": "Tu t'en occupes"
+    },
+    "gifts": {
+        "toBuy_one": "{{count}} cadeau à acheter",
+        "toBuy_other": "{{count}} cadeaux à acheter",
+        "bought_one": "{{count}} déjà acheté",
+        "bought_other": "{{count}} déjà achetés",
+        "secret": "Rien de cette liste n'apparaît chez ton âme sœur.",
+        "empty": "Rien à offrir pour l'instant. Dans « Ses envies », ouvre une envie et touche « Je m'en occupe ».",
+        "seeOnSite": "Voir sur le site",
+        "purchased": "Acheté",
+        "setAside": "Mis de côté pour l'instant : ne l'achète pas. Il reste dans ta liste."
+    },
+    "unavailable": {
+        "title": "Impossible d'afficher les envies",
+        "refresh": "Réessayer"
+    },
+    "apiErrors": {
+        "WISH_NOT_FOUND": "Cette envie n'existe plus. La liste est mise à jour.",
+        "WISH_COUPLE_NOT_PAIRED": "Votre couple n'est pas encore formé.",
+        "WISH_RESERVED_TO_OWNER": "Seule la personne qui a ajouté cette envie peut faire ça.",
+        "WISH_TITLE_INVALID": "Ce titre n'est pas valable : de 1 à 120 signes.",
+        "WISH_PRICE_INVALID": "Ce prix n'est pas valable.",
+        "WISH_DETAIL_INVALID": "Une précision est trop longue.",
+        "WISH_LINK_INVALID": "Ce lien n'est pas une adresse web valable.",
+        "WISH_NOTE_INVALID": "Cette note est trop longue : 2 000 signes au plus.",
+        "WISH_STATUS_INVALID": "L'envie vient de changer. La liste est mise à jour.",
+        "WISH_VERSION_CONFLICT": "L'envie vient de changer. Réessayez.",
+        "WISH_DATA_CORRUPTED": "Les données de l'envie sont illisibles.",
+        "WISH_PHOTO_NOT_FOUND": "Cette envie n'a pas de photo.",
+        "WISH_PHOTO_INVALID": "Photo introuvable ou dans un format que l'app ne lit pas.",
+        "WISH_PHOTO_TOO_LARGE": "Cette photo dépasse 10 Mo.",
+        "WISH_LINK_UNREADABLE": "La page de ce lien ne répond pas ou ne se lit pas.",
+        "WISH_LINK_FORBIDDEN": "Ce lien ne mène pas à une page publique.",
+        "WISH_CLAIM_NOT_FOUND": "Tu ne t'occupes pas de cette envie.",
+        "WISH_CLAIM_OWN_WISH": "C'est ton envie : tu ne peux pas te l'offrir ici.",
+        "WISH_CLAIM_WISH_SET_ASIDE": "Ton âme sœur vient de la mettre de côté.",
+        "WISH_CLAIM_ALREADY_TAKEN": "Quelqu'un s'en occupe déjà.",
+        "WISH_CLAIM_VERSION_CONFLICT": "Ce cadeau vient de changer. Réessayez.",
+        "WISH_LABEL_NOT_FOUND": "Cette étiquette n'existe plus. La liste est mise à jour.",
+        "WISH_LABEL_NAME_INVALID": "Ce nom n'est pas valable : de 1 à 30 signes.",
+        "WISH_LABEL_LIMIT_REACHED": "Vous avez déjà 20 étiquettes d'envies.",
+        "WISH_LABEL_VERSION_CONFLICT": "L'étiquette vient de changer. Réessayez.",
+        "WISH_LABEL_DATA_CORRUPTED": "Les données des étiquettes sont illisibles.",
+        "AUTHENTICATION_SESSION_MISSING": "Votre session a pris fin. Reconnectez-vous.",
+        "AUTHENTICATION_SESSION_INVALID": "Votre session a pris fin. Reconnectez-vous.",
+        "NETWORK_ERROR": "Cocooning ne répond pas pour le moment. Réessayez dans un instant ; si le problème dure, vérifiez que Tailscale est activé.",
+        "INVALID_RESPONSE": "La réponse du serveur est illisible. Réessayez dans un instant.",
+        "VALIDATION_ERROR": "Les informations envoyées sont invalides.",
+        "UNAUTHORIZED": "Votre session a pris fin. Reconnectez-vous.",
+        "FORBIDDEN": "Cette action ne vous est pas permise.",
+        "NOT_FOUND": "Cette envie est introuvable. La liste est mise à jour.",
+        "CONFLICT": "L'envie vient de changer. Réessayez.",
+        "UNKNOWN": "Une erreur inattendue est survenue. Réessayez dans un instant."
+    }
+}
