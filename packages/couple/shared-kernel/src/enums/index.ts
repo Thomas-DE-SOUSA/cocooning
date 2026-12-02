@@ -10,3 +10,5 @@ export * from './note-list-kind.enum';
 export * from './note-space.enum';
 export * from './note-visibility.enum';
 export * from './push-notification-kind.enum';
+export * from './wish-desire-level.enum';
+export * from './wish-status.enum';

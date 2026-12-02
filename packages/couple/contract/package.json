@@ -38,6 +38,10 @@
         "./messaging": {
             "types": "./src/messaging/index.ts",
             "default": "./dist/messaging/index.js"
+        },
+        "./wishlist": {
+            "types": "./src/wishlist/index.ts",
+            "default": "./dist/wishlist/index.js"
         }
     },
     "dependencies": {
