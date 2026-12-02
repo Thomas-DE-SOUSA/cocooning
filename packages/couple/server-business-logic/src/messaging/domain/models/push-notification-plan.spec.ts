@@ -18,6 +18,12 @@ import {
     COUPLE_ID,
     PARTNER_A,
 } from '../../__tests__/fixtures/messaging-test.data';
+import {
+    WishCreatedEvent,
+    WishRestoredEvent,
+    WishSetAsideEvent,
+    WishWithdrawnEvent,
+} from '../../../wishlist/domain/events';
 import { outboxEventOf } from '../../__tests__/fixtures/messaging-test.push-data';
 import { pushNotificationsOf } from './push-notification-plan';
 
@@ -97,5 +103,66 @@ describe('Feature: what the notes and the agenda notify', () => {
         ])('notifies nobody for %s', (_label, eventName, data) => {
             expect(notificationsOf(eventName, data)).toEqual([]);
         });
+    });
+});
+
+describe('Feature: what the wishes notify (R10 to R12 of wishlist)', () => {
+    const claimed = (claimedByPartner: boolean) => ({ claimedByPartner });
+
+    it.each([
+        [
+            'set aside',
+            WishSetAsideEvent.EVENT_NAME,
+            PushNotificationKindEnum.WISH_SET_ASIDE,
+        ],
+        [
+            'restored',
+            WishRestoredEvent.EVENT_NAME,
+            PushNotificationKindEnum.WISH_AVAILABLE_AGAIN,
+        ],
+        [
+            'withdrawn',
+            WishWithdrawnEvent.EVENT_NAME,
+            PushNotificationKindEnum.WISH_WITHDRAWN,
+        ],
+    ])(
+        'rings the partner who claimed a wish %s by its author',
+        (_label, eventName, kind) => {
+            expect(notificationsOf(eventName, claimed(true))).toEqual(
+                toPartnerOfA(kind),
+            );
+        },
+    );
+
+    it.each([
+        [
+            'a wish set aside that nobody claimed',
+            WishSetAsideEvent.EVENT_NAME,
+            claimed(false),
+        ],
+        [
+            'a wish restored that nobody claimed',
+            WishRestoredEvent.EVENT_NAME,
+            claimed(false),
+        ],
+        [
+            'a wish withdrawn already bought or never claimed',
+            WishWithdrawnEvent.EVENT_NAME,
+            claimed(false),
+        ],
+        ['a wish set aside without data', WishSetAsideEvent.EVENT_NAME, null],
+        [
+            'a wish restored with unreadable data',
+            WishRestoredEvent.EVENT_NAME,
+            { claimedByPartner: 'yes' },
+        ],
+        [
+            'a wish withdrawn with text data',
+            WishWithdrawnEvent.EVENT_NAME,
+            'true',
+        ],
+        ['a created wish', WishCreatedEvent.EVENT_NAME, { ownerId: PARTNER_A }],
+    ])('notifies nobody for %s', (_label, eventName, data) => {
+        expect(notificationsOf(eventName, data)).toEqual([]);
     });
 });
