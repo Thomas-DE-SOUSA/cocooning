@@ -68,6 +68,15 @@ export class TestClient {
         return { status: response.status, body: await readBody(response) };
     }
 
+    async putForm(path: string, form: FormData): Promise<TestResponse> {
+        const response = await fetch(`${this.baseUrl}${path}`, {
+            method: 'PUT',
+            headers: this.headers(),
+            body: form,
+        });
+        return { status: response.status, body: await readBody(response) };
+    }
+
     async getFile(path: string): Promise<TestFileResponse> {
         const response = await fetch(`${this.baseUrl}${path}`, {
             headers: this.headers(),

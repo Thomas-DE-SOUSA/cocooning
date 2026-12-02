@@ -1,4 +1,4 @@
-import type { CalendarLabelColor } from '@cocooning/couple-shared-kernel/enums';
+import type { LabelColor } from '@cocooning/couple-shared-kernel/enums';
 import type {
     EntityMetadata,
     EntityMetadataSnapshot,
@@ -11,7 +11,7 @@ export type CalendarLabelProps = {
     readonly coupleId: string;
     readonly ownerId: string;
     name: CalendarLabelName;
-    color: CalendarLabelColor;
+    color: LabelColor;
     readonly version: number;
     metadata: EntityMetadata;
 };
@@ -20,7 +20,7 @@ export type CreateCalendarLabelInput = {
     readonly coupleId: string;
     readonly ownerId: string;
     readonly name: CalendarLabelName;
-    readonly color: CalendarLabelColor;
+    readonly color: LabelColor;
 };
 
 export type CalendarLabelSnapshot = {
@@ -28,7 +28,7 @@ export type CalendarLabelSnapshot = {
     readonly coupleId: string;
     readonly ownerId: string;
     readonly name: string;
-    readonly color: CalendarLabelColor;
+    readonly color: LabelColor;
     readonly version: number;
     readonly metadata: EntityMetadataSnapshot;
 };

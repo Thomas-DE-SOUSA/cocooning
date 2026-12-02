@@ -6,14 +6,15 @@ import {
     NoteExceptionCodeEnum,
     type NoteListResponse,
 } from '@cocooning/couple-contract/notes';
-import { NoteVisibilityEnum } from '@cocooning/couple-shared-kernel/enums';
+import {
+    type NoteListKind,
+    NoteVisibilityEnum,
+} from '@cocooning/couple-shared-kernel/enums';
 import { WebRouterEnum } from '@cocooning/couple-shared-kernel/routers';
 import {
     type NoteListCard,
     type NoteListsPage,
     type NoteListsReading,
-    type NoteListsSection,
-    NoteListsSectionEnum,
     type NoteListsSectionTab,
     NoteListsStepEnum,
 } from '../view-models/note-lists-screen.view-model';
@@ -39,16 +40,10 @@ const isShared = (list: NoteListResponse): boolean =>
 // R28: « Communes », then « Rien que pour moi », each in the order of the API (the most recently changed first).
 // Decision 0036: a refused session goes back to sign-in; without a formed couple there are no lists (R3).
 export function presentNoteListsPage(
-    section: NoteListsSection,
+    kind: NoteListKind,
     reading: NoteListsReading,
 ): NoteListsPage {
-    const tabs = presentNoteListsTabs(section);
-    if (section === NoteListsSectionEnum.WISHES || reading === null) {
-        return {
-            redirectTo: null,
-            viewModel: { step: NoteListsStepEnum.WISHES, tabs },
-        };
-    }
+    const tabs = presentNoteListsTabs(kind);
     if (reading.success) {
         const { items } = reading.value;
         return {
@@ -56,7 +51,7 @@ export function presentNoteListsPage(
             viewModel: {
                 step: NoteListsStepEnum.LISTS,
                 tabs,
-                kind: section,
+                kind,
                 shared: items.filter(isShared).map(toCard),
                 mine: items.filter((list) => !isShared(list)).map(toCard),
             },

@@ -18,5 +18,8 @@ export async function claimPendingRows(
     const messaging = await tx.$queryRaw<OutboxEventRow[]>`
         SELECT "id", "couple_id", "user_id", "event_name", "event_data", "occurred_at" FROM "messaging_event"
         WHERE "published" = false ORDER BY "occurred_at", "id" LIMIT ${limit}::int FOR UPDATE SKIP LOCKED`;
-    return [...notes, ...agenda, ...messaging];
+    const wishlist = await tx.$queryRaw<OutboxEventRow[]>`
+        SELECT "id", "couple_id", "user_id", "event_name", "event_data", "occurred_at" FROM "wishlist_event"
+        WHERE "published" = false ORDER BY "occurred_at", "id" LIMIT ${limit}::int FOR UPDATE SKIP LOCKED`;
+    return [...notes, ...agenda, ...messaging, ...wishlist];
 }

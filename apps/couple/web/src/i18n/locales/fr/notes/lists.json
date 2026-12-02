@@ -24,8 +24,7 @@
         "empty": {
             "GROCERIES": "Pas encore de liste de courses. Touche « + » pour en créer une, par exemple « Carrefour ».",
             "TASKS": "Pas encore de liste de tâches. Touche « + » pour en créer une, par exemple « Noël »."
-        },
-        "wishesSoon": "Les envies arrivent bientôt."
+        }
     },
     "add": {
         "label": "Nouvelle liste"

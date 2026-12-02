@@ -3,3 +3,4 @@ export * from './agenda-limits';
 export * from './messaging-limits';
 export * from './pairing-limits';
 export * from './note-limits';
+export * from './wishlist-limits';

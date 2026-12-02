@@ -4,6 +4,7 @@ import { AuthenticationExceptionCodeEnum } from '@cocooning/couple-contract/auth
 import { NoteExceptionCodeEnum } from '@cocooning/couple-contract/notes';
 import { MessagingExceptionCodeEnum } from '@cocooning/couple-contract/messaging';
 import { PairingExceptionCodeEnum } from '@cocooning/couple-contract/pairing';
+import { WishlistExceptionCodeEnum } from '@cocooning/couple-contract/wishlist';
 import { PersistenceExceptionCodeEnum } from '@cocooning/couple-prisma/errors';
 import type { ExceptionStatusTable } from '@cocooning/server-infrastructure/nest';
 import { SharedKernelExceptionCodeEnum } from '@cocooning/shared-kernel/exceptions';
@@ -127,6 +128,42 @@ export const EXCEPTION_STATUSES: ExceptionStatusTable = {
     [MessagingExceptionCodeEnum.PUSH_SUBSCRIPTION_INVALID]:
         HttpStatus.UNPROCESSABLE_ENTITY,
     [MessagingExceptionCodeEnum.PUSH_SUBSCRIPTION_VERSION_CONFLICT]:
+        HttpStatus.CONFLICT,
+    [WishlistExceptionCodeEnum.WISH_NOT_FOUND]: HttpStatus.NOT_FOUND,
+    [WishlistExceptionCodeEnum.WISH_COUPLE_NOT_PAIRED]: HttpStatus.NOT_FOUND,
+    [WishlistExceptionCodeEnum.WISH_RESERVED_TO_OWNER]: HttpStatus.FORBIDDEN,
+    [WishlistExceptionCodeEnum.WISH_TITLE_INVALID]:
+        HttpStatus.UNPROCESSABLE_ENTITY,
+    [WishlistExceptionCodeEnum.WISH_PRICE_INVALID]:
+        HttpStatus.UNPROCESSABLE_ENTITY,
+    [WishlistExceptionCodeEnum.WISH_DETAIL_INVALID]:
+        HttpStatus.UNPROCESSABLE_ENTITY,
+    [WishlistExceptionCodeEnum.WISH_LINK_INVALID]:
+        HttpStatus.UNPROCESSABLE_ENTITY,
+    [WishlistExceptionCodeEnum.WISH_NOTE_INVALID]:
+        HttpStatus.UNPROCESSABLE_ENTITY,
+    [WishlistExceptionCodeEnum.WISH_STATUS_INVALID]: HttpStatus.CONFLICT,
+    [WishlistExceptionCodeEnum.WISH_VERSION_CONFLICT]: HttpStatus.CONFLICT,
+    [WishlistExceptionCodeEnum.WISH_PHOTO_NOT_FOUND]: HttpStatus.NOT_FOUND,
+    [WishlistExceptionCodeEnum.WISH_PHOTO_INVALID]:
+        HttpStatus.UNPROCESSABLE_ENTITY,
+    [WishlistExceptionCodeEnum.WISH_PHOTO_TOO_LARGE]:
+        HttpStatus.UNPROCESSABLE_ENTITY,
+    [WishlistExceptionCodeEnum.WISH_LINK_UNREADABLE]:
+        HttpStatus.UNPROCESSABLE_ENTITY,
+    [WishlistExceptionCodeEnum.WISH_LINK_FORBIDDEN]:
+        HttpStatus.UNPROCESSABLE_ENTITY,
+    [WishlistExceptionCodeEnum.WISH_CLAIM_NOT_FOUND]: HttpStatus.NOT_FOUND,
+    [WishlistExceptionCodeEnum.WISH_CLAIM_OWN_WISH]: HttpStatus.FORBIDDEN,
+    [WishlistExceptionCodeEnum.WISH_CLAIM_WISH_SET_ASIDE]: HttpStatus.CONFLICT,
+    [WishlistExceptionCodeEnum.WISH_CLAIM_ALREADY_TAKEN]: HttpStatus.CONFLICT,
+    [WishlistExceptionCodeEnum.WISH_CLAIM_VERSION_CONFLICT]:
+        HttpStatus.CONFLICT,
+    [WishlistExceptionCodeEnum.WISH_LABEL_NOT_FOUND]: HttpStatus.NOT_FOUND,
+    [WishlistExceptionCodeEnum.WISH_LABEL_NAME_INVALID]:
+        HttpStatus.UNPROCESSABLE_ENTITY,
+    [WishlistExceptionCodeEnum.WISH_LABEL_LIMIT_REACHED]: HttpStatus.CONFLICT,
+    [WishlistExceptionCodeEnum.WISH_LABEL_VERSION_CONFLICT]:
         HttpStatus.CONFLICT,
     [PersistenceExceptionCodeEnum.PERSISTENCE_LOCK_BUSY]: HttpStatus.CONFLICT,
     [SharedKernelExceptionCodeEnum.UUID_INVALID]:

@@ -4,7 +4,7 @@ import {
     AgendaException,
     type CalendarLabelSnapshot,
 } from '@cocooning/couple-server-business-logic/agenda';
-import { CalendarLabelColorEnum } from '@cocooning/couple-shared-kernel/enums';
+import { LabelColorEnum } from '@cocooning/couple-shared-kernel/enums';
 import { parseEnum } from '@cocooning/shared-kernel/utils';
 
 export type CalendarLabelRow = CalendarLabel;
@@ -18,7 +18,7 @@ export type CalendarLabelStateColumns = {
 
 const toColor = (raw: string) => {
     try {
-        return parseEnum(raw, CalendarLabelColorEnum, 'CalendarLabelColor');
+        return parseEnum(raw, LabelColorEnum, 'LabelColor');
     } catch {
         throw new AgendaException({
             code: AgendaExceptionCodeEnum.CALENDAR_LABEL_DATA_CORRUPTED,

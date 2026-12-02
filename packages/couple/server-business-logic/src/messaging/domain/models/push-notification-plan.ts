@@ -12,10 +12,20 @@ import {
     NoteCreatedEvent,
     NoteSharedEvent,
 } from '../../../notes/domain/events';
+import {
+    WishRestoredEvent,
+    WishSetAsideEvent,
+    WishWithdrawnEvent,
+} from '../../../wishlist/domain/events';
 import { FlashMessageSentEvent } from '../events/flash-message-sent.event';
 import { InstantPhotoSentEvent } from '../events/instant-photo-sent.event';
 import { PhotoPromptIssuedEvent } from '../events/photo-prompt-issued.event';
 import type { OutboxEvent } from './outbox-event';
+import {
+    always,
+    claimedByPartner,
+    createdWith,
+} from './push-notification-conditions';
 import type { PushNotification } from './push-notification';
 
 type NotificationRule = {
@@ -24,23 +34,12 @@ type NotificationRule = {
     readonly notifies: (data: unknown) => boolean;
 };
 
-const always = (): boolean => true;
-
-// A created note or calendar event notifies only when shared; unreadable data notifies nobody, it never blocks the relay.
-const createdWith =
-    (shared: string) =>
-    (data: unknown): boolean =>
-        typeof data === 'object' &&
-        data !== null &&
-        'visibility' in data &&
-        data.visibility === shared;
-
 const toPartner = (
     kind: PushNotificationKind,
     notifies: (data: unknown) => boolean = always,
 ): NotificationRule => ({ kind, toBoth: false, notifies });
 
-// The explicit table of EVENT_NAME to notification (decision 0004): R10 of messaging, R10 of agenda, R9 of notes.
+// The explicit table of EVENT_NAME to notification (decision 0004): R10 of messaging, R10 of agenda, R9 of notes, R10 to R12 of wishlist.
 const RULES: ReadonlyMap<string, NotificationRule> = new Map([
     [
         FlashMessageSentEvent.EVENT_NAME,
@@ -79,6 +78,21 @@ const RULES: ReadonlyMap<string, NotificationRule> = new Map([
     [
         NoteSharedEvent.EVENT_NAME,
         toPartner(PushNotificationKindEnum.NOTE_SHARED),
+    ],
+    [
+        WishSetAsideEvent.EVENT_NAME,
+        toPartner(PushNotificationKindEnum.WISH_SET_ASIDE, claimedByPartner),
+    ],
+    [
+        WishRestoredEvent.EVENT_NAME,
+        toPartner(
+            PushNotificationKindEnum.WISH_AVAILABLE_AGAIN,
+            claimedByPartner,
+        ),
+    ],
+    [
+        WishWithdrawnEvent.EVENT_NAME,
+        toPartner(PushNotificationKindEnum.WISH_WITHDRAWN, claimedByPartner),
     ],
 ]);
 

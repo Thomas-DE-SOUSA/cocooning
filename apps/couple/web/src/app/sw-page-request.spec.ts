@@ -1,4 +1,4 @@
-import { isInstantPhotoRequest, isPageRequest } from './sw-page-request';
+import { isCouplePhotoRequest, isPageRequest } from './sw-page-request';
 
 const aRequest = (mode: string, rsc: string | null) => ({
     mode,
@@ -27,6 +27,7 @@ describe('Feature: the service worker never caches a page', () => {
 describe('Feature: the service worker never caches a photo of the couple', () => {
     it.each([
         ['a photo of the feed', '/api/instant-photos/0193-photo', true, true],
+        ['the photo of a wish', '/api/wishes/0193-wish/photo', true, true],
         [
             'a photo from another origin',
             '/api/instant-photos/0193',
@@ -38,7 +39,7 @@ describe('Feature: the service worker never caches a photo of the couple', () =>
     ])(
         'tells whether %s goes to the network only',
         (_label, pathname, sameOrigin, expected) => {
-            expect(isInstantPhotoRequest(pathname, sameOrigin)).toBe(expected);
+            expect(isCouplePhotoRequest(pathname, sameOrigin)).toBe(expected);
         },
     );
 });

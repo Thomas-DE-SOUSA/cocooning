@@ -1,4 +1,4 @@
-import { CalendarLabelColorEnum } from '@cocooning/couple-shared-kernel/enums';
+import { LabelColorEnum } from '@cocooning/couple-shared-kernel/enums';
 import { fail, ok } from '@cocooning/shared-kernel/utils';
 import { ApiErrorCodeEnum } from '../../../shared/api-error';
 import {
@@ -12,7 +12,7 @@ import { EditCalendarLabelUseCase } from './edit-calendar-label.use-case';
 import { ListCalendarLabelsUseCase } from './list-calendar-labels.use-case';
 
 const LABEL_ID = A_CALENDAR_LABEL.calendarLabelId;
-const FAMILY = { name: 'Famille', color: CalendarLabelColorEnum.ROSE };
+const FAMILY = { name: 'Famille', color: LabelColorEnum.ROSE };
 const LIMIT_REACHED = {
     code: ApiErrorCodeEnum.CONFLICT,
     message: 'Calendar label limit reached',

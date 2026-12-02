@@ -16,13 +16,14 @@ Il n'y a pas de contexte composite (D3) : chaque contexte est un module autonome
 | `pairing` | Le couple (`Couple`), ses deux partenaires et le code d'invitation ([décision 0022](../couple/decisions/0022-mise-en-couple-par-code-d-invitation.md)) | Le `coupleId` du partenaire connecté, lu par la couche API ([décision 0029](../couple/decisions/pairing/0029-pairing-avant-le-couple.md)) |
 | `notes` | Les notes riches, perso ou partagées, éditées à deux en temps réel (Tiptap et Yjs, P5) ; les listes de courses et de tâches sont des notes à cocher (décision 0058) | Ses événements « note créée » et « note partagée », lus par le relais des notifications de `messaging` |
 | `agenda` | Les événements du calendrier du couple, partagés ou rien que pour leur auteur, l'auteur visible ([décision 0046](../couple/decisions/agenda/0046-regles-de-l-agenda.md)) | Ses événements « événement créé » et « événement partagé », lus par le relais des notifications de `messaging` |
+| `wishlist` | Les envies de chaque partenaire, leurs étiquettes communes, et le « Je m'en occupe » secret de l'autre ([décision 0060](../couple/decisions/wishlist/0060-envies-du-couple.md)) | Ses événements « envie mise de côté », « remise » et « retirée », lus par le relais des notifications de `messaging` pour prévenir celui qui comptait l'offrir |
 | `messaging` | Les photos instantanées (spontanées ou sur invitation à heure aléatoire, P2), les messages flash, les abonnements aux notifications des téléphones et le relais de l'outbox | Les notifications Web Push de tout le couple |
 
 ## Relations
 
 ```
-authentication ──(userId)──> pairing ──(coupleId)──> notes, agenda, messaging
-notes, agenda, messaging ──(événements via outbox)──> relais de messaging, dans l'API ──> Web Push
+authentication ──(userId)──> pairing ──(coupleId)──> notes, agenda, wishlist, messaging
+notes, agenda, wishlist, messaging ──(événements via outbox)──> relais de messaging, dans l'API ──> Web Push
 ```
 
 - Les contextes métier ne lisent ni les tables d'`authentication` ni celles de `pairing` : ils reçoivent `userId` et `coupleId` du contexte d'exécution, posé par la couche API.
@@ -32,7 +33,7 @@ notes, agenda, messaging ──(événements via outbox)──> relais de messag
 
 ## Points ouverts
 
-- Le lot 2 (activités, wishlist, liste de visionnage, questions IA, fiches lieux, enrichissement par TMDB, une API de lieux et l'IA, P3) ajoutera des contextes ; leurs noms ne sont pas décidés.
+- Le lot 2 (activités, liste de visionnage, questions IA, fiches lieux, enrichissement par TMDB, une API de lieux et l'IA, P3) ajoutera des contextes ; leurs noms ne sont pas décidés.
 
 ## Voir aussi
 

@@ -1,10 +1,10 @@
-import type { CalendarLabelColor } from '@cocooning/couple-shared-kernel/enums';
+import type { LabelColor } from '@cocooning/couple-shared-kernel/enums';
 import type { CalendarLabel } from '../../domain/models/calendar-label.aggregate';
 
 export type CalendarLabelView = {
     readonly calendarLabelId: string;
     readonly name: string;
-    readonly color: CalendarLabelColor;
+    readonly color: LabelColor;
     readonly updatedAt: Date;
 };
 

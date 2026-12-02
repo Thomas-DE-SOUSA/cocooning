@@ -8,7 +8,7 @@ import { Logger } from '@cocooning/shared-kernel/ports';
 import { toOutboxEvents } from '../mappers';
 import { claimPendingRows } from './outbox-event-prisma.query';
 
-// The relay's read across couples (R10): note_event, agenda_event and messaging_event, never pairing_event.
+// The relay's read across couples (R10): note_event, agenda_event, messaging_event and wishlist_event, never pairing_event.
 @Injectable()
 export class OutboxEventPrismaRepository extends OutboxEventRepository {
     constructor(
@@ -35,7 +35,7 @@ export class OutboxEventPrismaRepository extends OutboxEventRepository {
         }
     }
 
-    // Three statements whatever the batch; an id belongs to one outbox only (UUID v7 of its event).
+    // Four statements whatever the batch; an id belongs to one outbox only (UUID v7 of its event).
     override async markPublished(
         events: ReadonlyArray<OutboxEvent>,
         publishedAt: Date,
@@ -51,6 +51,7 @@ export class OutboxEventPrismaRepository extends OutboxEventRepository {
             await tx.noteEvent.updateMany({ where, data });
             await tx.agendaEvent.updateMany({ where, data });
             await tx.messagingEvent.updateMany({ where, data });
+            await tx.wishlistEvent.updateMany({ where, data });
         } catch (error) {
             this.logger.error('Failed to mark outbox events published', {
                 eventCount: events.length,

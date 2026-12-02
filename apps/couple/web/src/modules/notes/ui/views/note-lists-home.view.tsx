@@ -13,12 +13,11 @@ import { NoteListsGroup } from '../components/note-lists-group';
 
 type Props = {
     readonly tabs: readonly NoteListsSectionTab[];
-    // null for Envies, which has no list yet.
     readonly lists: {
         readonly kind: NoteListKind;
         readonly shared: readonly NoteListCard[];
         readonly mine: readonly NoteListCard[];
-    } | null;
+    };
 };
 
 // R28: the sections of the tab, then the lists of the one shown, « Communes » first.
@@ -27,29 +26,21 @@ export function NoteListsHomeView({ tabs, lists }: Props) {
     return (
         <>
             <ListSectionTabs tabs={tabs} />
-            {lists === null ? (
+            {lists.shared.length + lists.mine.length === 0 ? (
                 <p className="mx-1 text-muted-foreground">
-                    {t('home.wishesSoon')}
+                    {t(`home.empty.${lists.kind}`)}
                 </p>
-            ) : (
-                <>
-                    {lists.shared.length + lists.mine.length === 0 ? (
-                        <p className="mx-1 text-muted-foreground">
-                            {t(`home.empty.${lists.kind}`)}
-                        </p>
-                    ) : null}
-                    <NoteListsGroup
-                        title={t(`groups.${NoteSpaceEnum.SHARED}`)}
-                        cards={lists.shared}
-                        kind={lists.kind}
-                    />
-                    <NoteListsGroup
-                        title={t(`groups.${NoteSpaceEnum.PRIVATE}`)}
-                        cards={lists.mine}
-                        kind={lists.kind}
-                    />
-                </>
-            )}
+            ) : null}
+            <NoteListsGroup
+                title={t(`groups.${NoteSpaceEnum.SHARED}`)}
+                cards={lists.shared}
+                kind={lists.kind}
+            />
+            <NoteListsGroup
+                title={t(`groups.${NoteSpaceEnum.PRIVATE}`)}
+                cards={lists.mine}
+                kind={lists.kind}
+            />
         </>
     );
 }

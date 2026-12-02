@@ -1,0 +1,260 @@
+{
+    "title": "Envies",
+    "views": {
+        "label": "Listes d'envies",
+        "MINE": "Mes envies",
+        "PARTNER": "Ses envies",
+        "GIFTS": "À offrir",
+        "giftsCount": "À offrir · {{count}}"
+    },
+    "filter": {
+        "label": "Filtrer par étiquette",
+        "all": "Toutes"
+    },
+    "levels": {
+        "HIGH": "Coup de cœur",
+        "MEDIUM": "Très envie",
+        "LOW": "Petite envie"
+    },
+    "grid": {
+        "empty": {
+            "MINE": "Pas encore d'envie. Touche « + » pour ajouter la première.",
+            "PARTNER": "Ton âme sœur n'a pas encore d'envie."
+        },
+        "emptyFiltered": "Aucune envie avec cette étiquette."
+    },
+    "card": {
+        "setAside": "Mis de côté",
+        "claimedByMe": "Tu t'en occupes"
+    },
+    "gifts": {
+        "toBuy_one": "{{count}} cadeau à acheter",
+        "toBuy_other": "{{count}} cadeaux à acheter",
+        "bought_one": "{{count}} déjà acheté",
+        "bought_other": "{{count}} déjà achetés",
+        "secret": "Rien de cette liste n'apparaît chez ton âme sœur.",
+        "empty": "Rien à offrir pour l'instant. Dans « Ses envies », ouvre une envie et touche « Je m'en occupe ».",
+        "seeOnSite": "Voir sur le site",
+        "purchased": "Acheté",
+        "setAside": "Mis de côté pour l'instant : ne l'achète pas. Il reste dans ta liste."
+    },
+    "unavailable": {
+        "title": "Impossible d'afficher les envies",
+        "refresh": "Réessayer"
+    },
+    "detail": {
+        "specs": {
+            "SHOE_SIZE": "Pointure",
+            "SIZE": "Taille",
+            "COLOR": "Couleur",
+            "none": "—"
+        },
+        "seeOnSite": "Voir sur le site",
+        "claim": "Je m'en occupe",
+        "claiming": "En cours",
+        "claimHint": "Ton âme sœur ne le verra pas.",
+        "claimedHint": "Ton âme sœur ne sait pas que tu t'en occupes.",
+        "unclaim": "Je ne m'en occupe plus",
+        "unclaiming": "En cours",
+        "setAsideByPartner": "Ton âme sœur l'a mise de côté : elle compte se l'offrir."
+    },
+    "toast": {
+        "claimed": "C'est noté, tu t'en occupes",
+        "unclaimed": "Tu ne t'en occupes plus",
+        "purchased": "Noté comme acheté",
+        "unpurchased": "Remis à acheter",
+        "setAside": "Envie mise de côté",
+        "restored": "Envie remise dans tes envies",
+        "deleted": "Envie supprimée",
+        "claimFailed": "Impossible de t'en occuper",
+        "unclaimFailed": "Impossible de laisser ce cadeau",
+        "purchaseFailed": "Impossible de changer « Acheté »",
+        "setAsideFailed": "Impossible de la mettre de côté",
+        "restoreFailed": "Impossible de la remettre dans tes envies",
+        "deleteFailed": "Suppression impossible",
+        "created": "Envie ajoutée",
+        "saved": "Envie modifiée",
+        "createFailed": "Ajout impossible",
+        "saveFailed": "Enregistrement impossible",
+        "photoFailed": "Envie enregistrée sans sa photo",
+        "photoNotFound": "Envie enregistrée, photo introuvable",
+        "labelCreated": "Étiquette créée",
+        "labelCreateFailed": "Création de l'étiquette impossible"
+    },
+    "add": {
+        "label": "Nouvelle envie"
+    },
+    "sheet": {
+        "createTitle": "Nouvelle envie",
+        "editTitle": "Modifier l'envie",
+        "description": "La photo, le lien et les précisions d'une envie.",
+        "cancel": "Annuler",
+        "create": "Ajouter à mes envies",
+        "creating": "Ajout en cours",
+        "save": "Enregistrer",
+        "saving": "Enregistrement en cours"
+    },
+    "photo": {
+        "add": "Ajouter une photo",
+        "hint": "ou elle vient du lien",
+        "preview": "Photo de l'envie",
+        "fromLink": "Photo trouvée sur la page : elle sera gardée avec l'envie.",
+        "change": "Changer",
+        "remove": "Retirer",
+        "errors": {
+            "empty": "Cette photo est vide.",
+            "tooHeavy": "Cette photo dépasse 10 Mo."
+        }
+    },
+    "fill": {
+        "label": "Remplir",
+        "filling": "Lecture de la page",
+        "needLink": "Colle d'abord le lien de la page.",
+        "nothing": "Rien trouvé sur cette page : remplis la fiche à la main.",
+        "failed": "Lecture de la page impossible"
+    },
+    "form": {
+        "link": {
+            "label": "Lien",
+            "errors": {
+                "invalid": "Ce lien doit commencer par http:// ou https://.",
+                "tooLong": "Ce lien est trop long : 2 000 signes au plus."
+            }
+        },
+        "title": {
+            "label": "Titre",
+            "errors": {
+                "required": "Donne un titre à l'envie.",
+                "tooLong": "Ce titre est trop long : 120 signes au plus."
+            }
+        },
+        "price": {
+            "label": "Prix",
+            "placeholder": "€",
+            "errors": {
+                "invalid": "Un prix en euros, par exemple 12 ou 12,50.",
+                "tooHigh": "Ce prix est trop élevé."
+            }
+        },
+        "size": {
+            "label": "Taille",
+            "placeholder": "M, 38…",
+            "errors": {
+                "tooLong": "Trop long : 40 signes au plus."
+            }
+        },
+        "shoeSize": {
+            "label": "Pointure",
+            "errors": {
+                "tooLong": "Trop long : 40 signes au plus."
+            }
+        },
+        "color": {
+            "label": "Couleur",
+            "errors": {
+                "tooLong": "Trop long : 40 signes au plus."
+            }
+        },
+        "note": {
+            "label": "Note",
+            "errors": {
+                "tooLong": "Cette note est trop longue : 2 000 signes au plus."
+            }
+        },
+        "desireLevel": {
+            "legend": "À quel point ?",
+            "errors": {
+                "required": "Choisis à quel point tu en as envie."
+            }
+        },
+        "label": {
+            "legend": "Étiquettes",
+            "new": "+ Nouvelle"
+        },
+        "labelName": {
+            "label": "Nom",
+            "errors": {
+                "required": "Donne un nom à l'étiquette.",
+                "tooLong": "Ce nom est trop long : 30 signes au plus."
+            }
+        },
+        "labelColor": {
+            "label": "Couleur",
+            "errors": {
+                "required": "Choisis une couleur."
+            }
+        }
+    },
+    "labelSheet": {
+        "title": "Nouvelle étiquette",
+        "description": "Le nom et la couleur d'une étiquette d'envies commune au couple.",
+        "create": "Créer l'étiquette",
+        "creating": "Création en cours",
+        "sharedHint": "Les étiquettes d'envies sont communes : ton âme sœur les voit et les utilise aussi."
+    },
+    "colors": {
+        "SAGE": "Sauge",
+        "ROSE": "Rose",
+        "TERRACOTTA": "Terre cuite",
+        "OCHRE": "Ocre",
+        "SLATE": "Ardoise",
+        "PLUM": "Prune",
+        "MINT": "Menthe",
+        "PEBBLE": "Galet"
+    },
+    "actions": {
+        "edit": "Modifier",
+        "label": "Actions de l'envie",
+        "description": "Mettre de côté, remettre, modifier ou supprimer cette envie.",
+        "setAside": "Mettre de côté",
+        "setAsideHint": "Je compte me l'offrir : ton âme sœur la voit grisée et ne peut plus la prendre.",
+        "restore": "Remettre dans mes envies",
+        "restoreHint": "Finalement je ne me l'offre pas : elle redevient disponible, sans rien recréer.",
+        "delete": "Supprimer"
+    },
+    "deletion": {
+        "title": "Supprimer « {{title}} » ?",
+        "description": "L'envie disparaît de ta liste et de celle que voit ton âme sœur.",
+        "confirm": "Supprimer",
+        "deleting": "Suppression en cours",
+        "keep": "Garder"
+    },
+    "apiErrors": {
+        "WISH_NOT_FOUND": "Cette envie n'existe plus. La liste est mise à jour.",
+        "WISH_COUPLE_NOT_PAIRED": "Votre couple n'est pas encore formé.",
+        "WISH_RESERVED_TO_OWNER": "Seule la personne qui a ajouté cette envie peut faire ça.",
+        "WISH_TITLE_INVALID": "Ce titre n'est pas valable : de 1 à 120 signes.",
+        "WISH_PRICE_INVALID": "Ce prix n'est pas valable.",
+        "WISH_DETAIL_INVALID": "Une précision est trop longue.",
+        "WISH_LINK_INVALID": "Ce lien n'est pas une adresse web valable.",
+        "WISH_NOTE_INVALID": "Cette note est trop longue : 2 000 signes au plus.",
+        "WISH_STATUS_INVALID": "L'envie vient de changer. La liste est mise à jour.",
+        "WISH_VERSION_CONFLICT": "L'envie vient de changer. Réessayez.",
+        "WISH_DATA_CORRUPTED": "Les données de l'envie sont illisibles.",
+        "WISH_PHOTO_NOT_FOUND": "Cette envie n'a pas de photo.",
+        "WISH_PHOTO_INVALID": "Photo introuvable ou dans un format que l'app ne lit pas.",
+        "WISH_PHOTO_TOO_LARGE": "Cette photo dépasse 10 Mo.",
+        "WISH_LINK_UNREADABLE": "La page de ce lien ne répond pas ou ne se lit pas.",
+        "WISH_LINK_FORBIDDEN": "Ce lien ne mène pas à une page publique.",
+        "WISH_CLAIM_NOT_FOUND": "Tu ne t'occupes pas de cette envie.",
+        "WISH_CLAIM_OWN_WISH": "C'est ton envie : tu ne peux pas te l'offrir ici.",
+        "WISH_CLAIM_WISH_SET_ASIDE": "Ton âme sœur vient de la mettre de côté.",
+        "WISH_CLAIM_ALREADY_TAKEN": "Quelqu'un s'en occupe déjà.",
+        "WISH_CLAIM_VERSION_CONFLICT": "Ce cadeau vient de changer. Réessayez.",
+        "WISH_LABEL_NOT_FOUND": "Cette étiquette n'existe plus. La liste est mise à jour.",
+        "WISH_LABEL_NAME_INVALID": "Ce nom n'est pas valable : de 1 à 30 signes.",
+        "WISH_LABEL_LIMIT_REACHED": "Vous avez déjà 20 étiquettes d'envies.",
+        "WISH_LABEL_VERSION_CONFLICT": "L'étiquette vient de changer. Réessayez.",
+        "WISH_LABEL_DATA_CORRUPTED": "Les données des étiquettes sont illisibles.",
+        "AUTHENTICATION_SESSION_MISSING": "Votre session a pris fin. Reconnectez-vous.",
+        "AUTHENTICATION_SESSION_INVALID": "Votre session a pris fin. Reconnectez-vous.",
+        "NETWORK_ERROR": "Cocooning ne répond pas pour le moment. Réessayez dans un instant ; si le problème dure, vérifiez que Tailscale est activé.",
+        "INVALID_RESPONSE": "La réponse du serveur est illisible. Réessayez dans un instant.",
+        "VALIDATION_ERROR": "Les informations envoyées sont invalides.",
+        "UNAUTHORIZED": "Votre session a pris fin. Reconnectez-vous.",
+        "FORBIDDEN": "Cette action ne vous est pas permise.",
+        "NOT_FOUND": "Cette envie est introuvable. La liste est mise à jour.",
+        "CONFLICT": "L'envie vient de changer. Réessayez.",
+        "UNKNOWN": "Une erreur inattendue est survenue. Réessayez dans un instant."
+    }
+}

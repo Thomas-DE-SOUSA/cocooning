@@ -7,3 +7,4 @@ Ce que le couple veut que l'app impose, rangé par contexte : règles, cas et gl
 - [Notes](notes/index.md) : contexte `notes`
 - [Agenda](agenda/index.md) : contexte `agenda`
 - [Messages](messaging/index.md) : contexte `messaging`
+- [Envies](wishlist/index.md) : contexte `wishlist`

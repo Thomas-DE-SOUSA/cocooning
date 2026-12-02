@@ -44,7 +44,7 @@ L'agrégat `CalendarLabel` (modèle `CalendarLabel`, fichier `agenda-calendar-la
 | `couple_id` | `UUID` | Couple de l'étiquette (`core.md` règle 27) |
 | `owner_id` | `UUID` | Partenaire qui l'a créée ; les deux la modifient et la suppriment (R12) |
 | `name` | `VARCHAR(30)` | Nom, `CALENDAR_LABEL_NAME_MAX_LENGTH` (R12) |
-| `color` | `VARCHAR(20)` | Une des huit couleurs de `CalendarLabelColorEnum`, relue par `parseEnum()` ; une valeur inconnue répond `CALENDAR_LABEL_DATA_CORRUPTED` |
+| `color` | `VARCHAR(20)` | Une des huit couleurs de `LabelColorEnum`, relue par `parseEnum()` ; une valeur inconnue répond `CALENDAR_LABEL_DATA_CORRUPTED` |
 | `version` | `INTEGER` | Verrou optimiste : 1 à la création, incrémenté par le repository |
 | `created_at`, `updated_at` | `TIMESTAMP(3)` | `EntityMetadata` du domaine ; `created_at` ordonne la liste |
 | `deleted_at` | `TIMESTAMP(3)`, nullable | Suppression douce (R14) : le modèle figure dans `SOFT_DELETABLE_MODELS` |

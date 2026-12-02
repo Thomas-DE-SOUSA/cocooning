@@ -1,9 +1,11 @@
 import { MessagingExceptionCodeEnum } from '@cocooning/couple-contract/messaging';
-import type { InstantPhotoContentType } from '@cocooning/couple-shared-kernel/enums';
+import {
+    type InstantPhotoContentType,
+    detectInstantPhotoContentType,
+} from '@cocooning/couple-shared-kernel/enums';
 import { INSTANT_PHOTO_MAX_BYTES } from '@cocooning/couple-shared-kernel/limits';
 import { ValueObject } from '@cocooning/shared-kernel/domain';
 import { MessagingException } from '../exceptions/messaging.exception';
-import { detectInstantPhotoContentType } from './instant-photo-signature';
 
 type InstantPhotoContentProps = {
     readonly bytes: Uint8Array;

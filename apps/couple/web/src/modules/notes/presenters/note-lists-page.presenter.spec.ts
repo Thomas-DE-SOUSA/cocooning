@@ -69,12 +69,6 @@ describe('Feature: the Lists tab (R28, decision 0058)', () => {
         });
     });
 
-    it('shows Envies without reading any list', () => {
-        expect(presentNoteListsPage('WISHES', null).viewModel?.step).toBe(
-            NoteListsStepEnum.WISHES,
-        );
-    });
-
     it.each([
         [ApiErrorCodeEnum.UNAUTHORIZED, null, WebRouterEnum.ACCOUNT_SIGN_IN],
         [

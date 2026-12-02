@@ -2,8 +2,8 @@ import {
     CalendarEventAudienceEnum,
     type CalendarEventVisibility,
     CalendarEventVisibilityEnum,
-    type CalendarLabelColor,
-    CalendarLabelColorEnum,
+    type LabelColor,
+    LabelColorEnum,
 } from '@cocooning/couple-shared-kernel/enums';
 import { EventPublishingService } from '@cocooning/shared-kernel/application';
 import type { ExecutionContext } from '@cocooning/shared-kernel/domain';
@@ -91,7 +91,7 @@ export class AgendaTestFakes {
     givenLabelOf(
         context: ExecutionContext,
         name = 'Sport',
-        color: CalendarLabelColor = CalendarLabelColorEnum.SAGE,
+        color: LabelColor = LabelColorEnum.SAGE,
     ): CalendarLabel {
         const label = CalendarLabel.create(
             {

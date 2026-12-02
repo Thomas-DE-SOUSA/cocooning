@@ -3,6 +3,7 @@ import { AuthenticationExceptionCodeEnum } from '@cocooning/couple-contract/auth
 import { NoteExceptionCodeEnum } from '@cocooning/couple-contract/notes';
 import { MessagingExceptionCodeEnum } from '@cocooning/couple-contract/messaging';
 import { PairingExceptionCodeEnum } from '@cocooning/couple-contract/pairing';
+import { WishlistExceptionCodeEnum } from '@cocooning/couple-contract/wishlist';
 import { PersistenceExceptionCodeEnum } from '@cocooning/couple-prisma/errors';
 import { CoupleSharedKernelExceptionCodeEnum } from '@cocooning/couple-shared-kernel/exceptions';
 import { FileStorageExceptionCodeEnum } from '@cocooning/server-infrastructure/storage';
@@ -15,6 +16,7 @@ const EVERY_CODE_ENUM = [
     NoteExceptionCodeEnum,
     AgendaExceptionCodeEnum,
     MessagingExceptionCodeEnum,
+    WishlistExceptionCodeEnum,
     PersistenceExceptionCodeEnum,
     CoupleSharedKernelExceptionCodeEnum,
     SharedKernelExceptionCodeEnum,
@@ -30,6 +32,8 @@ const INTERNAL_CODES: readonly string[] = [
     AgendaExceptionCodeEnum.CALENDAR_EVENT_DATA_CORRUPTED,
     AgendaExceptionCodeEnum.CALENDAR_LABEL_DATA_CORRUPTED,
     MessagingExceptionCodeEnum.INSTANT_PHOTO_DATA_CORRUPTED,
+    WishlistExceptionCodeEnum.WISH_DATA_CORRUPTED,
+    WishlistExceptionCodeEnum.WISH_LABEL_DATA_CORRUPTED,
     PersistenceExceptionCodeEnum.PERSISTENCE_NOT_INITIALIZED,
     PersistenceExceptionCodeEnum.PERSISTENCE_LOCK_OUTSIDE_TRANSACTION,
     CoupleSharedKernelExceptionCodeEnum.EXECUTION_CONTEXT_MISSING,

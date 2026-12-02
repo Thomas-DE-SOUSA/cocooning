@@ -1,4 +1,4 @@
-import type { CalendarLabelColor } from '@cocooning/couple-shared-kernel/enums';
+import type { LabelColor } from '@cocooning/couple-shared-kernel/enums';
 import { AggregateRoot, EntityMetadata } from '@cocooning/shared-kernel/domain';
 import { CalendarLabelCreatedEvent } from '../events/calendar-label-created.event';
 import { CalendarLabelDeletedEvent } from '../events/calendar-label-deleted.event';
@@ -52,7 +52,7 @@ export class CalendarLabel extends AggregateRoot {
     edit(
         userId: string,
         name: CalendarLabelName,
-        color: CalendarLabelColor,
+        color: LabelColor,
         now: Date,
     ): void {
         this.props.name = name;
