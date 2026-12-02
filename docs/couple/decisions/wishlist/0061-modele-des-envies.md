@@ -1,10 +1,10 @@
 ---
 nature: technique
-status: proposée
+status: acceptée
 date: 2026-12-02
 deciders: [Thomas De Sousa]
-validated-by: à compléter
-validated-on:
+validated-by: Thomas De Sousa, 2026-12-02
+validated-on: 2026-12-02
 supersedes:
 superseded-by:
 premortem:
@@ -29,6 +29,8 @@ La [décision 0060](0060-envies-du-couple.md) et les règles R1 à R12 des envie
 - **La photo** : envoyée du téléphone en `multipart`, mêmes formats et même plafond que la photo instantanée (10 Mo, type lu dans les octets), rangée par le port `FileStorage` déjà utilisé par `messaging`, servie par une route de l'API qui vérifie le couple. Une photo trouvée par « Remplir » est téléchargée par l'API à l'enregistrement de la fiche et rangée de la même façon : la fiche ne dépend plus de la boutique.
 - **« Remplir »** : une route `POST` reçoit l'adresse et répond titre, image et prix, lus dans les balises Open Graph et le JSON-LD `Product` de la page, sans IA. Le port `WishLinkReader` a son adaptateur `fetch` et son faux. Comme l'adresse vient du couple, l'adaptateur refuse ce qui n'est pas `http(s)` et toute adresse qui résout vers le réseau local, la VM ou le réseau interne du compose, à chaque redirection ; la lecture est bornée en taille et en temps, comme celle de la décision 0054. Il ne journalise jamais l'adresse (`core.md` règle 33).
 - **Les listes** sont courtes (deux personnes) : elles se lisent entières, triées en base par niveau puis date, sans pagination.
+
+Réponse du propriétaire à la PR #53, le 2026-12-02 : « go ».
 
 ## Alternatives écartées
 
