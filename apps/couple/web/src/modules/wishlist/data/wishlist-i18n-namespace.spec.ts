@@ -2,6 +2,7 @@ import { ApiErrorCodeEnum } from '@cocooning/couple-client-business-logic/shared
 import { flattenLocale } from '@/i18n/__tests__/flatten-locale';
 import { I18N_CONFIG } from '@/i18n/config';
 import { RESOURCES } from '@/i18n/resources';
+import { WISH_DONE_KEYS, WISH_FAILURE_KEYS } from './wish-toast-keys';
 import {
     WISHLIST_NAMESPACE,
     WISHLIST_SCREEN_ERROR_CODES,
@@ -31,6 +32,21 @@ const REQUIRED_KEYS = [
         'purchased',
         'setAside',
     ].map((key) => `gifts.${key}`),
+    ...['SHOE_SIZE', 'SIZE', 'COLOR', 'none'].map(
+        (key) => `detail.specs.${key}`,
+    ),
+    ...[
+        'seeOnSite',
+        'claim',
+        'claiming',
+        'claimHint',
+        'claimedHint',
+        'unclaim',
+        'unclaiming',
+        'setAsideByPartner',
+    ].map((key) => `detail.${key}`),
+    ...Object.values(WISH_DONE_KEYS),
+    ...Object.values(WISH_FAILURE_KEYS),
     'unavailable.title',
     'unavailable.refresh',
     ...[...WISHLIST_SCREEN_ERROR_CODES, ...Object.values(ApiErrorCodeEnum)].map(

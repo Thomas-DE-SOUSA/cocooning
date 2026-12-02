@@ -42,6 +42,37 @@
         "title": "Impossible d'afficher les envies",
         "refresh": "Réessayer"
     },
+    "detail": {
+        "specs": {
+            "SHOE_SIZE": "Pointure",
+            "SIZE": "Taille",
+            "COLOR": "Couleur",
+            "none": "—"
+        },
+        "seeOnSite": "Voir sur le site",
+        "claim": "Je m'en occupe",
+        "claiming": "En cours",
+        "claimHint": "Ton âme sœur ne le verra pas.",
+        "claimedHint": "Ton âme sœur ne sait pas que tu t'en occupes.",
+        "unclaim": "Je ne m'en occupe plus",
+        "unclaiming": "En cours",
+        "setAsideByPartner": "Ton âme sœur l'a mise de côté : elle compte se l'offrir."
+    },
+    "toast": {
+        "claimed": "C'est noté, tu t'en occupes",
+        "unclaimed": "Tu ne t'en occupes plus",
+        "purchased": "Noté comme acheté",
+        "unpurchased": "Remis à acheter",
+        "setAside": "Envie mise de côté",
+        "restored": "Envie remise dans tes envies",
+        "deleted": "Envie supprimée",
+        "claimFailed": "Impossible de t'en occuper",
+        "unclaimFailed": "Impossible de laisser ce cadeau",
+        "purchaseFailed": "Impossible de changer « Acheté »",
+        "setAsideFailed": "Impossible de la mettre de côté",
+        "restoreFailed": "Impossible de la remettre dans tes envies",
+        "deleteFailed": "Suppression impossible"
+    },
     "apiErrors": {
         "WISH_NOT_FOUND": "Cette envie n'existe plus. La liste est mise à jour.",
         "WISH_COUPLE_NOT_PAIRED": "Votre couple n'est pas encore formé.",
