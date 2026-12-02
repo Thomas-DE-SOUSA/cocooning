@@ -1,0 +1,40 @@
+/// A wish of one partner's list (decisions 0060, 0061): the aggregate `Wish`. Both partners read it; only its author writes it (R5).
+/// No relation to WishClaim on purpose: no query of a wish can include who claimed it (R7, decision 0061).
+model Wish {
+  id          String    @id @db.Uuid
+  coupleId    String    @map("couple_id") @db.Uuid
+  /// The author of the wish (R1).
+  ownerId     String    @map("owner_id") @db.Uuid
+  /// WISH_TITLE_MAX_LENGTH of the couple shared kernel (R2).
+  title       String    @db.VarChar(120)
+  /// In euro cents, at most WISH_PRICE_MAX_CENTS (R2).
+  priceCents  Int?      @map("price_cents")
+  /// WISH_DETAIL_MAX_LENGTH of the couple shared kernel, like shoe_size and color (R2).
+  size        String?   @db.VarChar(40)
+  shoeSize    String?   @map("shoe_size") @db.VarChar(40)
+  color       String?   @db.VarChar(40)
+  /// An http(s) address, WISH_LINK_MAX_LENGTH (R2).
+  link        String?   @db.VarChar(2000)
+  /// WISH_NOTE_MAX_LENGTH of the couple shared kernel (R2).
+  note        String?   @db.VarChar(2000)
+  /// WishDesireLevelEnum: HIGH, MEDIUM or LOW (R4).
+  desireLevel String    @map("desire_level") @db.VarChar(20)
+  /// The rank of desire_level, 0 for HIGH to 2 for LOW, written with it: the lists sort on it in the query (R4).
+  desireRank  Int       @map("desire_rank") @db.SmallInt
+  /// The label of the wish, or null (R6); a deleted label is taken off its wishes.
+  labelId     String?   @map("label_id") @db.Uuid
+  /// WishStatusEnum: AVAILABLE or SET_ASIDE (R9).
+  status      String    @db.VarChar(20)
+  version     Int       @map("version")
+  createdAt   DateTime  @map("created_at")
+  updatedAt   DateTime  @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  label WishLabel? @relation(fields: [labelId], references: [id], onDelete: SetNull)
+
+  // A list in the order of R4: author, rank, newest first (core.md rule 27: coupleId leads).
+  @@index([coupleId, ownerId, desireRank, createdAt])
+  // The wishes of a label, to take it off when it is deleted (R6).
+  @@index([coupleId, labelId])
+  @@map("wishlist_wish")
+}

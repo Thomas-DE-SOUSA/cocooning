@@ -1,0 +1,21 @@
+/// A label shared by the couple for its wishes (decision 0061): the aggregate `WishLabel`, a name and a colour (R6).
+model WishLabel {
+  id        String    @id @db.Uuid
+  coupleId  String    @map("couple_id") @db.Uuid
+  /// The partner who created it; both partners edit and delete it (R6).
+  ownerId   String    @map("owner_id") @db.Uuid
+  /// WISH_LABEL_NAME_MAX_LENGTH of the couple shared kernel (R6).
+  name      String    @db.VarChar(30)
+  /// LabelColorEnum of the couple shared kernel, the eight tints of the agenda (R6).
+  color     String    @db.VarChar(20)
+  version   Int       @map("version")
+  createdAt DateTime  @map("created_at")
+  updatedAt DateTime  @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  wishes Wish[]
+
+  // The labels of a couple in creation order, and their count (core.md rule 27: coupleId leads).
+  @@index([coupleId, createdAt])
+  @@map("wishlist_wish_label")
+}
