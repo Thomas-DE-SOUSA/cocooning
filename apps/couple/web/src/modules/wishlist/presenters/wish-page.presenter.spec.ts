@@ -39,6 +39,19 @@ describe('Feature: the page of a wish (R2, R5, R7, R9)', () => {
         );
     });
 
+    it('R5: writes the wish of the author back in the sheet, with its photo; the other cannot edit it', () => {
+        expect(wishOf(A_WISH)?.edition).toEqual({
+            mode: 'EDIT',
+            wishId: A_WISH.wishId,
+            formInput: expect.objectContaining({
+                title: 'Pull en laine',
+                price: '59,90',
+            }),
+            photoSrc: `/api/wishes/${A_WISH.wishId}/photo?v=${A_WISH.photoId}`,
+        });
+        expect(wishOf(A_PARTNER_WISH)?.edition).toBeNull();
+    });
+
     it.each([
         ['available', { claimedByMe: false }, 'CLAIMABLE'],
         ['claimed by me', { claimedByMe: true }, 'CLAIMED_BY_ME'],

@@ -39,6 +39,8 @@ const aWish = (role: WishRole, isSetAside = false): WishDetail => ({
         href: 'https://boutique.example/trail',
         domain: 'boutique.example',
     },
+    edition: null,
+    labels: [],
 });
 
 function renderWish(

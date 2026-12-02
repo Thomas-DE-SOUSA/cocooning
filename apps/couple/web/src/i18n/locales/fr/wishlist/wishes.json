@@ -71,7 +71,139 @@
         "purchaseFailed": "Impossible de changer « Acheté »",
         "setAsideFailed": "Impossible de la mettre de côté",
         "restoreFailed": "Impossible de la remettre dans tes envies",
-        "deleteFailed": "Suppression impossible"
+        "deleteFailed": "Suppression impossible",
+        "created": "Envie ajoutée",
+        "saved": "Envie modifiée",
+        "createFailed": "Ajout impossible",
+        "saveFailed": "Enregistrement impossible",
+        "photoFailed": "Envie enregistrée sans sa photo",
+        "photoNotFound": "Envie enregistrée, photo introuvable",
+        "labelCreated": "Étiquette créée",
+        "labelCreateFailed": "Création de l'étiquette impossible"
+    },
+    "add": {
+        "label": "Nouvelle envie"
+    },
+    "sheet": {
+        "createTitle": "Nouvelle envie",
+        "editTitle": "Modifier l'envie",
+        "description": "La photo, le lien et les précisions d'une envie.",
+        "cancel": "Annuler",
+        "create": "Ajouter à mes envies",
+        "creating": "Ajout en cours",
+        "save": "Enregistrer",
+        "saving": "Enregistrement en cours"
+    },
+    "photo": {
+        "add": "Ajouter une photo",
+        "hint": "ou elle vient du lien",
+        "preview": "Photo de l'envie",
+        "fromLink": "Photo trouvée sur la page : elle sera gardée avec l'envie.",
+        "change": "Changer",
+        "remove": "Retirer",
+        "errors": {
+            "empty": "Cette photo est vide.",
+            "tooHeavy": "Cette photo dépasse 10 Mo."
+        }
+    },
+    "fill": {
+        "label": "Remplir",
+        "filling": "Lecture de la page",
+        "needLink": "Colle d'abord le lien de la page.",
+        "nothing": "Rien trouvé sur cette page : remplis la fiche à la main.",
+        "failed": "Lecture de la page impossible"
+    },
+    "form": {
+        "link": {
+            "label": "Lien",
+            "errors": {
+                "invalid": "Ce lien doit commencer par http:// ou https://.",
+                "tooLong": "Ce lien est trop long : 2 000 signes au plus."
+            }
+        },
+        "title": {
+            "label": "Titre",
+            "errors": {
+                "required": "Donne un titre à l'envie.",
+                "tooLong": "Ce titre est trop long : 120 signes au plus."
+            }
+        },
+        "price": {
+            "label": "Prix",
+            "placeholder": "€",
+            "errors": {
+                "invalid": "Un prix en euros, par exemple 12 ou 12,50.",
+                "tooHigh": "Ce prix est trop élevé."
+            }
+        },
+        "size": {
+            "label": "Taille",
+            "placeholder": "M, 38…",
+            "errors": {
+                "tooLong": "Trop long : 40 signes au plus."
+            }
+        },
+        "shoeSize": {
+            "label": "Pointure",
+            "errors": {
+                "tooLong": "Trop long : 40 signes au plus."
+            }
+        },
+        "color": {
+            "label": "Couleur",
+            "errors": {
+                "tooLong": "Trop long : 40 signes au plus."
+            }
+        },
+        "note": {
+            "label": "Note",
+            "errors": {
+                "tooLong": "Cette note est trop longue : 2 000 signes au plus."
+            }
+        },
+        "desireLevel": {
+            "legend": "À quel point ?",
+            "errors": {
+                "required": "Choisis à quel point tu en as envie."
+            }
+        },
+        "label": {
+            "legend": "Étiquettes",
+            "new": "+ Nouvelle"
+        },
+        "labelName": {
+            "label": "Nom",
+            "errors": {
+                "required": "Donne un nom à l'étiquette.",
+                "tooLong": "Ce nom est trop long : 30 signes au plus."
+            }
+        },
+        "labelColor": {
+            "label": "Couleur",
+            "errors": {
+                "required": "Choisis une couleur."
+            }
+        }
+    },
+    "labelSheet": {
+        "title": "Nouvelle étiquette",
+        "description": "Le nom et la couleur d'une étiquette d'envies commune au couple.",
+        "create": "Créer l'étiquette",
+        "creating": "Création en cours",
+        "sharedHint": "Les étiquettes d'envies sont communes : ton âme sœur les voit et les utilise aussi."
+    },
+    "colors": {
+        "SAGE": "Sauge",
+        "ROSE": "Rose",
+        "TERRACOTTA": "Terre cuite",
+        "OCHRE": "Ocre",
+        "SLATE": "Ardoise",
+        "PLUM": "Prune",
+        "MINT": "Menthe",
+        "PEBBLE": "Galet"
+    },
+    "actions": {
+        "edit": "Modifier"
     },
     "apiErrors": {
         "WISH_NOT_FOUND": "Cette envie n'existe plus. La liste est mise à jour.",

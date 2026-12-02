@@ -3,7 +3,8 @@ import { Heart } from 'lucide-react';
 
 type Props = {
     readonly count: number;
-    readonly label: string;
+    // The level name read instead of the hearts; null when a text next to them already says it.
+    readonly label: string | null;
     readonly className?: string;
 };
 
@@ -13,8 +14,9 @@ const LEVELS = [1, 2, 3] as const;
 export function WishHearts({ count, label, className }: Props) {
     return (
         <span
-            role="img"
-            aria-label={label}
+            {...(label === null
+                ? { 'aria-hidden': true }
+                : { 'role': 'img', 'aria-label': label })}
             className={cn('inline-flex gap-0.5', className)}
         >
             {LEVELS.map((level) => (

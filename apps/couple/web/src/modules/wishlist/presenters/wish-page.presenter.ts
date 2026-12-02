@@ -6,6 +6,7 @@ import {
     type WishResponse,
     WishlistExceptionCodeEnum,
 } from '@cocooning/couple-contract/wishlist';
+import { toWishFormInput } from '@cocooning/couple-client-business-logic/wishlist';
 import { WishStatusEnum } from '@cocooning/couple-shared-kernel/enums';
 import { WebRouterEnum } from '@cocooning/couple-shared-kernel/routers';
 import {
@@ -17,10 +18,11 @@ import {
     WishRoleEnum,
     WishSpecEnum,
 } from '../view-models/wish-page.view-model';
+import { WishSheetModeEnum } from '../view-models/wish-sheet.view-model';
 import { WishlistViewEnum } from '../view-models/wishlist-screen.view-model';
 import { toWishCard } from './wish-card.presenter';
 import { indexWishLabels, presentWishLabels } from './wish-labels.presenter';
-import { wishlistViewHref } from './wishlist-href.presenter';
+import { wishlistViewHref, wishPhotoSrc } from './wishlist-href.presenter';
 
 const LEADING_WWW = /^www\./;
 const MY_WISHES = wishlistViewHref(WishlistViewEnum.MINE);
@@ -58,6 +60,17 @@ const specsOf = (wish: WishResponse): WishDetail['specs'] => {
     return specs.every(({ value }) => value === null) ? null : specs;
 };
 
+// R5: only the author edits; the sheet starts from the wish as it is, with its photo.
+const editionOf = (wish: WishResponse): WishDetail['edition'] =>
+    wish.isOwner
+        ? {
+              mode: WishSheetModeEnum.EDIT,
+              wishId: wish.wishId,
+              formInput: toWishFormInput(wish),
+              photoSrc: wishPhotoSrc(wish.wishId, wish.photoId),
+          }
+        : null;
+
 function presentRefusal(error: ApiError): WishPage {
     if (error.code === ApiErrorCodeEnum.UNAUTHORIZED) {
         return redirectTo(WebRouterEnum.ACCOUNT_SIGN_IN);
@@ -90,17 +103,17 @@ export function presentWishPage({ wish, labels }: WishReading): WishPage {
     const backView = wish.value.isOwner
         ? WishlistViewEnum.MINE
         : WishlistViewEnum.PARTNER;
+    const items = presentWishLabels(labels.value);
     const detail: WishDetail = {
-        card: toWishCard(
-            wish.value,
-            indexWishLabels(presentWishLabels(labels.value)),
-        ),
+        card: toWishCard(wish.value, indexWishLabels(items)),
         role: roleOf(wish.value),
         backView,
         backHref: wishlistViewHref(backView),
         specs: specsOf(wish.value),
         note: wish.value.note,
         link: linkOf(wish.value.link),
+        edition: editionOf(wish.value),
+        labels: items,
     };
     return {
         redirectTo: null,
