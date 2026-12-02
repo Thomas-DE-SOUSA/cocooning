@@ -17,6 +17,7 @@ const aGift = (change: Partial<GiftRow>): GiftRow => ({
     photoSrc: null,
     isSetAside: false,
     claimedByMe: true,
+    edition: null,
     link: 'https://shop.example/chemise',
     size: 'M',
     purchased: false,

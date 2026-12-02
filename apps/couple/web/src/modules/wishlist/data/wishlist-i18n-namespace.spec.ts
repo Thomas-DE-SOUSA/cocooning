@@ -101,7 +101,19 @@ const REQUIRED_KEYS = [
         (key) => `labelSheet.${key}`,
     ),
     ...Object.values(LabelColorEnum).map((color) => `colors.${color}`),
-    'actions.edit',
+    ...[
+        'label',
+        'description',
+        'setAside',
+        'setAsideHint',
+        'restore',
+        'restoreHint',
+        'edit',
+        'delete',
+    ].map((key) => `actions.${key}`),
+    ...['title', 'description', 'confirm', 'deleting', 'keep'].map(
+        (key) => `deletion.${key}`,
+    ),
     ...[
         'created',
         'saved',

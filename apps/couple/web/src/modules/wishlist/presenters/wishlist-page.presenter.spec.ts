@@ -79,6 +79,10 @@ describe('Feature: the Envies section (R1, R4, R6, R8, decision 0062)', () => {
                     photoSrc: `/api/wishes/${A_WISH.wishId}/photo?v=${A_WISH.photoId}`,
                     isSetAside: false,
                     claimedByMe: false,
+                    edition: expect.objectContaining({
+                        mode: 'EDIT',
+                        wishId: A_WISH.wishId,
+                    }),
                 },
             ],
         });

@@ -40,7 +40,7 @@ describe('Feature: the page of a wish (R2, R5, R7, R9)', () => {
     });
 
     it('R5: writes the wish of the author back in the sheet, with its photo; the other cannot edit it', () => {
-        expect(wishOf(A_WISH)?.edition).toEqual({
+        expect(wishOf(A_WISH)?.card.edition).toEqual({
             mode: 'EDIT',
             wishId: A_WISH.wishId,
             formInput: expect.objectContaining({
@@ -49,7 +49,7 @@ describe('Feature: the page of a wish (R2, R5, R7, R9)', () => {
             }),
             photoSrc: `/api/wishes/${A_WISH.wishId}/photo?v=${A_WISH.photoId}`,
         });
-        expect(wishOf(A_PARTNER_WISH)?.edition).toBeNull();
+        expect(wishOf(A_PARTNER_WISH)?.card.edition).toBeNull();
     });
 
     it.each([

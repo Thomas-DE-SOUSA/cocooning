@@ -25,6 +25,7 @@ const aCard = (change: Partial<WishCard>): WishCard => ({
     photoSrc: null,
     isSetAside: false,
     claimedByMe: false,
+    edition: null,
     ...change,
 });
 

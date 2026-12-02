@@ -6,13 +6,13 @@ import { useWishCommands } from '../../hooks/use-wish-commands';
 import { useWishDrawer } from '../../hooks/use-wish-drawer';
 import { useWishFeedback } from '../../hooks/use-wish-feedback';
 import type { WishDetail } from '../../view-models/wish-page.view-model';
-import { WishOwnerActions } from '../components/wish-owner-actions';
 import { WishDetailView } from '../views/wish-detail.view';
 import { WishDrawerContainer } from './wish-drawer.container';
+import { WishOwnerActionsContainer } from './wish-owner-actions.container';
 
 type Props = { readonly wish: WishDetail };
 
-// R5, R7: the other claims or lets go; the author edits her wish in the sheet. The page is read again after each.
+// R5, R7, R9, R11, R12: the other claims or lets go; the author edits, sets aside, restores or deletes her wish. The page is read again after each.
 export function WishContainer({ wish }: Props) {
     const feedback = useWishFeedback({
         onSettled: useLeaveDeletedWish(wish.backHref),
@@ -22,7 +22,7 @@ export function WishContainer({ wish }: Props) {
         ...feedback,
     });
     const drawer = useWishDrawer();
-    const { edition } = wish;
+    const { edition } = wish.card;
     return (
         <>
             <WishDetailView
@@ -33,8 +33,9 @@ export function WishContainer({ wish }: Props) {
                 onUnclaim={() => commands.unclaim(wish.card.wishId)}
                 ownerActions={
                     edition === null ? null : (
-                        <WishOwnerActions
-                            isBusy={commands.isBusy}
+                        <WishOwnerActionsContainer
+                            card={wish.card}
+                            commands={commands}
                             onEdit={() => drawer.open(edition)}
                         />
                     )

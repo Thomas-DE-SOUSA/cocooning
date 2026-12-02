@@ -25,6 +25,7 @@ const aWish = (role: WishRole, isSetAside = false): WishDetail => ({
         photoSrc: null,
         isSetAside,
         claimedByMe: role === 'CLAIMED_BY_ME',
+        edition: null,
     },
     role,
     backView: role === 'OWNER' ? 'MINE' : 'PARTNER',
@@ -39,7 +40,6 @@ const aWish = (role: WishRole, isSetAside = false): WishDetail => ({
         href: 'https://boutique.example/trail',
         domain: 'boutique.example',
     },
-    edition: null,
     labels: [],
 });
 

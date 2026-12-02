@@ -203,7 +203,21 @@
         "PEBBLE": "Galet"
     },
     "actions": {
-        "edit": "Modifier"
+        "edit": "Modifier",
+        "label": "Actions de l'envie",
+        "description": "Mettre de côté, remettre, modifier ou supprimer cette envie.",
+        "setAside": "Mettre de côté",
+        "setAsideHint": "Je compte me l'offrir : ton âme sœur la voit grisée et ne peut plus la prendre.",
+        "restore": "Remettre dans mes envies",
+        "restoreHint": "Finalement je ne me l'offre pas : elle redevient disponible, sans rien recréer.",
+        "delete": "Supprimer"
+    },
+    "deletion": {
+        "title": "Supprimer « {{title}} » ?",
+        "description": "L'envie disparaît de ta liste et de celle que voit ton âme sœur.",
+        "confirm": "Supprimer",
+        "deleting": "Suppression en cours",
+        "keep": "Garder"
     },
     "apiErrors": {
         "WISH_NOT_FOUND": "Cette envie n'existe plus. La liste est mise à jour.",

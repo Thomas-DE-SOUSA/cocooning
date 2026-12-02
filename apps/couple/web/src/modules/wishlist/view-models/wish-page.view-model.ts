@@ -6,7 +6,6 @@ import type {
 import type { Result } from '@cocooning/shared-kernel/utils';
 import type { WishCard } from './wish-card.view-model';
 import type { WishLabelItem } from './wish-label.view-model';
-import type { WishSheetTarget } from './wish-sheet.view-model';
 import type { WishlistView } from './wishlist-screen.view-model';
 
 // What the reader may do on the page of a wish (R5, R7, R9): the author acts on it; the other claims it, unless it is
@@ -42,8 +41,6 @@ export type WishDetail = {
         | null;
     readonly note: string | null;
     readonly link: { readonly href: string; readonly domain: string } | null;
-    // R5: my wish written back in the sheet; null on a wish of the other.
-    readonly edition: WishSheetTarget | null;
     readonly labels: readonly WishLabelItem[];
 };
 
