@@ -1,5 +1,5 @@
 import { AgendaExceptionCodeEnum } from '@cocooning/couple-contract/agenda';
-import { CalendarLabelColorEnum } from '@cocooning/couple-shared-kernel/enums';
+import { LabelColorEnum } from '@cocooning/couple-shared-kernel/enums';
 import { CALENDAR_LABEL_MAX_COUNT } from '@cocooning/couple-shared-kernel/limits';
 import { CalendarLabelCreatedEvent } from '../../domain/events/calendar-label-created.event';
 import { CalendarEventId } from '../../domain/value-objects/calendar-event-id.vo';
@@ -13,7 +13,7 @@ import {
     PARTNER_A,
 } from '../../__tests__/fixtures/agenda-test.data';
 
-const ROSE = CalendarLabelColorEnum.ROSE;
+const ROSE = LabelColorEnum.ROSE;
 
 describe('Feature: create a calendar label (R12)', () => {
     let ctx: AgendaTestContext;

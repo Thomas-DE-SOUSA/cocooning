@@ -1,5 +1,5 @@
 import { AgendaExceptionCodeEnum } from '@cocooning/couple-contract/agenda';
-import { CalendarLabelColorEnum } from '@cocooning/couple-shared-kernel/enums';
+import { LabelColorEnum } from '@cocooning/couple-shared-kernel/enums';
 import type { ExecutionContext } from '@cocooning/shared-kernel/domain';
 import { CalendarLabelEditedEvent } from '../../domain/events/calendar-label-edited.event';
 import type { CalendarLabel } from '../../domain/models/calendar-label.aggregate';
@@ -16,7 +16,7 @@ import {
 } from '../../__tests__/fixtures/agenda-test.data';
 
 const EDITED_AT = new Date(NOW.getTime() + MILLISECONDS_PER_HOUR);
-const PLUM = CalendarLabelColorEnum.PLUM;
+const PLUM = LabelColorEnum.PLUM;
 
 describe('Feature: rename and recolour a calendar label (R12)', () => {
     let ctx: AgendaTestContext;

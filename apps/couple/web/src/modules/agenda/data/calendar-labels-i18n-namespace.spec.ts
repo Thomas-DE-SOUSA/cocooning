@@ -1,5 +1,5 @@
 import { ApiErrorCodeEnum } from '@cocooning/couple-client-business-logic/shared';
-import { CalendarLabelColorEnum } from '@cocooning/couple-shared-kernel/enums';
+import { LabelColorEnum } from '@cocooning/couple-shared-kernel/enums';
 import { flattenLocale } from '@/i18n/__tests__/flatten-locale';
 import { I18N_CONFIG } from '@/i18n/config';
 import { RESOURCES } from '@/i18n/resources';
@@ -29,7 +29,7 @@ const REQUIRED_KEYS = [
     'form.labelName.errors.tooLong',
     'form.labelColor.label',
     'form.labelColor.errors.required',
-    ...Object.values(CalendarLabelColorEnum).map((color) => `colors.${color}`),
+    ...Object.values(LabelColorEnum).map((color) => `colors.${color}`),
     ...['ask', 'description', 'confirm', 'deleting', 'keep'].map(
         (key) => `deletion.${key}`,
     ),

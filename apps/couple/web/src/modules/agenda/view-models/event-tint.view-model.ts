@@ -1,9 +1,9 @@
 import { ViewerAudienceEnum } from '@cocooning/couple-client-business-logic/agenda';
-import { CalendarLabelColorEnum } from '@cocooning/couple-shared-kernel/enums';
+import { LabelColorEnum } from '@cocooning/couple-shared-kernel/enums';
 
 // R13: an event takes the colour of its label, neutral without one (decision 0057: one design token each).
 export const EventTintEnum = {
-    ...CalendarLabelColorEnum,
+    ...LabelColorEnum,
     NEUTRAL: 'NEUTRAL',
 } as const;
 

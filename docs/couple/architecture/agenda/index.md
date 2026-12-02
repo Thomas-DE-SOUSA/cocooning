@@ -15,7 +15,7 @@ Construit aujourd'hui : domaine et application, tables `calendar_event`, `calend
 | `CalendarEvent` | Agrégat : titre, description, moment, auteur, visibilité (voir [l'agrégat](aggregate.md)) | `domain/models/calendar-event.aggregate.ts` |
 | `CalendarLabel` | Agrégat : étiquette commune au couple, nom et couleur (R12, voir [les agrégats](aggregate.md)) | `domain/models/calendar-label.aggregate.ts` |
 | `CalendarLabelId`, `CalendarLabelName` | Value objects : identité UUID v7, nom de 1 à `CALENDAR_LABEL_NAME_MAX_LENGTH` signes (R12) | `domain/value-objects/` |
-| `CalendarLabelColorEnum` | Les huit couleurs d'une étiquette, partagé avec la PWA | `packages/couple/shared-kernel/src/enums/calendar-label-color.enum.ts` |
+| `LabelColorEnum` | Les huit couleurs d'une étiquette, partagé avec la PWA | `packages/couple/shared-kernel/src/enums/label-color.enum.ts` |
 | `CalendarLabelRepository` | Port : `save`, `findById`, `findAll` (dans l'ordre de création), `countLive` ; tous par `coupleId`, étiquettes vivantes seulement | `domain/ports/calendar-label.repository.ts` |
 | `CalendarLabelPreconditionService` | Domain service : l'étiquette du couple, sinon `CALENDAR_LABEL_NOT_FOUND` (R13) ; `ensureLabelUsable` laisse passer `null` ou une étiquette vivante du couple, à la création et à la modification d'un événement ; la place pour une de plus, sinon `CALENDAR_LABEL_LIMIT_REACHED` (R12) | `domain/services/calendar-label-precondition.service.ts` |
 | `ListCalendarLabelsUseCase`, `CreateCalendarLabelUseCase`, `EditCalendarLabelUseCase`, `DeleteCalendarLabelUseCase` | Use cases des étiquettes, `execute(context, command)` | `application/use-cases/` |

@@ -1,11 +1,11 @@
-import { CalendarLabelColorEnum } from '@cocooning/couple-shared-kernel/enums';
+import { LabelColorEnum } from '@cocooning/couple-shared-kernel/enums';
 import { z } from 'zod';
 
 // The body of every label action that returns one: the CalendarLabelView of the use cases.
 export const CalendarLabelResponseSchema = z.object({
     calendarLabelId: z.string(),
     name: z.string(),
-    color: z.enum(Object.values(CalendarLabelColorEnum)),
+    color: z.enum(Object.values(LabelColorEnum)),
     updatedAt: z.string(),
 });
 

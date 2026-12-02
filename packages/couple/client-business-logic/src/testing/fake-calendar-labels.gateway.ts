@@ -4,7 +4,7 @@ import type {
     CreateCalendarLabelRequest,
     EditCalendarLabelRequest,
 } from '@cocooning/couple-contract/agenda';
-import { CalendarLabelColorEnum } from '@cocooning/couple-shared-kernel/enums';
+import { LabelColorEnum } from '@cocooning/couple-shared-kernel/enums';
 import { fail, ok, type Result } from '@cocooning/shared-kernel/utils';
 import { CalendarLabelsGateway } from '../agenda/domain/ports/calendar-labels.gateway';
 import type { ApiError } from '../shared/api-error';
@@ -25,7 +25,7 @@ export type CalendarLabelsGatewayCall =
 export const A_CALENDAR_LABEL: CalendarLabelResponse = {
     calendarLabelId: '01936b2e-7c4a-7000-8000-0000000000b1',
     name: 'Sport',
-    color: CalendarLabelColorEnum.SAGE,
+    color: LabelColorEnum.SAGE,
     updatedAt: '2026-11-25T08:00:00.000Z',
 };
 
@@ -35,7 +35,7 @@ export const A_CALENDAR_LABEL_LIST: CalendarLabelListResponse = {
         {
             calendarLabelId: '01936b2e-7c4a-7000-8000-0000000000b2',
             name: 'Famille',
-            color: CalendarLabelColorEnum.ROSE,
+            color: LabelColorEnum.ROSE,
             updatedAt: '2026-11-25T08:05:00.000Z',
         },
     ],
