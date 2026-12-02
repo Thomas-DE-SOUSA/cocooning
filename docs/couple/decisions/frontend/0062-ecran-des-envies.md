@@ -1,10 +1,10 @@
 ---
 nature: technique
-status: proposée
+status: acceptée
 date: 2026-12-02
 deciders: [Thomas De Sousa]
-validated-by: à compléter
-validated-on:
+validated-by: Thomas De Sousa, 2026-12-02
+validated-on: 2026-12-02
 supersedes:
 superseded-by:
 premortem:
@@ -24,6 +24,8 @@ Les [décisions 0060](../wishlist/0060-envies-du-couple.md) et [0061](../wishlis
 4. **« Remplir »** préremplit titre et prix ; l'image trouvée n'est pas affichée dans la feuille (le navigateur la demanderait à la boutique) : la feuille dit « Photo trouvée sur la page » et l'API la télécharge après l'enregistrement de la fiche (R3). Un refus de l'image laisse la fiche enregistrée, avec le toast « Envie enregistrée, photo introuvable ».
 5. **Appui long** sur une de mes cartes : `useLongPress` (500 ms immobile, abandonné au-delà de 10 px de mouvement, `pointercancel` ou sortie du doigt ; le clic qui suit est avalé ; `contextmenu`, sélection et aperçu de lien de l'iPhone coupés par `select-none` et `-webkit-touch-callout: none`). Il ouvre la feuille « Mettre de côté » / « Remettre dans mes envies », « Modifier », « Supprimer ». Le même choix est visible sur la page de l'envie, pour le clavier, un lecteur d'écran, ou si l'appui long échoue sur un téléphone.
 6. **Étiquettes** : créées depuis la feuille d'une envie, dans une feuille imbriquée (`DrawerNested`, [décision 0057](0057-ecran-pour-qui-et-etiquettes.md)). Les renommer ou les supprimer attend une carte dans « Nous », comme celles de l'agenda : pas dans ce lot.
+
+Réponse du propriétaire à la PR #57, le 2026-12-02 : « go ».
 
 ## Alternatives écartées
 

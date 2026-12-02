@@ -71,4 +71,4 @@ Le registre unique des décisions du domaine `couple`, dans l'ordre chronologiqu
 | 0059 | frontend | [L'écran des listes coche les lignes dans le document Yjs de la note](frontend/0059-ecran-des-listes.md) | technique | acceptée | 2026-11-26 | Thomas De Sousa |
 | 0060 | wishlist | [Les envies, des fiches que l'autre peut offrir en secret](wishlist/0060-envies-du-couple.md) | produit | acceptée | 2026-12-02 | Thomas De Sousa |
 | 0061 | wishlist | [Les envies, un contexte `wishlist` où « Je m'en occupe » est un agrégat à part](wishlist/0061-modele-des-envies.md) | technique | acceptée | 2026-12-02 | Thomas De Sousa |
-| 0062 | frontend | [L'écran des envies, un module web `wishlist` monté par la route de l'onglet Listes](frontend/0062-ecran-des-envies.md) | technique | proposée | 2026-12-02 | à compléter |
+| 0062 | frontend | [L'écran des envies, un module web `wishlist` monté par la route de l'onglet Listes](frontend/0062-ecran-des-envies.md) | technique | acceptée | 2026-12-02 | Thomas De Sousa |
