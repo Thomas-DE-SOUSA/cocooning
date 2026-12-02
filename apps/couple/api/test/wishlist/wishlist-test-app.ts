@@ -5,7 +5,7 @@ import {
     truncateAllTables,
 } from '@cocooning/couple-e2e-shared/fixtures';
 import { PrismaService } from '@cocooning/couple-prisma/nest';
-import { DateTimeProvider } from '@cocooning/shared-kernel/ports';
+import { DateTimeProvider, FileStorage } from '@cocooning/shared-kernel/ports';
 import { DeterministicDateTimeProvider } from '@cocooning/shared-kernel/testing';
 import { closeTestApp, createTestApp } from '../shared/app/create-test-app';
 import { TestClient } from '../shared/app/test-client';
@@ -20,6 +20,10 @@ export class WishlistTestApp extends WishlistRequests {
 
     get prisma(): PrismaService {
         return this.started().app.get(PrismaService);
+    }
+
+    get fileStorage(): FileStorage {
+        return this.started().app.get(FileStorage);
     }
 
     async start(): Promise<void> {

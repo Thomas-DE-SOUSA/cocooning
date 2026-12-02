@@ -5,6 +5,7 @@ import {
     WishClaimRepository,
     WishLabelPreconditionService,
     WishLabelRepository,
+    WishPhotoFileService,
     WishPreconditionService,
     WishRepository,
 } from '@cocooning/couple-server-business-logic/wishlist';
@@ -12,6 +13,7 @@ import { EventPublishingService } from '@cocooning/shared-kernel/application';
 import {
     DateTimeProvider,
     EventPublisher,
+    FileStorage,
     Logger,
     UnitOfWork,
 } from '@cocooning/shared-kernel/ports';
@@ -24,6 +26,7 @@ export type WishlistDependencies = {
     readonly claimedWishes: ClaimedWishesService;
     readonly labelRepository: WishLabelRepository;
     readonly labelPreconditions: WishLabelPreconditionService;
+    readonly photoFiles: WishPhotoFileService;
     readonly unitOfWork: UnitOfWork;
     readonly clock: DateTimeProvider;
     readonly publishing: EventPublishingService;
@@ -33,6 +36,7 @@ const DEPENDENCIES = [
     WishRepository,
     WishClaimRepository,
     WishLabelRepository,
+    FileStorage,
     UnitOfWork,
     DateTimeProvider,
     EventPublisher,
@@ -44,6 +48,7 @@ const collect = (
     repository: WishRepository,
     claimRepository: WishClaimRepository,
     labelRepository: WishLabelRepository,
+    fileStorage: FileStorage,
     unitOfWork: UnitOfWork,
     clock: DateTimeProvider,
     publisher: EventPublisher,
@@ -58,6 +63,7 @@ const collect = (
         claimedWishes: new ClaimedWishesService(claimRepository, repository),
         labelRepository,
         labelPreconditions: new WishLabelPreconditionService(labelRepository),
+        photoFiles: new WishPhotoFileService(fileStorage),
         unitOfWork,
         clock,
         publishing: new EventPublishingService(publisher, logger),

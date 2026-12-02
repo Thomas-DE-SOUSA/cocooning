@@ -8,6 +8,8 @@ import {
     AS_A,
     AS_B,
     AS_STRANGER,
+    COUPLE_ID,
+    JPEG_PHOTO,
     MILLISECONDS_PER_HOUR,
     NOW,
     idOf,
@@ -86,6 +88,19 @@ describe('Feature: delete a wish (R5, R12)', () => {
             expect(ctx.eventPublisher.published).toEqual([
                 eventOf(idOf(6), false),
             ]);
+        });
+    });
+
+    describe('Scenario: the wish has a photo', () => {
+        it('deletes the file of its photo once the wish is deleted', async () => {
+            const { photoId } = await ctx.setWishPhotoUseCase().execute(AS_A, {
+                wishId: wish.id.getValue(),
+                content: JPEG_PHOTO,
+            });
+            await remove();
+            await expect(
+                ctx.fileStorage.read(`${COUPLE_ID}/wish-photos/${photoId}`),
+            ).resolves.toBeNull();
         });
     });
 

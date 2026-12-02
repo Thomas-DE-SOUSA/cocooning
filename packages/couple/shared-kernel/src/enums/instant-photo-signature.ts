@@ -1,7 +1,7 @@
 import {
     type InstantPhotoContentType,
     InstantPhotoContentTypeEnum,
-} from '@cocooning/couple-shared-kernel/enums';
+} from './instant-photo-content-type.enum';
 
 type BytePattern = {
     readonly offset: number;
@@ -63,7 +63,8 @@ const matches =
     ({ offset, bytes }: BytePattern): boolean =>
         bytes.every((byte, index) => content[offset + index] === byte);
 
-// R3: the format comes from the first bytes of the file, never from the media type the client declares.
+// R3 of messaging and R2 of wishlist: the format comes from the first bytes of the file, never from the media type the
+// client declares. Here, next to its enum, because the instant photo and the photo of a wish read it (decision 0061).
 export const detectInstantPhotoContentType = (
     content: Uint8Array,
 ): InstantPhotoContentType | null =>

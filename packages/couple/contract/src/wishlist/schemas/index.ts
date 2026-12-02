@@ -10,4 +10,5 @@ export * from './wish-label-name.zod';
 export * from './wish-label-params.request';
 export * from './wish-label.zod';
 export * from './wish-params.request';
+export * from './wish-photo-form-field';
 export * from './wish.zod';

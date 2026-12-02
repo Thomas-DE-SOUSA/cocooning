@@ -145,4 +145,47 @@ describe('Feature: the Prisma adapter of WishRepository', () => {
             code: WishlistExceptionCodeEnum.WISH_DATA_CORRUPTED,
         });
     });
+
+    it('stores the photo of a wish and reads it back', async () => {
+        const wish = (await repository.findById(
+            COUPLE_ID,
+            HIGH.wishId,
+        )) as Wish;
+        wish.replacePhoto(PARTNER_A, 'image/webp', LATER);
+        await repository.save(wish);
+        const stored = await repository.findById(COUPLE_ID, HIGH.wishId);
+        expect(stored?.photo).toEqual(wish.photo);
+        expect(stored?.photo).toMatchObject({ contentType: 'image/webp' });
+    });
+
+    it.each([
+        [
+            'a photo id without its type',
+            {
+                photoId: '01936b2e-7c4a-7000-8000-0000000003a1',
+                photoContentType: null,
+            },
+        ],
+        [
+            'a type without photo id',
+            { photoId: null, photoContentType: 'image/jpeg' },
+        ],
+        [
+            'an unknown photo type',
+            {
+                photoId: '01936b2e-7c4a-7000-8000-0000000003a1',
+                photoContentType: 'image/gif',
+            },
+        ],
+    ])('answers WISH_DATA_CORRUPTED on %s', async (_label, columns) => {
+        await app.get(PrismaService).includingDeleted.wish.updateMany({
+            where: { coupleId: COUPLE_ID, id: HIGH.wishId },
+            data: columns,
+        });
+        await expect(
+            repository.findById(COUPLE_ID, HIGH.wishId),
+        ).rejects.toMatchObject({
+            code: WishlistExceptionCodeEnum.WISH_DATA_CORRUPTED,
+        });
+    });
 });

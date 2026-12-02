@@ -3,6 +3,7 @@ import type { ExecutionContext } from '@cocooning/shared-kernel/domain';
 import { WishlistException } from '../exceptions/wishlist.exception';
 import type { Wish } from '../models/wish.aggregate';
 import type { WishRepository } from '../ports/wish.repository';
+import { WishAccessValidator } from './wish-access.validator';
 
 export class WishPreconditionService {
     constructor(private readonly wishRepository: WishRepository) {}
@@ -18,5 +19,15 @@ export class WishPreconditionService {
             code: WishlistExceptionCodeEnum.WISH_NOT_FOUND,
             message: 'Wish not found',
         });
+    }
+
+    // R5: the wish of the couple that the reader wrote, checked before reading anything for it (the link of R3).
+    async loadOwnWish(
+        context: ExecutionContext,
+        wishId: string,
+    ): Promise<Wish> {
+        const wish = await this.loadWish(context, wishId);
+        WishAccessValidator.ensureAuthor(wish.ownerId, context.userId);
+        return wish;
     }
 }
