@@ -9,6 +9,7 @@ import {
     FakeEventPublisherAdapter,
     FakeLoggerAdapter,
     FakeUuidV7GeneratorProvider,
+    InMemoryFileStorage,
     InMemoryUnitOfWork,
 } from '@cocooning/shared-kernel/testing';
 import { WishClaim } from '../../domain/models/wish-claim.aggregate';
@@ -17,6 +18,7 @@ import { Wish } from '../../domain/models/wish.aggregate';
 import { ClaimedWishesService } from '../../domain/services/claimed-wishes.service';
 import { WishClaimPreconditionService } from '../../domain/services/wish-claim-precondition.service';
 import { WishLabelPreconditionService } from '../../domain/services/wish-label-precondition.service';
+import { WishPhotoFileService } from '../../domain/services/wish-photo-file.service';
 import { WishPreconditionService } from '../../domain/services/wish-precondition.service';
 import {
     type WishDetailsInput,
@@ -25,6 +27,7 @@ import {
 import { WishId } from '../../domain/value-objects/wish-id.vo';
 import { WishLabelName } from '../../domain/value-objects/wish-label-name.vo';
 import { FakePairedCoupleProvider } from '../secondary/adapters/fake-paired-couple.provider';
+import { FakeWishLinkReader } from '../secondary/adapters/fake-wish-link-reader';
 import { WishClaimInMemoryRepository } from '../secondary/adapters/wish-claim-in-memory.repository';
 import { WishInMemoryRepository } from '../secondary/adapters/wish-in-memory.repository';
 import { WishLabelInMemoryRepository } from '../secondary/adapters/wish-label-in-memory.repository';
@@ -40,6 +43,8 @@ export class WishlistTestFakes {
     readonly eventPublisher = new FakeEventPublisherAdapter();
     readonly logger = new FakeLoggerAdapter();
     readonly unitOfWork = new InMemoryUnitOfWork();
+    readonly fileStorage = new InMemoryFileStorage();
+    readonly wishLinkReader = new FakeWishLinkReader();
     protected readonly eventPublishingService = new EventPublishingService(
         this.eventPublisher,
         this.logger,
@@ -53,6 +58,7 @@ export class WishlistTestFakes {
     protected readonly labelPreconditions = new WishLabelPreconditionService(
         this.wishLabelRepository,
     );
+    protected readonly photoFiles = new WishPhotoFileService(this.fileStorage);
     protected readonly claimedWishes = new ClaimedWishesService(
         this.wishClaimRepository,
         this.wishRepository,

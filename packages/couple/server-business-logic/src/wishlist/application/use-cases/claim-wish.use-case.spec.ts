@@ -62,6 +62,7 @@ describe('Feature: « Je m’en occupe » (R7)', () => {
                 labelId: null,
                 status: WishStatusEnum.AVAILABLE,
                 claimedByMe: true,
+                photoId: null,
                 updatedAt: NOW,
                 wishClaimId: idOf(3),
                 purchased: false,

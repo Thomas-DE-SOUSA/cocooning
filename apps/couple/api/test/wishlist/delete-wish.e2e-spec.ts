@@ -8,6 +8,7 @@ import {
     PARTNER_B,
     STRANGER,
     refusal,
+    wishOf,
 } from './wishlist-test-data';
 
 describe('Feature: the author deletes a wish (R5, R12)', () => {
@@ -54,6 +55,17 @@ describe('Feature: the author deletes a wish (R5, R12)', () => {
         await wishlist.delete(PARTNER_A, wishId);
         const events = await readWishlistEvents(wishlist.prisma, wishId);
         expect(events[1]).toEqual(withdrawnRow(wishId, false));
+    });
+
+    it('deletes the file of its photo (decision 0061)', async () => {
+        const wishId = await wishlist.createdId(PARTNER_A);
+        const { photoId } = wishOf(
+            await wishlist.uploadPhoto(PARTNER_A, wishId),
+        );
+        await wishlist.delete(PARTNER_A, wishId);
+        await expect(
+            wishlist.fileStorage.read(`${COUPLE_ID}/wish-photos/${photoId}`),
+        ).resolves.toBeNull();
     });
 
     it('refuses the partner with 403 and another couple with 404', async () => {

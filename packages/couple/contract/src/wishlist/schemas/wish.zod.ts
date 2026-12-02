@@ -21,6 +21,8 @@ export const WishResponseSchema = z.object({
     labelId: z.string().nullable(),
     status: z.enum(Object.values(WishStatusEnum)),
     claimedByMe: z.boolean(),
+    // The current photo, a new id at each change (R2); null without photo. Its bytes come from WISH_PHOTO_FILE_GET.
+    photoId: z.string().nullable(),
     updatedAt: z.string(),
 });
 

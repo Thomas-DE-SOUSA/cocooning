@@ -1,4 +1,5 @@
 import {
+    type InstantPhotoContentType,
     type WishStatus,
     WishStatusEnum,
 } from '@cocooning/couple-shared-kernel/enums';
@@ -20,6 +21,12 @@ import {
 import { WishAccessValidator } from '../services/wish-access.validator';
 import type { WishDetails } from '../value-objects/wish-details';
 import { WishId } from '../value-objects/wish-id.vo';
+import {
+    type WishPhoto,
+    existingWishPhoto,
+    wishPhotoFileKey,
+} from '../value-objects/wish-photo';
+import { WishPhotoId } from '../value-objects/wish-photo-id.vo';
 import type { WishClaim } from './wish-claim.aggregate';
 import {
     wishPropsFromSnapshot,
@@ -47,6 +54,7 @@ export class Wish extends AggregateRoot {
         const wish = new Wish({
             ...input,
             id: WishId.generate(),
+            photo: null,
             status: WishStatusEnum.AVAILABLE,
             version: INITIAL_VERSION,
             metadata: EntityMetadata.create(now),
@@ -65,14 +73,29 @@ export class Wish extends AggregateRoot {
     }
 
     edit(userId: string, details: WishDetails, now: Date): void {
-        WishAccessValidator.ensureAuthor(this.props.ownerId, userId);
+        this.recordEdit(userId, now);
         this.props.details = details;
-        this.props.metadata = this.props.metadata.recordUpdate(now);
-        this.addDomainEvent(
-            new WishEditedEvent(
-                wishlistEventParamsOf(this.props, userId, now, null),
-            ),
-        );
+    }
+
+    // R2, R5: a new photo under a new key, returned so that its file is stored before the wish is saved.
+    replacePhoto(
+        userId: string,
+        contentType: InstantPhotoContentType,
+        now: Date,
+    ): string {
+        this.recordEdit(userId, now);
+        const photoId = WishPhotoId.generate().getValue();
+        this.props.photo = { photoId, contentType };
+        return wishPhotoFileKey(this.props.coupleId, this.props.photo);
+    }
+
+    // R2, R5: the key returned is the file to delete once the wish is saved.
+    removePhoto(userId: string, now: Date): string {
+        WishAccessValidator.ensureAuthor(this.props.ownerId, userId);
+        const photo = existingWishPhoto(this.props.photo);
+        this.recordEdit(userId, now);
+        this.props.photo = null;
+        return wishPhotoFileKey(this.props.coupleId, photo);
     }
 
     // R9, R10: the claim, read for the notification only, is never shown to the author.
@@ -109,12 +132,40 @@ export class Wish extends AggregateRoot {
         return this.props.id;
     }
 
+    get coupleId(): string {
+        return this.props.coupleId;
+    }
+
+    get ownerId(): string {
+        return this.props.ownerId;
+    }
+
+    get photo(): WishPhoto | null {
+        return this.props.photo;
+    }
+
+    get photoFileKey(): string | null {
+        const { coupleId, photo } = this.props;
+        return photo === null ? null : wishPhotoFileKey(coupleId, photo);
+    }
+
     get updatedAt(): Date {
         return this.props.metadata.updatedAt;
     }
 
     toSnapshot(): WishSnapshot {
         return wishSnapshotFromProps(this.props);
+    }
+
+    // R5; a photo change is an edit too, with the same event and never its content (core.md rule 33).
+    private recordEdit(userId: string, now: Date): void {
+        WishAccessValidator.ensureAuthor(this.props.ownerId, userId);
+        this.props.metadata = this.props.metadata.recordUpdate(now);
+        this.addDomainEvent(
+            new WishEditedEvent(
+                wishlistEventParamsOf(this.props, userId, now, null),
+            ),
+        );
     }
 
     private move(

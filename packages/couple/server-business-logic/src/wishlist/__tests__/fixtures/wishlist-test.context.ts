@@ -6,13 +6,18 @@ import { DeleteWishLabelUseCase } from '../../application/use-cases/delete-wish-
 import { DeleteWishUseCase } from '../../application/use-cases/delete-wish.use-case';
 import { EditWishLabelUseCase } from '../../application/use-cases/edit-wish-label.use-case';
 import { EditWishUseCase } from '../../application/use-cases/edit-wish.use-case';
+import { GetWishPhotoFileUseCase } from '../../application/use-cases/get-wish-photo-file.use-case';
 import { GetWishUseCase } from '../../application/use-cases/get-wish.use-case';
 import { ListMyWishClaimsUseCase } from '../../application/use-cases/list-my-wish-claims.use-case';
 import { ListMyWishesUseCase } from '../../application/use-cases/list-my-wishes.use-case';
 import { ListPartnerWishesUseCase } from '../../application/use-cases/list-partner-wishes.use-case';
 import { ListWishLabelsUseCase } from '../../application/use-cases/list-wish-labels.use-case';
 import { MarkWishClaimPurchasedUseCase } from '../../application/use-cases/mark-wish-claim-purchased.use-case';
+import { PreviewWishLinkUseCase } from '../../application/use-cases/preview-wish-link.use-case';
+import { RemoveWishPhotoUseCase } from '../../application/use-cases/remove-wish-photo.use-case';
 import { RestoreWishUseCase } from '../../application/use-cases/restore-wish.use-case';
+import { SetWishPhotoFromLinkUseCase } from '../../application/use-cases/set-wish-photo-from-link.use-case';
+import { SetWishPhotoUseCase } from '../../application/use-cases/set-wish-photo.use-case';
 import { SetWishAsideUseCase } from '../../application/use-cases/set-wish-aside.use-case';
 import { UnclaimWishUseCase } from '../../application/use-cases/unclaim-wish.use-case';
 import { WishlistTestFakes } from './wishlist-test.fakes';
@@ -71,9 +76,37 @@ export class WishlistTestContext extends WishlistTestFakes {
             this.preconditions,
             this.wishClaimRepository,
             this.unitOfWork,
+            this.photoFiles,
             this.dateTimeProvider,
             this.eventPublishingService,
         );
+    }
+
+    setWishPhotoUseCase(): SetWishPhotoUseCase {
+        return new SetWishPhotoUseCase(...this.photoDependencies());
+    }
+
+    setWishPhotoFromLinkUseCase(): SetWishPhotoFromLinkUseCase {
+        return new SetWishPhotoFromLinkUseCase(
+            this.wishRepository,
+            this.preconditions,
+            this.wishLinkReader,
+            this.photoFiles,
+            this.dateTimeProvider,
+            this.eventPublishingService,
+        );
+    }
+
+    removeWishPhotoUseCase(): RemoveWishPhotoUseCase {
+        return new RemoveWishPhotoUseCase(...this.photoDependencies());
+    }
+
+    getWishPhotoFileUseCase(): GetWishPhotoFileUseCase {
+        return new GetWishPhotoFileUseCase(this.preconditions, this.photoFiles);
+    }
+
+    previewWishLinkUseCase(): PreviewWishLinkUseCase {
+        return new PreviewWishLinkUseCase(this.wishLinkReader);
     }
 
     claimWishUseCase(): ClaimWishUseCase {
@@ -136,6 +169,16 @@ export class WishlistTestContext extends WishlistTestFakes {
             this.wishRepository,
             this.preconditions,
             this.wishClaimRepository,
+            this.dateTimeProvider,
+            this.eventPublishingService,
+        ] as const;
+    }
+
+    private photoDependencies() {
+        return [
+            this.wishRepository,
+            this.preconditions,
+            this.photoFiles,
             this.dateTimeProvider,
             this.eventPublishingService,
         ] as const;

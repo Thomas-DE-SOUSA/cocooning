@@ -65,6 +65,7 @@ describe('Feature: edit a wish (R2, R5)', () => {
                 labelId: null,
                 status: WishStatusEnum.AVAILABLE,
                 claimedByMe: false,
+                photoId: null,
                 updatedAt: EDITED_AT,
             });
         });

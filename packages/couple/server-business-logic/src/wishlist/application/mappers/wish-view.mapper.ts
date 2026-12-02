@@ -21,6 +21,7 @@ export type WishView = {
     readonly labelId: string | null;
     readonly status: WishStatus;
     readonly claimedByMe: boolean;
+    readonly photoId: string | null;
     readonly updatedAt: Date;
 };
 
@@ -45,6 +46,7 @@ export const toWishView = (
         labelId: snapshot.labelId,
         status: snapshot.status,
         claimedByMe: claimedWishIds.includes(snapshot.id),
+        photoId: snapshot.photo === null ? null : snapshot.photo.photoId,
         updatedAt: wish.updatedAt,
     };
 };

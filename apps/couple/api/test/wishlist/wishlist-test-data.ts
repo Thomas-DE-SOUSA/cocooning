@@ -94,9 +94,14 @@ export const COUPLES = [
     pairedCouple(OTHER_COUPLE_ID, [STRANGER]),
 ];
 
-export const refusal = (status: number, code: string, message: string) => ({
+export const refusal = (
+    status: number,
+    code: string,
+    message: string,
+    context: Readonly<Record<string, number>> | null = null,
+) => ({
     status,
-    body: { status, code, message, context: null },
+    body: { status, code, message, context },
 });
 
 export const wishOf = (response: TestResponse): WishResponse =>
@@ -116,5 +121,15 @@ export const sneakersOfA = (wishId: string) => ({
     ...SNEAKERS,
     status: 'AVAILABLE',
     claimedByMe: false,
+    photoId: null,
     updatedAt: NOW.toISOString(),
 });
+
+// The first bytes of a JPEG and of a PNG, enough for the format to be read (R2); a GIF is refused.
+export const JPEG_PHOTO = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]);
+export const PNG_PHOTO = new Uint8Array([
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4,
+]);
+export const GIF_IMAGE = new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61]);
+export const SHOP_PAGE = 'https://boutique.example/baskets';
+export const SHOP_IMAGE = 'https://boutique.example/baskets.jpg';

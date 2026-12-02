@@ -15,13 +15,14 @@ J'ajoute mes envies à ma liste ; mon âme sœur la voit dans « Ses envies », 
 
 Je donne toujours un titre à une envie : les espaces autour ne comptent pas, un titre vide est refusé, 120 signes au plus. Je peux ajouter une photo, un lien, un prix en euros, une taille, une pointure, une couleur et une note de 2 000 signes au plus.
 
-- Dans le code : `createWishDetails` (`WishTitle`, `WishPrice` en centimes d'euro, `toWishShortDetail` pour la taille, la pointure et la couleur, `WishLink` en `http(s)`, `WishNote`), bornes de `@cocooning/couple-shared-kernel/limits` (`WISH_TITLE_MAX_LENGTH`, `WISH_PRICE_MAX_CENTS`, `WISH_DETAIL_MAX_LENGTH`, `WISH_LINK_MAX_LENGTH`, `WISH_NOTE_MAX_LENGTH`) ; `WishDetailsSchema` du contrat coupe et borne de même.
+- Dans le code : `createWishDetails` (`WishTitle`, `WishPrice` en centimes d'euro, `toWishShortDetail` pour la taille, la pointure et la couleur, `WishLink` en `http(s)`, `WishNote`), bornes de `@cocooning/couple-shared-kernel/limits` (`WISH_TITLE_MAX_LENGTH`, `WISH_PRICE_MAX_CENTS`, `WISH_DETAIL_MAX_LENGTH`, `WISH_LINK_MAX_LENGTH`, `WISH_NOTE_MAX_LENGTH`) ; `WishDetailsSchema` du contrat coupe et borne de même. La photo (`WishPhoto`, [décision 0061](../../decisions/wishlist/0061-modele-des-envies.md)) a les formats et le plafond d'une photo instantanée : `WishPhotoContent.create` lit le format dans les premiers octets (`detectInstantPhotoContentType`, `InstantPhotoContentTypeEnum`) et borne le poids à `INSTANT_PHOTO_MAX_BYTES` (refus `WISH_PHOTO_INVALID`, `WISH_PHOTO_TOO_LARGE`) ; multer s'arrête à la même borne. `Wish.replacePhoto` donne à chaque photo un nouvel identifiant (`photoId` de la réponse) et son fichier est rangé par `FileStorage` sous `<coupleId>/wish-photos/<photoId>` avant l'enregistrement de l'envie, l'ancien fichier supprimé après (`SetWishPhotoUseCase`) ; `RemoveWishPhotoUseCase` l'enlève, `DeleteWishUseCase` supprime le fichier avec l'envie. Les deux partenaires lisent la photo (`GetWishPhotoFileUseCase`), un autre couple reçoit `WISH_NOT_FOUND`.
 - Source : décision 0060. Validée par : Thomas De Sousa, 2026-12-02 (« go »).
 
 ### R3. « Remplir » lit la page du lien
 
 Avec un lien, « Remplir » préremplit le titre, la photo et le prix quand la page les donne. Rien n'est enregistré avant que je valide la fiche, et je peux tout changer.
 
+- Dans le code : `PreviewWishLinkUseCase` lit la page par le port `WishLinkReader` (`preview`) et n'enregistre rien ; `toWishLinkPreview` ne garde que ce que le formulaire accepte tel quel (titre ramené à une ligne et coupé à `WISH_TITLE_MAX_LENGTH`, image `http(s)`, prix entier en centimes). L'adaptateur `FetchWishLinkReader` lit sans IA le `Product` JSON-LD de la page, puis ses balises Open Graph (`og:title`, `og:image`, `product:price:amount`), puis son `<title>` ; seul un prix en euros remplit le prix. Quand l'auteur garde l'image trouvée, la PWA enregistre d'abord la fiche, puis `SetWishPhotoFromLinkUseCase` télécharge l'image et la range comme une photo du téléphone : si elle ne peut pas l'être (`WISH_LINK_FORBIDDEN`, `WISH_LINK_UNREADABLE`, `WISH_PHOTO_INVALID`, `WISH_PHOTO_TOO_LARGE`, tous `422`), la fiche reste enregistrée sans photo et la PWA dit « photo introuvable ». L'adresse est refusée si elle n'est pas `http(s)` ou mène au réseau local, à chaque redirection (`PublicAddressGuard`, décision 0061).
 - Source : décision 0060, [décision 0015](../../decisions/0015-enrichissement-des-envies.md). Validée par : Thomas De Sousa, 2026-12-02 (« go »).
 
 ### R4. Un niveau d'envie trie la liste
@@ -110,6 +111,14 @@ Si je supprime une envie que mon âme sœur avait prise sans l'avoir achetée, e
 | Une étiquette de plus que `WISH_LABEL_MAX_COUNT` | Refusée, `409` `WISH_LABEL_LIMIT_REACHED` (R6) |
 | Deux modifications de la même envie, du même claim ou de la même étiquette au même instant | La seconde refusée, `409` `WISH_VERSION_CONFLICT`, `WISH_CLAIM_VERSION_CONFLICT` ou `WISH_LABEL_VERSION_CONFLICT` |
 | Supprimer une envie prise et achetée, ou pas prise | Aucune notification (R12) |
+| Une photo qui n'est ni JPEG, ni PNG, ni WebP, ni HEIC, ou un envoi sans photo | Refusée, `422` `WISH_PHOTO_INVALID` (R2) |
+| Une photo plus lourde que `INSTANT_PHOTO_MAX_BYTES`, envoyée ou téléchargée | Refusée, `422` `WISH_PHOTO_TOO_LARGE`, avec `max` (R2) |
+| Lire ou retirer la photo d'une envie qui n'en a pas | `404` `WISH_PHOTO_NOT_FOUND` (R2) |
+| Donner une photo à l'envie de l'autre, ou lui faire télécharger une image | Refusé, `403` `WISH_RESERVED_TO_OWNER`, sans lire l'adresse (R5) |
+| « Remplir » ou l'image trouvée sur une adresse qui n'est pas `http(s)`, ou qui mène au réseau local, à la VM, au tailnet ou au réseau du compose, même après une redirection | Refusé, `422` `WISH_LINK_FORBIDDEN` ; une adresse qui n'est pas `http(s)` est déjà refusée par le contrat (R3) |
+| « Remplir » ou l'image trouvée sur une page qui ne répond pas, trop lente, en erreur, qui n'est pas du HTML, ou plus de cinq redirections | Refusé, `422` `WISH_LINK_UNREADABLE` (R3) |
+| L'image trouvée ne peut pas devenir la photo d'une fiche enregistrée | La fiche reste enregistrée sans photo, la réponse `422` dit pourquoi (R3) |
+| Une page sans titre, image ni prix lisibles, ou un prix dans une autre monnaie que l'euro | « Remplir » répond `200` avec `null` pour ce qui manque (R3) |
 
 ## Voir aussi
 

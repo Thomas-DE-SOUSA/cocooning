@@ -1,13 +1,13 @@
 import { ApiRouterEnum } from '@cocooning/couple-shared-kernel/routers';
 import type { TestResponse } from '../shared/app/test-client';
-import { WishLabelRequests } from './wish-label-requests';
+import { WishPhotoRequests } from './wish-photo-requests';
 import { SNEAKERS, type WishBody, wishOf } from './wishlist-test-data';
 
 const withWish = (route: string, wishId: string): string =>
     route.replace(':wishId', wishId);
 
 // One method per wish and claim route, sent as a partner signed in at the clock of the test app.
-export abstract class WishlistRequests extends WishLabelRequests {
+export abstract class WishlistRequests extends WishPhotoRequests {
     listMine(userId: string): Promise<TestResponse> {
         return this.as(userId).get(ApiRouterEnum.WISH_LIST_MINE);
     }

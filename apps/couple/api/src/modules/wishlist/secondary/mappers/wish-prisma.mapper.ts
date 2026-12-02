@@ -8,6 +8,7 @@ import {
     WishDesireLevelEnum,
     WishStatusEnum,
 } from '@cocooning/couple-shared-kernel/enums';
+import { toWishPhoto } from './wish-photo-columns';
 import {
     toDeletedAtColumn,
     toEnumColumn,
@@ -27,6 +28,8 @@ export type WishStateColumns = {
     readonly desireLevel: string;
     readonly desireRank: number;
     readonly labelId: string | null;
+    readonly photoId: string | null;
+    readonly photoContentType: string | null;
     readonly status: string;
     readonly updatedAt: Date;
     readonly deletedAt: Date | null;
@@ -53,6 +56,7 @@ export function toWishSnapshot(raw: WishRow): WishSnapshot {
             CORRUPTED,
         ),
         labelId: raw.labelId,
+        photo: toWishPhoto(raw),
         status: toEnumColumn(
             raw.status,
             WishStatusEnum,
@@ -77,6 +81,9 @@ export function toWishState(snapshot: WishSnapshot): WishStateColumns {
         desireLevel: snapshot.desireLevel,
         desireRank: wishDesireRankOf(snapshot.desireLevel),
         labelId: snapshot.labelId,
+        photoId: snapshot.photo === null ? null : snapshot.photo.photoId,
+        photoContentType:
+            snapshot.photo === null ? null : snapshot.photo.contentType,
         status: snapshot.status,
         updatedAt: new Date(snapshot.metadata.updatedAt),
         deletedAt: toDeletedAtColumn(snapshot.metadata.deletedAt),

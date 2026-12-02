@@ -63,6 +63,7 @@ describe('Feature: add a wish to one’s list (R1, R2)', () => {
                 labelId: null,
                 status: WishStatusEnum.AVAILABLE,
                 claimedByMe: false,
+                photoId: null,
                 updatedAt: NOW,
             });
         });
@@ -83,6 +84,7 @@ describe('Feature: add a wish to one’s list (R1, R2)', () => {
                     note: 'Celles à semelle épaisse',
                     desireLevel: WishDesireLevelEnum.HIGH,
                     labelId: null,
+                    photo: null,
                     status: WishStatusEnum.AVAILABLE,
                     version: 1,
                     metadata: {

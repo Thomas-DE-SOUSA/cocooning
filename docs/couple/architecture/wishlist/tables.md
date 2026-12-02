@@ -2,7 +2,7 @@
 
 Cette page décrit les quatre tables PostgreSQL du contexte `wishlist` : leurs colonnes, leurs index et leurs contraintes. À lire avant de modifier `packages/couple/prisma/prisma/models/wishlist-*.prisma` ou les adaptateurs Prisma de `WishRepository`, `WishClaimRepository` et `WishLabelRepository`.
 
-Les tables naissent avec la migration `20261202100000_wishlist_wishes` (`packages/couple/prisma/prisma/migrations/`), sur des tables vides : les index s'y créent sans `CONCURRENTLY`. Les dates techniques sont des `TIMESTAMP(3)` sans fuseau, écrites en UTC par Prisma ([décision 0061](../../decisions/wishlist/0061-modele-des-envies.md)).
+Les tables naissent avec la migration `20261202100000_wishlist_wishes` (`packages/couple/prisma/prisma/migrations/`), sur des tables vides : les index s'y créent sans `CONCURRENTLY`. La migration `20261202200000_wishlist_wish_photo` ajoute les deux colonnes nullables de la photo, sans index. Les dates techniques sont des `TIMESTAMP(3)` sans fuseau, écrites en UTC par Prisma ([décision 0061](../../decisions/wishlist/0061-modele-des-envies.md)).
 
 ## `wishlist_wish`
 
@@ -21,6 +21,8 @@ L'agrégat `Wish` (modèle `Wish`, fichier `wishlist-wish.prisma`). Aucune relat
 | `desire_level` | `VARCHAR(20)` | `HIGH`, `MEDIUM` ou `LOW` (`WishDesireLevelEnum`, R4), relu par `parseEnum()` ; une valeur inconnue répond `WISH_DATA_CORRUPTED` |
 | `desire_rank` | `SMALLINT` | Rang du niveau (0 pour `HIGH` à 2 pour `LOW`, `wishDesireRankOf`), écrit avec lui : les listes trient dessus dans la requête (R4) |
 | `label_id` | `UUID`, nullable, clé étrangère vers `wishlist_wish_label(id)` (`ON DELETE SET NULL`) | L'étiquette de l'envie, `null` sans étiquette (R6) ; remise à `null` quand l'étiquette est supprimée, sans changer `version` |
+| `photo_id` | `UUID`, nullable | Identifiant de la photo actuelle (`WishPhotoId`, neuf à chaque photo), `null` sans photo ; le fichier est `<couple_id>/wish-photos/<photo_id>` dans le stockage de fichiers (R2, décision 0061) |
+| `photo_content_type` | `VARCHAR(20)`, nullable | `image/jpeg`, `image/png`, `image/webp` ou `image/heic` (`InstantPhotoContentTypeEnum`), lu dans les octets ; posé avec `photo_id` : l'un sans l'autre, ou un type inconnu, répond `WISH_DATA_CORRUPTED` |
 | `status` | `VARCHAR(20)` | `AVAILABLE` ou `SET_ASIDE` (`WishStatusEnum`, R9), relu par `parseEnum()` |
 | `version` | `INTEGER` | Verrou optimiste : 1 à la création, incrémenté par le repository |
 | `created_at`, `updated_at` | `TIMESTAMP(3)` | `EntityMetadata` du domaine ; `created_at` ordonne chaque niveau, la plus récente d'abord (R4) |

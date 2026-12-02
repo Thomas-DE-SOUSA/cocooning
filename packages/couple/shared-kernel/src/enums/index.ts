@@ -3,6 +3,7 @@ export * from './calendar-event-visibility.enum';
 export * from './couple-pairing-status.enum';
 export * from './folder-kind.enum';
 export * from './instant-photo-content-type.enum';
+export * from './instant-photo-signature';
 export * from './label-color.enum';
 export * from './message-feed-item-type.enum';
 export * from './note-card-status.enum';
