@@ -1,4 +1,4 @@
-import { CalendarLabelColorEnum } from '@cocooning/couple-shared-kernel/enums';
+import { LabelColorEnum } from '@cocooning/couple-shared-kernel/enums';
 import { CalendarEventId } from '../../domain/value-objects/calendar-event-id.vo';
 import { AgendaTestContext } from '../../__tests__/fixtures/agenda-test.context';
 import {
@@ -22,22 +22,18 @@ describe('Feature: list the calendar labels of the couple (R12)', () => {
     it('gives both partners the same labels, in creation order', async () => {
         const sport = ctx.givenLabelOf(AS_B, 'Sport');
         ctx.advanceHours(1);
-        const soiree = ctx.givenLabelOf(
-            AS_A,
-            'Soirée',
-            CalendarLabelColorEnum.ROSE,
-        );
+        const soiree = ctx.givenLabelOf(AS_A, 'Soirée', LabelColorEnum.ROSE);
         const expected = [
             {
                 calendarLabelId: sport.id.getValue(),
                 name: 'Sport',
-                color: CalendarLabelColorEnum.SAGE,
+                color: LabelColorEnum.SAGE,
                 updatedAt: NOW,
             },
             {
                 calendarLabelId: soiree.id.getValue(),
                 name: 'Soirée',
-                color: CalendarLabelColorEnum.ROSE,
+                color: LabelColorEnum.ROSE,
                 updatedAt: LATER,
             },
         ];

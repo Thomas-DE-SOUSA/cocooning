@@ -5,7 +5,7 @@ import {
     A_CALENDAR_LABEL_LIST,
 } from '@cocooning/couple-client-business-logic/testing';
 import { AgendaExceptionCodeEnum } from '@cocooning/couple-contract/agenda';
-import { CalendarLabelColorEnum } from '@cocooning/couple-shared-kernel/enums';
+import { LabelColorEnum } from '@cocooning/couple-shared-kernel/enums';
 import { fail, ok } from '@cocooning/shared-kernel/utils';
 import { createCoupleHttpConfig } from '../../couple-http-config';
 import { resolveCalendarLabelsEndpoints } from '../endpoints/calendar-labels.endpoints';
@@ -15,7 +15,7 @@ const LABEL_ID = A_CALENDAR_LABEL.calendarLabelId;
 const SESSION_COOKIE = { Cookie: 'cocooning_session=session-token-1' };
 const ACCEPT = { Accept: 'application/json' };
 const JSON_BODY = { ...ACCEPT, 'Content-Type': 'application/json' };
-const FAMILY = { name: 'Famille', color: CalendarLabelColorEnum.ROSE };
+const FAMILY = { name: 'Famille', color: LabelColorEnum.ROSE };
 
 const aGateway = (token: string | null = 'session-token-1') =>
     new ApiCalendarLabelsGateway(

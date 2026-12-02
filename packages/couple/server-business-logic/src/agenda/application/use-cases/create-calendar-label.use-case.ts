@@ -1,4 +1,4 @@
-import type { CalendarLabelColor } from '@cocooning/couple-shared-kernel/enums';
+import type { LabelColor } from '@cocooning/couple-shared-kernel/enums';
 import type { EventPublishingService } from '@cocooning/shared-kernel/application';
 import type { ExecutionContext } from '@cocooning/shared-kernel/domain';
 import type { DateTimeProvider } from '@cocooning/shared-kernel/ports';
@@ -13,7 +13,7 @@ import {
 
 export type CreateCalendarLabelCommand = {
     readonly name: string;
-    readonly color: CalendarLabelColor;
+    readonly color: LabelColor;
 };
 
 // R12: either partner adds a label to the couple's list, within CALENDAR_LABEL_MAX_COUNT.

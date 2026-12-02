@@ -1,4 +1,4 @@
-import type { CalendarLabelColor } from '@cocooning/couple-shared-kernel/enums';
+import type { LabelColor } from '@cocooning/couple-shared-kernel/enums';
 import { DomainEventBase } from '@cocooning/shared-kernel/domain';
 import {
     type CalendarLabelEventParams,
@@ -7,7 +7,7 @@ import {
 
 export type CalendarLabelCreatedData = {
     readonly ownerId: string;
-    readonly color: CalendarLabelColor;
+    readonly color: LabelColor;
 };
 
 // The name belongs to the couple: no event carries it (core.md rule 33).

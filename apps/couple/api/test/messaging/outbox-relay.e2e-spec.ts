@@ -1,5 +1,6 @@
 import { CalendarEventResponseSchema } from '@cocooning/couple-contract/agenda';
 import { NoteResponseSchema } from '@cocooning/couple-contract/notes';
+import { WishResponseSchema } from '@cocooning/couple-contract/wishlist';
 import {
     CalendarEventVisibilityEnum,
     PushNotificationKindEnum,
@@ -9,6 +10,7 @@ import {
     readMessagingEvents,
     readNoteEvents,
     readPushSubscriptions,
+    readWishlistEvents,
 } from '@cocooning/couple-e2e-shared/fixtures';
 import { PushDeliveryOutcomeEnum } from '@cocooning/couple-server-business-logic/messaging';
 import { ApiRouterEnum } from '@cocooning/couple-shared-kernel/routers';
@@ -163,6 +165,75 @@ describe('Feature: the outbox relay sends the notifications (R10, decision 0021)
             expect(messaging.pushSender.sent).toEqual([...toB, ...toB]);
             expect(
                 (await readNoteEvents(messaging.prisma, id)).map(
+                    (e) => e.published,
+                ),
+            ).toEqual([true, true, true]);
+        });
+    });
+
+    describe('Scenario: R10 to R12 of wishlist, a wish the other partner claimed', () => {
+        const wishRoute = (route: string, id: string) =>
+            route.replace(':wishId', id);
+        const toB = (kind: string) => [
+            push(PHONE_OF_B, PARTNER_B, kind),
+            push(TABLET_OF_B, PARTNER_B, kind),
+        ];
+        const createdWishId = async () =>
+            WishResponseSchema.parse(
+                (
+                    await messaging
+                        .as(PARTNER_A)
+                        .post(ApiRouterEnum.WISH_CREATE, {
+                            title: 'Écharpe',
+                            priceCents: null,
+                            size: null,
+                            shoeSize: null,
+                            color: null,
+                            link: null,
+                            note: null,
+                            desireLevel: 'MEDIUM',
+                            labelId: null,
+                        })
+                ).body,
+            ).wishId;
+        const act = (route: string, id: string) =>
+            messaging.as(PARTNER_A).post(wishRoute(route, id));
+
+        it('rings the claimer, never the author, when the wish is set aside, restored and withdrawn', async () => {
+            const id = await createdWishId();
+            await messaging
+                .as(PARTNER_B)
+                .post(wishRoute(ApiRouterEnum.WISH_CLAIM, id));
+            await act(ApiRouterEnum.WISH_SET_ASIDE, id);
+            await messaging.relay();
+            expect(messaging.pushSender.sent).toEqual(
+                toB(PushNotificationKindEnum.WISH_SET_ASIDE),
+            );
+            await act(ApiRouterEnum.WISH_RESTORE, id);
+            await messaging
+                .as(PARTNER_A)
+                .delete(wishRoute(ApiRouterEnum.WISH_DELETE, id));
+            await messaging.relay();
+            expect(messaging.pushSender.sent).toEqual([
+                ...toB(PushNotificationKindEnum.WISH_SET_ASIDE),
+                ...toB(PushNotificationKindEnum.WISH_AVAILABLE_AGAIN),
+                ...toB(PushNotificationKindEnum.WISH_WITHDRAWN),
+            ]);
+            expect(
+                (await readWishlistEvents(messaging.prisma, id)).map(
+                    (e) => e.published,
+                ),
+            ).toEqual([true, true, true, true]);
+        });
+
+        it('rings nobody when nobody claimed the wish, but marks its events published', async () => {
+            const id = await createdWishId();
+            await act(ApiRouterEnum.WISH_SET_ASIDE, id);
+            await act(ApiRouterEnum.WISH_RESTORE, id);
+            await messaging.relay();
+            expect(messaging.pushSender.sent).toEqual([]);
+            expect(
+                (await readWishlistEvents(messaging.prisma, id)).map(
                     (e) => e.published,
                 ),
             ).toEqual([true, true, true]);

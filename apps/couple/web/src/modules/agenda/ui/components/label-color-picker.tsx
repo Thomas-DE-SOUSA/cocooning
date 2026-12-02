@@ -1,14 +1,14 @@
 'use client';
 
 import type { CalendarLabelForm } from '@cocooning/couple-client-business-logic/agenda';
-import { CalendarLabelColorEnum } from '@cocooning/couple-shared-kernel/enums';
+import { LabelColorEnum } from '@cocooning/couple-shared-kernel/enums';
 import { cn, FieldError } from '@cocooning/design-system';
 import { Controller, type UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { CALENDAR_LABELS_NAMESPACE } from '../../data/calendar-labels-i18n-namespace';
 import { TINT_FILL } from './event-tint-classes';
 
-const PALETTE = Object.values(CalendarLabelColorEnum);
+const PALETTE = Object.values(LabelColorEnum);
 const LEGEND_ID = 'calendar-label-color-legend';
 const ERROR_ID = 'calendar-label-color-error';
 

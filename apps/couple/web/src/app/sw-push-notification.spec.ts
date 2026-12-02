@@ -21,6 +21,21 @@ describe('Feature: the service worker shows a discreet notification (R10, decisi
             '/agenda',
         ],
         ['NOTE_SHARED', 'Ton âme sœur a partagé une note avec toi', '/'],
+        [
+            'WISH_SET_ASIDE',
+            'Ton âme sœur a mis de côté un cadeau que tu comptais offrir',
+            '/lists',
+        ],
+        [
+            'WISH_AVAILABLE_AGAIN',
+            'Un cadeau que tu comptais offrir est de nouveau disponible',
+            '/lists',
+        ],
+        [
+            'WISH_WITHDRAWN',
+            'Ton âme sœur a retiré un cadeau que tu comptais offrir',
+            '/lists',
+        ],
     ])('says the sentence of %s and opens its screen', (kind, body, url) => {
         expect(pushNotificationOf(JSON.stringify({ kind }))).toEqual({
             title: 'Cocooning',

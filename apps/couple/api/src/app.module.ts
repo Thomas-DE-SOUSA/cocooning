@@ -32,6 +32,7 @@ import { AuthenticationModule, SessionGuard } from './modules/authentication';
 import { MessagingModule as MessagingContextModule } from './modules/messaging';
 import { NotesModule } from './modules/notes';
 import { PairingModule } from './modules/pairing';
+import { WishlistModule } from './modules/wishlist';
 
 const EVERY_ROUTE = '{*path}';
 
@@ -52,6 +53,7 @@ const EVERY_ROUTE = '{*path}';
         NotesModule,
         AgendaModule,
         MessagingContextModule,
+        WishlistModule,
     ],
     providers: [
         { provide: APP_GUARD, useClass: SessionGuard },

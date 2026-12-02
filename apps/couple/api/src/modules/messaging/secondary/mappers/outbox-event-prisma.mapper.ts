@@ -1,6 +1,6 @@
 import type { OutboxEvent } from '@cocooning/couple-server-business-logic/messaging';
 
-// A row of note_event, agenda_event or messaging_event, read by raw SQL (adapters.md rule 4).
+// A row of note_event, agenda_event, messaging_event or wishlist_event, read by raw SQL (adapters.md rule 4).
 export type OutboxEventRow = {
     readonly id: string;
     readonly couple_id: string;
@@ -14,7 +14,7 @@ const inOccurrenceOrder = (left: OutboxEventRow, right: OutboxEventRow) =>
     left.occurred_at.getTime() - right.occurred_at.getTime() ||
     (left.id < right.id ? -1 : 1);
 
-// The three outboxes merged in occurrence order, cut to the batch: the rows left over wait for the next relay.
+// The four outboxes merged in occurrence order, cut to the batch: the rows left over wait for the next relay.
 export function toOutboxEvents(
     rows: ReadonlyArray<OutboxEventRow>,
     limit: number,

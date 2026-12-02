@@ -1,0 +1,21 @@
+/// « Je m'en occupe » (decision 0061): the aggregate `WishClaim`, private to the partner who gives (R7, R8).
+/// No relation to Wish on purpose, so that no read of a wish can join it. One live claim per wish:
+/// the partial unique index wishlist_wish_claim_couple_id_wish_id_key is written in the migration.
+model WishClaim {
+  id        String    @id @db.Uuid
+  coupleId  String    @map("couple_id") @db.Uuid
+  /// The partner who gives the wish, never its author (R7).
+  ownerId   String    @map("owner_id") @db.Uuid
+  wishId    String    @map("wish_id") @db.Uuid
+  /// The « Acheté » box, seen by the giver only (R8).
+  purchased Boolean   @default(false)
+  version   Int       @map("version")
+  createdAt DateTime  @map("created_at")
+  updatedAt DateTime  @map("updated_at")
+  /// Set by « Je ne m'en occupe plus », or with its wish when the author deletes it (R12).
+  deletedAt DateTime? @map("deleted_at")
+
+  // « À offrir », the claims of one giver (core.md rule 27: coupleId leads).
+  @@index([coupleId, ownerId])
+  @@map("wishlist_wish_claim")
+}

@@ -1,4 +1,4 @@
-import { CalendarLabelColorEnum } from '@cocooning/couple-shared-kernel/enums';
+import { LabelColorEnum } from '@cocooning/couple-shared-kernel/enums';
 import { CALENDAR_LABEL_NAME_MAX_LENGTH } from '@cocooning/couple-shared-kernel/limits';
 import { z } from 'zod';
 import type { Translator } from '../../../shared/translator';
@@ -14,7 +14,7 @@ export const createCalendarLabelFormSchema = (t: Translator) =>
                 CALENDAR_LABEL_NAME_MAX_LENGTH,
                 t('form.labelName.errors.tooLong'),
             ),
-        color: z.enum(Object.values(CalendarLabelColorEnum), {
+        color: z.enum(Object.values(LabelColorEnum), {
             error: t('form.labelColor.errors.required'),
         }),
     });

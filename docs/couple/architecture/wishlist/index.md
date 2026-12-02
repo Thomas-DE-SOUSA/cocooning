@@ -1,0 +1,65 @@
+# Envies
+
+Cette page décrit comment le contexte `wishlist` est construit : ses couches, ses use cases, la façon dont il garde secret « Je m'en occupe » et ses routes. À lire avant de modifier `packages/couple/server-business-logic/src/wishlist/`.
+
+## Rôle et limites
+
+`wishlist` porte la liste d'envies de chaque partenaire, que l'autre voit et peut prendre pour l'offrir sans que l'auteur le sache ([décision 0060](../../decisions/wishlist/0060-envies-du-couple.md)), avec trois agrégats : l'envie, le « Je m'en occupe » et l'étiquette d'envie ([décision 0061](../../decisions/wishlist/0061-modele-des-envies.md)). Le contexte reçoit le `coupleId` par un port étroit ([décision 0041](../../decisions/0041-couple-de-la-requete.md)) ; il ne notifie pas lui-même : ses événements de mise de côté, de remise et de retrait passent par l'outbox `wishlist_event` que le [relais de `messaging`](../messaging/relay.md) transforme en notifications.
+
+Construit aujourd'hui : domaine et application, tables `wishlist_wish`, `wishlist_wish_claim`, `wishlist_wish_label` et `wishlist_event` (voir [les tables](tables.md)), adaptateurs Prisma, contrat HTTP et seize routes de l'API, notifications du partenaire qui offre. À venir avec le lot suivant : la photo d'une envie et « Remplir » (lecture du lien), puis le client et l'écran.
+
+## Comment c'est construit
+
+| Élément | Rôle | Chemin |
+|---|---|---|
+| `Wish`, `WishClaim`, `WishLabel` | Agrégats (voir [les agrégats](aggregate.md)) | `domain/models/` |
+| `WishTitle`, `WishPrice`, `WishLink`, `WishNote`, `toWishShortDetail`, `createWishDetails` | Value objects et validation des détails saisis (R2) : titre de 1 à `WISH_TITLE_MAX_LENGTH`, prix en centimes de 0 à `WISH_PRICE_MAX_CENTS`, adresse `http(s)` d'au plus `WISH_LINK_MAX_LENGTH`, note d'au plus `WISH_NOTE_MAX_LENGTH`, taille, pointure et couleur d'au plus `WISH_DETAIL_MAX_LENGTH` | `domain/value-objects/` |
+| `WishDesireLevelEnum`, `WishStatusEnum`, `LabelColorEnum` | Niveau d'envie (R4), statut (R9), couleur d'étiquette commune à l'agenda, partagés avec la PWA | `packages/couple/shared-kernel/src/enums/` |
+| `WishlistException` | Exception du contexte, codes de `WishlistExceptionCodeEnum` | `domain/exceptions/`, `packages/couple/contract/src/wishlist/exceptions/exception-codes.ts` |
+| `WishRepository` | Port : `save`, `findById`, `findAllOf` (l'auteur), `findAllOfPartner` (les envies du couple que le lecteur n'a pas écrites), `findByIds`, `clearLabel` ; listes dans l'ordre de R4 ; aucune ne lit un claim | `domain/ports/wish.repository.ts` |
+| `WishClaimRepository` | Port : `save` (`WISH_CLAIM_ALREADY_TAKEN` sur l'index unique), `findOwnByWish`, `findAllOwn`, `findClaimedWishIdsOf`, toutes filtrées par celui qui offre ; `findByWish`, pour les seules notifications ; `deleteOfWish` (R12) | `domain/ports/wish-claim.repository.ts` |
+| `WishLabelRepository` | Port : comme `CalendarLabelRepository` | `domain/ports/wish-label.repository.ts` |
+| `WishPreconditionService`, `WishClaimPreconditionService`, `WishLabelPreconditionService` | L'envie du couple (`WISH_NOT_FOUND`), le claim de celui qui lit (`WISH_CLAIM_NOT_FOUND`), l'étiquette du couple et la place pour une de plus | `domain/services/` |
+| `WishAccessValidator` | Auteur seul (`WISH_RESERVED_TO_OWNER`, R5), statut attendu (`WISH_STATUS_INVALID`), envie prenable (`WISH_CLAIM_OWN_WISH`, `WISH_CLAIM_WISH_SET_ASIDE`, R7, R9) | `domain/services/wish-access.validator.ts` |
+| `ClaimedWishesService`, `wishDesireRankOf` | « À offrir » en deux lectures groupées ; rang du niveau pour le tri en base (R4) | `domain/services/` |
+| `WishlistCoupleGuardService` | Construit l'`ExecutionContext`, sinon `WISH_COUPLE_NOT_PAIRED` | `application/services/` |
+| Seize use cases | `ListMyWishes`, `ListPartnerWishes`, `GetWish`, `CreateWish`, `EditWish`, `SetWishAside`, `RestoreWish`, `DeleteWish`, `ClaimWish`, `UnclaimWish`, `MarkWishClaimPurchased`, `ListMyWishClaims`, `ListWishLabels`, `CreateWishLabel`, `EditWishLabel`, `DeleteWishLabel` | `application/use-cases/` |
+| `toWishView`, `toWishClaimView`, `toWishLabelView` | Vues : une envie, la même pour les deux partenaires, avec `isOwner` et `claimedByMe` ; un élément de « À offrir » (`wishClaimId`, `purchased`) ; une étiquette | `application/mappers/` |
+| `WishPrismaRepository`, `WishClaimPrismaRepository`, `WishLabelPrismaRepository`, `PairedCouplePrismaProvider` | Adaptateurs Prisma | `apps/couple/api/src/modules/wishlist/secondary/` |
+
+Les chemins sans préfixe partent de `packages/couple/server-business-logic/src/wishlist/`.
+
+## Endpoints
+
+Toutes les routes demandent une session puis un couple formé : le garde `WishlistCoupleGuard` pose l'`ExecutionContext`. Sans session `401`, sans couple formé `404` `WISH_COUPLE_NOT_PAIRED`. Une envie suit `WishResponseSchema` : `wishId`, `ownerId`, `isOwner`, `title`, `priceCents`, `size`, `shoeSize`, `color`, `link`, `note`, `desireLevel`, `labelId`, `status`, `claimedByMe`, `updatedAt` ; un élément de « À offrir » y ajoute `wishClaimId` et `purchased`.
+
+| Route | Clé de `ApiRouterEnum` | Succès | Refus |
+|---|---|---|---|
+| `GET /wish-lists/mine` | `WISH_LIST_MINE` | `200`, `{ items }` dans l'ordre de R4 | aucun propre |
+| `GET /wish-lists/partner` | `WISH_LIST_PARTNER` | `200`, `{ items }`, avec `claimedByMe` | aucun propre |
+| `GET /wish-claims` | `WISH_CLAIM_LIST` | `200`, `{ items }` de « À offrir » | aucun propre |
+| `POST /wishes`, corps `CreateWishRequestSchema` | `WISH_CREATE` | `201` | `422` détail invalide (R2) ; `404` `WISH_LABEL_NOT_FOUND` |
+| `GET /wishes/:wishId` | `WISH_GET` | `200` | `404` `WISH_NOT_FOUND` |
+| `PATCH /wishes/:wishId`, corps `EditWishRequestSchema` | `WISH_EDIT` | `200` | `403` `WISH_RESERVED_TO_OWNER` ; `404` ; `409` `WISH_VERSION_CONFLICT` ; `422` |
+| `POST /wishes/:wishId/set-aside` | `WISH_SET_ASIDE` | `200` | `403` ; `404` ; `409` `WISH_STATUS_INVALID` |
+| `POST /wishes/:wishId/restore` | `WISH_RESTORE` | `200` | `403` ; `404` ; `409` `WISH_STATUS_INVALID` |
+| `DELETE /wishes/:wishId` | `WISH_DELETE` | `204` | `403` ; `404` |
+| `POST /wishes/:wishId/claim` | `WISH_CLAIM` | `201`, élément de « À offrir » | `403` `WISH_CLAIM_OWN_WISH` ; `404` ; `409` `WISH_CLAIM_WISH_SET_ASIDE`, `WISH_CLAIM_ALREADY_TAKEN` |
+| `DELETE /wishes/:wishId/claim` | `WISH_UNCLAIM` | `204` | `404` `WISH_CLAIM_NOT_FOUND` |
+| `PATCH /wishes/:wishId/claim`, corps `{ purchased }` | `WISH_CLAIM_PURCHASE_MARK` | `200`, élément de « À offrir » | `404` `WISH_CLAIM_NOT_FOUND` ; `422` |
+| `GET /wish-labels`, `POST /wish-labels`, `PATCH /wish-labels/:wishLabelId`, `DELETE /wish-labels/:wishLabelId` | `WISH_LABEL_LIST`, `_CREATE`, `_EDIT`, `_DELETE` | `200`, `201`, `200`, `204` | `404` `WISH_LABEL_NOT_FOUND` ; `409` `WISH_LABEL_LIMIT_REACHED`, `WISH_LABEL_VERSION_CONFLICT` ; `422` |
+
+## Points d'attention
+
+- **Le secret tient au modèle.** Aucune table ni relation Prisma ne lie une envie à son claim ; `claimedByMe` vient d'une lecture des claims filtrée par celui qui lit. L'auteur reçoit donc la même réponse, sur chaque route, qu'une envie soit prise ou non : `wishlist-claim-secret.e2e-spec.ts` le vérifie route par route.
+- **Prendre une envie ne la change pas.** Un claim est un autre agrégat : la version et `updatedAt` de l'envie ne bougent pas, sinon l'auteur verrait un changement.
+- **Deux « Je m'en occupe » au même instant.** L'index unique partiel `(couple_id, wish_id)` des claims vivants en garde un, l'autre reçoit `409` `WISH_CLAIM_ALREADY_TAKEN` (`wishlist-concurrency.e2e-spec.ts`). Une mise de côté au même instant qu'un claim n'est pas verrouillée : le claim peut passer, limite acceptée pour deux utilisateurs.
+- **Les notifications.** Mettre de côté, remettre ou supprimer lit le claim de l'envie et écrit `claimedByPartner` dans l'événement ; le relais de `messaging` en fait `WISH_SET_ASIDE`, `WISH_AVAILABLE_AGAIN` ou `WISH_WITHDRAWN` pour l'autre partenaire seulement (R10 à R12).
+- **Le contenu appartient au couple.** Aucun événement ni log ne porte le titre, les détails, le lien, la note ni le nom d'une étiquette (`core.md` règle 33).
+
+## Décisions liées
+
+- [Décision 0060](../../decisions/wishlist/0060-envies-du-couple.md) : les envies du couple
+- [Décision 0061](../../decisions/wishlist/0061-modele-des-envies.md) : le modèle des envies
+- [Décision 0041](../../decisions/0041-couple-de-la-requete.md) : le couple de la requête vient de `pairing`
+- [Décision 0051](../../decisions/messaging/0051-relais-des-notifications.md) : relais des notifications
