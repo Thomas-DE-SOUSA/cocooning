@@ -8,18 +8,18 @@ import type { WishlistViewTab } from '../../view-models/wishlist-screen.view-mod
 
 type Props = { readonly tabs: readonly WishlistViewTab[] };
 
-export const PILL =
-    'inline-flex h-11 flex-none items-center rounded-full px-3.5 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring';
-export const PILL_ON = 'border-2 border-label-sage bg-secondary font-bold';
-export const PILL_OFF = 'border border-border bg-card font-medium';
+// The 40 px segment reaches a 48 px touch target through the 4 px padding of its box.
+const SEGMENT =
+    'relative flex h-10 min-w-0 items-center justify-center rounded-lg px-1 text-sm whitespace-nowrap after:absolute after:inset-x-0 after:-inset-y-1 focus-visible:outline-2 focus-visible:outline-ring';
 
-// « Mes envies », « Ses envies », « À offrir · N »: the current list is outlined in sage (decision 0060).
+// « Mes envies », « Ses envies », « À offrir · N »: three equal segments that fit the screen, the current one filled in
+// the accent (decision 0063).
 export function WishlistViewTabs({ tabs }: Props) {
     const { t } = useTranslation(WISHLIST_NAMESPACE);
     return (
         <nav
             aria-label={t('views.label')}
-            className="-mx-5 flex gap-2 overflow-x-auto px-5"
+            className="grid grid-cols-3 gap-1 rounded-xl border border-border bg-card p-1"
         >
             {tabs.map((tab) => (
                 <Link
@@ -27,7 +27,12 @@ export function WishlistViewTabs({ tabs }: Props) {
                     href={tab.href}
                     replace
                     aria-current={tab.isCurrent ? 'page' : false}
-                    className={cn(PILL, tab.isCurrent ? PILL_ON : PILL_OFF)}
+                    className={cn(
+                        SEGMENT,
+                        tab.isCurrent
+                            ? 'bg-primary font-bold text-primary-foreground'
+                            : 'font-medium text-foreground',
+                    )}
                 >
                     {tab.count === null
                         ? t(`views.${tab.view}`)

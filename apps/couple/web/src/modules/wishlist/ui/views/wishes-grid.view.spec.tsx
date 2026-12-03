@@ -110,6 +110,20 @@ describe('Feature: a grid of wishes (R1, R4, R6, R7, R9)', () => {
         ).toBe('true');
     });
 
+    it('draws the label filter as tags, the unchosen ones dashed, apart from the views (decision 0063)', () => {
+        renderGrid([aCard({})]);
+
+        expect(
+            screen.getByRole('button', { name: 'Toutes' }).className,
+        ).toContain('bg-foreground');
+        expect(
+            screen.getByRole('button', { name: 'Sport' }).className,
+        ).toContain('border-dashed');
+        expect(
+            screen.getByRole('link', { name: 'Mes envies' }).className,
+        ).toContain('bg-primary');
+    });
+
     it.each([
         ['MINE', false, /Pas encore d'envie/],
         ['PARTNER', false, /Ton âme sœur n'a pas encore d'envie/],
