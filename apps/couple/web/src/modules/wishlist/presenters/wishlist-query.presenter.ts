@@ -13,7 +13,7 @@ const VIEWS: readonly string[] = Object.values(WishlistViewEnum);
 const isView = (value: unknown): value is WishlistView =>
     typeof value === 'string' && VIEWS.includes(value);
 
-// /lists?section=WISHES&view=: « Mes envies » when the view is missing or unknown.
+// /wishlist?view=: « Mes envies » when the view is missing or unknown.
 export function presentWishlistView(searchParams: SearchParams): WishlistView {
     const view = searchParams[VIEW_PARAM];
     return isView(view) ? view : WishlistViewEnum.MINE;

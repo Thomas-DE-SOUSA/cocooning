@@ -12,18 +12,20 @@ type Props = {
     readonly onChange: (labelId: string | null) => void;
 };
 
-const CHIP =
-    'inline-flex h-11 flex-none items-center gap-1.5 rounded-full px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring';
+// A 32 px tag drawn apart from the views above (decision 0063); its hit area grows to 44 px without changing its look.
+const TAG =
+    'relative inline-flex h-8 flex-none items-center gap-1.5 rounded-sm border px-2.5 text-[13px] font-semibold after:absolute after:inset-x-0 after:-inset-y-1.5 focus-visible:outline-2 focus-visible:outline-ring';
 
-const chipClass = (isOn: boolean) =>
+const tagClass = (isOn: boolean) =>
     cn(
-        CHIP,
+        TAG,
         isOn
-            ? 'border-2 border-label-sage bg-secondary font-bold'
-            : 'border border-border bg-card font-medium',
+            ? 'border-foreground bg-foreground text-background'
+            : 'border-dashed border-input bg-transparent text-foreground',
     );
 
-// R6: « Toutes », then one chip per label of the couple; nothing to filter without a label.
+// R6: « Toutes », then one tag per label of the couple; nothing to filter without a label. The row scrolls sideways
+// without a scrollbar, its vertical padding keeps the grown hit areas inside.
 export function WishLabelFilter({ labels, labelId, onChange }: Props) {
     const { t } = useTranslation(WISHLIST_NAMESPACE);
     if (labels.length === 0) return null;
@@ -31,13 +33,13 @@ export function WishLabelFilter({ labels, labelId, onChange }: Props) {
         <div
             role="group"
             aria-label={t('filter.label')}
-            className="-mx-5 flex gap-1.5 overflow-x-auto px-5"
+            className="-mx-5 -my-1.5 flex gap-1.5 overflow-x-auto px-5 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
             <button
                 type="button"
                 aria-pressed={labelId === null}
                 onClick={() => onChange(null)}
-                className={chipClass(labelId === null)}
+                className={tagClass(labelId === null)}
             >
                 {t('filter.all')}
             </button>
@@ -47,12 +49,12 @@ export function WishLabelFilter({ labels, labelId, onChange }: Props) {
                     type="button"
                     aria-pressed={labelId === label.wishLabelId}
                     onClick={() => onChange(label.wishLabelId)}
-                    className={chipClass(labelId === label.wishLabelId)}
+                    className={tagClass(labelId === label.wishLabelId)}
                 >
                     <span
                         aria-hidden
                         className={cn(
-                            'size-2 rounded-full',
+                            'size-2 flex-none rounded-full',
                             TINT_DOT[label.color],
                         )}
                     />

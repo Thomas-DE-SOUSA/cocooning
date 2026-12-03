@@ -42,7 +42,7 @@ function presentRefusal(error: ApiError, view: WishlistView): WishlistPage {
     };
 }
 
-// R1, R4, R6, R8: one of the three lists of Envies, with the count of « À offrir » on its tab.
+// R1, R4, R6, R8: one of the three lists of the Wishlist tab, with the count of « À offrir » on its tab.
 export function presentWishlistPage(
     view: WishlistView,
     { wishes, claims, labels }: WishlistReading,

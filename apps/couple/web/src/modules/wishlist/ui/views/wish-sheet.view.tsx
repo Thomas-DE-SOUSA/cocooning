@@ -48,7 +48,8 @@ const KEYS = {
     },
 } as const;
 
-// « Nouvelle envie » or my wish to edit (R2 to R6): photo, link and « Remplir », details, level, label, note.
+// « Nouvelle envie » or my wish to edit (R2 to R6): photo, link and « Remplir », details, level, label, note. The fields
+// scroll above a footer that keeps the save button in sight (decision 0063); the sheet adds the safe area under it.
 export function WishSheetView({ form, ...props }: Props) {
     const { t } = useTranslation(WISHLIST_NAMESPACE);
     const keys = KEYS[props.isEdition ? 'edit' : 'create'];
@@ -64,44 +65,48 @@ export function WishSheetView({ form, ...props }: Props) {
                 method="post"
                 noValidate
                 onSubmit={form.handleSubmit(props.onSubmit)}
-                className="flex flex-col gap-3 overflow-y-auto px-4 pt-1 pb-6"
+                className="flex min-h-0 flex-1 flex-col"
             >
-                <WishPhotoField
-                    choice={props.photo.choice}
-                    inputRef={props.photo.inputRef}
-                    onPick={props.photo.onPick}
-                    onFile={props.photo.onFile}
-                    onRemove={props.photo.onRemove}
-                />
-                <WishLinkField
-                    label={t('form.link.label')}
-                    fillLabel={t('fill.label')}
-                    fillingLabel={t('fill.filling')}
-                    registration={form.register('link')}
-                    error={form.formState.errors.link?.message ?? null}
-                    isFilling={props.isFilling}
-                    onFill={props.onFill}
-                />
-                <WishDetailsFields form={form} />
-                <WishDesireLevelPicker form={form} />
-                <WishLabelChips
-                    form={form}
-                    labels={props.labels}
-                    onNewLabel={props.onNewLabel}
-                />
-                <WishNoteField form={form} />
-                <Button
-                    type="submit"
-                    className="mt-1 h-13 text-base font-bold"
-                    disabled={props.isSaving}
-                    aria-busy={props.isSaving}
-                >
-                    {props.isSaving ? (
-                        <Spinner aria-label={t(keys.pending)} />
-                    ) : (
-                        t(keys.submit)
-                    )}
-                </Button>
+                <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pt-1 pb-4">
+                    <WishPhotoField
+                        choice={props.photo.choice}
+                        inputRef={props.photo.inputRef}
+                        onPick={props.photo.onPick}
+                        onFile={props.photo.onFile}
+                        onRemove={props.photo.onRemove}
+                    />
+                    <WishLinkField
+                        label={t('form.link.label')}
+                        fillLabel={t('fill.label')}
+                        fillingLabel={t('fill.filling')}
+                        registration={form.register('link')}
+                        error={form.formState.errors.link?.message ?? null}
+                        isFilling={props.isFilling}
+                        onFill={props.onFill}
+                    />
+                    <WishDetailsFields form={form} />
+                    <WishDesireLevelPicker form={form} />
+                    <WishLabelChips
+                        form={form}
+                        labels={props.labels}
+                        onNewLabel={props.onNewLabel}
+                    />
+                    <WishNoteField form={form} />
+                </div>
+                <div className="shrink-0 border-t border-border bg-card px-4 pt-3 pb-3">
+                    <Button
+                        type="submit"
+                        className="h-14 w-full rounded-xl text-[17px] font-bold"
+                        disabled={props.isSaving}
+                        aria-busy={props.isSaving}
+                    >
+                        {props.isSaving ? (
+                            <Spinner aria-label={t(keys.pending)} />
+                        ) : (
+                            t(keys.submit)
+                        )}
+                    </Button>
+                </div>
             </form>
         </DrawerContent>
     );

@@ -1,4 +1,2 @@
-// Decision 0058: the value of `section` that opens Envies in the Lists tab; `view` picks one of its three lists.
-export const WISHES_SECTION = 'WISHES';
-export const SECTION_PARAM = 'section';
+// Decisions 0062, 0063: `view` picks one of the three lists of the Wishlist tab.
 export const VIEW_PARAM = 'view';

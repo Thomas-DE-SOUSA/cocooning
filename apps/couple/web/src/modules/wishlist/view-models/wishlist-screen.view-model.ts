@@ -9,7 +9,7 @@ import type { GiftRow, GiftsSummaryView } from './gift-row.view-model';
 import type { WishCard } from './wish-card.view-model';
 import type { WishLabelItem } from './wish-label.view-model';
 
-// Decision 0060: the three lists of the Envies section.
+// Decision 0060: the three lists of the Wishlist tab.
 export const WishlistViewEnum = {
     MINE: 'MINE',
     PARTNER: 'PARTNER',

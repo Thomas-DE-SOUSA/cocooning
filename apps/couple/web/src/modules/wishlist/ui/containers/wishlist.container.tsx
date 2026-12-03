@@ -12,7 +12,7 @@ import { WishlistUnavailableContainer } from './wishlist-unavailable.container';
 
 type Props = { readonly viewModel: WishlistScreenViewModel };
 
-// The Envies section of the Lists tab (decision 0062): read again when the PWA comes back to the foreground.
+// The Wishlist tab (decisions 0062, 0063): read again when the PWA comes back to the foreground.
 export function WishlistContainer({ viewModel }: Props) {
     const refresh = useWishlistRefresh();
     if (viewModel.step === WishlistStepEnum.UNAVAILABLE) {

@@ -100,6 +100,19 @@ describe('Feature: the sheet of a wish (R2 to R6)', () => {
         );
     });
 
+    it('keeps the save button full width in a footer, out of the scrolling fields (decision 0063)', () => {
+        renderSheet({});
+
+        const save = screen.getByRole('button', {
+            name: 'Ajouter à mes envies',
+        });
+        expect(save.className).toContain('w-full');
+        expect(save.closest('.overflow-y-auto')).toBeNull();
+        expect(
+            screen.getByLabelText('Titre').closest('.overflow-y-auto'),
+        ).not.toBeNull();
+    });
+
     it('shows the errors under their fields and sends nothing', async () => {
         const { events, user } = renderSheet({});
 

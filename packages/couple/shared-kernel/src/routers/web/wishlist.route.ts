@@ -1,8 +1,9 @@
 import type { RouteGroup } from '../route-group';
 
-// Decision 0062. The Envies section is NOTE_LISTS with `section=WISHES` and the optional query `view` (MINE, PARTNER,
-// GIFTS); a wish opens on its own page, under the Lists tab; its photo comes through a route handler of the PWA.
+// Decisions 0062 and 0063. The Wishlist tab, with the optional query `view` (MINE, PARTNER, GIFTS); a wish opens on its
+// own page, under the same tab; its photo comes through a route handler of the PWA.
 export const WishlistRouteEnum = {
-    WISH: '/lists/wishes/:wishId',
+    WISHLIST: '/wishlist',
+    WISH: '/wishlist/:wishId',
     WISH_PHOTO_FILE: '/api/wishes/:wishId/photo',
 } as const satisfies RouteGroup;
