@@ -11,7 +11,7 @@ import { fail, ok } from '@cocooning/shared-kernel/utils';
 import { presentWishPage } from './wish-page.presenter';
 
 const LABELS = ok(A_WISH_LABEL_LIST);
-const MY_WISHES = '/lists?section=WISHES&view=MINE';
+const MY_WISHES = '/wishlist?view=MINE';
 
 const wishOf = (wish: WishResponse) => {
     const page = presentWishPage({ wish: ok(wish), labels: LABELS });
@@ -67,7 +67,7 @@ describe('Feature: the page of a wish (R2, R5, R7, R9)', () => {
                 expect.objectContaining({
                     role,
                     backView: 'PARTNER',
-                    backHref: '/lists?section=WISHES&view=PARTNER',
+                    backHref: '/wishlist?view=PARTNER',
                 }),
             );
         },

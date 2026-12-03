@@ -6,7 +6,7 @@ import {
 } from '../view-models/wishlist-screen.view-model';
 import { wishlistModule } from './wishlist-module.factory';
 
-// Read by the Envies section with the session cookie of the request (decision 0036): the list shown, the claims that
+// Read by the Wishlist tab with the session cookie of the request (decision 0036): the list shown, the claims that
 // count « À offrir » on its tab, and the labels.
 export async function loadWishlist(
     view: WishlistView,

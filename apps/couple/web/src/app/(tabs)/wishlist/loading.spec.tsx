@@ -1,9 +1,9 @@
 import { render } from '@testing-library/react';
-import NoteListsLoading from './loading';
+import WishlistLoading from './loading';
 
-describe('Feature: the Lists tab while it loads', () => {
+describe('Feature: the Wishlist tab while it loads', () => {
     it('shows skeletons in the shape of the page, hidden from screen readers', () => {
-        const { container } = render(<NoteListsLoading />);
+        const { container } = render(<WishlistLoading />);
 
         const skeletons = container.querySelectorAll('[data-slot="skeleton"]');
         expect(skeletons).toHaveLength(5);

@@ -21,9 +21,9 @@ const SCREEN_OF_KIND: Readonly<Record<PushNotificationKind, string>> = {
     PHOTO_PROMPT_ISSUED: WebRouterEnum.MESSAGES,
     CALENDAR_EVENT_ADDED: WebRouterEnum.AGENDA,
     NOTE_SHARED: WebRouterEnum.HOME,
-    WISH_SET_ASIDE: WebRouterEnum.NOTE_LISTS,
-    WISH_AVAILABLE_AGAIN: WebRouterEnum.NOTE_LISTS,
-    WISH_WITHDRAWN: WebRouterEnum.NOTE_LISTS,
+    WISH_SET_ASIDE: WebRouterEnum.WISHLIST,
+    WISH_AVAILABLE_AGAIN: WebRouterEnum.WISHLIST,
+    WISH_WITHDRAWN: WebRouterEnum.WISHLIST,
 };
 
 const GENERIC_TAG = 'GENERIC';

@@ -2,7 +2,7 @@ import { AuthenticationExceptionCodeEnum } from '@cocooning/couple-contract/auth
 import { WishlistExceptionCodeEnum } from '@cocooning/couple-contract/wishlist';
 import type { Namespace } from '@/i18n/resources';
 
-// The Envies section, the page of a wish and their sheets (decisions 0060, 0062).
+// The Wishlist tab, the page of a wish and their sheets (decisions 0060, 0062).
 export const WISHLIST_NAMESPACE = 'wishlist/wishes' satisfies Namespace;
 
 // Decision 0037: the contract codes the wishlist screens can receive, each with its apiErrors key.

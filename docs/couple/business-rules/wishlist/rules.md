@@ -1,6 +1,6 @@
 # Règles des envies
 
-Ce que le couple veut que l'app impose aux envies. À lire avant de toucher au contexte `wishlist` ou à la section « Envies » de l'onglet Listes. Les lignes « Dans le code » se remplissent avec chaque lot.
+Ce que le couple veut que l'app impose aux envies. À lire avant de toucher au contexte `wishlist` ou à l'onglet « Wishlist ». Les lignes « Dans le code » se remplissent avec chaque lot.
 
 ## La liste
 
@@ -8,7 +8,7 @@ Ce que le couple veut que l'app impose aux envies. À lire avant de toucher au c
 
 J'ajoute mes envies à ma liste ; mon âme sœur la voit dans « Ses envies », sans pouvoir la changer. Une envie est à moi et à notre couple.
 
-- Dans le code : `Wish.create` (`ownerId` et `coupleId` de l'`ExecutionContext`) ; `ListMyWishesUseCase` (`WishRepository.findAllOf`) et `ListPartnerWishesUseCase` (`findAllOfPartner`, les envies du couple que le lecteur n'a pas écrites) ; `WishPreconditionService.loadWish` répond `WISH_NOT_FOUND` à un autre couple. Les listes demandent un couple formé (`WishlistCoupleGuardService`, `WISH_COUPLE_NOT_PAIRED`). Écran (décision 0062) : section Envies de l'onglet Listes, `/lists?section=WISHES&view=MINE` ou `PARTNER` (module web `wishlist`, `loadWishlist`, `presentWishlistPage`, `WishesGridView`), page d'une envie `/lists/wishes/:wishId` (`loadWish`, `presentWishPage`, `WishDetailView`) ; une envie inconnue ou d'un autre couple renvoie vers « Mes envies ».
+- Dans le code : `Wish.create` (`ownerId` et `coupleId` de l'`ExecutionContext`) ; `ListMyWishesUseCase` (`WishRepository.findAllOf`) et `ListPartnerWishesUseCase` (`findAllOfPartner`, les envies du couple que le lecteur n'a pas écrites) ; `WishPreconditionService.loadWish` répond `WISH_NOT_FOUND` à un autre couple. Les listes demandent un couple formé (`WishlistCoupleGuardService`, `WISH_COUPLE_NOT_PAIRED`). Écran (décisions 0062, 0063) : onglet « Wishlist », `/wishlist?view=MINE` ou `PARTNER` (module web `wishlist`, `loadWishlist`, `presentWishlistPage`, `WishesGridView`), page d'une envie `/wishlist/:wishId` (`loadWish`, `presentWishPage`, `WishDetailView`) ; une envie inconnue ou d'un autre couple renvoie vers « Mes envies ».
 - Source : [décision 0060](../../decisions/wishlist/0060-envies-du-couple.md), [décision 0018](../../decisions/0018-portee-par-couple-et-proprietaire.md). Validée par : Thomas De Sousa, 2026-12-02 (« go »).
 
 ### R2. Une envie a un titre, le reste est facultatif
@@ -45,7 +45,7 @@ Je modifie, mets de côté, remets ou supprime mes envies ; mon âme sœur ne pe
 
 Nous avons une seule liste d'étiquettes d'envies (« Vêtements », « Déco », « Sport »), chacune un nom de 1 à 30 signes et une couleur parmi les huit de l'agenda. Je pose une étiquette, ou aucune, sur mon envie, et je filtre ma liste ou celle de l'autre par étiquette. Supprimer une étiquette garde ses envies, sans étiquette.
 
-- Dans le code : agrégat `WishLabel`, `WishLabelName`, `LabelColorEnum` (commun à l'agenda, décision 0061), `ListWishLabelsUseCase`, `CreateWishLabelUseCase`, `EditWishLabelUseCase`, `DeleteWishLabelUseCase` ; au plus `WISH_LABEL_MAX_COUNT` étiquettes (`WISH_LABEL_LIMIT_REACHED`) ; une étiquette supprimée est retirée de ses envies dans la même unité de travail (`WishRepository.clearLabel`). Côté PWA : le filtre par étiquette `filterWishesByLabel(wishes, labelId)` (aucune étiquette choisie : toute la liste), `createWishLabelFormSchema(t)` et les quatre use cases de `WishLabelsGateway`. Écran : puces « Toutes » puis une par étiquette au-dessus de la grille (`WishLabelFilter`, `useWishLabelFilter`) ; étiquette choisie dans la feuille, créée dans une feuille imbriquée (`WishLabelChips`, `NewWishLabelDrawerContainer`). Renommer ou supprimer une étiquette n'a pas encore d'écran.
+- Dans le code : agrégat `WishLabel`, `WishLabelName`, `LabelColorEnum` (commun à l'agenda, décision 0061), `ListWishLabelsUseCase`, `CreateWishLabelUseCase`, `EditWishLabelUseCase`, `DeleteWishLabelUseCase` ; au plus `WISH_LABEL_MAX_COUNT` étiquettes (`WISH_LABEL_LIMIT_REACHED`) ; une étiquette supprimée est retirée de ses envies dans la même unité de travail (`WishRepository.clearLabel`). Côté PWA : le filtre par étiquette `filterWishesByLabel(wishes, labelId)` (aucune étiquette choisie : toute la liste), `createWishLabelFormSchema(t)` et les quatre use cases de `WishLabelsGateway`. Écran : étiquettes « Toutes » puis une par étiquette au-dessus de la grille, en pointillés, distinctes des trois vues (`WishLabelFilter`, `useWishLabelFilter`, décision 0063) ; étiquette choisie dans la feuille, créée dans une feuille imbriquée (`WishLabelChips`, `NewWishLabelDrawerContainer`). Renommer ou supprimer une étiquette n'a pas encore d'écran.
 - Source : décision 0060. Validée par : Thomas De Sousa, 2026-12-02 (« go »).
 
 ## Offrir en secret
@@ -61,7 +61,7 @@ Je prends une envie disponible de mon âme sœur pour la lui offrir. Elle ne le 
 
 « À offrir » liste les envies de l'autre que j'ai prises, avec combien restent à acheter et leur total. Je coche « Acheté » quand c'est fait ; l'autre ne le voit pas.
 
-- Dans le code : `ListMyWishClaimsUseCase` (`ClaimedWishesService`, les claims de celui qui lit et leurs envies), `MarkWishClaimPurchasedUseCase` (`WishClaim.markPurchased`) ; la vue `WishClaimView` porte `purchased` et le prix, la PWA compte le reste à acheter et le total. Côté PWA, `presentGiftsSummary` : reste à acheter = ni « Acheté » ni mis de côté (R10), un cadeau sans prix compte sans rien ajouter au total ; « Acheté » par `MarkWishClaimPurchasedUseCase`. Écran : vue « À offrir » (`/lists?section=WISHES&view=GIFTS`, `GiftsView`, `presentGifts`), « À offrir · N » sur son onglet, case « Acheté » (`PurchaseBox`, `wishlistWishClaimPurchaseMarkAction`).
+- Dans le code : `ListMyWishClaimsUseCase` (`ClaimedWishesService`, les claims de celui qui lit et leurs envies), `MarkWishClaimPurchasedUseCase` (`WishClaim.markPurchased`) ; la vue `WishClaimView` porte `purchased` et le prix, la PWA compte le reste à acheter et le total. Côté PWA, `presentGiftsSummary` : reste à acheter = ni « Acheté » ni mis de côté (R10), un cadeau sans prix compte sans rien ajouter au total ; « Acheté » par `MarkWishClaimPurchasedUseCase`. Écran : vue « À offrir » (`/wishlist?view=GIFTS`, `GiftsView`, `presentGifts`), « À offrir · N » sur son onglet, case « Acheté » (`PurchaseBox`, `wishlistWishClaimPurchaseMarkAction`).
 - Source : décision 0060. Validée par : Thomas De Sousa, 2026-12-02 (« go »).
 
 ## Mettre de côté

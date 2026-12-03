@@ -1,6 +1,6 @@
 # Règles des listes
 
-Les listes de courses et de tâches de l'onglet Listes : des notes à cocher. À lire avant de toucher aux listes ou à l'onglet Listes. Les envies ont leurs propres règles : [règles des envies](../../wishlist/rules.md).
+Les listes de courses et de tâches de l'onglet Listes : des notes à cocher. Depuis le 2026-12-03, par choix du propriétaire, l'onglet Listes est caché dans la PWA et remplacé par l'onglet Wishlist ([décision 0063](../../../decisions/frontend/0063-onglet-wishlist.md)) : les règles, le code et les listes en base restent, seuls les écrans ne sont plus atteints. À lire avant de toucher aux listes ou à l'onglet Listes. Les envies ont leurs propres règles : [règles des envies](../../wishlist/rules.md).
 
 ## Les listes
 
@@ -8,14 +8,14 @@ Les listes de courses et de tâches de l'onglet Listes : des notes à cocher. À
 
 Je crée une liste dans Courses ou dans Tâches, commune ou rien que pour moi, avec un titre et, si je veux, un emoji. Elle suit les règles des notes : elle est à moi et à notre couple (R1), privée elle n'existe que pour moi (R4), commune nous l'écrivons à deux en direct (R6).
 
-- Dans le code : `CreateNoteListUseCase`, `Note.createList` (visibilité de l'espace, `visibilityOfSpace`), `NoteList`, `NoteListKindEnum`, `NoteListEmoji` (`NOTE_LIST_EMOJI_MAX_LENGTH` points de code), `EditNoteListUseCase`, `Note.editList` (les deux partenaires sur une liste commune, comme R6) ; une liste s'ouvre, s'écrit à deux, se partage, se rend privée et se supprime par les routes et le canal temps réel des notes ; `GetNoteUseCase` dit sa section et son emoji (`NoteDetailView`) ; côté PWA, `NoteListsGateway` et `createNoteListFormSchema` (titre comme R8, emoji vide en `null`, section et espace obligatoires) ; écran : feuille « Nouvelle liste » de l'onglet (`NewListSheetContainer`, section de l'onglet, « Commune » par défaut), la liste créée s'ouvre ; « ⋯ » de la page d'une liste (`NoteListSheetContainer` : titre et emoji pour les deux, suppression par sa propriétaire, [décision 0059](../../../decisions/frontend/0059-ecran-des-listes.md)).
+- Dans le code : `CreateNoteListUseCase`, `Note.createList` (visibilité de l'espace, `visibilityOfSpace`), `NoteList`, `NoteListKindEnum`, `NoteListEmoji` (`NOTE_LIST_EMOJI_MAX_LENGTH` points de code), `EditNoteListUseCase`, `Note.editList` (les deux partenaires sur une liste commune, comme R6) ; une liste s'ouvre, s'écrit à deux, se partage, se rend privée et se supprime par les routes et le canal temps réel des notes ; `GetNoteUseCase` dit sa section et son emoji (`NoteDetailView`) ; côté PWA, `NoteListsGateway` et `createNoteListFormSchema` (titre comme R8, emoji vide en `null`, section et espace obligatoires) ; écran (caché depuis la décision 0063) : feuille « Nouvelle liste » de l'onglet (`NewListSheetContainer`, section de l'onglet, « Commune » par défaut), la liste créée s'ouvre ; « ⋯ » de la page d'une liste (`NoteListSheetContainer` : titre et emoji pour les deux, suppression par sa propriétaire, [décision 0059](../../../decisions/frontend/0059-ecran-des-listes.md)).
 - Source : [décision 0058](../../../decisions/notes/0058-listes-sur-les-notes.md). Validée par : Thomas De Sousa, 2026-11-26 (« go »).
 
 ### R27. Les listes vivent dans l'onglet Listes
 
 Une liste n'apparaît ni dans « Partagé » ni dans « Privé » des notes, ni dans « Modifiées récemment » ; on ne la range pas dans un dossier.
 
-- Dans le code : `NoteRepository.findVisible`, `findVisibleIn`, `countVisibleByFolder` et `countVisibleBySpace` filtrent `list_kind IS NULL` dans la requête (`ordinaryNotesVisibleTo`, `apps/couple/api/src/modules/notes/secondary/repositories/note-prisma.query.ts`) ; `Note.createList` crée à la racine, `Note.moveTo` refuse une liste (`NoteListValidator.ensureMovable`, `NOTE_LIST_NOT_MOVABLE`) ; la PWA ouvre une liste dans sa page (`/lists/:noteId`), et `presentNotePage` y renvoie une liste ouverte par l'adresse d'une note.
+- Dans le code : `NoteRepository.findVisible`, `findVisibleIn`, `countVisibleByFolder` et `countVisibleBySpace` filtrent `list_kind IS NULL` dans la requête (`ordinaryNotesVisibleTo`, `apps/couple/api/src/modules/notes/secondary/repositories/note-prisma.query.ts`) ; `Note.createList` crée à la racine, `Note.moveTo` refuse une liste (`NoteListValidator.ensureMovable`, `NOTE_LIST_NOT_MOVABLE`) ; la PWA ouvre une liste dans sa page (`/lists/:noteId`), et `presentNotePage` y renvoie une liste ouverte par l'adresse d'une note ; depuis la décision 0063, `/lists` et `/lists/:noteId` renvoient vers `/wishlist`.
 - Source : décision 0058. Validée par : Thomas De Sousa, 2026-11-26 (« go »).
 
 ### R28. L'accueil dit ce qui reste

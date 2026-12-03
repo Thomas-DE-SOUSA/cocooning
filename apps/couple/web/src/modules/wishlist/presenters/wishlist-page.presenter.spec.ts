@@ -26,7 +26,7 @@ const READ = {
     labels: ok(A_WISH_LABEL_LIST),
 };
 
-describe('Feature: the Envies section (R1, R4, R6, R8, decision 0062)', () => {
+describe('Feature: the Wishlist tab (R1, R4, R6, R8, decision 0062)', () => {
     it('opens « Mes envies » when the view is missing or unknown', () => {
         expect(presentWishlistView({})).toBe('MINE');
         expect(presentWishlistView({ view: 'ALL' })).toBe('MINE');
@@ -42,19 +42,19 @@ describe('Feature: the Envies section (R1, R4, R6, R8, decision 0062)', () => {
             tabs: [
                 {
                     view: 'MINE',
-                    href: '/lists?section=WISHES&view=MINE',
+                    href: '/wishlist?view=MINE',
                     isCurrent: true,
                     count: null,
                 },
                 {
                     view: 'PARTNER',
-                    href: '/lists?section=WISHES&view=PARTNER',
+                    href: '/wishlist?view=PARTNER',
                     isCurrent: false,
                     count: null,
                 },
                 {
                     view: 'GIFTS',
-                    href: '/lists?section=WISHES&view=GIFTS',
+                    href: '/wishlist?view=GIFTS',
                     isCurrent: false,
                     count: 1,
                 },
@@ -68,7 +68,7 @@ describe('Feature: the Envies section (R1, R4, R6, R8, decision 0062)', () => {
             cards: [
                 {
                     wishId: A_WISH.wishId,
-                    href: `/lists/wishes/${A_WISH.wishId}`,
+                    href: `/wishlist/${A_WISH.wishId}`,
                     title: 'Pull en laine',
                     price: `59,90${NBSP}€`,
                     desireLevel: 'HIGH',

@@ -1,21 +1,14 @@
 import { resolveRoute } from '@cocooning/client-infrastructure/shared/http';
 import { WebRouterEnum } from '@cocooning/couple-shared-kernel/routers';
-import {
-    SECTION_PARAM,
-    VIEW_PARAM,
-    WISHES_SECTION,
-} from '../data/wishes-section';
+import { VIEW_PARAM } from '../data/wishes-section';
 import type { WishlistView } from '../view-models/wishlist-screen.view-model';
 
 const SAME_ORIGIN = '';
 const PHOTO_VERSION_PARAM = 'v';
 
-// /lists?section=WISHES&view=: one of the three lists of Envies (decision 0062).
+// /wishlist?view=: one of the three lists of the Wishlist tab (decisions 0062, 0063).
 export const wishlistViewHref = (view: WishlistView): string =>
-    `${WebRouterEnum.NOTE_LISTS}?${new URLSearchParams({
-        [SECTION_PARAM]: WISHES_SECTION,
-        [VIEW_PARAM]: view,
-    }).toString()}`;
+    `${WebRouterEnum.WISHLIST}?${new URLSearchParams({ [VIEW_PARAM]: view }).toString()}`;
 
 export const wishHref = (wishId: string): string =>
     resolveRoute(SAME_ORIGIN, WebRouterEnum.WISH, { wishId });
