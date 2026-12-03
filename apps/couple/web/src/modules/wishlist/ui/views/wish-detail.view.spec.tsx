@@ -14,7 +14,7 @@ import { WishDetailView } from './wish-detail.view';
 const aWish = (role: WishRole, isSetAside = false): WishDetail => ({
     card: {
         wishId: 'shoes',
-        href: '/lists/wishes/shoes',
+        href: '/wishlist/shoes',
         title: 'Baskets de trail',
         price: '120 €',
         desireLevel: 'HIGH',
@@ -29,7 +29,7 @@ const aWish = (role: WishRole, isSetAside = false): WishDetail => ({
     },
     role,
     backView: role === 'OWNER' ? 'MINE' : 'PARTNER',
-    backHref: '/lists?section=WISHES&view=PARTNER',
+    backHref: '/wishlist?view=PARTNER',
     specs: [
         { spec: 'SHOE_SIZE', value: '39' },
         { spec: 'SIZE', value: null },
@@ -86,7 +86,7 @@ describe('Feature: the page of a wish', () => {
             screen
                 .getByRole('link', { name: 'Ses envies' })
                 .getAttribute('href'),
-        ).toBe('/lists?section=WISHES&view=PARTNER');
+        ).toBe('/wishlist?view=PARTNER');
     });
 
     it('R7: claims an available wish of the other, secretly', async () => {

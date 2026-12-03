@@ -24,17 +24,17 @@ describe('Feature: the service worker shows a discreet notification (R10, decisi
         [
             'WISH_SET_ASIDE',
             'Ton âme sœur a mis de côté un cadeau que tu comptais offrir',
-            '/lists',
+            '/wishlist',
         ],
         [
             'WISH_AVAILABLE_AGAIN',
             'Un cadeau que tu comptais offrir est de nouveau disponible',
-            '/lists',
+            '/wishlist',
         ],
         [
             'WISH_WITHDRAWN',
             'Ton âme sœur a retiré un cadeau que tu comptais offrir',
-            '/lists',
+            '/wishlist',
         ],
     ])('says the sentence of %s and opens its screen', (kind, body, url) => {
         expect(pushNotificationOf(JSON.stringify({ kind }))).toEqual({

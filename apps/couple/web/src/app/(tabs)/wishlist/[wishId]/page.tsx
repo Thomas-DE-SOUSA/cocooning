@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 // Read for the signed-in partner on every request, never prerendered at build (decision 0036).
 export const dynamic = 'force-dynamic';
 
-// A wish, mine or the other's, under the tab bar with « Listes » active (decision 0062).
+// A wish, mine or the other's, under the tab bar with « Wishlist » active (decisions 0062, 0063).
 export default async function WishPage({ params }: Props) {
     const { wishId } = await params;
     const [couple, reading] = await Promise.all([

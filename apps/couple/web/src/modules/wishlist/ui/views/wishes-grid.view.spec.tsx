@@ -14,7 +14,7 @@ const SPORT = {
 
 const aCard = (change: Partial<WishCard>): WishCard => ({
     wishId: 'shoes',
-    href: '/lists/wishes/shoes',
+    href: '/wishlist/shoes',
     title: 'Baskets de trail',
     price: '120 €',
     desireLevel: 'HIGH',
@@ -65,14 +65,14 @@ describe('Feature: a grid of wishes (R1, R4, R6, R7, R9)', () => {
             screen
                 .getByRole('link', { name: 'À offrir · 2' })
                 .getAttribute('href'),
-        ).toBe('/lists?section=WISHES&view=GIFTS');
+        ).toBe('/wishlist?view=GIFTS');
     });
 
     it('shows a card with its title, price, level and label, linked to its page', () => {
         renderGrid([aCard({})]);
 
         const card = screen.getByRole('link', { name: /Baskets de trail/ });
-        expect(card.getAttribute('href')).toBe('/lists/wishes/shoes');
+        expect(card.getAttribute('href')).toBe('/wishlist/shoes');
         expect(
             within(card).getByRole('img', { name: 'Coup de cœur' }),
         ).toBeTruthy();

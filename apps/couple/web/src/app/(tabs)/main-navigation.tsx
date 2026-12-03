@@ -3,8 +3,8 @@
 import { WebRouterEnum } from '@cocooning/couple-shared-kernel/routers';
 import {
     CalendarDays,
+    Gift,
     Heart,
-    ListChecks,
     MessageCircle,
     NotebookText,
 } from 'lucide-react';
@@ -31,10 +31,10 @@ const TABS = [
         routes: [WebRouterEnum.AGENDA],
     },
     {
-        href: WebRouterEnum.NOTE_LISTS,
-        key: 'navigation.lists',
-        icon: ListChecks,
-        routes: [WebRouterEnum.NOTE_LISTS, WebRouterEnum.NOTE_LIST],
+        href: WebRouterEnum.WISHLIST,
+        key: 'navigation.wishlist',
+        icon: Gift,
+        routes: [WebRouterEnum.WISHLIST, WebRouterEnum.WISH],
     },
     {
         href: WebRouterEnum.MESSAGES,

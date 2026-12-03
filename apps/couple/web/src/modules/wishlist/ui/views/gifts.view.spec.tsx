@@ -8,7 +8,7 @@ import { GiftsView } from './gifts.view';
 
 const aGift = (change: Partial<GiftRow>): GiftRow => ({
     wishId: 'shirt',
-    href: '/lists/wishes/shirt',
+    href: '/wishlist/shirt',
     title: 'Chemise en lin',
     price: '55 €',
     desireLevel: 'MEDIUM',
@@ -74,7 +74,7 @@ describe('Feature: « À offrir » (R8, R10)', () => {
             screen
                 .getByRole('link', { name: 'Chemise en lin' })
                 .getAttribute('href'),
-        ).toBe('/lists/wishes/shirt');
+        ).toBe('/wishlist/shirt');
         expect(
             screen
                 .getByRole('link', { name: 'Voir sur le site' })

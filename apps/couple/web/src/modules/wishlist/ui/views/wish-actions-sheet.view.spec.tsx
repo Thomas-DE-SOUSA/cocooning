@@ -12,7 +12,7 @@ import { WishActionsSheetView } from './wish-actions-sheet.view';
 
 const A_LAMP: WishCard = {
     wishId: 'lamp',
-    href: '/lists/wishes/lamp',
+    href: '/wishlist/lamp',
     title: 'Lampe de chevet',
     price: '64 €',
     desireLevel: 'MEDIUM',
