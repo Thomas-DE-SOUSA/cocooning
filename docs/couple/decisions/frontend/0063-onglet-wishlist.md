@@ -1,10 +1,10 @@
 ---
 nature: produit
-status: proposée
+status: acceptée
 date: 2026-12-03
 deciders: [Thomas De Sousa]
-validated-by: à compléter
-validated-on:
+validated-by: Thomas De Sousa, 2026-12-03
+validated-on: 2026-12-03
 supersedes:
 superseded-by:
 premortem:
@@ -23,6 +23,8 @@ La [décision 0062](0062-ecran-des-envies.md) a mis les envies dans la troisièm
 3. **Courses et Tâches sont cachées, pas supprimées** : `/lists` et `/lists/:noteId` renvoient vers `/wishlist` (`redirect()` dans leur page). Le code des listes du module web `notes` (presenters, containers, vues, hooks, gateways, actions et leurs tests), celui du client et de l'API, les routes `NOTE_LISTS` et `NOTE_LIST` et les listes en base restent. Rouvrir l'onglet, c'est reprendre de git les deux pages d'avant cette décision et l'entrée de `TABS`.
 4. **Les vues en un seul contrôle segmenté** de trois colonnes égales qui tient dans la largeur (segment de 40 px, choisi en couleur d'accent), comme les sections de l'ancien onglet Listes. **Le filtre en étiquettes** de 32 px (`rounded-sm`, 13 px), en pointillés quand elles ne sont pas choisies, pleines en couleur du texte quand elles le sont, sur une ligne qui défile sans barre ; leur zone de toucher atteint 44 px sans changer leur allure.
 5. **Le bouton d'enregistrement de la feuille** (« Ajouter à mes envies », « Enregistrer ») pleine largeur, 56 px, dans un pied séparé par une bordure, hors de la zone qui défile.
+
+Réponse du propriétaire à la PR #59, le 2026-12-03 : « go ».
 
 ## Alternatives écartées
 
