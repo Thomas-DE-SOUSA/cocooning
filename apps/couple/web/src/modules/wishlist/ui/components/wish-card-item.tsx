@@ -6,21 +6,30 @@ import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { WISHLIST_NAMESPACE } from '../../data/wishlist-i18n-namespace';
 import type { LongPressHandlers } from '../../view-models/long-press.view-model';
-import type { WishCard } from '../../view-models/wish-card.view-model';
+import type { WishCardFace } from '../../view-models/wish-card.view-model';
 import { WishHearts } from './wish-hearts';
 import { WishLabelChip } from './wish-label-chip';
 import { WishPhoto } from './wish-photo';
 
 type Props = {
-    readonly card: WishCard;
+    readonly card: WishCardFace;
+    // The level read instead of the hearts: a wish and an idea name it differently (R4, R14).
+    readonly levelLabel: string;
+    // « Tu t'en occupes » on a wish I claimed, « Tu vas l'offrir » on an idea I planned; null otherwise.
+    readonly takenBadge: string | null;
     readonly pressHandlers: LongPressHandlers | null;
 };
 
 const BADGE =
     'absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold text-foreground';
 
-// R4, R6, R7, R9: a card of the grid; a long press on my own wish opens its actions (decision 0062).
-export function WishCardItem({ card, pressHandlers }: Props) {
+// R4, R6, R7, R9, R15: a card of a grid; a long press on my own wish opens its actions (decision 0062).
+export function WishCardItem({
+    card,
+    levelLabel,
+    takenBadge,
+    pressHandlers,
+}: Props) {
     const { t } = useTranslation(WISHLIST_NAMESPACE);
     return (
         <li className="flex">
@@ -43,7 +52,7 @@ export function WishCardItem({ card, pressHandlers }: Props) {
                 >
                     <WishHearts
                         count={card.hearts}
-                        label={t(`levels.${card.desireLevel}`)}
+                        label={levelLabel}
                         className={cn(
                             'absolute top-2 right-2 rounded-full bg-card px-1.5 py-1',
                             card.isSetAside
@@ -62,7 +71,7 @@ export function WishCardItem({ card, pressHandlers }: Props) {
                             {t('card.setAside')}
                         </span>
                     ) : null}
-                    {!card.isSetAside && card.claimedByMe ? (
+                    {!card.isSetAside && takenBadge !== null ? (
                         <span
                             className={cn(
                                 BADGE,
@@ -73,7 +82,7 @@ export function WishCardItem({ card, pressHandlers }: Props) {
                                 aria-hidden
                                 className="size-3.5"
                             />
-                            {t('card.claimedByMe')}
+                            {takenBadge}
                         </span>
                     ) : null}
                 </WishPhoto>

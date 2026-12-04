@@ -8,10 +8,11 @@ type PageRequest = {
 const fixedHeadOf = (route: string): string =>
     route.slice(0, route.indexOf(':'));
 
-// The fixed part of each photo route, before its parameter: a photo of the feed, the photo of a wish.
+// The fixed part of each photo route, before its parameter: a photo of the feed, the photo of a wish or a gift idea.
 const COUPLE_PHOTO_PATH_PREFIXES = [
     fixedHeadOf(WebRouterEnum.INSTANT_PHOTO_FILE),
     fixedHeadOf(WebRouterEnum.WISH_PHOTO_FILE),
+    fixedHeadOf(WebRouterEnum.GIFT_IDEA_PHOTO_FILE),
 ];
 
 // A page or its RSC payload carries the couple's data read for the session: always from the network (decision 0036).
@@ -23,7 +24,7 @@ export function isPageRequest(
     return request.mode === 'navigate' || request.headers.get('RSC') === '1';
 }
 
-// A photo of the feed or of a wish is the couple's data too: never kept by the service worker, so none survives a
+// A photo of the feed, of a wish or of a gift idea is the couple's data too: never kept by the service worker, so none survives a
 // sign-out.
 export function isCouplePhotoRequest(
     pathname: string,

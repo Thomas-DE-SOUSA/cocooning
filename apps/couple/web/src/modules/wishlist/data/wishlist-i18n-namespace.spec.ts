@@ -11,7 +11,7 @@ import {
 
 const REQUIRED_KEYS = [
     'title',
-    ...['label', 'MINE', 'PARTNER', 'GIFTS', 'giftsCount'].map(
+    ...['label', 'MINE', 'PARTNER', 'IDEAS', 'GIFTS', 'giftsCount'].map(
         (key) => `views.${key}`,
     ),
     'filter.label',
@@ -20,6 +20,8 @@ const REQUIRED_KEYS = [
     'grid.empty.MINE',
     'grid.empty.PARTNER',
     'grid.emptyFiltered',
+    ...['secret', 'empty', 'planned'].map((key) => `ideas.${key}`),
+    ...['HIGH', 'MEDIUM', 'LOW'].map((level) => `ideas.levels.${level}`),
     'card.setAside',
     'card.claimedByMe',
     ...[

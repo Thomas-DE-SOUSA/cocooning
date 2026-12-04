@@ -1,5 +1,8 @@
 import {
+    A_GIFT_IDEA,
+    A_GIFT_IDEA_LIST,
     A_PARTNER_WISH,
+    A_PLANNED_GIFT_IDEA,
     A_WISH,
     A_WISH_CLAIM,
     A_WISH_LABEL,
@@ -24,6 +27,7 @@ const READ = {
     wishes: ok(A_WISH_LIST),
     claims: ok({ items: [A_WISH_CLAIM] }),
     labels: ok(A_WISH_LABEL_LIST),
+    giftIdeas: ok(A_GIFT_IDEA_LIST),
 };
 
 describe('Feature: the Wishlist tab (R1, R4, R6, R8, decision 0062)', () => {
@@ -31,9 +35,10 @@ describe('Feature: the Wishlist tab (R1, R4, R6, R8, decision 0062)', () => {
         expect(presentWishlistView({})).toBe('MINE');
         expect(presentWishlistView({ view: 'ALL' })).toBe('MINE');
         expect(presentWishlistView({ view: 'GIFTS' })).toBe('GIFTS');
+        expect(presentWishlistView({ view: 'IDEAS' })).toBe('IDEAS');
     });
 
-    it('shows my wishes as cards, with the three lists and what is left to offer', () => {
+    it('shows my wishes as cards, with the four lists and what is left to offer, my planned idea included', () => {
         const page = presentWishlistPage('MINE', READ);
 
         expect(page.viewModel).toEqual({
@@ -53,10 +58,16 @@ describe('Feature: the Wishlist tab (R1, R4, R6, R8, decision 0062)', () => {
                     count: null,
                 },
                 {
+                    view: 'IDEAS',
+                    href: '/wishlist?view=IDEAS',
+                    isCurrent: false,
+                    count: null,
+                },
+                {
                     view: 'GIFTS',
                     href: '/wishlist?view=GIFTS',
                     isCurrent: false,
-                    count: 1,
+                    count: 2,
                 },
             ],
             labels: [
@@ -119,9 +130,43 @@ describe('Feature: the Wishlist tab (R1, R4, R6, R8, decision 0062)', () => {
         );
     });
 
+    it('shows « Mes idées » as neutral cards, the planned one marked (R13, R15)', () => {
+        const page = presentWishlistPage('IDEAS', { ...READ, wishes: null });
+
+        expect(page.viewModel).toEqual(
+            expect.objectContaining({
+                step: WishlistStepEnum.IDEAS,
+                cards: [
+                    {
+                        giftIdeaId: A_GIFT_IDEA.giftIdeaId,
+                        href: `/wishlist/ideas/${A_GIFT_IDEA.giftIdeaId}`,
+                        title: 'Écharpe en cachemire',
+                        price: `89${NBSP}€`,
+                        desireLevel: 'HIGH',
+                        hearts: 3,
+                        tint: 'NEUTRAL',
+                        labelName: null,
+                        photoSrc: `/api/gift-ideas/${A_GIFT_IDEA.giftIdeaId}/photo?v=${A_GIFT_IDEA.photoId}`,
+                        isSetAside: false,
+                        link: A_GIFT_IDEA.link,
+                        size: null,
+                        planned: false,
+                        purchased: false,
+                    },
+                    expect.objectContaining({
+                        giftIdeaId: A_PLANNED_GIFT_IDEA.giftIdeaId,
+                        photoSrc: null,
+                        planned: true,
+                    }),
+                ],
+            }),
+        );
+    });
+
     it('shows « À offrir » with what is left to buy and its total (R8, R10)', () => {
         const page = presentWishlistPage('GIFTS', {
             ...READ,
+            giftIdeas: ok({ items: [] }),
             wishes: null,
             claims: ok({
                 items: [
@@ -154,6 +199,27 @@ describe('Feature: the Wishlist tab (R1, R4, R6, R8, decision 0062)', () => {
                     expect.objectContaining({ purchased: true }),
                     expect.objectContaining({ isSetAside: true }),
                 ],
+                ideas: [],
+            }),
+        );
+    });
+
+    it('adds my planned ideas under « À offrir », counted and summed with the claims (R15)', () => {
+        const page = presentWishlistPage('GIFTS', { ...READ, wishes: null });
+
+        expect(page.viewModel).toEqual(
+            expect.objectContaining({
+                summary: {
+                    toBuyCount: 2,
+                    boughtCount: 0,
+                    totalLeft: `365${NBSP}€`,
+                },
+                ideas: [
+                    expect.objectContaining({
+                        giftIdeaId: A_PLANNED_GIFT_IDEA.giftIdeaId,
+                        href: `/wishlist/ideas/${A_PLANNED_GIFT_IDEA.giftIdeaId}`,
+                    }),
+                ],
             }),
         );
     });
@@ -173,10 +239,24 @@ describe('Feature: the Wishlist tab (R1, R4, R6, R8, decision 0062)', () => {
         ).toBe(route);
     });
 
-    it('keeps the three lists above wishes it could not read', () => {
+    it('keeps the four lists above wishes it could not read', () => {
         const page = presentWishlistPage('PARTNER', {
             ...READ,
             labels: fail(UNREACHABLE),
+        });
+
+        expect(page.viewModel).toEqual(
+            expect.objectContaining({
+                step: WishlistStepEnum.UNAVAILABLE,
+                error: UNREACHABLE,
+            }),
+        );
+    });
+
+    it('is unavailable when my ideas cannot be read, whatever the view', () => {
+        const page = presentWishlistPage('MINE', {
+            ...READ,
+            giftIdeas: fail(UNREACHABLE),
         });
 
         expect(page.viewModel).toEqual(

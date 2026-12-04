@@ -4,6 +4,7 @@
         "label": "Listes d'envies",
         "MINE": "Mes envies",
         "PARTNER": "Ses envies",
+        "IDEAS": "Mes idées",
         "GIFTS": "À offrir",
         "giftsCount": "À offrir · {{count}}"
     },
@@ -37,6 +38,16 @@
         "seeOnSite": "Voir sur le site",
         "purchased": "Acheté",
         "setAside": "Mis de côté pour l'instant : ne l'achète pas. Il reste dans ta liste."
+    },
+    "ideas": {
+        "secret": "Rien d'ici n'apparaît chez ton âme sœur.",
+        "empty": "Note ici les idées de cadeaux pour ton âme sœur.",
+        "planned": "Tu vas l'offrir",
+        "levels": {
+            "HIGH": "Coup de cœur",
+            "MEDIUM": "Beaucoup",
+            "LOW": "Un peu"
+        }
     },
     "unavailable": {
         "title": "Impossible d'afficher les envies",

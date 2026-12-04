@@ -27,20 +27,27 @@ export const WishSpecEnum = {
 
 export type WishSpec = (typeof WishSpecEnum)[keyof typeof WishSpecEnum];
 
+// Pointure, taille, couleur of a wish or an idea; null when none is given.
+export type CardSpecs =
+    | readonly {
+          readonly spec: WishSpec;
+          readonly value: string | null;
+      }[]
+    | null;
+
+export type CardLink = {
+    readonly href: string;
+    readonly domain: string;
+} | null;
+
 export type WishDetail = {
     readonly card: WishCard;
     readonly role: WishRole;
     readonly backView: WishlistView;
     readonly backHref: string;
-    // Pointure, taille, couleur; null when none is given.
-    readonly specs:
-        | readonly {
-              readonly spec: WishSpec;
-              readonly value: string | null;
-          }[]
-        | null;
+    readonly specs: CardSpecs;
     readonly note: string | null;
-    readonly link: { readonly href: string; readonly domain: string } | null;
+    readonly link: CardLink;
     readonly labels: readonly WishLabelItem[];
 };
 

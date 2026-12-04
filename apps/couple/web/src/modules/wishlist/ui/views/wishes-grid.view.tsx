@@ -50,6 +50,10 @@ export function WishesGridView(props: Props) {
                         <WishCardItem
                             key={card.wishId}
                             card={card}
+                            levelLabel={t(`levels.${card.desireLevel}`)}
+                            takenBadge={
+                                card.claimedByMe ? t('card.claimedByMe') : null
+                            }
                             pressHandlers={props.pressHandlersOf(card)}
                         />
                     ))}
