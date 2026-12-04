@@ -6,18 +6,21 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { WISHLIST_NAMESPACE } from '../../data/wishlist-i18n-namespace';
-import type { GiftRow } from '../../view-models/gift-row.view-model';
+import type { GiftLine } from '../../view-models/gift-row.view-model';
 import { WishHearts } from './wish-hearts';
 import { WishPhoto } from './wish-photo';
 
 type Props = {
-    readonly gift: GiftRow;
+    readonly gift: GiftLine;
+    // The level read instead of the hearts, named for a wish or for an idea (R4, R14).
+    readonly levelLabel: string;
     // The « Acheté » box, absent on a gift set aside by its author (R10).
     readonly purchaseBox: ReactNode;
 };
 
-// R8, R10: a wish of the other that I claimed; set aside, it stays greyed with « ne l'achète pas ».
-export function GiftItem({ gift, purchaseBox }: Props) {
+// R8, R10, R15: a wish of the other that I claimed, or one of my planned ideas; a wish set aside stays greyed with « ne
+// l'achète pas ».
+export function GiftItem({ gift, levelLabel, purchaseBox }: Props) {
     const { t } = useTranslation(WISHLIST_NAMESPACE);
     const isMuted = gift.isSetAside || gift.purchased;
     return (
@@ -54,7 +57,7 @@ export function GiftItem({ gift, purchaseBox }: Props) {
                         )}
                         <WishHearts
                             count={gift.hearts}
-                            label={t(`levels.${gift.desireLevel}`)}
+                            label={levelLabel}
                             className={
                                 gift.isSetAside
                                     ? 'text-label-none'

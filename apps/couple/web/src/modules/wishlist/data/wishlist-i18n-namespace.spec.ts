@@ -47,6 +47,8 @@ const REQUIRED_KEYS = [
         'bought_one',
         'bought_other',
         'secret',
+        'fromList',
+        'fromIdeas',
         'empty',
         'seeOnSite',
         'purchased',

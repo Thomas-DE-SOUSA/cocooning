@@ -34,7 +34,9 @@
         "bought_one": "{{count}} déjà acheté",
         "bought_other": "{{count}} déjà achetés",
         "secret": "Rien de cette liste n'apparaît chez ton âme sœur.",
-        "empty": "Rien à offrir pour l'instant. Dans « Ses envies », ouvre une envie et touche « Je m'en occupe ».",
+        "fromList": "Dans sa liste",
+        "fromIdeas": "Mes idées",
+        "empty": "Rien à offrir pour l'instant. Dans « Ses envies », touche « Je m'en occupe » sur une envie, ou « Je vais l'offrir » sur une de tes idées.",
         "seeOnSite": "Voir sur le site",
         "purchased": "Acheté",
         "setAside": "Mis de côté pour l'instant : ne l'achète pas. Il reste dans ta liste."
