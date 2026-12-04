@@ -46,7 +46,7 @@ Une fois connecté, je le reste 90 jours, puis je me reconnecte. La session n'es
 Après cinq essais de connexion avec la même adresse en quinze minutes, les suivants sont refusés sans vérifier le mot de passe, même juste, jusqu'à ce que le plus ancien des cinq ait quinze minutes. Une connexion réussie efface les essais de son adresse. Une adresse inconnue est comptée comme une adresse connue (R3).
 
 - Dans le code : `AuthenticationPreconditionService.loadAccountByCredentials`, port `SignInAttemptLimiter` (`admit`, `forget`) servi par `InMemorySignInAttemptLimiter` dans l'API ; bornes `SIGN_IN_ATTEMPT_LIMIT`, `SIGN_IN_ATTEMPT_WINDOW_MINUTES` de `@cocooning/couple-shared-kernel/limits`. Côté PWA, l'écran de connexion dit d'attendre quinze minutes.
-- Source : [décision 0064](../../decisions/authentication/0064-cinq-essais-par-adresse.md). Validée par : à compléter.
+- Source : [décision 0064](../../decisions/authentication/0064-cinq-essais-par-adresse.md). Validée par : Thomas De Sousa, 2026-12-04.
 
 ## À la déconnexion
 

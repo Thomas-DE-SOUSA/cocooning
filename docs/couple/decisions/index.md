@@ -73,4 +73,4 @@ Le registre unique des décisions du domaine `couple`, dans l'ordre chronologiqu
 | 0061 | wishlist | [Les envies, un contexte `wishlist` où « Je m'en occupe » est un agrégat à part](wishlist/0061-modele-des-envies.md) | technique | acceptée | 2026-12-02 | Thomas De Sousa |
 | 0062 | frontend | [L'écran des envies, un module web `wishlist` monté par la route de l'onglet Listes](frontend/0062-ecran-des-envies.md) | technique | acceptée | 2026-12-02 | Thomas De Sousa |
 | 0063 | frontend | [L'onglet Wishlist remplace l'onglet Listes, les listes sont cachées sans être supprimées](frontend/0063-onglet-wishlist.md) | produit | acceptée | 2026-12-03 | Thomas De Sousa |
-| 0064 | authentication | [Cinq essais de connexion par adresse en quinze minutes](authentication/0064-cinq-essais-par-adresse.md) | technique | proposée | 2026-12-04 | à compléter |
+| 0064 | authentication | [Cinq essais de connexion par adresse en quinze minutes](authentication/0064-cinq-essais-par-adresse.md) | technique | acceptée | 2026-12-04 | Thomas De Sousa |
