@@ -1,5 +1,9 @@
 import { parseResponse } from '@cocooning/client-infrastructure/shared/http';
 import {
+    type GiftIdeaListResponse,
+    GiftIdeaListResponseSchema,
+    type GiftIdeaResponse,
+    GiftIdeaResponseSchema,
     type WishClaimListResponse,
     WishClaimListResponseSchema,
     type WishClaimResponse,
@@ -35,6 +39,10 @@ export const asWishLinkPreview: ResponseParser<WishLinkPreviewResponse> = (
     r,
     c,
 ) => parseResponse(r, WishLinkPreviewResponseSchema, c);
+export const asGiftIdea: ResponseParser<GiftIdeaResponse> = (r, c) =>
+    parseResponse(r, GiftIdeaResponseSchema, c);
+export const asGiftIdeaList: ResponseParser<GiftIdeaListResponse> = (r, c) =>
+    parseResponse(r, GiftIdeaListResponseSchema, c);
 
 // A deletion answers 204 without a body.
 export const asNothing: ResponseParser<null> = (r) =>

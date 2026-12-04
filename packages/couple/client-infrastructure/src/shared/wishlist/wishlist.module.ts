@@ -29,8 +29,13 @@ import { ApiWishClaimsGateway } from './gateways/api-wish-claims.gateway';
 import { ApiWishLabelsGateway } from './gateways/api-wish-labels.gateway';
 import { ApiWishPhotosGateway } from './gateways/api-wish-photos.gateway';
 import { ApiWishesGateway } from './gateways/api-wishes.gateway';
+import {
+    buildGiftIdeaUseCases,
+    type GiftIdeaUseCases,
+} from './gift-idea-use-cases';
 
-export type WishlistModule = ReturnType<typeof buildUseCases>;
+export type WishlistModule = ReturnType<typeof buildUseCases> &
+    GiftIdeaUseCases;
 
 type Gateways = {
     readonly wishes: ApiWishesGateway;
@@ -72,7 +77,7 @@ export function createWishlistModule(
     const httpConfig = createCoupleHttpConfig(timeoutMs);
     const endpoints = resolveWishlistEndpoints(apiBaseUrl);
     const labelEndpoints = resolveWishLabelsEndpoints(apiBaseUrl);
-    return buildUseCases({
+    const wishUseCases = buildUseCases({
         wishes: new ApiWishesGateway(endpoints, httpConfig, getSessionToken),
         photos: new ApiWishPhotosGateway(
             endpoints,
@@ -90,4 +95,8 @@ export function createWishlistModule(
             getSessionToken,
         ),
     });
+    return {
+        ...wishUseCases,
+        ...buildGiftIdeaUseCases(apiBaseUrl, httpConfig, getSessionToken),
+    };
 }
