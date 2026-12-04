@@ -1,4 +1,4 @@
-// Codes prefixed by their aggregate: the wish, the claim (« Je m'en occupe ») and the wish label.
+// Codes prefixed by their aggregate: the wish, the claim (« Je m'en occupe »), the wish label and the gift idea.
 // No code ever tells the author that a claim exists (R7).
 export const WishlistExceptionCodeEnum = {
     WISH_NOT_FOUND: 'WISH_NOT_FOUND',
@@ -27,6 +27,11 @@ export const WishlistExceptionCodeEnum = {
     WISH_LABEL_LIMIT_REACHED: 'WISH_LABEL_LIMIT_REACHED',
     WISH_LABEL_VERSION_CONFLICT: 'WISH_LABEL_VERSION_CONFLICT',
     WISH_LABEL_DATA_CORRUPTED: 'WISH_LABEL_DATA_CORRUPTED',
+    GIFT_IDEA_NOT_FOUND: 'GIFT_IDEA_NOT_FOUND',
+    GIFT_IDEA_STATUS_INVALID: 'GIFT_IDEA_STATUS_INVALID',
+    GIFT_IDEA_VERSION_CONFLICT: 'GIFT_IDEA_VERSION_CONFLICT',
+    GIFT_IDEA_PHOTO_NOT_FOUND: 'GIFT_IDEA_PHOTO_NOT_FOUND',
+    GIFT_IDEA_DATA_CORRUPTED: 'GIFT_IDEA_DATA_CORRUPTED',
 } as const;
 
 export type WishlistExceptionCode =
