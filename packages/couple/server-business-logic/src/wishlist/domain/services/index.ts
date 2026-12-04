@@ -1,4 +1,7 @@
 export * from './claimed-wishes.service';
+export * from './gift-idea-photo-file.service';
+export * from './gift-idea-precondition.service';
+export * from './gift-idea-status.validator';
 export * from './wish-access.validator';
 export * from './wish-claim-precondition.service';
 export * from './wish-desire-rank';
