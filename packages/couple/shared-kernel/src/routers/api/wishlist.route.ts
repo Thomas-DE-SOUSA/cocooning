@@ -1,7 +1,7 @@
 import type { RouteGroup } from '../route-group';
 
 // Decision 0061. The three lists of the Envies section, then one wish, its photo and its claim, told apart by the HTTP
-// verb; « Remplir »; labels likewise.
+// verb; « Remplir »; labels likewise; the gift ideas, private to their author (decision 0067).
 export const WishlistRouteEnum = {
     WISH_LIST_MINE: '/wish-lists/mine',
     WISH_LIST_PARTNER: '/wish-lists/partner',
@@ -24,4 +24,16 @@ export const WishlistRouteEnum = {
     WISH_LABEL_CREATE: '/wish-labels',
     WISH_LABEL_EDIT: '/wish-labels/:wishLabelId',
     WISH_LABEL_DELETE: '/wish-labels/:wishLabelId',
+    GIFT_IDEA_LIST: '/gift-ideas',
+    GIFT_IDEA_CREATE: '/gift-ideas',
+    GIFT_IDEA_GET: '/gift-ideas/:giftIdeaId',
+    GIFT_IDEA_EDIT: '/gift-ideas/:giftIdeaId',
+    GIFT_IDEA_DELETE: '/gift-ideas/:giftIdeaId',
+    GIFT_IDEA_PLAN: '/gift-ideas/:giftIdeaId/plan',
+    GIFT_IDEA_UNPLAN: '/gift-ideas/:giftIdeaId/plan',
+    GIFT_IDEA_PURCHASE_MARK: '/gift-ideas/:giftIdeaId/purchase',
+    GIFT_IDEA_PHOTO_UPLOAD: '/gift-ideas/:giftIdeaId/photo',
+    GIFT_IDEA_PHOTO_FILE_GET: '/gift-ideas/:giftIdeaId/photo',
+    GIFT_IDEA_PHOTO_REMOVE: '/gift-ideas/:giftIdeaId/photo',
+    GIFT_IDEA_PHOTO_FROM_LINK: '/gift-ideas/:giftIdeaId/photo/from-link',
 } as const satisfies RouteGroup;

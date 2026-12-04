@@ -1,3 +1,7 @@
+export * from './gift-idea-details';
+export * from './gift-idea-id.vo';
+export * from './gift-idea-photo';
+export * from './gift-idea-photo-id.vo';
 export * from './wish-claim-id.vo';
 export * from './wish-details';
 export * from './wish-id.vo';

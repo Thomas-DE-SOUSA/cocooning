@@ -1,0 +1,42 @@
+/// A gift idea of one partner for the other (decisions 0066, 0067): the aggregate `GiftIdea`.
+/// Private to its author: every query filters on couple_id and owner_id, the other partner never reads it (R13).
+/// No relation to Wish, WishClaim or WishLabel, and no outbox: nothing reacts to an idea (decision 0067).
+model GiftIdea {
+  id               String    @id @db.Uuid
+  coupleId         String    @map("couple_id") @db.Uuid
+  /// The partner who will give it, the only one who reads and writes it (R13, R16).
+  ownerId          String    @map("owner_id") @db.Uuid
+  /// The same bounds as a wish (R14): WISH_TITLE_MAX_LENGTH.
+  title            String    @db.VarChar(120)
+  /// In euro cents, at most WISH_PRICE_MAX_CENTS (R14).
+  priceCents       Int?      @map("price_cents")
+  /// WISH_DETAIL_MAX_LENGTH of the couple shared kernel, like shoe_size and color (R14).
+  size             String?   @db.VarChar(40)
+  shoeSize         String?   @map("shoe_size") @db.VarChar(40)
+  color            String?   @db.VarChar(40)
+  /// An http(s) address, WISH_LINK_MAX_LENGTH (R14).
+  link             String?   @db.VarChar(2000)
+  /// WISH_NOTE_MAX_LENGTH of the couple shared kernel (R14).
+  note             String?   @db.VarChar(2000)
+  /// WishDesireLevelEnum: HIGH, MEDIUM or LOW, « Elle me plaît… » (R14).
+  desireLevel      String    @map("desire_level") @db.VarChar(20)
+  /// The rank of desire_level, 0 for HIGH to 2 for LOW, written with it: the list sorts on it in the query.
+  desireRank       Int       @map("desire_rank") @db.SmallInt
+  /// The current photo, a new id at each change; its file is <couple_id>/gift-idea-photos/<photo_id>.
+  /// Null without photo, set with photo_content_type.
+  photoId          String?   @map("photo_id") @db.Uuid
+  /// Detected from the bytes: image/jpeg, image/png, image/webp or image/heic, as a wish photo.
+  photoContentType String?   @map("photo_content_type") @db.VarChar(20)
+  /// « Je vais l'offrir »: the idea is in « À offrir » (R15).
+  planned          Boolean
+  /// « Acheté », only while planned; cleared when the idea is no longer planned (R15).
+  purchased        Boolean
+  version          Int       @map("version")
+  createdAt        DateTime  @map("created_at")
+  updatedAt        DateTime  @map("updated_at")
+  deletedAt        DateTime? @map("deleted_at")
+
+  // « Mes idées » of the author: not planned first, rank, newest first (core.md rule 27: coupleId leads).
+  @@index([coupleId, ownerId, planned, desireRank, createdAt], map: "wishlist_gift_idea_list_idx")
+  @@map("wishlist_gift_idea")
+}
