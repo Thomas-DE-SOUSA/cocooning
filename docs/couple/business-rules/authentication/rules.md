@@ -41,6 +41,13 @@ Une fois connecté, je le reste 90 jours, puis je me reconnecte. La session n'es
 - Dans le code : `Account.openSession` (échéance = connexion + durée), `SessionTokenSigner.verify` (refus après l'échéance) ; la durée arrive par `sessionLifetimeInDays` dans `SignInUseCase`, lue par l'API dans la configuration.
 - Source : décision 0032. Validée par : Thomas De Sousa, 2026-11-23.
 
+### R7. Cinq essais par adresse en quinze minutes
+
+Après cinq essais de connexion avec la même adresse en quinze minutes, les suivants sont refusés sans vérifier le mot de passe, même juste, jusqu'à ce que le plus ancien des cinq ait quinze minutes. Une connexion réussie efface les essais de son adresse. Une adresse inconnue est comptée comme une adresse connue (R3).
+
+- Dans le code : `AuthenticationPreconditionService.loadAccountByCredentials`, port `SignInAttemptLimiter` (`admit`, `forget`) servi par `InMemorySignInAttemptLimiter` dans l'API ; bornes `SIGN_IN_ATTEMPT_LIMIT`, `SIGN_IN_ATTEMPT_WINDOW_MINUTES` de `@cocooning/couple-shared-kernel/limits`. Côté PWA, l'écran de connexion dit d'attendre quinze minutes.
+- Source : [décision 0064](../../decisions/authentication/0064-cinq-essais-par-adresse.md). Validée par : à compléter.
+
 ## À la déconnexion
 
 ### R5. Se déconnecter ferme toutes mes sessions
@@ -61,7 +68,7 @@ Je me déconnecte : toutes mes sessions se ferment, sur tous mes appareils. Cell
 | Créer un compte avec un mot de passe trop court ou trop long | Refusée, `AUTHENTICATION_PASSWORD_TOO_WEAK` (R2) |
 | Créer un compte avec une adresse déjà prise | Refusée, `AUTHENTICATION_ACCOUNT_ALREADY_EXISTS` (R1) |
 | Changer ou réinitialiser son mot de passe | Pas encore possible, au plus tard en phase 7 (décision 0019) ; le propriétaire recrée le compte en attendant |
-| Trop d'essais de connexion | Pas de limite : le tailnet borne qui peut essayer ([décision 0043](../../decisions/authentication/0043-le-tailnet-borne-les-essais-de-connexion.md)) |
+| Trop d'essais de connexion | Refusée, `429` `AUTHENTICATION_TOO_MANY_ATTEMPTS`, quinze minutes au plus (R7) |
 
 ## Voir aussi
 
