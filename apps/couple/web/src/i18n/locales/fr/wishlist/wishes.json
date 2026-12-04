@@ -43,6 +43,7 @@
         "secret": "Rien d'ici n'apparaît chez ton âme sœur.",
         "empty": "Note ici les idées de cadeaux pour ton âme sœur.",
         "planned": "Tu vas l'offrir",
+        "add": "Nouvelle idée",
         "levels": {
             "HIGH": "Coup de cœur",
             "MEDIUM": "Beaucoup",
@@ -62,7 +63,24 @@
             "unplanned": "L'idée reste dans tes idées",
             "deleted": "Idée supprimée",
             "planFailed": "Impossible de la mettre dans « À offrir »",
-            "unplanFailed": "Impossible de la retirer de « À offrir »"
+            "unplanFailed": "Impossible de la retirer de « À offrir »",
+            "created": "Idée ajoutée",
+            "saved": "Idée modifiée",
+            "photoFailed": "Idée enregistrée sans sa photo",
+            "photoNotFound": "Idée enregistrée, photo introuvable"
+        },
+        "sheet": {
+            "createTitle": "Nouvelle idée",
+            "editTitle": "Modifier l'idée",
+            "description": "La photo, le lien et les précisions d'une idée de cadeau.",
+            "create": "Ajouter à mes idées"
+        },
+        "form": {
+            "levelLegend": "Elle me plaît…"
+        },
+        "photo": {
+            "preview": "Photo de l'idée",
+            "fromLink": "Photo trouvée sur la page : elle sera gardée avec l'idée."
         }
     },
     "unavailable": {

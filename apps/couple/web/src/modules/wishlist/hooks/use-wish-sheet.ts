@@ -1,45 +1,31 @@
-import { toast } from '@cocooning/design-system';
 import { useCallback } from 'react';
-import { useTranslation } from 'react-i18next';
-import { WISHLIST_NAMESPACE } from '../data/wishlist-i18n-namespace';
+import { SHEET_KEYS } from '../data/sheet-keys';
 import type { WishSheetGateway } from '../gateways/ports/wish-sheet.gateway';
-import { presentNewWish } from '../presenters/wish-form.presenter';
 import { mergeWishLabels } from '../presenters/wish-labels.presenter';
 import type { WishLabelItem } from '../view-models/wish-label.view-model';
 import {
-    type WishSheetTarget,
-    WishSheetModeEnum,
+    CardKindEnum,
+    type SheetTarget,
 } from '../view-models/wish-sheet.view-model';
+import { useCardSheet } from './use-card-sheet';
 import { useNewWishLabel } from './use-new-wish-label';
-import { useWishForm } from './use-wish-form';
-import { useWishLinkFill } from './use-wish-link-fill';
-import { useWishPhotoChoice } from './use-wish-photo-choice';
-import { useWishSave } from './use-wish-save';
-import { useWishSheetFeedback } from './use-wish-sheet-feedback';
 
 type Options = {
     readonly gateway: WishSheetGateway;
-    readonly target: WishSheetTarget;
+    readonly target: SheetTarget;
     readonly labels: readonly WishLabelItem[];
     readonly onClose: () => void;
 };
 
-// Composition hook of the wish sheet: the form, its photo, « Remplir », a new label, and the save.
+// Composition hook of the wish sheet: the sheet of any card, plus a new label picked at once (R6).
 export function useWishSheet({ gateway, target, labels, onClose }: Options) {
-    const { t } = useTranslation(WISHLIST_NAMESPACE);
-    const isEdition = target.mode === WishSheetModeEnum.EDIT;
-    const form = useWishForm(isEdition ? target.formInput : presentNewWish());
-    const photo = useWishPhotoChoice(
-        isEdition ? target.photoSrc : null,
-        useCallback((refusalKey: string) => toast.error(t(refusalKey)), [t]),
-    );
-    const fill = useWishLinkFill({
+    const sheet = useCardSheet({
         gateway,
-        form,
-        onImage: photo.takeLinkImage,
+        target,
+        keys: SHEET_KEYS[CardKindEnum.WISH],
+        onClose,
     });
-    const feedback = useWishSheetFeedback(isEdition, onClose);
-    const saving = useWishSave({ gateway, target, ...feedback });
+    const { form } = sheet;
     const newLabel = useNewWishLabel(
         useCallback(
             (label: WishLabelItem) =>
@@ -50,14 +36,8 @@ export function useWishSheet({ gateway, target, labels, onClose }: Options) {
         ),
     );
     return {
-        isEdition,
-        form,
-        photo,
-        fill,
+        ...sheet,
         newLabel,
         labels: mergeWishLabels(labels, newLabel.created),
-        isSaving: saving.isSaving,
-        submit: (values: Parameters<typeof saving.save>[0]) =>
-            saving.save(values, photo.choice),
     };
 }

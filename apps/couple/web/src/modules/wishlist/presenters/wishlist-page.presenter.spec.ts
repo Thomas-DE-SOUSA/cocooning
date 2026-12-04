@@ -92,7 +92,7 @@ describe('Feature: the Wishlist tab (R1, R4, R6, R8, decision 0062)', () => {
                     claimedByMe: false,
                     edition: expect.objectContaining({
                         mode: 'EDIT',
-                        wishId: A_WISH.wishId,
+                        cardId: A_WISH.wishId,
                     }),
                 },
             ],

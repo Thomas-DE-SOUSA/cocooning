@@ -6,12 +6,37 @@ export const WishSheetModeEnum = {
     EDIT: 'EDIT',
 } as const;
 
-// A new wish from « Mes envies », or my wish written back in the form (R5) with its current photo.
-export type WishSheetTarget =
+// The sheet serves a wish and a gift idea (R2 to R6, R14); an idea has no label, its form keeps labelId null.
+export const CardKindEnum = {
+    WISH: 'WISH',
+    GIFT_IDEA: 'GIFT_IDEA',
+} as const;
+
+export type CardKind = (typeof CardKindEnum)[keyof typeof CardKindEnum];
+
+// The keys of the wishlist namespace a sheet reads, worded for a wish or for an idea.
+export type SheetKeys = {
+    readonly createTitle: string;
+    readonly editTitle: string;
+    readonly description: string;
+    readonly create: string;
+    readonly levelLegend: string;
+    // The prefix of the level names: « Très envie » for a wish, « Beaucoup » for an idea (R4, R14).
+    readonly levels: string;
+    readonly photoPreview: string;
+    readonly photoFromLink: string;
+    readonly created: string;
+    readonly saved: string;
+    readonly photoFailed: string;
+    readonly photoNotFound: string;
+};
+
+// A new wish or idea, or mine written back in the form (R5, R16) with its current photo; cardId is the wish or idea id.
+export type SheetTarget =
     | { readonly mode: typeof WishSheetModeEnum.CREATE }
     | {
           readonly mode: typeof WishSheetModeEnum.EDIT;
-          readonly wishId: string;
+          readonly cardId: string;
           readonly formInput: WishFormInput;
           readonly photoSrc: string | null;
       };
@@ -53,7 +78,9 @@ export type WishPhotoStep =
 
 export type CreatedWish = { readonly wishId: string };
 
-// R3: the wish is saved, its photo was refused at the given step.
+export type CreatedGiftIdea = { readonly giftIdeaId: string };
+
+// R3: the wish or idea is saved, its photo was refused at the given step.
 export type WishPhotoFailure = {
     readonly step: WishPhotoStep;
     readonly error: ApiError;

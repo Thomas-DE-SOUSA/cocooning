@@ -7,6 +7,7 @@ import {
     GIFT_IDEA_DONE_KEYS,
     GIFT_IDEA_FAILURE_KEYS,
 } from './gift-idea-toast-keys';
+import { SHEET_KEYS } from './sheet-keys';
 import { WISH_DONE_KEYS, WISH_FAILURE_KEYS } from './wish-toast-keys';
 import {
     WISHLIST_NAMESPACE,
@@ -30,6 +31,12 @@ const REQUIRED_KEYS = [
         (key) => `ideas.detail.${key}`,
     ),
     'ideas.deletion.description',
+    'ideas.add',
+    ...Object.values(SHEET_KEYS).flatMap((keys) =>
+        Object.entries(keys)
+            .filter(([name]) => name !== 'levels')
+            .map(([, key]) => key),
+    ),
     ...Object.values(GIFT_IDEA_DONE_KEYS),
     ...Object.values(GIFT_IDEA_FAILURE_KEYS),
     'card.setAside',

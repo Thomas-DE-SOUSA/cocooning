@@ -31,6 +31,7 @@ const anIdea = (planned: boolean): GiftIdeaDetail => ({
     ],
     note: 'Le rouge de son manteau',
     link: { href: 'https://shop.example/echarpe', domain: 'shop.example' },
+    edition: { mode: 'CREATE' },
 });
 
 type State = {
@@ -55,6 +56,7 @@ function renderIdea(state: Partial<State>) {
                         isDeletionAsked={isDeletionAsked}
                         onPlan={() => events.push('plan')}
                         onUnplan={() => events.push('unplan')}
+                        onEdit={() => events.push('edit')}
                         onAskDeletion={() => events.push('askDeletion')}
                         onConfirmDeletion={() => events.push('delete')}
                         onKeep={() => events.push('keep')}
@@ -111,6 +113,15 @@ describe('Feature: the page of my gift idea (R13 to R16)', () => {
         );
 
         expect(events).toEqual(['unplan']);
+    });
+
+    it('R16: opens the sheet to edit, and asks to delete', async () => {
+        const { events, user } = renderIdea({});
+
+        await user.click(screen.getByRole('button', { name: 'Modifier' }));
+        await user.click(screen.getByRole('button', { name: 'Supprimer' }));
+
+        expect(events).toEqual(['edit', 'askDeletion']);
     });
 
     it('R16: asks once more before deleting the idea', async () => {

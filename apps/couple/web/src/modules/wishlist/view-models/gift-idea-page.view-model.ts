@@ -3,14 +3,17 @@ import type { GiftIdeaResponse } from '@cocooning/couple-contract/wishlist';
 import type { Result } from '@cocooning/shared-kernel/utils';
 import type { GiftIdeaCard } from './gift-idea-card.view-model';
 import type { CardLink, CardSpecs } from './wish-page.view-model';
+import type { SheetTarget } from './wish-sheet.view-model';
 
-// R13 to R16: my whole idea, on its page.
+// R13 to R16: my whole idea, on its page, ready to edit.
 export type GiftIdeaDetail = {
     readonly card: GiftIdeaCard;
     readonly backHref: string;
     readonly specs: CardSpecs;
     readonly note: string | null;
     readonly link: CardLink;
+    // R16: my idea written back in the sheet, with its photo.
+    readonly edition: SheetTarget;
 };
 
 export const GiftIdeaPageStepEnum = {

@@ -1,16 +1,30 @@
 import type { ApiError } from '@cocooning/couple-client-business-logic/shared';
+import { toGiftIdeaFormInput } from '@cocooning/couple-client-business-logic/wishlist';
+import type { GiftIdeaResponse } from '@cocooning/couple-contract/wishlist';
 import {
     type GiftIdeaPage,
     GiftIdeaPageStepEnum,
     type GiftIdeaReading,
 } from '../view-models/gift-idea-page.view-model';
+import {
+    type SheetTarget,
+    WishSheetModeEnum,
+} from '../view-models/wish-sheet.view-model';
 import { WishlistViewEnum } from '../view-models/wishlist-screen.view-model';
 import { presentCardLink, presentCardSpecs } from './card-details.presenter';
 import { toGiftIdeaCard } from './gift-idea-card.presenter';
 import { redirectOfRefusal } from './reading-refusal.presenter';
-import { wishlistViewHref } from './wishlist-href.presenter';
+import { giftIdeaPhotoSrc, wishlistViewHref } from './wishlist-href.presenter';
 
 const MY_IDEAS = wishlistViewHref(WishlistViewEnum.IDEAS);
+
+// R16: the sheet starts from the idea as it is, with its photo; an idea has no label (decision 0066).
+const editionOf = (idea: GiftIdeaResponse): SheetTarget => ({
+    mode: WishSheetModeEnum.EDIT,
+    cardId: idea.giftIdeaId,
+    formInput: { ...toGiftIdeaFormInput(idea), labelId: null },
+    photoSrc: giftIdeaPhotoSrc(idea.giftIdeaId, idea.photoId),
+});
 
 function presentRefusal(error: ApiError): GiftIdeaPage {
     const redirectTo = redirectOfRefusal(error, MY_IDEAS);
@@ -40,6 +54,7 @@ export function presentGiftIdeaPage(reading: GiftIdeaReading): GiftIdeaPage {
                 specs: presentCardSpecs(idea),
                 note: idea.note,
                 link: presentCardLink(idea.link),
+                edition: editionOf(idea),
             },
         },
     };

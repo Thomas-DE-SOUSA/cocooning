@@ -3,7 +3,7 @@
 import { wishCommandGateway } from '../../gateways';
 import { useLeaveDeleted } from '../../hooks/use-leave-deleted';
 import { useWishCommands } from '../../hooks/use-wish-commands';
-import { useWishDrawer } from '../../hooks/use-wish-drawer';
+import { useSheetDrawer } from '../../hooks/use-sheet-drawer';
 import { WISH_DONE_KEYS, WISH_FAILURE_KEYS } from '../../data/wish-toast-keys';
 import { useCommandFeedback } from '../../hooks/use-command-feedback';
 import { WishCommandEnum } from '../../view-models/wish-command.view-model';
@@ -25,7 +25,7 @@ export function WishContainer({ wish }: Props) {
         gateway: wishCommandGateway,
         ...feedback,
     });
-    const drawer = useWishDrawer();
+    const drawer = useSheetDrawer();
     const { edition } = wish.card;
     return (
         <>

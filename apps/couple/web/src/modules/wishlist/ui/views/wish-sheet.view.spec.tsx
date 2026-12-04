@@ -4,9 +4,12 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useRef } from 'react';
 import { WithI18n } from '@/testing/with-i18n';
+import { SHEET_KEYS } from '../../data/sheet-keys';
 import { useWishForm } from '../../hooks/use-wish-form';
 import { presentNewWish } from '../../presenters/wish-form.presenter';
 import {
+    type CardKind,
+    CardKindEnum,
     type WishPhotoChoice,
     WishPhotoChoiceEnum,
 } from '../../view-models/wish-sheet.view-model';
@@ -18,6 +21,7 @@ const LABELS = [
 ] as const;
 
 type State = {
+    readonly kind: CardKind;
     readonly isEdition: boolean;
     readonly choice: WishPhotoChoice;
     readonly isSaving: boolean;
@@ -35,9 +39,17 @@ function SheetHarness({
     return (
         <Drawer open>
             <WishSheetView
+                keys={SHEET_KEYS[state.kind]}
                 isEdition={state.isEdition}
                 form={form}
-                labels={LABELS}
+                labelPicker={
+                    state.kind === CardKindEnum.WISH
+                        ? {
+                              labels: LABELS,
+                              onNewLabel: () => events.push('newLabel'),
+                          }
+                        : null
+                }
                 photo={{
                     choice: state.choice,
                     inputRef,
@@ -48,7 +60,6 @@ function SheetHarness({
                 isFilling={false}
                 isSaving={state.isSaving}
                 onFill={() => events.push('fill')}
-                onNewLabel={() => events.push('newLabel')}
                 onCancel={() => events.push('cancel')}
                 onSubmit={(wish: WishForm) =>
                     events.push(
@@ -66,6 +77,7 @@ function renderSheet(state: Partial<State>) {
         <WithI18n>
             <SheetHarness
                 state={{
+                    kind: CardKindEnum.WISH,
                     isEdition: false,
                     choice: { kind: WishPhotoChoiceEnum.NONE },
                     isSaving: false,
@@ -164,5 +176,38 @@ describe('Feature: the sheet of a wish (R2 to R6)', () => {
             screen.getByRole('dialog', { name: "Modifier l'envie" }),
         ).toBeTruthy();
         expect(screen.getByLabelText('Enregistrement en cours')).toBeTruthy();
+    });
+});
+
+describe('Feature: the same sheet for my gift idea (R14)', () => {
+    it('adds an idea worded as an idea, without labels', async () => {
+        const { events, user } = renderSheet({ kind: CardKindEnum.GIFT_IDEA });
+
+        expect(
+            screen.getByRole('dialog', { name: 'Nouvelle idée' }),
+        ).toBeTruthy();
+        expect(screen.getByText('Elle me plaît…')).toBeTruthy();
+        expect(screen.queryByRole('button', { name: '+ Nouvelle' })).toBeNull();
+        await user.type(screen.getByLabelText('Titre'), 'Écharpe');
+        await user.click(screen.getByRole('radio', { name: /Beaucoup/ }));
+        await user.click(screen.getByRole('radio', { name: /Un peu/ }));
+        await user.click(
+            screen.getByRole('button', { name: 'Ajouter à mes idées' }),
+        );
+
+        await waitFor(() =>
+            expect(events).toEqual(['submit:Écharpe:null:LOW:null']),
+        );
+    });
+
+    it('edits my idea', () => {
+        renderSheet({ kind: CardKindEnum.GIFT_IDEA, isEdition: true });
+
+        expect(
+            screen.getByRole('dialog', { name: "Modifier l'idée" }),
+        ).toBeTruthy();
+        expect(
+            screen.getByRole('button', { name: 'Enregistrer' }),
+        ).toBeTruthy();
     });
 });

@@ -2,7 +2,7 @@ import {
     LabelColorEnum,
     type WishDesireLevel,
 } from '@cocooning/couple-shared-kernel/enums';
-import type { WishSheetTarget } from './wish-sheet.view-model';
+import type { SheetTarget } from './wish-sheet.view-model';
 
 // The colour of a card: its label's, neutral without a label (decision 0057).
 export const WishTintEnum = {
@@ -32,5 +32,5 @@ export type WishCard = WishCardFace & {
     readonly labelId: string | null;
     readonly claimedByMe: boolean;
     // R5: my wish written back in the sheet; null on a wish of the other.
-    readonly edition: WishSheetTarget | null;
+    readonly edition: SheetTarget | null;
 };

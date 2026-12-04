@@ -38,6 +38,16 @@ describe('Feature: the page of my gift idea (R13 to R16)', () => {
                     href: 'https://shop.example/echarpe',
                     domain: 'shop.example',
                 },
+                edition: {
+                    mode: 'EDIT',
+                    cardId: A_GIFT_IDEA.giftIdeaId,
+                    formInput: expect.objectContaining({
+                        title: 'Écharpe en cachemire',
+                        price: '89',
+                        labelId: null,
+                    }),
+                    photoSrc: `/api/gift-ideas/${A_GIFT_IDEA.giftIdeaId}/photo?v=${A_GIFT_IDEA.photoId}`,
+                },
             },
         });
     });

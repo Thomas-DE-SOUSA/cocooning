@@ -16,12 +16,16 @@ const LEVELS = [
 ] as const;
 const LEGEND_ID = 'wish-desire-level-legend';
 
-// R4: « Coup de cœur », « Très envie », « Petite envie », each with its hearts; the chosen one is filled in the accent.
-export function WishDesireLevelPicker({
-    form,
-}: {
+type Props = {
     readonly form: WishFormState;
-}) {
+    readonly legend: string;
+    // The prefix of the level names in the wishlist namespace (`levels` or `ideas.levels`).
+    readonly levelsKey: string;
+};
+
+// R4, R14: « Coup de cœur », « Très envie », « Petite envie » for a wish, « Coup de cœur », « Beaucoup », « Un peu » for an
+// idea, each with its hearts; the chosen one is filled in the accent.
+export function WishDesireLevelPicker({ form, legend, levelsKey }: Props) {
     const { t } = useTranslation(WISHLIST_NAMESPACE);
     return (
         <fieldset className="flex flex-col gap-1.5">
@@ -29,7 +33,7 @@ export function WishDesireLevelPicker({
                 id={LEGEND_ID}
                 className="pb-1.5 text-sm font-semibold text-muted-foreground"
             >
-                {t('form.desireLevel.legend')}
+                {legend}
             </legend>
             <Controller
                 control={form.control}
@@ -61,7 +65,7 @@ export function WishDesireLevelPicker({
                                         label={null}
                                         className="[&_svg]:size-3"
                                     />
-                                    {t(`levels.${level}`)}
+                                    {t(`${levelsKey}.${level}`)}
                                 </button>
                             );
                         })}

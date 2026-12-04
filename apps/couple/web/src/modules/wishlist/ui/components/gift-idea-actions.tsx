@@ -1,7 +1,7 @@
 'use client';
 
 import { Button } from '@cocooning/design-system';
-import { Trash2 } from 'lucide-react';
+import { Pencil, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CommandButton } from '@/shared/ui/command-button';
 import { WISHLIST_NAMESPACE } from '../../data/wishlist-i18n-namespace';
@@ -19,6 +19,7 @@ type Props = {
     readonly isDeletionAsked: boolean;
     readonly onPlan: () => void;
     readonly onUnplan: () => void;
+    readonly onEdit: () => void;
     readonly onAskDeletion: () => void;
     readonly onConfirmDeletion: () => void;
     readonly onKeep: () => void;
@@ -66,8 +67,16 @@ export function GiftIdeaActions(props: Props) {
             )}
             <div className="grid grid-cols-2 gap-2">
                 <Button
-                    variant="ghost"
-                    className="col-start-2 text-primary"
+                    variant="outline"
+                    disabled={props.isBusy}
+                    onClick={props.onEdit}
+                >
+                    <Pencil aria-hidden />
+                    {t('actions.edit')}
+                </Button>
+                <Button
+                    variant="outline"
+                    className="text-primary"
                     disabled={props.isBusy}
                     onClick={props.onAskDeletion}
                 >

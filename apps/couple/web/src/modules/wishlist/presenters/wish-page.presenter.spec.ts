@@ -42,7 +42,7 @@ describe('Feature: the page of a wish (R2, R5, R7, R9)', () => {
     it('R5: writes the wish of the author back in the sheet, with its photo; the other cannot edit it', () => {
         expect(wishOf(A_WISH)?.card.edition).toEqual({
             mode: 'EDIT',
-            wishId: A_WISH.wishId,
+            cardId: A_WISH.wishId,
             formInput: expect.objectContaining({
                 title: 'Pull en laine',
                 price: '59,90',
