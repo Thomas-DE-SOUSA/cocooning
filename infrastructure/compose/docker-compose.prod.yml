@@ -1,6 +1,9 @@
 # Production stack of Cocooning on the VM (platform decision 0015).
-# Run from the repository root:
-#   docker compose -f infrastructure/compose/docker-compose.prod.yml up -d --build
+# The images of migrate, api and web are built on GitHub at each push to main
+# (platform decision 0020). Run from the repository root:
+#   docker compose -f infrastructure/compose/docker-compose.prod.yml pull migrate api web
+#   docker compose -f infrastructure/compose/docker-compose.prod.yml up -d
+# Without GitHub, `up -d --build` still builds them on the VM.
 # Secrets come from infrastructure/compose/.env (copied from .env.example, never versioned).
 name: cocooning
 
@@ -21,6 +24,7 @@ services:
             retries: 20
 
     migrate:
+        image: ghcr.io/thomas-de-sousa/cocooning:migrate-main
         build:
             context: ../..
             dockerfile: infrastructure/docker/nest/Dockerfile
@@ -33,6 +37,7 @@ services:
         restart: 'no'
 
     api:
+        image: ghcr.io/thomas-de-sousa/cocooning:api-main
         build:
             context: ../..
             dockerfile: infrastructure/docker/nest/Dockerfile
@@ -107,6 +112,7 @@ services:
     # in HTTPS on https://cocooning.<tailnet>.ts.net, open to the internet by
     # Funnel (platform decision 0019); nothing listens on the VM.
     web:
+        image: ghcr.io/thomas-de-sousa/cocooning:web-main
         build:
             context: ../..
             dockerfile: infrastructure/docker/next/Dockerfile

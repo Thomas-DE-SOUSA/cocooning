@@ -42,8 +42,11 @@ La VM a déjà Docker et Tailscale pour Cadence ([guide de Cadence](https://gith
 ### Démarrer ou mettre à jour
 
 1. `cd ~/cocooning && git pull`, puis comparer `infrastructure/compose/.env` à `.env.example` : une variable ajoutée par la release s'y ajoute avant le build (dernière en date : `SEARXNG_SECRET` et `NOTE_CARD_GEMINI_API_KEY`, dossiers IA ; sans elles, `docker compose` refuse de démarrer).
-2. `docker compose -f infrastructure/compose/docker-compose.prod.yml up -d --build`. Le premier build dure une dizaine de minutes sur la VM ; le certificat HTTPS de Tailscale arrive une minute après le démarrage. Les migrations s'appliquent avant le démarrage de l'API.
-3. `docker image prune -f` pour libérer la place des anciennes images.
+2. Attendre la fin du workflow « Release images » du merge dans `main` : `gh run watch $(gh run list --workflow release-images.yaml --branch main --limit 1 --json databaseId -q '.[0].databaseId')`, depuis un poste ([décision plateforme 0020](../../decisions/0020-images-construites-sur-github.md)). Il construit `migrate`, `api` et `web` pour ARM et les pousse dans `ghcr.io/thomas-de-sousa/cocooning`.
+3. `docker compose -f infrastructure/compose/docker-compose.prod.yml pull migrate api web`, puis `docker compose -f infrastructure/compose/docker-compose.prod.yml up -d`. Le certificat HTTPS de Tailscale arrive une minute après le premier démarrage. Les migrations s'appliquent avant le démarrage de l'API.
+   - Si GitHub ne construit pas, ou pour une première installation sans paquet : `docker compose -f infrastructure/compose/docker-compose.prod.yml up -d --build` construit sur la VM (12 à 15 minutes).
+   - `pull` répond « denied » ou « unauthorized » : le paquet `cocooning` est redevenu privé ; GitHub, profil, Packages, `cocooning`, Package settings, Change visibility, Public.
+4. `docker image prune -f` pour libérer la place des anciennes images.
 
 ### Sauvegarder la base
 
