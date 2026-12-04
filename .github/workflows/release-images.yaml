@@ -1,0 +1,58 @@
+name: Release images
+
+# Builds the production images on GitHub (ARM, like the VM) so that a deploy only pulls them (platform decision 0020).
+on:
+    push:
+        branches: [main]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+    packages: write
+
+concurrency:
+    group: release-images-${{ github.ref_name }}
+    cancel-in-progress: false
+
+env:
+    IMAGE: ghcr.io/thomas-de-sousa/cocooning
+
+jobs:
+    image:
+        name: ${{ matrix.name }}
+        runs-on: ubuntu-24.04-arm
+        timeout-minutes: 30
+        strategy:
+            fail-fast: true
+            matrix:
+                include:
+                    - name: api
+                      dockerfile: infrastructure/docker/nest/Dockerfile
+                      target: runner
+                    - name: migrate
+                      dockerfile: infrastructure/docker/nest/Dockerfile
+                      target: runner-init
+                    - name: web
+                      dockerfile: infrastructure/docker/next/Dockerfile
+                      target: runner
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+            - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+              with:
+                  registry: ghcr.io
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
+            - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+              with:
+                  context: .
+                  file: ${{ matrix.dockerfile }}
+                  target: ${{ matrix.target }}
+                  platforms: linux/arm64
+                  push: true
+                  tags: |
+                      ${{ env.IMAGE }}:${{ matrix.name }}-${{ github.ref_name }}
+                      ${{ env.IMAGE }}:${{ matrix.name }}-${{ github.sha }}
+                  labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+                  cache-from: type=gha,scope=${{ matrix.name }}
+                  cache-to: type=gha,mode=max,scope=${{ matrix.name }}

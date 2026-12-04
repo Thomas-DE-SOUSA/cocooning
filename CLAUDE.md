@@ -78,6 +78,7 @@ cocooning/
 │   ├── design-system/              # * Tailwind 4 tokens, Button, Calendar, Drawer, Field, Input, Label, Skeleton, Spinner, Switch, Textarea, Toaster, cn (read from src, no build)
 ├── config/                         # ts, eslint, prettier, jest configs (@cocooning/*), one CLAUDE.md each
 ├── infrastructure/                 # * Dockerfiles (nest, next) and the production docker compose (Oracle VM, Tailscale)
+├── .github/                        # * GitHub Actions: production images built for ARM and pushed to ghcr.io (platform decision 0020)
 ├── docs/                           # * Documentation (French): architecture, guides, platform, couple
 ├── _knowledge/                     # Coding rules imported by the CLAUDE.md files
 ├── _brain/                         # Project memory (state, decisions, lessons, journal)
