@@ -9,13 +9,12 @@ import {
     type WishDetail,
     WishRoleEnum,
 } from '../../view-models/wish-page.view-model';
+import { CardExtras } from '../components/card-extras';
+import { CardHeading } from '../components/card-heading';
 import { WishBackLink } from '../components/wish-back-link';
 import { WishClaimActions } from '../components/wish-claim-actions';
-import { WishHearts } from '../components/wish-hearts';
 import { WishLabelChip } from '../components/wish-label-chip';
-import { WishLinkCard } from '../components/wish-link-card';
 import { WishPhoto } from '../components/wish-photo';
-import { WishSpecs } from '../components/wish-specs';
 
 type Props = {
     readonly wish: WishDetail;
@@ -69,39 +68,26 @@ export function WishDetailView({ wish, ...props }: Props) {
                     </span>
                 ) : null}
             </WishPhoto>
-            <div className="flex flex-col gap-1.5 px-1">
-                <h1 className="text-3xl font-semibold">{card.title}</h1>
-                <div className="flex items-center justify-between gap-2">
-                    <span className="text-xl font-bold">{card.price}</span>
-                    {card.labelName === null ? null : (
+            <CardHeading
+                title={card.title}
+                price={card.price}
+                hearts={card.hearts}
+                levelLabel={t(`levels.${card.desireLevel}`)}
+                aside={
+                    card.labelName === null ? null : (
                         <WishLabelChip
                             name={card.labelName}
                             tint={card.tint}
                         />
-                    )}
-                </div>
-                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
-                    <WishHearts
-                        count={card.hearts}
-                        label={t(`levels.${card.desireLevel}`)}
-                        className="[&_svg]:size-4"
-                    />
-                    <span aria-hidden>{t(`levels.${card.desireLevel}`)}</span>
-                </span>
-            </div>
-            {wish.specs === null ? null : <WishSpecs specs={wish.specs} />}
-            {wish.note === null ? null : (
-                <p className="rounded-2xl border border-border bg-card px-3.5 py-3 whitespace-pre-line">
-                    {wish.note}
-                </p>
-            )}
-            {wish.link === null ? null : (
-                <WishLinkCard
-                    href={wish.link.href}
-                    domain={wish.link.domain}
-                    label={t('detail.seeOnSite')}
-                />
-            )}
+                    )
+                }
+            />
+            <CardExtras
+                specs={wish.specs}
+                note={wish.note}
+                link={wish.link}
+                seeOnSiteLabel={t('detail.seeOnSite')}
+            />
             <div className="mt-auto flex flex-col gap-2 pt-2">
                 {isOwner ? (
                     props.ownerActions

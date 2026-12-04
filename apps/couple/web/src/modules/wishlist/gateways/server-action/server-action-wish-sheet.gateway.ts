@@ -10,7 +10,7 @@ import {
     WISH_PHOTO_FORM_FIELD,
     type WishLinkPreviewResponse,
 } from '@cocooning/couple-contract/wishlist';
-import type { Result } from '@cocooning/shared-kernel/utils';
+import { ok, type Result } from '@cocooning/shared-kernel/utils';
 import { runServerAction } from '@/shared/application/server-action/run-server-action';
 import type { WishLabelItem } from '../../view-models/wish-label.view-model';
 import type { CreatedWish } from '../../view-models/wish-sheet.view-model';
@@ -43,20 +43,26 @@ const UNREACHABLE: ApiError = {
     backendCode: null,
 };
 
-const toPhotoForm = (photo: File): FormData => {
+export const toPhotoForm = (photo: File): FormData => {
     const form = new FormData();
     form.append(WISH_PHOTO_FORM_FIELD, photo);
     return form;
 };
 
-// Each action validates its input again (core-frontend.md rule 14); the photo travels in a FormData.
+// Each action validates its input again (core-frontend.md rule 14); the photo travels in a FormData (R2).
 export class ServerActionWishSheetGateway extends WishSheetGateway {
     constructor(private readonly actions: WishSheetActions) {
         super();
     }
 
-    override create(form: WishFormInput) {
-        return runServerAction(() => this.actions.create(form), UNREACHABLE);
+    override async create(
+        form: WishFormInput,
+    ): Promise<Result<string, ApiError>> {
+        const created = await runServerAction(
+            () => this.actions.create(form),
+            UNREACHABLE,
+        );
+        return created.success ? ok(created.value.wishId) : created;
     }
 
     override edit(wishId: string, form: WishFormInput): CommandResult {

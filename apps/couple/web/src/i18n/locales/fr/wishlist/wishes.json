@@ -4,6 +4,7 @@
         "label": "Listes d'envies",
         "MINE": "Mes envies",
         "PARTNER": "Ses envies",
+        "IDEAS": "Mes idées",
         "GIFTS": "À offrir",
         "giftsCount": "À offrir · {{count}}"
     },
@@ -33,10 +34,56 @@
         "bought_one": "{{count}} déjà acheté",
         "bought_other": "{{count}} déjà achetés",
         "secret": "Rien de cette liste n'apparaît chez ton âme sœur.",
-        "empty": "Rien à offrir pour l'instant. Dans « Ses envies », ouvre une envie et touche « Je m'en occupe ».",
+        "fromList": "Dans sa liste",
+        "fromIdeas": "Mes idées",
+        "empty": "Rien à offrir pour l'instant. Dans « Ses envies », touche « Je m'en occupe » sur une envie, ou « Je vais l'offrir » sur une de tes idées.",
         "seeOnSite": "Voir sur le site",
         "purchased": "Acheté",
         "setAside": "Mis de côté pour l'instant : ne l'achète pas. Il reste dans ta liste."
+    },
+    "ideas": {
+        "secret": "Rien d'ici n'apparaît chez ton âme sœur.",
+        "empty": "Note ici les idées de cadeaux pour ton âme sœur.",
+        "planned": "Tu vas l'offrir",
+        "add": "Nouvelle idée",
+        "levels": {
+            "HIGH": "Coup de cœur",
+            "MEDIUM": "Beaucoup",
+            "LOW": "Un peu"
+        },
+        "detail": {
+            "secret": "Une idée à toi, jamais montrée à ton âme sœur.",
+            "plan": "Je vais l'offrir",
+            "unplan": "Je ne vais plus l'offrir",
+            "pending": "En cours"
+        },
+        "deletion": {
+            "description": "L'idée disparaît de « Mes idées » et de « À offrir »."
+        },
+        "toast": {
+            "planned": "C'est noté, tu vas l'offrir",
+            "unplanned": "L'idée reste dans tes idées",
+            "deleted": "Idée supprimée",
+            "planFailed": "Impossible de la mettre dans « À offrir »",
+            "unplanFailed": "Impossible de la retirer de « À offrir »",
+            "created": "Idée ajoutée",
+            "saved": "Idée modifiée",
+            "photoFailed": "Idée enregistrée sans sa photo",
+            "photoNotFound": "Idée enregistrée, photo introuvable"
+        },
+        "sheet": {
+            "createTitle": "Nouvelle idée",
+            "editTitle": "Modifier l'idée",
+            "description": "La photo, le lien et les précisions d'une idée de cadeau.",
+            "create": "Ajouter à mes idées"
+        },
+        "form": {
+            "levelLegend": "Elle me plaît…"
+        },
+        "photo": {
+            "preview": "Photo de l'idée",
+            "fromLink": "Photo trouvée sur la page : elle sera gardée avec l'idée."
+        }
     },
     "unavailable": {
         "title": "Impossible d'afficher les envies",
@@ -124,7 +171,7 @@
         "title": {
             "label": "Titre",
             "errors": {
-                "required": "Donne un titre à l'envie.",
+                "required": "Donne-lui un titre.",
                 "tooLong": "Ce titre est trop long : 120 signes au plus."
             }
         },

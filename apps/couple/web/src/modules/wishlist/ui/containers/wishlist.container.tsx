@@ -6,6 +6,7 @@ import {
     WishlistStepEnum,
 } from '../../view-models/wishlist-screen.view-model';
 import { WishlistViewTabs } from '../components/wishlist-view-tabs';
+import { GiftIdeasContainer } from './gift-ideas.container';
 import { GiftsContainer } from './gifts.container';
 import { WishesContainer } from './wishes.container';
 import { WishlistUnavailableContainer } from './wishlist-unavailable.container';
@@ -25,6 +26,9 @@ export function WishlistContainer({ viewModel }: Props) {
                 />
             </>
         );
+    }
+    if (viewModel.step === WishlistStepEnum.IDEAS) {
+        return <GiftIdeasContainer viewModel={viewModel} />;
     }
     if (viewModel.step === WishlistStepEnum.GIFTS) {
         return <GiftsContainer viewModel={viewModel} />;

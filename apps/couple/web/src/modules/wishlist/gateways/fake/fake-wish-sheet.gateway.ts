@@ -6,7 +6,6 @@ import type {
 import type { WishLinkPreviewResponse } from '@cocooning/couple-contract/wishlist';
 import { fail, ok, type Result } from '@cocooning/shared-kernel/utils';
 import type { WishLabelItem } from '../../view-models/wish-label.view-model';
-import type { CreatedWish } from '../../view-models/wish-sheet.view-model';
 import { WishSheetGateway } from '../ports/wish-sheet.gateway';
 
 type Operation = Exclude<keyof WishSheetGateway, 'constructor'>;
@@ -38,9 +37,7 @@ export class FakeWishSheetGateway extends WishSheetGateway {
     }
 
     override create(form: WishFormInput) {
-        return this.answer<CreatedWish>('create', form.title, {
-            wishId: A_CREATED_WISH_ID,
-        });
+        return this.answer('create', form.title, A_CREATED_WISH_ID);
     }
 
     override edit(wishId: string, form: WishFormInput) {

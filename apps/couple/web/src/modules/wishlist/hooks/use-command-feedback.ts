@@ -5,40 +5,45 @@ import { useRouter } from 'next/navigation';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { describeApiResultError } from '@/shared/application/api-result/describe-api-result-error';
-import { WISH_DONE_KEYS, WISH_FAILURE_KEYS } from '../data/wish-toast-keys';
 import { WISHLIST_NAMESPACE } from '../data/wishlist-i18n-namespace';
 import { resolveWishCommandFailureFollowUp } from '../presenters/wish-command-failure.presenter';
-import {
-    type WishCommand,
-    WishCommandFailureFollowUpEnum as FollowUp,
-} from '../view-models/wish-command.view-model';
+import { WishCommandFailureFollowUpEnum as FollowUp } from '../view-models/wish-command.view-model';
 
-type Options = {
-    // What follows a success or a stale wish: close a sheet, leave a deleted wish's page; the page is read again after.
-    readonly onSettled: ((command: WishCommand) => void) | null;
+type Options<C extends string> = {
+    // The keys of the wishlist namespace: the short confirmation of each command, and the title of its failure toast.
+    readonly doneKeys: Readonly<Record<C, string>>;
+    readonly failureKeys: Readonly<Record<C, string>>;
+    // What follows a success or a stale wish or idea: close a sheet, leave a deleted page; the page is read again after.
+    readonly onSettled: ((command: C) => void) | null;
 };
 
-// A toast after each command, then the page read again (decision 0036).
-export function useWishFeedback({ onSettled }: Options) {
+// A toast after each command on a wish or an idea, then the page read again (decision 0036).
+export function useCommandFeedback<C extends string>({
+    doneKeys,
+    failureKeys,
+    onSettled,
+}: Options<C>) {
     const { t } = useTranslation(WISHLIST_NAMESPACE);
     const router = useRouter();
     const settle = useCallback(
-        (command: WishCommand) => {
+        (command: C) => {
             onSettled?.(command);
             router.refresh();
         },
         [onSettled, router],
     );
     const onDone = useCallback(
-        (command: WishCommand) => {
-            toast.success(t(WISH_DONE_KEYS[command]));
+        (command: C) => {
+            const doneKey: string = doneKeys[command];
+            toast.success(t(doneKey));
             settle(command);
         },
-        [t, settle],
+        [t, doneKeys, settle],
     );
     const onFailed = useCallback(
-        (command: WishCommand, error: ApiError) => {
-            toast.error(t(WISH_FAILURE_KEYS[command]), {
+        (command: C, error: ApiError) => {
+            const failureKey: string = failureKeys[command];
+            toast.error(t(failureKey), {
                 description: describeApiResultError(error, t),
             });
             const followUp = resolveWishCommandFailureFollowUp(error);
@@ -47,7 +52,7 @@ export function useWishFeedback({ onSettled }: Options) {
             }
             if (followUp === FollowUp.REFRESH) settle(command);
         },
-        [t, router, settle],
+        [t, failureKeys, router, settle],
     );
     return { onDone, onFailed };
 }

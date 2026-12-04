@@ -8,7 +8,7 @@ import {
 import {
     type WishPhotoChoice,
     WishPhotoChoiceEnum,
-    type WishSheetTarget,
+    type SheetTarget,
     WishSheetModeEnum,
 } from '../view-models/wish-sheet.view-model';
 import { useWishSave } from './use-wish-save';
@@ -26,10 +26,10 @@ const A_SWEATER: WishForm = {
     labelId: null,
 };
 const PHOTO_SRC = `/api/wishes/${WISH_ID}/photo?v=1`;
-const CREATE: WishSheetTarget = { mode: WishSheetModeEnum.CREATE };
-const EDIT_WITH_PHOTO: WishSheetTarget = {
+const CREATE: SheetTarget = { mode: WishSheetModeEnum.CREATE };
+const EDIT_WITH_PHOTO: SheetTarget = {
     mode: WishSheetModeEnum.EDIT,
-    wishId: WISH_ID,
+    cardId: WISH_ID,
     formInput: {
         title: 'Pull',
         price: '59,90',
@@ -52,7 +52,7 @@ const NOT_AN_IMAGE = {
 
 async function save(
     gateway: FakeWishSheetGateway,
-    target: WishSheetTarget,
+    target: SheetTarget,
     choice: WishPhotoChoice,
 ) {
     const events: string[] = [];

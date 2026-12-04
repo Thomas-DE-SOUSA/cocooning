@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, cn, Spinner } from '@cocooning/design-system';
+import { cn, Spinner } from '@cocooning/design-system';
 import { Lock, Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +9,7 @@ import {
     type WishCommand,
     WishCommandEnum,
 } from '../../view-models/wish-command.view-model';
+import { DeletionConfirm } from './deletion-confirm';
 
 type Props = {
     readonly title: string;
@@ -69,34 +70,17 @@ export function WishOwnerActions(props: Props) {
     const icon = 'size-5.5 flex-none';
     if (props.isDeletionAsked) {
         return (
-            <div className="flex flex-col gap-3">
-                <p className="font-semibold">
-                    {t('deletion.title', { title: props.title })}
-                </p>
-                <p className="text-sm text-muted-foreground">
-                    {t('deletion.description')}
-                </p>
-                <Button
-                    variant="destructive"
-                    className="h-13"
-                    disabled={props.isBusy}
-                    aria-busy={props.pending === WishCommandEnum.DELETE}
-                    onClick={props.onConfirmDeletion}
-                >
-                    {props.pending === WishCommandEnum.DELETE ? (
-                        <Spinner aria-label={t('deletion.deleting')} />
-                    ) : (
-                        t('deletion.confirm')
-                    )}
-                </Button>
-                <Button
-                    variant="ghost"
-                    disabled={props.isBusy}
-                    onClick={props.onKeep}
-                >
-                    {t('deletion.keep')}
-                </Button>
-            </div>
+            <DeletionConfirm
+                question={t('deletion.title', { title: props.title })}
+                description={t('deletion.description')}
+                confirmLabel={t('deletion.confirm')}
+                deletingLabel={t('deletion.deleting')}
+                keepLabel={t('deletion.keep')}
+                isPending={props.pending === WishCommandEnum.DELETE}
+                isBusy={props.isBusy}
+                onConfirm={props.onConfirmDeletion}
+                onKeep={props.onKeep}
+            />
         );
     }
     return (

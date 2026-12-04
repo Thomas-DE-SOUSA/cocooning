@@ -1,13 +1,6 @@
-import {
-    type ApiError,
-    ApiErrorCodeEnum,
-} from '@cocooning/couple-client-business-logic/shared';
-import {
-    type WishResponse,
-    WishlistExceptionCodeEnum,
-} from '@cocooning/couple-contract/wishlist';
+import type { ApiError } from '@cocooning/couple-client-business-logic/shared';
+import type { WishResponse } from '@cocooning/couple-contract/wishlist';
 import { WishStatusEnum } from '@cocooning/couple-shared-kernel/enums';
-import { WebRouterEnum } from '@cocooning/couple-shared-kernel/routers';
 import {
     type WishDetail,
     type WishPage,
@@ -15,14 +8,14 @@ import {
     WishPageStepEnum,
     type WishRole,
     WishRoleEnum,
-    WishSpecEnum,
 } from '../view-models/wish-page.view-model';
 import { WishlistViewEnum } from '../view-models/wishlist-screen.view-model';
 import { toWishCard } from './wish-card.presenter';
+import { presentCardLink, presentCardSpecs } from './card-details.presenter';
+import { redirectOfRefusal } from './reading-refusal.presenter';
 import { indexWishLabels, presentWishLabels } from './wish-labels.presenter';
 import { wishlistViewHref } from './wishlist-href.presenter';
 
-const LEADING_WWW = /^www\./;
 const MY_WISHES = wishlistViewHref(WishlistViewEnum.MINE);
 
 const redirectTo = (route: string): WishPage => ({
@@ -41,38 +34,9 @@ function roleOf(wish: WishResponse): WishRole {
         : WishRoleEnum.CLAIMABLE;
 }
 
-const linkOf = (link: string | null): WishDetail['link'] => {
-    if (link === null || !URL.canParse(link)) return null;
-    return {
-        href: link,
-        domain: new URL(link).hostname.replace(LEADING_WWW, ''),
-    };
-};
-
-const specsOf = (wish: WishResponse): WishDetail['specs'] => {
-    const specs = [
-        { spec: WishSpecEnum.SHOE_SIZE, value: wish.shoeSize },
-        { spec: WishSpecEnum.SIZE, value: wish.size },
-        { spec: WishSpecEnum.COLOR, value: wish.color },
-    ];
-    return specs.every(({ value }) => value === null) ? null : specs;
-};
-
 function presentRefusal(error: ApiError): WishPage {
-    if (error.code === ApiErrorCodeEnum.UNAUTHORIZED) {
-        return redirectTo(WebRouterEnum.ACCOUNT_SIGN_IN);
-    }
-    if (
-        error.backendCode === WishlistExceptionCodeEnum.WISH_COUPLE_NOT_PAIRED
-    ) {
-        return redirectTo(WebRouterEnum.COUPLE_PAIRING);
-    }
-    if (
-        error.code === ApiErrorCodeEnum.NOT_FOUND ||
-        error.code === ApiErrorCodeEnum.VALIDATION_ERROR
-    ) {
-        return redirectTo(MY_WISHES);
-    }
+    const route = redirectOfRefusal(error, MY_WISHES);
+    if (route !== null) return redirectTo(route);
     return {
         redirectTo: null,
         viewModel: {
@@ -96,9 +60,9 @@ export function presentWishPage({ wish, labels }: WishReading): WishPage {
         role: roleOf(wish.value),
         backView,
         backHref: wishlistViewHref(backView),
-        specs: specsOf(wish.value),
+        specs: presentCardSpecs(wish.value),
         note: wish.value.note,
-        link: linkOf(wish.value.link),
+        link: presentCardLink(wish.value.link),
         labels: items,
     };
     return {

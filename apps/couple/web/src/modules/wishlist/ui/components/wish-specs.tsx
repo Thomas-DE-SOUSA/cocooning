@@ -3,11 +3,11 @@
 import { cn } from '@cocooning/design-system';
 import { useTranslation } from 'react-i18next';
 import { WISHLIST_NAMESPACE } from '../../data/wishlist-i18n-namespace';
-import type { WishDetail } from '../../view-models/wish-page.view-model';
+import type { CardSpecs } from '../../view-models/wish-page.view-model';
 
-type Props = { readonly specs: NonNullable<WishDetail['specs']> };
+type Props = { readonly specs: NonNullable<CardSpecs> };
 
-// R2: pointure, taille, couleur side by side; a missing one shows a dash.
+// R2, R14: pointure, taille, couleur side by side; a missing one shows a dash.
 export function WishSpecs({ specs }: Props) {
     const { t } = useTranslation(WISHLIST_NAMESPACE);
     return (

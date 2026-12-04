@@ -23,6 +23,15 @@ const REJECTING: WishSheetActions = {
 };
 
 describe('Feature: the writes of the wish sheet through the server actions', () => {
+    it('gives back the id of the new wish, for its photo', async () => {
+        const gateway = new ServerActionWishSheetGateway({
+            ...REJECTING,
+            create: () => Promise.resolve(ok({ wishId: WISH_ID })),
+        });
+
+        expect(await gateway.create(presentNewWish())).toEqual(ok(WISH_ID));
+    });
+
     it('sends the photo in a FormData, under the field the API reads', async () => {
         const sent: unknown[] = [];
         const gateway = new ServerActionWishSheetGateway({

@@ -5,11 +5,11 @@ import { useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 import { describeApiResultError } from '@/shared/application/api-result/describe-api-result-error';
 import { WISHLIST_NAMESPACE } from '../data/wishlist-i18n-namespace';
-import type { WishSheetGateway } from '../gateways/ports/wish-sheet.gateway';
+import type { CardSheetGateway } from '../gateways/ports/card-sheet.gateway';
 import type { WishFormState } from '../view-models/wish-form-state.view-model';
 
 type Options = {
-    readonly gateway: WishSheetGateway;
+    readonly gateway: CardSheetGateway;
     readonly form: WishFormState;
     readonly onImage: (imageUrl: string) => void;
 };

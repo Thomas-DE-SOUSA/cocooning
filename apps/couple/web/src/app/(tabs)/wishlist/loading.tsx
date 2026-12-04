@@ -1,6 +1,6 @@
 import { Skeleton } from '@cocooning/design-system';
 
-// Shown while the tab reads the wishes (core-frontend.md rule 9): the title, the three views, the labels, two cards.
+// Shown while the tab reads the wishes (core-frontend.md rule 9): the title, the four views, the labels, two cards.
 export default function WishlistLoading() {
     return (
         <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col gap-4 px-5 pt-10 pb-24">

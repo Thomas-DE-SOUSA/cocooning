@@ -10,16 +10,16 @@ type Props = { readonly tabs: readonly WishlistViewTab[] };
 
 // The 40 px segment reaches a 48 px touch target through the 4 px padding of its box.
 const SEGMENT =
-    'relative flex h-10 min-w-0 items-center justify-center rounded-lg px-1 text-sm whitespace-nowrap after:absolute after:inset-x-0 after:-inset-y-1 focus-visible:outline-2 focus-visible:outline-ring';
+    'relative flex h-10 min-w-0 items-center justify-center rounded-lg px-1 text-[13px] whitespace-nowrap after:absolute after:inset-x-0 after:-inset-y-1 focus-visible:outline-2 focus-visible:outline-ring';
 
-// « Mes envies », « Ses envies », « À offrir · N »: three equal segments that fit the screen, the current one filled in
-// the accent (decision 0063).
+// « Mes envies », « Ses envies », « Mes idées », « À offrir · N »: four equal segments of 13 px that fit the screen, the
+// current one filled in the accent (decisions 0063, 0066).
 export function WishlistViewTabs({ tabs }: Props) {
     const { t } = useTranslation(WISHLIST_NAMESPACE);
     return (
         <nav
             aria-label={t('views.label')}
-            className="grid grid-cols-3 gap-1 rounded-xl border border-border bg-card p-1"
+            className="grid grid-cols-4 gap-1 rounded-xl border border-border bg-card p-1"
         >
             {tabs.map((tab) => (
                 <Link
