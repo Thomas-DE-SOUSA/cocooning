@@ -133,9 +133,7 @@ describe('Feature: the sheet of a wish (R2 to R6)', () => {
             screen.getByRole('button', { name: 'Ajouter à mes envies' }),
         );
 
-        expect(
-            await screen.findByText("Donne un titre à l'envie."),
-        ).toBeTruthy();
+        expect(await screen.findByText('Donne-lui un titre.')).toBeTruthy();
         expect(
             screen.getByText('Un prix en euros, par exemple 12 ou 12,50.'),
         ).toBeTruthy();

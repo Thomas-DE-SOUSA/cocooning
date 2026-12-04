@@ -171,7 +171,7 @@
         "title": {
             "label": "Titre",
             "errors": {
-                "required": "Donne un titre à l'envie.",
+                "required": "Donne-lui un titre.",
                 "tooLong": "Ce titre est trop long : 120 signes au plus."
             }
         },
