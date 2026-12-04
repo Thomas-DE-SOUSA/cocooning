@@ -13,6 +13,7 @@ import { EmailAddress } from '../../domain/value-objects/email-address.vo';
 import { AccountInMemoryRepository } from '../secondary/adapters/account-in-memory.repository';
 import { FakePasswordHasher } from '../secondary/adapters/fake-password-hasher';
 import { FakeSessionTokenSigner } from '../secondary/adapters/fake-session-token-signer';
+import { FakeSignInAttemptLimiter } from '../secondary/adapters/fake-sign-in-attempt-limiter';
 
 export const NOW = new Date('2026-11-23T10:00:00.000Z');
 export const SESSION_LIFETIME_IN_DAYS = 90;
@@ -26,10 +27,12 @@ export class AuthenticationTestContext {
     readonly accountRepository = new AccountInMemoryRepository();
     readonly passwordHasher = new FakePasswordHasher();
     readonly sessionTokenSigner = new FakeSessionTokenSigner();
+    readonly signInAttemptLimiter = new FakeSignInAttemptLimiter();
     private readonly preconditions = new AuthenticationPreconditionService(
         this.accountRepository,
         this.passwordHasher,
         this.sessionTokenSigner,
+        this.signInAttemptLimiter,
     );
 
     constructor() {

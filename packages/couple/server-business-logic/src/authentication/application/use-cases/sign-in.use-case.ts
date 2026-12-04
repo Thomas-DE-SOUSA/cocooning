@@ -21,12 +21,13 @@ export class SignInUseCase {
     ) {}
 
     async execute(command: SignInCommand): Promise<SessionView> {
+        const now = this.dateTimeProvider.now();
         const account =
             await this.authenticationPreconditionService.loadAccountByCredentials(
                 command.emailAddress,
                 command.password,
+                now,
             );
-        const now = this.dateTimeProvider.now();
         const claims = account.openSession(now, this.sessionLifetimeInDays);
         const sessionToken = await this.sessionTokenSigner.sign(claims);
         return toSessionView(claims, sessionToken);

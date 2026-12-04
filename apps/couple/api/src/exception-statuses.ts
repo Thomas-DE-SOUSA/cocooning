@@ -17,6 +17,8 @@ export const EXCEPTION_STATUSES: ExceptionStatusTable = {
         HttpStatus.UNAUTHORIZED,
     [AuthenticationExceptionCodeEnum.AUTHENTICATION_CREDENTIALS_INVALID]:
         HttpStatus.UNAUTHORIZED,
+    [AuthenticationExceptionCodeEnum.AUTHENTICATION_TOO_MANY_ATTEMPTS]:
+        HttpStatus.TOO_MANY_REQUESTS,
     [AuthenticationExceptionCodeEnum.AUTHENTICATION_EMAIL_ADDRESS_INVALID]:
         HttpStatus.UNPROCESSABLE_ENTITY,
     [AuthenticationExceptionCodeEnum.AUTHENTICATION_PASSWORD_TOO_WEAK]:

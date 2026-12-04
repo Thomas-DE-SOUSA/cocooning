@@ -52,7 +52,7 @@ Le registre unique des décisions du domaine `couple`, dans l'ordre chronologiqu
 | 0040 | notes | [Édition à deux par Hocuspocus dans l'API](notes/0040-edition-a-deux-par-hocuspocus-dans-l-api.md) | technique | acceptée | 2026-11-23 | Thomas De Sousa |
 | 0041 | transverse | [Le couple de la requête vient de `pairing`](0041-couple-de-la-requete.md) | technique | acceptée | 2026-11-23 | Thomas De Sousa |
 | 0042 | frontend | [Une fabrique reçoit la session dès qu'un de ses use cases agit pour le partenaire connecté](frontend/0042-fournisseur-de-session-des-fabriques.md) | technique | acceptée | 2026-11-23 | Thomas De Sousa |
-| 0043 | authentication | [Le tailnet borne les essais de connexion, la PWA ne transmet plus le navigateur](authentication/0043-le-tailnet-borne-les-essais-de-connexion.md) | technique | acceptée | 2026-11-23 | Thomas De Sousa |
+| 0043 | authentication | [Le tailnet borne les essais de connexion, la PWA ne transmet plus le navigateur](authentication/0043-le-tailnet-borne-les-essais-de-connexion.md) | technique | remplacée | 2026-11-23 | Thomas De Sousa |
 | 0044 | frontend | [Navigation par une barre d'onglets en bas](frontend/0044-navigation-par-onglets.md) | produit | acceptée | 2026-11-24 | Thomas De Sousa |
 | 0045 | pairing | [Les périodes ensemble du couple, en base](pairing/0045-periodes-ensemble-du-couple.md) | produit | acceptée | 2026-11-24 | Thomas De Sousa |
 | 0046 | agenda | [Règles de l'agenda](agenda/0046-regles-de-l-agenda.md) | produit | acceptée | 2026-11-24 | Thomas De Sousa |
@@ -73,3 +73,4 @@ Le registre unique des décisions du domaine `couple`, dans l'ordre chronologiqu
 | 0061 | wishlist | [Les envies, un contexte `wishlist` où « Je m'en occupe » est un agrégat à part](wishlist/0061-modele-des-envies.md) | technique | acceptée | 2026-12-02 | Thomas De Sousa |
 | 0062 | frontend | [L'écran des envies, un module web `wishlist` monté par la route de l'onglet Listes](frontend/0062-ecran-des-envies.md) | technique | acceptée | 2026-12-02 | Thomas De Sousa |
 | 0063 | frontend | [L'onglet Wishlist remplace l'onglet Listes, les listes sont cachées sans être supprimées](frontend/0063-onglet-wishlist.md) | produit | acceptée | 2026-12-03 | Thomas De Sousa |
+| 0064 | authentication | [Cinq essais de connexion par adresse en quinze minutes](authentication/0064-cinq-essais-par-adresse.md) | technique | acceptée | 2026-12-04 | Thomas De Sousa |

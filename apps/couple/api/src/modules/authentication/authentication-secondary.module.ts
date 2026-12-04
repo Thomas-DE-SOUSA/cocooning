@@ -5,11 +5,13 @@ import {
     AccountRepository,
     PasswordHasher,
     SessionTokenSigner,
+    SignInAttemptLimiter,
 } from '@cocooning/couple-server-business-logic/authentication';
 import type { Environment } from '../../env';
 import { SESSION_TOKEN_ALGORITHM } from './session-token-algorithm';
 import {
     Argon2PasswordHasher,
+    InMemorySignInAttemptLimiter,
     JwtSessionTokenSigner,
 } from './secondary/providers';
 import { AccountPrismaRepository } from './secondary/repositories';
@@ -18,6 +20,7 @@ const adapters = [
     { provide: AccountRepository, useClass: AccountPrismaRepository },
     { provide: PasswordHasher, useClass: Argon2PasswordHasher },
     { provide: SessionTokenSigner, useClass: JwtSessionTokenSigner },
+    { provide: SignInAttemptLimiter, useClass: InMemorySignInAttemptLimiter },
 ];
 
 @Module({
