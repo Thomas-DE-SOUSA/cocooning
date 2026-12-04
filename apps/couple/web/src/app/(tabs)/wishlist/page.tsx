@@ -23,7 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
 // Read for the signed-in partner on every request, never prerendered at build (decision 0036).
 export const dynamic = 'force-dynamic';
 
-// The Wishlist tab (decisions 0062, 0063): « Mes envies », « Ses envies » or « À offrir », picked by `?view=`.
+// The Wishlist tab (decisions 0062, 0063, 0066): « Mes envies », « Ses envies », « Mes idées » or « À offrir », picked by
+// `?view=`.
 export default async function WishlistPage({ searchParams }: Props) {
     const view = presentWishlistView(await searchParams);
     const [couple, reading, t, tGeneric] = await Promise.all([
