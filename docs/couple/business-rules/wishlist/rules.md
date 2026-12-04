@@ -100,28 +100,28 @@ Si je supprime une envie que mon âme sœur avait prise sans l'avoir achetée, e
 
 Je garde dans « Mes idées » des idées de cadeaux pour mon âme sœur. Elle ne les voit jamais : ni dans une liste, ni dans une fiche, ni par une notification.
 
-- Dans le code : serveur seulement, la PWA viendra ensuite. `GiftIdeaRepository` (`findOwnById`, `findAllOwn`, filtrées par `coupleId` et `ownerId`), `GiftIdeaPreconditionService.loadOwnGiftIdea` (`GIFT_IDEA_NOT_FOUND`), `ListMyGiftIdeasUseCase`, `GetGiftIdeaUseCase` ; `GiftIdea` n'enregistre aucun événement (décision 0067).
+- Dans le code : `GiftIdeaRepository` (`findOwnById`, `findAllOwn`, filtrées par `coupleId` et `ownerId`), `GiftIdeaPreconditionService.loadOwnGiftIdea` (`GIFT_IDEA_NOT_FOUND`), `ListMyGiftIdeasUseCase`, `GetGiftIdeaUseCase` ; `GiftIdea` n'enregistre aucun événement (décision 0067). Côté PWA, le port `GiftIdeasGateway` (`ApiGiftIdeasGateway`), `ListMyGiftIdeasUseCase` et `GetGiftIdeaUseCase` de `packages/couple/client-business-logic/src/wishlist/` ; l'idée de l'autre revient `NOT_FOUND` comme une idée inconnue. L'écran « Mes idées » reste à faire.
 - Source : [décision 0066](../../decisions/wishlist/0066-idees-de-cadeaux.md). Validée par : Thomas De Sousa, 2026-12-04 (« go »).
 
 ### R14. Une idée a la fiche d'une envie, sans étiquette
 
 Une idée a un titre obligatoire ; photo, prix, taille, pointure, couleur, lien (avec « Remplir ») et note sont facultatifs, avec les mêmes bornes qu'une envie (R2, R3). Ses cœurs disent à quel point elle me plaît : « Coup de cœur », « Beaucoup », « Un peu ».
 
-- Dans le code : serveur seulement, la PWA viendra ensuite. `createGiftIdeaDetails` (objets valeur de `Wish`), `GiftIdeaDetailsSchema` du contrat, `CreateGiftIdeaUseCase`, `EditGiftIdeaUseCase`, `SetGiftIdeaPhotoUseCase`, `SetGiftIdeaPhotoFromLinkUseCase`, `RemoveGiftIdeaPhotoUseCase`, `GetGiftIdeaPhotoFileUseCase`.
+- Dans le code : `createGiftIdeaDetails` (objets valeur de `Wish`), `GiftIdeaDetailsSchema` du contrat, `CreateGiftIdeaUseCase`, `EditGiftIdeaUseCase`, `SetGiftIdeaPhotoUseCase`, `SetGiftIdeaPhotoFromLinkUseCase`, `RemoveGiftIdeaPhotoUseCase`, `GetGiftIdeaPhotoFileUseCase`. Côté PWA, `createGiftIdeaFormSchema(t)` est le formulaire d'une envie sans étiquette (mêmes bornes, prix tapé en euros, « Très envie » par défaut), `toGiftIdeaFormInput` le remplit pour une modification, les use cases du même nom passent par `GiftIdeasGateway` et `GiftIdeaPhotosGateway` (photo envoyée comme celle d'une envie, champ `WISH_PHOTO_FORM_FIELD`) ; « Remplir » reste `PreviewWishLinkUseCase`. L'écran reste à faire.
 - Source : décision 0066. Validée par : Thomas De Sousa, 2026-12-04 (« go »).
 
 ### R15. « Je vais l'offrir » la met dans « À offrir »
 
 Sur une idée, « Je vais l'offrir » la fait passer dans « À offrir », sous « Mes idées », après les envies que j'ai prises (« Dans sa liste »). Elle compte dans le reste à acheter et le total, et je coche « Acheté » comme pour une envie. « Je ne vais plus l'offrir » la rend à l'état d'idée et retire « Acheté ».
 
-- Dans le code : serveur seulement, la PWA (« À offrir ») viendra ensuite. `GiftIdea.plan`, `unplan` et `markPurchased`, `GiftIdeaStatusValidator.ensurePlanned` (`GIFT_IDEA_STATUS_INVALID`), `PlanGiftIdeaUseCase`, `UnplanGiftIdeaUseCase`, `MarkGiftIdeaPurchasedUseCase`.
+- Dans le code : `GiftIdea.plan`, `unplan` et `markPurchased`, `GiftIdeaStatusValidator.ensurePlanned` (`GIFT_IDEA_STATUS_INVALID`), `PlanGiftIdeaUseCase`, `UnplanGiftIdeaUseCase`, `MarkGiftIdeaPurchasedUseCase`. Côté PWA, les use cases du même nom ; `presentGiftsSummary(claims, giftIdeas)` compte une idée prévue pas « Achetée » dans le reste à acheter et son prix dans le total, une idée prévue « Achetée » dans « Acheté », et laisse de côté une idée pas prévue. L'écran (« Mes idées » sous « À offrir ») reste à faire : d'ici là, la PWA lui passe une liste d'idées vide.
 - Source : décision 0066. Validée par : Thomas De Sousa, 2026-12-04 (« go »).
 
 ### R16. Seul l'auteur touche à son idée
 
 Je modifie, supprime ou fais passer dans « À offrir » mes idées seulement. Une idée n'est jamais reliée toute seule à une envie de mon âme sœur.
 
-- Dans le code : serveur seulement, la PWA viendra ensuite. `GiftIdeaPreconditionService.loadOwnGiftIdea` avant chaque modification, `DeleteGiftIdeaUseCase` ; aucune relation entre `wishlist_gift_idea` et les envies.
+- Dans le code : `GiftIdeaPreconditionService.loadOwnGiftIdea` avant chaque modification, `DeleteGiftIdeaUseCase` ; aucune relation entre `wishlist_gift_idea` et les envies. Côté PWA, `EditGiftIdeaUseCase` et `DeleteGiftIdeaUseCase`, sans `coupleId` ni auteur : l'API répond pour le partenaire connecté. L'écran reste à faire.
 - Source : décision 0066. Validée par : Thomas De Sousa, 2026-12-04 (« go »).
 
 ## Cas et exceptions

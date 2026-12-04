@@ -56,7 +56,7 @@ export function presentWishlistPage(
     const index = indexWishLabels(items);
     const tabs = presentWishlistTabs(
         view,
-        presentGiftsSummary(claims.value.items).toBuyCount,
+        presentGiftsSummary(claims.value.items, []).toBuyCount,
     );
     if (view === WishlistViewEnum.GIFTS || wishes === null) {
         return {

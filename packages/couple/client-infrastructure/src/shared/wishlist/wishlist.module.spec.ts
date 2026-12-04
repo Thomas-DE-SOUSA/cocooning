@@ -1,5 +1,6 @@
 import { FakeFetch } from '@cocooning/client-infrastructure/testing';
 import {
+    A_GIFT_IDEA_LIST,
     A_WISH_CLAIM_LIST,
     A_WISH_LABEL_LIST,
     A_WISH_LIST,
@@ -45,6 +46,19 @@ describe('Feature: the web app builds the wishlist use cases', () => {
         expect(fakeFetch.calls.map(({ url }) => url)).toEqual([
             'http://api.test/wish-claims',
             'http://api.test/wish-labels',
+        ]);
+    });
+
+    it('builds the gift idea use cases on the same session', async () => {
+        const wishlist = createWishlistModule('http://api.test', 5000, () =>
+            Promise.resolve('session-token-1'),
+        );
+        fakeFetch.givenResponse(200, JSON.stringify(A_GIFT_IDEA_LIST));
+        await expect(wishlist.listMyGiftIdeas.execute()).resolves.toEqual(
+            ok(A_GIFT_IDEA_LIST),
+        );
+        expect(fakeFetch.calls.map(({ url }) => url)).toEqual([
+            'http://api.test/gift-ideas',
         ]);
     });
 });
