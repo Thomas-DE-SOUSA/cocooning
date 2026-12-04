@@ -75,5 +75,5 @@ Le registre unique des décisions du domaine `couple`, dans l'ordre chronologiqu
 | 0063 | frontend | [L'onglet Wishlist remplace l'onglet Listes, les listes sont cachées sans être supprimées](frontend/0063-onglet-wishlist.md) | produit | acceptée | 2026-12-03 | Thomas De Sousa |
 | 0064 | authentication | [Cinq essais de connexion par adresse en quinze minutes](authentication/0064-cinq-essais-par-adresse.md) | technique | acceptée | 2026-12-04 | Thomas De Sousa |
 | 0065 | frontend | [Notes cachées, « Nous » ouvert par un cœur en haut de chaque onglet](frontend/0065-navigation-allegee.md) | produit | acceptée | 2026-12-04 | Thomas De Sousa |
-| 0066 | wishlist | [Mes idées de cadeaux pour l'autre, secrètes, à côté des envies](wishlist/0066-idees-de-cadeaux.md) | produit | proposée | 2026-12-04 | à compléter |
-| 0067 | wishlist | [Les idées de cadeaux, un agrégat `GiftIdea` du contexte `wishlist`](wishlist/0067-modele-des-idees.md) | technique | proposée | 2026-12-04 | à compléter |
+| 0066 | wishlist | [Mes idées de cadeaux pour l'autre, secrètes, à côté des envies](wishlist/0066-idees-de-cadeaux.md) | produit | acceptée | 2026-12-04 | Thomas De Sousa |
+| 0067 | wishlist | [Les idées de cadeaux, un agrégat `GiftIdea` du contexte `wishlist`](wishlist/0067-modele-des-idees.md) | technique | acceptée | 2026-12-04 | Thomas De Sousa |

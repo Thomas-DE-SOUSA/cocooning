@@ -101,28 +101,28 @@ Si je supprime une envie que mon âme sœur avait prise sans l'avoir achetée, e
 Je garde dans « Mes idées » des idées de cadeaux pour mon âme sœur. Elle ne les voit jamais : ni dans une liste, ni dans une fiche, ni par une notification.
 
 - Dans le code : à venir (décision 0067).
-- Source : [décision 0066](../../decisions/wishlist/0066-idees-de-cadeaux.md). Validée par : à compléter.
+- Source : [décision 0066](../../decisions/wishlist/0066-idees-de-cadeaux.md). Validée par : Thomas De Sousa, 2026-12-04 (« go »).
 
 ### R14. Une idée a la fiche d'une envie, sans étiquette
 
 Une idée a un titre obligatoire ; photo, prix, taille, pointure, couleur, lien (avec « Remplir ») et note sont facultatifs, avec les mêmes bornes qu'une envie (R2, R3). Ses cœurs disent à quel point elle me plaît : « Coup de cœur », « Beaucoup », « Un peu ».
 
 - Dans le code : à venir (décision 0067).
-- Source : décision 0066. Validée par : à compléter.
+- Source : décision 0066. Validée par : Thomas De Sousa, 2026-12-04 (« go »).
 
 ### R15. « Je vais l'offrir » la met dans « À offrir »
 
 Sur une idée, « Je vais l'offrir » la fait passer dans « À offrir », sous « Mes idées », après les envies que j'ai prises (« Dans sa liste »). Elle compte dans le reste à acheter et le total, et je coche « Acheté » comme pour une envie. « Je ne vais plus l'offrir » la rend à l'état d'idée et retire « Acheté ».
 
 - Dans le code : à venir (décision 0067).
-- Source : décision 0066. Validée par : à compléter.
+- Source : décision 0066. Validée par : Thomas De Sousa, 2026-12-04 (« go »).
 
 ### R16. Seul l'auteur touche à son idée
 
 Je modifie, supprime ou fais passer dans « À offrir » mes idées seulement. Une idée n'est jamais reliée toute seule à une envie de mon âme sœur.
 
 - Dans le code : à venir (décision 0067).
-- Source : décision 0066. Validée par : à compléter.
+- Source : décision 0066. Validée par : Thomas De Sousa, 2026-12-04 (« go »).
 
 ## Cas et exceptions
 
