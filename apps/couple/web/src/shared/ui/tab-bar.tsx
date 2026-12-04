@@ -14,7 +14,7 @@ type Props = {
     readonly items: readonly TabBarItem[];
 };
 
-// Decision 0044: the active tab differs by color, weight and a pill, never by color alone. Five tabs keep about 64 px each on a 360 px phone.
+// Decision 0044: the active tab differs by color, weight and a pill, never by color alone. Up to five tabs keep about 64 px each on a 360 px phone.
 export function TabBar({ label, items }: Props) {
     return (
         <nav
