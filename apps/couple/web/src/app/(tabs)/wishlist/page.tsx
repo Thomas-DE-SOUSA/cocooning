@@ -9,6 +9,7 @@ import {
     WISHLIST_NAMESPACE,
     WishlistContainer,
 } from '@/modules/wishlist';
+import { TabHeader } from '@/shared/ui/tab-header';
 
 type SearchParams = Readonly<Record<string, string | string[] | undefined>>;
 
@@ -25,10 +26,11 @@ export const dynamic = 'force-dynamic';
 // The Wishlist tab (decisions 0062, 0063): « Mes envies », « Ses envies » or « À offrir », picked by `?view=`.
 export default async function WishlistPage({ searchParams }: Props) {
     const view = presentWishlistView(await searchParams);
-    const [couple, reading, t] = await Promise.all([
+    const [couple, reading, t, tGeneric] = await Promise.all([
         loadMyCouple(),
         loadWishlist(view),
         getServerTranslation(WISHLIST_NAMESPACE),
+        getServerTranslation('generic'),
     ]);
     const destination = resolveHomeDestination(couple);
     if (destination !== null) redirect(destination);
@@ -36,7 +38,10 @@ export default async function WishlistPage({ searchParams }: Props) {
     if (page.redirectTo !== null) redirect(page.redirectTo);
     return (
         <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col gap-4 px-5 pt-10 pb-24">
-            <h1 className="text-3xl font-semibold">{t('title')}</h1>
+            <TabHeader
+                title={t('title')}
+                coupleLabel={tGeneric('navigation.couple')}
+            />
             <WishlistContainer
                 key={view}
                 viewModel={page.viewModel}
