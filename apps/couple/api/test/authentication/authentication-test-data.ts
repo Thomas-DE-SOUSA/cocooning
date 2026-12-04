@@ -37,6 +37,12 @@ export const CREDENTIALS_INVALID = refusal(
     'Invalid credentials',
 );
 
+export const TOO_MANY_ATTEMPTS = refusal(
+    429,
+    AuthenticationExceptionCodeEnum.AUTHENTICATION_TOO_MANY_ATTEMPTS,
+    'Too many sign-in attempts',
+);
+
 export const sessionOf = (response: TestResponse): SignInResponse =>
     SignInResponseSchema.parse(response.body);
 
