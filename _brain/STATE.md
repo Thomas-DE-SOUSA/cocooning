@@ -1,6 +1,6 @@
 # État du projet
 
-> Mis à jour : 2026-12-04 (onglet Wishlist en production, release #60 ; limite de connexion et adresse ouverte par Funnel, release #63 en production et vérifiée ; photo des envies affichée, essais validés par le propriétaire).
+> Mis à jour : 2026-12-04 (Funnel et limite de connexion en production, release #63, validés ; images construites sur GitHub, release #66 déployée par `pull`).
 > Ce fichier est réécrit, jamais allongé (60 lignes au plus). L'historique est dans `journal/`.
 
 ## Où on en est
@@ -12,7 +12,7 @@
 
 ## Production
 
-- https://cocooning.<tailnet>.ts.net (vrai nom dans `CLAUDE.local.md`), VM Oracle `cadence` (`ssh cadence`), clone de `main` du nouveau dépôt dans `~/cocooning` (clé de déploiement en lecture seule), secrets dans `~/cocooning/infrastructure/compose/.env`, `pg_dump` nocturne dans `~/backups`. Procédure : `docs/platform/runbooks/deployment/production.md` (test de `/collab` en `curl --http1.1 -sv`). Un build dure 12 à 15 minutes. **Adresse ouverte à internet par Tailscale Funnel** (décision plateforme 0019, #62, 2026-12-04 ; le propriétaire ne veut plus activer Tailscale sur les téléphones) : attribut `funnel` ajouté par le propriétaire dans la politique du tailnet (2026-12-04), `tailscale funnel status` « Funnel on », nom résolu par un DNS public ; essais du propriétaire sans Tailscale validés (« tout est bon », 2026-12-04) ; l'écran de connexion est protégé par cinq essais par adresse en quinze minutes (décision 0064, R7, #61, en mémoire de l'API). `ssh cadence` reste dans le tailnet.
+- https://cocooning.<tailnet>.ts.net (vrai nom dans `CLAUDE.local.md`), VM Oracle `cadence` (`ssh cadence`), clone de `main` du nouveau dépôt dans `~/cocooning` (clé de déploiement en lecture seule), secrets dans `~/cocooning/infrastructure/compose/.env`, `pg_dump` nocturne dans `~/backups`. Procédure : `docs/platform/runbooks/deployment/production.md` (test de `/collab` en `curl --http1.1 -sv`). Déploiement par images (décision plateforme 0020, #65, release #66, 2026-12-04) : `.github/workflows/release-images.yaml` construit `migrate`, `api`, `web` pour ARM à chaque push sur `main` (paquet public `ghcr.io/thomas-de-sousa/cocooning`, ~5 min sans cache, 25 s avec) ; sur la VM `git pull`, `pull migrate api web`, `up -d` (2 min 45 au premier téléchargement) ; `up -d --build` (12 à 15 min) reste le secours. Disque de la VM à 79 % : anciennes images `cocooning-*` et cache de build à supprimer avec l'accord du propriétaire. **Adresse ouverte à internet par Tailscale Funnel** (décision plateforme 0019, #62, 2026-12-04 ; le propriétaire ne veut plus activer Tailscale sur les téléphones) : attribut `funnel` ajouté par le propriétaire dans la politique du tailnet (2026-12-04), `tailscale funnel status` « Funnel on », nom résolu par un DNS public ; essais du propriétaire sans Tailscale validés (« tout est bon », 2026-12-04) ; l'écran de connexion est protégé par cinq essais par adresse en quinze minutes (décision 0064, R7, #61, en mémoire de l'API). `ssh cadence` reste dans le tailnet.
 
 ## Prochaine étape
 

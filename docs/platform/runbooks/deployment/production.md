@@ -6,7 +6,7 @@ last-verified: 2026-11-23
 
 Ce runbook installe Cocooning sur la VM Oracle de Cadence, puis le met à jour à chaque merge dans `main`.
 
-Niveau de preuve : exécuté en conditions réelles sur la VM le 2026-11-23 (préparation, démarrage, sauvegarde, installation de la PWA sur un téléphone) ; mise à jour exécutée le 2026-11-23 (releases #39, #50, #54, #57) ; la restauration n'a pas encore servi.
+Niveau de preuve : exécuté en conditions réelles sur la VM le 2026-11-23 (préparation, démarrage, sauvegarde, installation de la PWA sur un téléphone) ; mise à jour exécutée le 2026-11-23 (releases #39, #50, #54, #57) ; mise à jour par les images de GitHub exécutée le 2026-12-04 (release #66 : workflow 25 s avec le cache, `pull` et `up -d` 2 min 45 au premier téléchargement) ; la restauration n'a pas encore servi.
 
 ## Quand l'utiliser
 
