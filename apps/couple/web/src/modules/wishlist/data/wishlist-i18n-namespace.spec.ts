@@ -3,6 +3,10 @@ import { LabelColorEnum } from '@cocooning/couple-shared-kernel/enums';
 import { flattenLocale } from '@/i18n/__tests__/flatten-locale';
 import { I18N_CONFIG } from '@/i18n/config';
 import { RESOURCES } from '@/i18n/resources';
+import {
+    GIFT_IDEA_DONE_KEYS,
+    GIFT_IDEA_FAILURE_KEYS,
+} from './gift-idea-toast-keys';
 import { WISH_DONE_KEYS, WISH_FAILURE_KEYS } from './wish-toast-keys';
 import {
     WISHLIST_NAMESPACE,
@@ -22,6 +26,12 @@ const REQUIRED_KEYS = [
     'grid.emptyFiltered',
     ...['secret', 'empty', 'planned'].map((key) => `ideas.${key}`),
     ...['HIGH', 'MEDIUM', 'LOW'].map((level) => `ideas.levels.${level}`),
+    ...['secret', 'plan', 'unplan', 'pending'].map(
+        (key) => `ideas.detail.${key}`,
+    ),
+    'ideas.deletion.description',
+    ...Object.values(GIFT_IDEA_DONE_KEYS),
+    ...Object.values(GIFT_IDEA_FAILURE_KEYS),
     'card.setAside',
     'card.claimedByMe',
     ...[

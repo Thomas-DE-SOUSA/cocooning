@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { WISHLIST_NAMESPACE } from '../../data/wishlist-i18n-namespace';
 import { wishCommandGateway } from '../../gateways';
 import { useWishCommands } from '../../hooks/use-wish-commands';
-import { useWishFeedback } from '../../hooks/use-wish-feedback';
+import { WISH_DONE_KEYS, WISH_FAILURE_KEYS } from '../../data/wish-toast-keys';
+import { useCommandFeedback } from '../../hooks/use-command-feedback';
 import type { GiftRow } from '../../view-models/gift-row.view-model';
 import type { WishlistScreenViewModel } from '../../view-models/wishlist-screen.view-model';
 import { PurchaseBox } from '../components/purchase-box';
@@ -17,7 +18,11 @@ type Props = {
 // R8: « À offrir »; « Acheté » is ticked or cleared, then the list is read again. R10: no box on a gift set aside.
 export function GiftsContainer({ viewModel }: Props) {
     const { t } = useTranslation(WISHLIST_NAMESPACE);
-    const feedback = useWishFeedback({ onSettled: null });
+    const feedback = useCommandFeedback({
+        doneKeys: WISH_DONE_KEYS,
+        failureKeys: WISH_FAILURE_KEYS,
+        onSettled: null,
+    });
     const commands = useWishCommands({
         gateway: wishCommandGateway,
         ...feedback,

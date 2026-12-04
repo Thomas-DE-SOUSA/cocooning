@@ -5,5 +5,7 @@ export * from './services/load-gift-idea-photo-file.service';
 export * from './services/load-wish-photo-file.service';
 export * from './services/load-wishlist.service';
 export * from './ui';
+export * from './presenters/gift-idea-page.presenter';
 export * from './presenters/wish-page.presenter';
+export * from './services/load-gift-idea.service';
 export * from './services/load-wish.service';

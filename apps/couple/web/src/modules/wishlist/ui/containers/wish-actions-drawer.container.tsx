@@ -3,7 +3,8 @@
 import { Drawer } from '@cocooning/design-system';
 import { wishCommandGateway } from '../../gateways';
 import { useWishCommands } from '../../hooks/use-wish-commands';
-import { useWishFeedback } from '../../hooks/use-wish-feedback';
+import { WISH_DONE_KEYS, WISH_FAILURE_KEYS } from '../../data/wish-toast-keys';
+import { useCommandFeedback } from '../../hooks/use-command-feedback';
 import type { WishCard } from '../../view-models/wish-card.view-model';
 import { WishActionsSheetView } from '../views/wish-actions-sheet.view';
 import { WishOwnerActionsContainer } from './wish-owner-actions.container';
@@ -24,7 +25,11 @@ export function WishActionsDrawerContainer({
     onClose,
     onEdit,
 }: Props) {
-    const feedback = useWishFeedback({ onSettled: onClose });
+    const feedback = useCommandFeedback({
+        doneKeys: WISH_DONE_KEYS,
+        failureKeys: WISH_FAILURE_KEYS,
+        onSettled: onClose,
+    });
     const commands = useWishCommands({
         gateway: wishCommandGateway,
         ...feedback,

@@ -47,6 +47,22 @@
             "HIGH": "Coup de cœur",
             "MEDIUM": "Beaucoup",
             "LOW": "Un peu"
+        },
+        "detail": {
+            "secret": "Une idée à toi, jamais montrée à ton âme sœur.",
+            "plan": "Je vais l'offrir",
+            "unplan": "Je ne vais plus l'offrir",
+            "pending": "En cours"
+        },
+        "deletion": {
+            "description": "L'idée disparaît de « Mes idées » et de « À offrir »."
+        },
+        "toast": {
+            "planned": "C'est noté, tu vas l'offrir",
+            "unplanned": "L'idée reste dans tes idées",
+            "deleted": "Idée supprimée",
+            "planFailed": "Impossible de la mettre dans « À offrir »",
+            "unplanFailed": "Impossible de la retirer de « À offrir »"
         }
     },
     "unavailable": {
