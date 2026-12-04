@@ -1,8 +1,8 @@
 # Tables des envies
 
-Cette page décrit les quatre tables PostgreSQL du contexte `wishlist` : leurs colonnes, leurs index et leurs contraintes. À lire avant de modifier `packages/couple/prisma/prisma/models/wishlist-*.prisma` ou les adaptateurs Prisma de `WishRepository`, `WishClaimRepository` et `WishLabelRepository`.
+Cette page décrit les cinq tables PostgreSQL du contexte `wishlist` : leurs colonnes, leurs index et leurs contraintes. À lire avant de modifier `packages/couple/prisma/prisma/models/wishlist-*.prisma` ou les adaptateurs Prisma de `WishRepository`, `WishClaimRepository`, `WishLabelRepository` et `GiftIdeaRepository`.
 
-Les tables naissent avec la migration `20261202100000_wishlist_wishes` (`packages/couple/prisma/prisma/migrations/`), sur des tables vides : les index s'y créent sans `CONCURRENTLY`. La migration `20261202200000_wishlist_wish_photo` ajoute les deux colonnes nullables de la photo, sans index. Les dates techniques sont des `TIMESTAMP(3)` sans fuseau, écrites en UTC par Prisma ([décision 0061](../../decisions/wishlist/0061-modele-des-envies.md)).
+Les tables naissent avec la migration `20261202100000_wishlist_wishes` (`packages/couple/prisma/prisma/migrations/`), sur des tables vides : les index s'y créent sans `CONCURRENTLY`. La migration `20261202200000_wishlist_wish_photo` ajoute les deux colonnes nullables de la photo, sans index. La migration `20261204100000_wishlist_gift_ideas` crée `wishlist_gift_idea`, table neuve et vide, avec son index ([décision 0067](../../decisions/wishlist/0067-modele-des-idees.md)). Les dates techniques sont des `TIMESTAMP(3)` sans fuseau, écrites en UTC par Prisma ([décision 0061](../../decisions/wishlist/0061-modele-des-envies.md)).
 
 ## `wishlist_wish`
 
@@ -73,6 +73,29 @@ L'agrégat `WishLabel` (modèle `WishLabel`, fichier `wishlist-wish-label.prisma
 |---|---|---|
 | `wishlist_wish_label_pkey` | `id` | Clé primaire ; une sauvegarde périmée d'une étiquette supprimée la heurte, traduite en `WISH_LABEL_VERSION_CONFLICT` |
 | `wishlist_wish_label_couple_id_created_at_idx` | `couple_id`, `created_at` | La liste du couple dans l'ordre de création, et son compte (`WISH_LABEL_MAX_COUNT`) |
+
+## `wishlist_gift_idea`
+
+L'agrégat `GiftIdea` (modèle `GiftIdea`, fichier `wishlist-gift-idea.prisma`), les idées de cadeaux de chaque partenaire pour l'autre ([décision 0067](../../decisions/wishlist/0067-modele-des-idees.md)). Privée à son auteur : chaque requête filtre sur `couple_id` et `owner_id` de celui qui lit, l'autre partenaire n'y trouve rien (R13, R16). Aucune relation vers `wishlist_wish`, `wishlist_wish_claim` ni `wishlist_wish_label`, et aucune ligne dans `wishlist_event` : rien ne réagit à une idée.
+
+| Colonne | Type | Rôle |
+|---|---|---|
+| `id` | `UUID`, clé primaire | Identifiant, généré par le domaine (`GiftIdeaId.generate()`, UUID v7) |
+| `couple_id` | `UUID` | Couple (`core.md` règle 27) |
+| `owner_id` | `UUID` | Celui qui offre, seul à lire et écrire l'idée (R13, R16) |
+| `title`, `price_cents`, `size`, `shoe_size`, `color`, `link`, `note` | comme `wishlist_wish` | La fiche d'une envie, mêmes bornes (R14) |
+| `desire_level`, `desire_rank` | comme `wishlist_wish` | « Elle me plaît… » (`WishDesireLevelEnum`) et son rang, relu par `parseEnum()` ; une valeur inconnue répond `GIFT_IDEA_DATA_CORRUPTED` |
+| `photo_id`, `photo_content_type` | `UUID` et `VARCHAR(20)`, nullables | Comme une envie ; le fichier est `<couple_id>/gift-idea-photos/<photo_id>` (`GiftIdeaPhotoId`, neuf à chaque photo) ; l'un sans l'autre, ou un type inconnu, répond `GIFT_IDEA_DATA_CORRUPTED` |
+| `planned` | `BOOLEAN` | « Je vais l'offrir » : l'idée est dans « À offrir » (R15) |
+| `purchased` | `BOOLEAN` | « Acheté », seulement sur une idée prévue ; remis à faux quand elle ne l'est plus (R15) |
+| `version` | `INTEGER` | Verrou optimiste : 1 à la création, incrémenté par le repository (`GIFT_IDEA_VERSION_CONFLICT`) |
+| `created_at`, `updated_at` | `TIMESTAMP(3)` | `EntityMetadata` du domaine ; `created_at` ordonne chaque niveau, la plus récente d'abord |
+| `deleted_at` | `TIMESTAMP(3)`, nullable | Suppression douce (R16) : le modèle figure dans `SOFT_DELETABLE_MODELS` |
+
+| Index ou contrainte | Colonnes | Pourquoi |
+|---|---|---|
+| `wishlist_gift_idea_pkey` | `id` | Clé primaire ; une sauvegarde périmée d'une idée supprimée entre-temps la heurte, traduite en `GIFT_IDEA_VERSION_CONFLICT` |
+| `wishlist_gift_idea_list_idx` | `couple_id`, `owner_id`, `planned`, `desire_rank`, `created_at` | « Mes idées » de l'auteur : les idées pas encore prévues d'abord, puis par niveau, la plus récente d'abord ; `couple_id` et `owner_id` en tête. Nom donné à la main : le nom par défaut passerait 63 signes |
 
 ## `wishlist_event`
 
