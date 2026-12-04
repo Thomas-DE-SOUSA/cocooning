@@ -19,3 +19,5 @@ Les termes propres aux envies, avec leur nom dans le code. Les termes communs (c
 | **À offrir** | `WishClaim` du partenaire | La liste des envies de l'autre que j'ai prises |
 | **Acheté** | `WishClaim.purchased` | La case que je coche dans « À offrir » quand le cadeau est acheté ; l'auteur ne la voit pas |
 | **Mettre de côté / remettre dans mes envies** | `Wish.setAside()` / `Wish.restore()`, `WishStatusEnum` (`AVAILABLE`, `SET_ASIDE`) | L'auteur compte se l'acheter : l'envie est grisée et ne se prend plus ; il peut la rendre disponible |
+| **Mes idées** | `GiftIdea` | Une idée de cadeau qu'un partenaire garde pour l'autre, que l'autre ne voit jamais (décision 0066) |
+| **Je vais l'offrir** | `GiftIdea.plan()` / `unplan()`, `planned` | Faire passer une idée dans « À offrir », ou l'en retirer |
