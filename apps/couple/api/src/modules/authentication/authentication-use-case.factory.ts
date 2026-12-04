@@ -5,6 +5,7 @@ import {
     AuthenticationPreconditionService,
     PasswordHasher,
     SessionTokenSigner,
+    SignInAttemptLimiter,
 } from '@cocooning/couple-server-business-logic/authentication';
 import { DateTimeProvider } from '@cocooning/shared-kernel/ports';
 import type { Environment } from '../../env';
@@ -22,6 +23,7 @@ const DEPENDENCIES = [
     AccountRepository,
     PasswordHasher,
     SessionTokenSigner,
+    SignInAttemptLimiter,
     DateTimeProvider,
     ConfigService,
 ];
@@ -31,6 +33,7 @@ const collect = (
     repository: AccountRepository,
     hasher: PasswordHasher,
     signer: SessionTokenSigner,
+    limiter: SignInAttemptLimiter,
     clock: DateTimeProvider,
     config: ConfigService<Environment, true>,
 ): AuthenticationDependencies => ({
@@ -39,6 +42,7 @@ const collect = (
         repository,
         hasher,
         signer,
+        limiter,
     ),
     hasher,
     signer,

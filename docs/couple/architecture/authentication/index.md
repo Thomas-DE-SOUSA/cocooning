@@ -30,7 +30,8 @@ L'API expose la connexion et la déconnexion, et son garde de session passe par 
 | Écrans de connexion et de déconnexion | Formulaire, server action qui pose le cookie de session, bouton « Se déconnecter » qui ferme les sessions puis retire le cookie, `proxy.ts` (voir [le front de la PWA](../frontend/index.md)) | `apps/couple/web/src/modules/authentication/`, `apps/couple/web/src/proxy.ts` |
 | `SessionGuard` | Garde global de l'API : lit le cookie `cocooning_session`, appelle `ResolveSessionUseCase`, attache le `PartnerContext` | `apps/couple/api/src/modules/authentication/session.guard.ts` |
 | `AccountPrismaRepository` | Adaptateur de `AccountRepository` : verrou optimiste sur `version`, index `account_email_address_key` traduit en `AUTHENTICATION_ACCOUNT_ALREADY_EXISTS` | `apps/couple/api/src/modules/authentication/secondary/repositories/` |
-| `Argon2PasswordHasher`, `JwtSessionTokenSigner` | Adaptateurs : Argon2id (faux hachage au même coût pour une adresse inconnue) ; JWT HS256 aux claims `sub`, `ver`, `exp`, vérifié à l'heure de `DateTimeProvider` | `apps/couple/api/src/modules/authentication/secondary/providers/` |
+| `SignInAttemptLimiter` | Port : `admit`, `forget` (R7, décision 0064) | `domain/ports/sign-in-attempt-limiter.ts` |
+| `Argon2PasswordHasher`, `JwtSessionTokenSigner`, `InMemorySignInAttemptLimiter` | Adaptateurs : Argon2id (faux hachage au même coût pour une adresse inconnue) ; JWT HS256 aux claims `sub`, `ver`, `exp`, vérifié à l'heure de `DateTimeProvider` ; essais de connexion gardés en mémoire, oubliés au redémarrage | `apps/couple/api/src/modules/authentication/secondary/providers/` |
 | `CreateAccountCommandModule`, `runCreateAccountCommand` | Commande `create-account` : contexte Nest sans HTTP sur `AuthenticationSecondaryModule`, seul fournisseur de `CreateAccountUseCase` ; adresse en argument, mot de passe lu deux fois sans écho, codes de sortie `0`, `64`, `65`, `1` | `apps/couple/api/src/commands/create-account/` |
 | `createSignInFormSchema`, `SignInUseCase`, `ApiAuthenticationGateway`, `createAuthenticationModule` | Côté PWA : formulaire aux bornes brutes du contrat, use case appelé par la server action de connexion, gateway qui envoie `POST ApiRouterEnum.ACCOUNT_SESSION_OPEN` (voir [le front](../frontend/index.md)) | `packages/couple/client-business-logic/src/authentication/`, `packages/couple/client-infrastructure/src/shared/authentication/` |
 
@@ -40,7 +41,7 @@ Les chemins sans préfixe partent de `packages/couple/server-business-logic/src/
 
 Se connecter (`SignInUseCase`) :
 
-1. `loadAccountByCredentials` normalise l'adresse, cherche le compte, puis vérifie toujours un mot de passe, contre le hachage du compte ou contre `null` ; un échec répond `AUTHENTICATION_CREDENTIALS_INVALID` (R3).
+1. `loadAccountByCredentials` normalise l'adresse et la présente à `SignInAttemptLimiter.admit`, qui compte l'essai et refuse le sixième en quinze minutes par `AUTHENTICATION_TOO_MANY_ATTEMPTS` (R7) ; il cherche ensuite le compte, puis vérifie toujours un mot de passe, contre le hachage du compte ou contre `null` ; un échec répond `AUTHENTICATION_CREDENTIALS_INVALID` (R3), une réussite efface les essais de l'adresse (`forget`).
 2. `Account.openSession(now, sessionLifetimeInDays)` donne le contenu du jeton, échéance comprise (R4).
 3. `SessionTokenSigner.sign` signe le jeton ; `toSessionView` le rend avec son échéance.
 
@@ -53,7 +54,7 @@ Se déconnecter (`SignOutUseCase`) : `Account.revokeSessions` augmente la versio
 - **Recherches sans `coupleId`.** `findById` et `findByEmailAddress` sont, avec les deux de `pairing`, les seules exceptions du dépôt à la règle 27 de `_knowledge/core.md` (décision 0033). Chacune répond au plus un compte : la clé primaire, et l'index unique sur l'adresse des comptes actifs.
 - **Pas d'événement de domaine.** Aucun contexte ne réagit encore à un compte ou à une session : ni événement ni outbox (écart 001 du [registre](../../gaps/authentication.md)).
 - **Secrets.** Ni le mot de passe, ni son hachage, ni le jeton ne vont dans un log ou une exception (`core.md` règles 30 et 33).
-- Les tests de use case s'appuient sur `AccountInMemoryRepository` (version, adresse unique), `FakePasswordHasher` (qui garde la liste des hachages vérifiés) et `FakeSessionTokenSigner` (qui refuse un jeton qu'il n'a pas signé ou dont l'échéance est passée).
+- Les tests de use case s'appuient sur `AccountInMemoryRepository` (version, adresse unique), `FakePasswordHasher` (qui garde la liste des hachages vérifiés) `FakeSessionTokenSigner` (qui refuse un jeton qu'il n'a pas signé ou dont l'échéance est passée) et `FakeSignInAttemptLimiter` (qui refuse les adresses bloquées par le test et garde les adresses admises et oubliées).
 
 ## Décisions liées
 

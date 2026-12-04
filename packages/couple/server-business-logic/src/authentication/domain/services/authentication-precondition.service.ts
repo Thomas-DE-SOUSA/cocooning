@@ -4,6 +4,7 @@ import type { Account } from '../models/account.aggregate';
 import type { AccountRepository } from '../ports/account.repository';
 import type { PasswordHasher } from '../ports/password-hasher';
 import type { SessionTokenSigner } from '../ports/session-token-signer';
+import type { SignInAttemptLimiter } from '../ports/sign-in-attempt-limiter';
 import { EmailAddress } from '../value-objects/email-address.vo';
 
 const exception = (
@@ -22,6 +23,7 @@ export class AuthenticationPreconditionService {
         private readonly accountRepository: AccountRepository,
         private readonly passwordHasher: PasswordHasher,
         private readonly sessionTokenSigner: SessionTokenSigner,
+        private readonly signInAttemptLimiter: SignInAttemptLimiter,
     ) {}
 
     // R1: one account per address.
@@ -38,21 +40,31 @@ export class AuthenticationPreconditionService {
         );
     }
 
-    // R3: an unknown address and a wrong password get the same answer, after the same work.
+    // R3: an unknown address and a wrong password get the same answer, after the same work. R7: five attempts per address.
     async loadAccountByCredentials(
         rawEmailAddress: string,
         password: string,
+        now: Date,
     ): Promise<Account> {
-        const account = await this.accountRepository.findByEmailAddress(
-            EmailAddress.normalize(rawEmailAddress),
-        );
+        const emailAddress = EmailAddress.normalize(rawEmailAddress);
+        if (!this.signInAttemptLimiter.admit(emailAddress, now)) {
+            throw exception(
+                AuthenticationExceptionCodeEnum.AUTHENTICATION_TOO_MANY_ATTEMPTS,
+                'Too many sign-in attempts',
+            );
+        }
+        const account =
+            await this.accountRepository.findByEmailAddress(emailAddress);
         const hash = account === null ? null : account.passwordHash;
         const matches = await this.passwordHasher.matches(password, hash);
-        if (account !== null && matches) return account;
-        throw exception(
-            AuthenticationExceptionCodeEnum.AUTHENTICATION_CREDENTIALS_INVALID,
-            'Invalid credentials',
-        );
+        if (account === null || !matches) {
+            throw exception(
+                AuthenticationExceptionCodeEnum.AUTHENTICATION_CREDENTIALS_INVALID,
+                'Invalid credentials',
+            );
+        }
+        this.signInAttemptLimiter.forget(emailAddress);
+        return account;
     }
 
     // R5: a token issued before the last sign-out is worth nothing.

@@ -18,7 +18,7 @@
 - Où : `packages/couple/server-business-logic/src/authentication/domain/services/authentication-precondition.service.ts` (`loadAccountByCredentials`)
 - Constat : un appareil du tailnet peut tenter autant de mots de passe qu'il veut. Argon2id ralentit chaque essai et le mot de passe fait au moins 12 caractères ; aucun compte n'est verrouillé. Des essais en rafale occupent aussi les 4 fils du pool libuv qui calculent Argon2 (64 Mio chacun) et ralentissent les autres requêtes de l'API sans la faire tomber. Un refus n'est journalisé qu'avec son code (`HttpExceptionFilter`) : rien ne dit quel appareil essayait (voir 005).
 - Règle concernée : [décision 0032](../decisions/authentication/0032-regles-du-compte-et-de-la-session.md)
-- Statut : clos, tranché par la [décision 0043](../decisions/authentication/0043-le-tailnet-borne-les-essais-de-connexion.md) : aucune limite, le tailnet borne les essais
+- Statut : clos, tranché par la [décision 0043](../decisions/authentication/0043-le-tailnet-borne-les-essais-de-connexion.md) : aucune limite, le tailnet borne les essais ; puis corrigé le 2026-12-04 (branche `feat/sign-in-attempt-limit`) : cinq essais par adresse en quinze minutes ([décision 0064](../decisions/authentication/0064-cinq-essais-par-adresse.md))
 
 ### 003. Le mot de passe ne se change ni ne se réinitialise
 

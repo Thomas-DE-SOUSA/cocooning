@@ -101,6 +101,45 @@ describe('Feature: sign in', () => {
         });
     });
 
+    describe('Scenario: R7, too many attempts with one address', () => {
+        it('refuses even the right password, without checking it', async () => {
+            ctx.givenAccount();
+            ctx.signInAttemptLimiter.block(EMAIL_ADDRESS);
+            await expect(signIn(EMAIL_ADDRESS, PASSWORD)).rejects.toMatchObject(
+                {
+                    code: AuthenticationExceptionCodeEnum.AUTHENTICATION_TOO_MANY_ATTEMPTS,
+                },
+            );
+            expect(ctx.passwordHasher.checkedHashes).toEqual([]);
+        });
+
+        it('counts the address as it is stored, for a known or an unknown one', async () => {
+            ctx.givenAccount();
+            await signIn(' Thomas@EXAMPLE.com ', PASSWORD);
+            await expectCredentialsInvalid('Nobody@example.com', PASSWORD);
+            expect(ctx.signInAttemptLimiter.admittedEmailAddresses).toEqual([
+                EMAIL_ADDRESS,
+                'nobody@example.com',
+            ]);
+        });
+
+        it('forgets the attempts of an address once its partner signs in', async () => {
+            ctx.givenAccount();
+            await signIn(EMAIL_ADDRESS, PASSWORD);
+            expect(ctx.signInAttemptLimiter.forgottenEmailAddresses).toEqual([
+                EMAIL_ADDRESS,
+            ]);
+        });
+
+        it('keeps the attempts of a refused password', async () => {
+            ctx.givenAccount();
+            await expectCredentialsInvalid(EMAIL_ADDRESS, 'wrong password!');
+            expect(ctx.signInAttemptLimiter.forgottenEmailAddresses).toEqual(
+                [],
+            );
+        });
+    });
+
     describe('Scenario: a stored hash that cannot be read', () => {
         it('lets the error through instead of answering a wrong password', async () => {
             const account = ctx.givenAccount();
