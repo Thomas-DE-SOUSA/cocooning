@@ -1,10 +1,10 @@
 ---
 nature: produit
-status: proposée
+status: acceptée
 date: 2026-12-04
 deciders: [Thomas De Sousa]
-validated-by: à compléter
-validated-on:
+validated-by: Thomas De Sousa, 2026-12-04
+validated-on: 2026-12-04
 supersedes:
 superseded-by:
 premortem:
@@ -14,7 +14,7 @@ premortem:
 
 ## Contexte
 
-La barre d'onglets porte cinq entrées : Notes, Agenda, Wishlist, Messages, Nous ([décisions 0044](0044-navigation-par-onglets.md) et [0063](0063-onglet-wishlist.md)). L'onglet Dates arrive (D54) et la barre est pleine. Le propriétaire, le 2026-12-04 : « pour gagner de la place je voudrais voir où mettre Nous pour le décaler car ça m'agace, et Notes aussi pour le moment le cacher car je l'utilise pas ». Maquette `Navigation-allegee` de la planche, option A, acceptée le même jour (« Ça me va »).
+La barre d'onglets porte cinq entrées : Notes, Agenda, Wishlist, Messages, Nous ([décisions 0044](0044-navigation-par-onglets.md) et [0063](0063-onglet-wishlist.md)). L'onglet Dates arrive (D54) et la barre est pleine. Le propriétaire, le 2026-12-04 : « pour gagner de la place je voudrais voir où mettre Nous pour le décaler car ça m'agace, et Notes aussi pour le moment le cacher car je l'utilise pas ». Maquette `Navigation-allegee` de la planche, option A, acceptée le même jour (« Ça me va ») ; « go » à la PR #68.
 
 ## Décision
 
