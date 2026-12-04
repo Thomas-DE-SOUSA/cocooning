@@ -30,16 +30,8 @@ describe('Feature: « Je ne vais plus l’offrir » (R15)', () => {
             ctx.advanceHours(1);
         });
 
-        it('returns a plain idea again, « Acheté » cleared', async () => {
-            await expect(unplan()).resolves.toMatchObject({
-                planned: false,
-                purchased: false,
-                updatedAt: UNPLANNED_AT,
-            });
-        });
-
-        it('stores it at the next version', async () => {
-            await unplan();
+        it('stores a plain idea again, « Acheté » cleared, at the next version', async () => {
+            await expect(unplan()).resolves.toBeUndefined();
             expect(ctx.giftIdeaRepository.storedSnapshots[0]).toMatchObject({
                 planned: false,
                 purchased: false,
