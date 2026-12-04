@@ -9,6 +9,7 @@ import {
     presentMessagesPage,
 } from '@/modules/messaging';
 import { loadMyCouple, resolveHomeDestination } from '@/modules/pairing';
+import { TabHeader } from '@/shared/ui/tab-header';
 
 export async function generateMetadata(): Promise<Metadata> {
     const t = await getServerTranslation(MESSAGING_NAMESPACE);
@@ -30,9 +31,13 @@ export default async function MessagesPage() {
     const page = presentMessagesPage({ feed, prompt, now: new Date() });
     if (page.redirectTo !== null) redirect(page.redirectTo);
     const t = await getServerTranslation(MESSAGING_NAMESPACE);
+    const tGeneric = await getServerTranslation('generic');
     return (
         <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col gap-4 px-5 pt-10 pb-40">
-            <h1 className="text-3xl font-semibold">{t('title')}</h1>
+            <TabHeader
+                title={t('title')}
+                coupleLabel={tGeneric('navigation.couple')}
+            />
             <MessagesContainer viewModel={page.viewModel} />
         </main>
     );

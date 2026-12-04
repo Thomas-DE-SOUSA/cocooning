@@ -17,10 +17,10 @@
     },
     "navigation": {
         "label": "Navigation principale",
-        "notes": "Notes",
         "agenda": "Agenda",
         "wishlist": "Wishlist",
         "messages": "Messages",
-        "couple": "Nous"
+        "couple": "Nous",
+        "back": "Retour"
     }
 }

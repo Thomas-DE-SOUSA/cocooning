@@ -18,6 +18,8 @@ import {
     PAIRING_NAMESPACE,
     presentCoupleOverviewPage,
 } from '@/modules/pairing';
+import { WebRouterEnum } from '@cocooning/couple-shared-kernel/routers';
+import { BackButton } from '@/shared/ui/back-button';
 
 export async function generateMetadata(): Promise<Metadata> {
     const t = await getServerTranslation(PAIRING_NAMESPACE);
@@ -27,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 // Read for the signed-in partner on every request, never prerendered at build (decision 0036).
 export const dynamic = 'force-dynamic';
 
-// The "Nous" tab: our couple, the labels of our agenda (R12 of agenda), then this phone, its notifications (R11 of
+// "Nous", opened from the heart at the top of each tab (decision 0065): our couple, the labels of our agenda (R12 of agenda), then this phone, its notifications (R11 of
 // messaging) and signing out (decision 0044).
 export default async function CoupleOverviewPage() {
     const [couple, labels] = await Promise.all([
@@ -40,9 +42,18 @@ export default async function CoupleOverviewPage() {
     const tLabels = await getServerTranslation(CALENDAR_LABELS_NAMESPACE);
     const tPush = await getServerTranslation(PUSH_NOTIFICATIONS_NAMESPACE);
     const tSignOut = await getServerTranslation('authentication/sign-out');
+    const tGeneric = await getServerTranslation('generic');
     return (
         <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col gap-6 px-5 pt-10 pb-6">
-            <h1 className="text-3xl font-semibold">{t('overview.title')}</h1>
+            <header className="flex items-center gap-2">
+                <BackButton
+                    label={tGeneric('navigation.back')}
+                    fallbackHref={WebRouterEnum.AGENDA}
+                />
+                <h1 className="text-3xl font-semibold">
+                    {t('overview.title')}
+                </h1>
+            </header>
             <Card className="flex flex-col gap-2 p-5">
                 <h2 className="text-xl font-semibold">
                     {t('overview.couple.title')}
