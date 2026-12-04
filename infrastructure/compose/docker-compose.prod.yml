@@ -104,7 +104,8 @@ services:
             - ./searxng/settings.yml:/etc/searxng/settings.yml:ro
 
     # The web shares the network of the tailscale service: Tailscale serves it
-    # in HTTPS on https://cocooning.<tailnet>.ts.net, nothing listens on the VM.
+    # in HTTPS on https://cocooning.<tailnet>.ts.net, open to the internet by
+    # Funnel (platform decision 0019); nothing listens on the VM.
     web:
         build:
             context: ../..

@@ -7,5 +7,6 @@
                 "/collab": { "Proxy": "http://api:3100/collab" }
             }
         }
-    }
+    },
+    "AllowFunnel": { "${TS_CERT_DOMAIN}:443": true }
 }

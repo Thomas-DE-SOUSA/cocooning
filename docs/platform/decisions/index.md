@@ -26,3 +26,4 @@ Le registre des décisions qui touchent tout le monorepo : dépôt, outillage, v
 | 0016 | [Commandes d'exploitation dans l'API](0016-commandes-d-exploitation-dans-l-api.md) | technique | acceptée | 2026-11-23 | Thomas De Sousa |
 | 0017 | [Direction artistique « Lin et terre cuite »](0017-direction-artistique-lin-et-terre-cuite.md) | produit | acceptée | 2026-11-24 | Thomas De Sousa |
 | 0018 | [Dépôt public, historique nettoyé](0018-depot-public-historique-nettoye.md) | technique | acceptée | 2026-11-24 | Thomas De Sousa |
+| 0019 | [L'adresse de Cocooning s'ouvre à internet par Tailscale Funnel](0019-adresse-publique-par-funnel.md) | technique | acceptée | 2026-12-04 | Thomas De Sousa |

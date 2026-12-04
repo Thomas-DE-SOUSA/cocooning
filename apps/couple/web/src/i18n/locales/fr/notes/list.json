@@ -57,7 +57,7 @@
         "NOTE_CARD_WRITER_UNAVAILABLE": "L'IA ne répond pas. Réessayez plus tard.",
         "AUTHENTICATION_SESSION_MISSING": "Votre session a pris fin. Reconnectez-vous.",
         "AUTHENTICATION_SESSION_INVALID": "Votre session a pris fin. Reconnectez-vous.",
-        "NETWORK_ERROR": "Cocooning ne répond pas pour le moment. Réessayez dans un instant ; si le problème dure, vérifiez que Tailscale est activé.",
+        "NETWORK_ERROR": "Cocooning ne répond pas pour le moment. Réessayez dans un instant.",
         "INVALID_RESPONSE": "La réponse du serveur est illisible. Réessayez dans un instant.",
         "VALIDATION_ERROR": "Les informations envoyées sont invalides.",
         "UNAUTHORIZED": "Votre session a pris fin. Reconnectez-vous.",

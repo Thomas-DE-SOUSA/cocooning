@@ -25,7 +25,7 @@ Load the CLAUDE.md of the deepest folder you work in with the Read tool (never `
 
 ## 🔶 Mirror Malta (MANDATORY)
 
-Cocooning is a PWA for a couple: two users, iPhone and Android, self-hosted and reached over Tailscale like the owner's app Cadence. Malta (local path in `CLAUDE.local.md`) is the model for **how to build it**: its structure, layering, DDD/hexagonal method, per-layer `CLAUDE.md`, conventions and agent tooling. It is not the model for **sizing** (decision P1). When Malta's choice is oversized for Cocooning, record the simpler choice as a decision instead of copying it.
+Cocooning is a PWA for a couple: two users, iPhone and Android, self-hosted like the owner's app Cadence and served by Tailscale, open to the internet through Funnel (platform decision 0019). Malta (local path in `CLAUDE.local.md`) is the model for **how to build it**: its structure, layering, DDD/hexagonal method, per-layer `CLAUDE.md`, conventions and agent tooling. It is not the model for **sizing** (decision P1). When Malta's choice is oversized for Cocooning, record the simpler choice as a decision instead of copying it.
 
 Before creating a file or folder, find its Malta counterpart through the blueprint (`_malta-blueprint/00-BLUEPRINT.md` §4 target tree, §5 rename map) and mirror its place and shape. Never improvise another layout; drop what the product does not need rather than inventing a substitute.
 
