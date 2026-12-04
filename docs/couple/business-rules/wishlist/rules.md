@@ -100,28 +100,28 @@ Si je supprime une envie que mon âme sœur avait prise sans l'avoir achetée, e
 
 Je garde dans « Mes idées » des idées de cadeaux pour mon âme sœur. Elle ne les voit jamais : ni dans une liste, ni dans une fiche, ni par une notification.
 
-- Dans le code : à venir (décision 0067).
+- Dans le code : serveur seulement, la PWA viendra ensuite. `GiftIdeaRepository` (`findOwnById`, `findAllOwn`, filtrées par `coupleId` et `ownerId`), `GiftIdeaPreconditionService.loadOwnGiftIdea` (`GIFT_IDEA_NOT_FOUND`), `ListMyGiftIdeasUseCase`, `GetGiftIdeaUseCase` ; `GiftIdea` n'enregistre aucun événement (décision 0067).
 - Source : [décision 0066](../../decisions/wishlist/0066-idees-de-cadeaux.md). Validée par : Thomas De Sousa, 2026-12-04 (« go »).
 
 ### R14. Une idée a la fiche d'une envie, sans étiquette
 
 Une idée a un titre obligatoire ; photo, prix, taille, pointure, couleur, lien (avec « Remplir ») et note sont facultatifs, avec les mêmes bornes qu'une envie (R2, R3). Ses cœurs disent à quel point elle me plaît : « Coup de cœur », « Beaucoup », « Un peu ».
 
-- Dans le code : à venir (décision 0067).
+- Dans le code : serveur seulement, la PWA viendra ensuite. `createGiftIdeaDetails` (objets valeur de `Wish`), `GiftIdeaDetailsSchema` du contrat, `CreateGiftIdeaUseCase`, `EditGiftIdeaUseCase`, `SetGiftIdeaPhotoUseCase`, `SetGiftIdeaPhotoFromLinkUseCase`, `RemoveGiftIdeaPhotoUseCase`, `GetGiftIdeaPhotoFileUseCase`.
 - Source : décision 0066. Validée par : Thomas De Sousa, 2026-12-04 (« go »).
 
 ### R15. « Je vais l'offrir » la met dans « À offrir »
 
 Sur une idée, « Je vais l'offrir » la fait passer dans « À offrir », sous « Mes idées », après les envies que j'ai prises (« Dans sa liste »). Elle compte dans le reste à acheter et le total, et je coche « Acheté » comme pour une envie. « Je ne vais plus l'offrir » la rend à l'état d'idée et retire « Acheté ».
 
-- Dans le code : à venir (décision 0067).
+- Dans le code : serveur seulement, la PWA (« À offrir ») viendra ensuite. `GiftIdea.plan`, `unplan` et `markPurchased`, `GiftIdeaStatusValidator.ensurePlanned` (`GIFT_IDEA_STATUS_INVALID`), `PlanGiftIdeaUseCase`, `UnplanGiftIdeaUseCase`, `MarkGiftIdeaPurchasedUseCase`.
 - Source : décision 0066. Validée par : Thomas De Sousa, 2026-12-04 (« go »).
 
 ### R16. Seul l'auteur touche à son idée
 
 Je modifie, supprime ou fais passer dans « À offrir » mes idées seulement. Une idée n'est jamais reliée toute seule à une envie de mon âme sœur.
 
-- Dans le code : à venir (décision 0067).
+- Dans le code : serveur seulement, la PWA viendra ensuite. `GiftIdeaPreconditionService.loadOwnGiftIdea` avant chaque modification, `DeleteGiftIdeaUseCase` ; aucune relation entre `wishlist_gift_idea` et les envies.
 - Source : décision 0066. Validée par : Thomas De Sousa, 2026-12-04 (« go »).
 
 ## Cas et exceptions
@@ -136,6 +136,8 @@ Je modifie, supprime ou fais passer dans « À offrir » mes idées seulement. U
 | Lire qui a pris mon envie | Impossible : rien ne le dit, ni réponse ni notification (R7) ; « Je ne m'en occupe plus » ou « Acheté » sur mon envie répondent `404` `WISH_CLAIM_NOT_FOUND`, comme sans claim |
 | Lire, modifier, supprimer ou faire passer dans « À offrir » l'idée de l'autre | Refusé, `404` `GIFT_IDEA_NOT_FOUND`, comme une idée inconnue (R13, R16) |
 | « Je vais l'offrir » sur une idée prévue, « Je ne vais plus l'offrir » sur une idée qui ne l'est pas, « Acheté » sur une idée pas prévue | Refusé, `409` `GIFT_IDEA_STATUS_INVALID` (R15) |
+| Deux modifications de la même idée au même instant | La seconde refusée, `409` `GIFT_IDEA_VERSION_CONFLICT`, ou `GIFT_IDEA_STATUS_INVALID` si elle lit l'idée déjà changée |
+| Lire ou retirer la photo d'une idée qui n'en a pas | `404` `GIFT_IDEA_PHOTO_NOT_FOUND` (R14) ; une photo trop lourde ou qui n'en est pas une est refusée comme celle d'une envie (`WISH_PHOTO_TOO_LARGE`, `WISH_PHOTO_INVALID`) |
 | Envie d'un autre couple, inconnue ou supprimée | Refusée, `404` `WISH_NOT_FOUND` |
 | Toute action sans couple formé | Refusée, `404` `WISH_COUPLE_NOT_PAIRED` |
 | Titre vide ou trop long, prix négatif, fractionnaire ou trop grand, taille, pointure ou couleur trop longue, lien qui n'est pas une adresse `http(s)`, note trop longue | Refusé, `422` (`WISH_TITLE_INVALID`, `WISH_PRICE_INVALID`, `WISH_DETAIL_INVALID`, `WISH_LINK_INVALID`, `WISH_NOTE_INVALID`, ou la validation du contrat) (R2) |
