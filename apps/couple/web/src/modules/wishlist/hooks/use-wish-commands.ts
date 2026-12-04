@@ -1,11 +1,10 @@
 import type { ApiError } from '@cocooning/couple-client-business-logic/shared';
-import type { Result } from '@cocooning/shared-kernel/utils';
-import { useCallback, useState, useTransition } from 'react';
 import type { WishCommandGateway } from '../gateways/ports/wish-command.gateway';
 import {
     type WishCommand,
     WishCommandEnum,
 } from '../view-models/wish-command.view-model';
+import { useCommandRunner } from './use-command-runner';
 
 type Options = {
     readonly gateway: WishCommandGateway;
@@ -13,29 +12,12 @@ type Options = {
     readonly onFailed: (command: WishCommand, error: ApiError) => void;
 };
 
-type Running = { readonly command: WishCommand; readonly wishId: string };
-
-type Send = () => Promise<Result<null, ApiError>>;
-
-// One command at a time: every button waits while isBusy, only the pending one spins (on its wish in « À offrir »).
+// R5, R7 to R12: the commands on one wish, one at a time.
 export function useWishCommands({ gateway, onDone, onFailed }: Options) {
-    const [isPending, startTransition] = useTransition();
-    const [last, setLast] = useState<Running | null>(null);
-    const run = useCallback(
-        (command: WishCommand, wishId: string, send: Send) => {
-            setLast({ command, wishId });
-            startTransition(async () => {
-                const result = await send();
-                if (result.success) {
-                    onDone(command);
-                    return;
-                }
-                onFailed(command, result.error);
-            });
-        },
-        [onDone, onFailed],
-    );
-    const running = isPending ? last : null;
+    const { run, pending, pendingId, isBusy } = useCommandRunner<WishCommand>({
+        onDone,
+        onFailed,
+    });
     return {
         claim: (wishId: string) =>
             run(WishCommandEnum.CLAIM, wishId, () => gateway.claim(wishId)),
@@ -57,8 +39,8 @@ export function useWishCommands({ gateway, onDone, onFailed }: Options) {
             run(WishCommandEnum.RESTORE, wishId, () => gateway.restore(wishId)),
         deleteWish: (wishId: string) =>
             run(WishCommandEnum.DELETE, wishId, () => gateway.delete(wishId)),
-        pending: running?.command ?? null,
-        pendingWishId: running?.wishId ?? null,
-        isBusy: isPending,
+        pending,
+        pendingWishId: pendingId,
+        isBusy,
     };
 }

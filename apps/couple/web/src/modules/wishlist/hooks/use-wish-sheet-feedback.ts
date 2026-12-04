@@ -12,17 +12,22 @@ import { WISHLIST_NAMESPACE } from '../data/wishlist-i18n-namespace';
 import { resolveWishCommandFailureFollowUp } from '../presenters/wish-command-failure.presenter';
 import { WishCommandFailureFollowUpEnum as FollowUp } from '../view-models/wish-command.view-model';
 import {
+    type SheetKeys,
     type WishPhotoFailure,
     WishPhotoStepEnum,
 } from '../view-models/wish-sheet.view-model';
 
-// R3: the image of the link could not become the photo; the wish is saved and the screen says « photo introuvable ».
+// R3: the image of the link could not become the photo; the wish or idea is saved and the screen says « photo introuvable ».
 const isLinkImageMissing = ({ step, error }: WishPhotoFailure): boolean =>
     step === WishPhotoStepEnum.FROM_LINK &&
     error.code === ApiErrorCodeEnum.VALIDATION_ERROR;
 
-// After the save of the sheet: a toast, the sheet closed and the page read again.
-export function useWishSheetFeedback(isEdition: boolean, onClose: () => void) {
+// After the save of the sheet of a wish or an idea: a toast, the sheet closed and the page read again.
+export function useWishSheetFeedback(
+    keys: SheetKeys,
+    isEdition: boolean,
+    onClose: () => void,
+) {
     const { t } = useTranslation(WISHLIST_NAMESPACE);
     const router = useRouter();
     const closeAndRefresh = useCallback(() => {
@@ -32,13 +37,13 @@ export function useWishSheetFeedback(isEdition: boolean, onClose: () => void) {
     const onSaved = useCallback(
         (photoFailure: WishPhotoFailure | null) => {
             if (photoFailure === null) {
-                toast.success(t(isEdition ? 'toast.saved' : 'toast.created'));
+                toast.success(t(isEdition ? keys.saved : keys.created));
             } else {
                 toast.error(
                     t(
                         isLinkImageMissing(photoFailure)
-                            ? 'toast.photoNotFound'
-                            : 'toast.photoFailed',
+                            ? keys.photoNotFound
+                            : keys.photoFailed,
                     ),
                     {
                         description: describeApiResultError(
@@ -50,7 +55,7 @@ export function useWishSheetFeedback(isEdition: boolean, onClose: () => void) {
             }
             closeAndRefresh();
         },
-        [t, isEdition, closeAndRefresh],
+        [t, keys, isEdition, closeAndRefresh],
     );
     const onFailed = useCallback(
         (error: ApiError) => {

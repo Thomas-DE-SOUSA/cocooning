@@ -167,6 +167,10 @@ export const EXCEPTION_STATUSES: ExceptionStatusTable = {
     [WishlistExceptionCodeEnum.WISH_LABEL_LIMIT_REACHED]: HttpStatus.CONFLICT,
     [WishlistExceptionCodeEnum.WISH_LABEL_VERSION_CONFLICT]:
         HttpStatus.CONFLICT,
+    [WishlistExceptionCodeEnum.GIFT_IDEA_NOT_FOUND]: HttpStatus.NOT_FOUND,
+    [WishlistExceptionCodeEnum.GIFT_IDEA_STATUS_INVALID]: HttpStatus.CONFLICT,
+    [WishlistExceptionCodeEnum.GIFT_IDEA_VERSION_CONFLICT]: HttpStatus.CONFLICT,
+    [WishlistExceptionCodeEnum.GIFT_IDEA_PHOTO_NOT_FOUND]: HttpStatus.NOT_FOUND,
     [PersistenceExceptionCodeEnum.PERSISTENCE_LOCK_BUSY]: HttpStatus.CONFLICT,
     [SharedKernelExceptionCodeEnum.UUID_INVALID]:
         HttpStatus.UNPROCESSABLE_ENTITY,

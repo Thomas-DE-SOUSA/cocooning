@@ -13,6 +13,7 @@ import {
 } from '@cocooning/couple-server-business-logic/wishlist';
 import { WishlistSecondaryModule } from './wishlist-secondary.module';
 import { CLAIM_USE_CASES } from './wishlist-claim-use-cases';
+import { GIFT_IDEA_USE_CASES } from './wishlist-gift-idea-use-cases';
 import { LABEL_USE_CASES } from './wishlist-label-use-cases';
 import { PHOTO_USE_CASES } from './wishlist-photo-use-cases';
 import { wishlistUseCase } from './wishlist-use-case.factory';
@@ -86,6 +87,7 @@ const useCases = [
     ...CLAIM_USE_CASES,
     ...LABEL_USE_CASES,
     ...PHOTO_USE_CASES,
+    ...GIFT_IDEA_USE_CASES,
 ];
 
 // Decision 0006: the guard service reading pairing is a provider, injected where the couple of a request is needed.

@@ -29,6 +29,12 @@ describe('Feature: the service worker never caches a photo of the couple', () =>
         ['a photo of the feed', '/api/instant-photos/0193-photo', true, true],
         ['the photo of a wish', '/api/wishes/0193-wish/photo', true, true],
         [
+            'the photo of a gift idea',
+            '/api/gift-ideas/0193-idea/photo',
+            true,
+            true,
+        ],
+        [
             'a photo from another origin',
             '/api/instant-photos/0193',
             false,

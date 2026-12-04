@@ -1,4 +1,7 @@
-import { WishlistExceptionCodeEnum } from '@cocooning/couple-contract/wishlist';
+import {
+    type WishlistExceptionCode,
+    WishlistExceptionCodeEnum,
+} from '@cocooning/couple-contract/wishlist';
 import {
     WishlistException,
     type WishPhoto,
@@ -11,18 +14,17 @@ type WishPhotoColumns = {
     readonly photoContentType: string | null;
 };
 
-const CORRUPTED = WishlistExceptionCodeEnum.WISH_DATA_CORRUPTED;
-
-// The two columns are set together or not at all (decision 0061); one without the other is corrupted data.
-export const toWishPhoto = ({
-    photoId,
-    photoContentType,
-}: WishPhotoColumns): WishPhoto | null => {
+// The two columns are set together or not at all (decisions 0061, 0067); one without the other is corrupted data,
+// answered with the code of the aggregate that holds them.
+export const toStoredPhoto = (
+    { photoId, photoContentType }: WishPhotoColumns,
+    code: WishlistExceptionCode,
+): WishPhoto | null => {
     if (photoId === null && photoContentType === null) return null;
     if (photoId === null || photoContentType === null) {
         throw new WishlistException({
-            code: CORRUPTED,
-            message: 'Incomplete wish photo',
+            code,
+            message: 'Incomplete photo columns',
         });
     }
     return {
@@ -30,8 +32,11 @@ export const toWishPhoto = ({
         contentType: toEnumColumn(
             photoContentType,
             InstantPhotoContentTypeEnum,
-            'WishPhotoContentType',
-            CORRUPTED,
+            'PhotoContentType',
+            code,
         ),
     };
 };
+
+export const toWishPhoto = (columns: WishPhotoColumns): WishPhoto | null =>
+    toStoredPhoto(columns, WishlistExceptionCodeEnum.WISH_DATA_CORRUPTED);

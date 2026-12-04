@@ -24,7 +24,7 @@ const editionOf = (wish: WishResponse): WishCard['edition'] =>
     wish.isOwner
         ? {
               mode: WishSheetModeEnum.EDIT,
-              wishId: wish.wishId,
+              cardId: wish.wishId,
               formInput: toWishFormInput(wish),
               photoSrc: wishPhotoSrc(wish.wishId, wish.photoId),
           }

@@ -34,6 +34,7 @@ const INTERNAL_CODES: readonly string[] = [
     MessagingExceptionCodeEnum.INSTANT_PHOTO_DATA_CORRUPTED,
     WishlistExceptionCodeEnum.WISH_DATA_CORRUPTED,
     WishlistExceptionCodeEnum.WISH_LABEL_DATA_CORRUPTED,
+    WishlistExceptionCodeEnum.GIFT_IDEA_DATA_CORRUPTED,
     PersistenceExceptionCodeEnum.PERSISTENCE_NOT_INITIALIZED,
     PersistenceExceptionCodeEnum.PERSISTENCE_LOCK_OUTSIDE_TRANSACTION,
     CoupleSharedKernelExceptionCodeEnum.EXECUTION_CONTEXT_MISSING,

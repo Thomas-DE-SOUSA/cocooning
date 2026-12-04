@@ -2,11 +2,11 @@
 
 import { Drawer } from '@cocooning/design-system';
 import type { WishLabelItem } from '../../view-models/wish-label.view-model';
-import type { WishSheetTarget } from '../../view-models/wish-sheet.view-model';
+import type { SheetTarget } from '../../view-models/wish-sheet.view-model';
 import { WishSheetContainer } from './wish-sheet.container';
 
 type Props = {
-    readonly target: WishSheetTarget | null;
+    readonly target: SheetTarget | null;
     readonly isOpen: boolean;
     readonly opening: number;
     readonly labels: readonly WishLabelItem[];

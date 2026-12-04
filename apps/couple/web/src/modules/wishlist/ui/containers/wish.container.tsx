@@ -1,10 +1,12 @@
 'use client';
 
 import { wishCommandGateway } from '../../gateways';
-import { useLeaveDeletedWish } from '../../hooks/use-leave-deleted-wish';
+import { useLeaveDeleted } from '../../hooks/use-leave-deleted';
 import { useWishCommands } from '../../hooks/use-wish-commands';
-import { useWishDrawer } from '../../hooks/use-wish-drawer';
-import { useWishFeedback } from '../../hooks/use-wish-feedback';
+import { useSheetDrawer } from '../../hooks/use-sheet-drawer';
+import { WISH_DONE_KEYS, WISH_FAILURE_KEYS } from '../../data/wish-toast-keys';
+import { useCommandFeedback } from '../../hooks/use-command-feedback';
+import { WishCommandEnum } from '../../view-models/wish-command.view-model';
 import type { WishDetail } from '../../view-models/wish-page.view-model';
 import { WishDetailView } from '../views/wish-detail.view';
 import { WishDrawerContainer } from './wish-drawer.container';
@@ -14,14 +16,16 @@ type Props = { readonly wish: WishDetail };
 
 // R5, R7, R9, R11, R12: the other claims or lets go; the author edits, sets aside, restores or deletes her wish. The page is read again after each.
 export function WishContainer({ wish }: Props) {
-    const feedback = useWishFeedback({
-        onSettled: useLeaveDeletedWish(wish.backHref),
+    const feedback = useCommandFeedback({
+        doneKeys: WISH_DONE_KEYS,
+        failureKeys: WISH_FAILURE_KEYS,
+        onSettled: useLeaveDeleted(wish.backHref, WishCommandEnum.DELETE),
     });
     const commands = useWishCommands({
         gateway: wishCommandGateway,
         ...feedback,
     });
-    const drawer = useWishDrawer();
+    const drawer = useSheetDrawer();
     const { edition } = wish.card;
     return (
         <>

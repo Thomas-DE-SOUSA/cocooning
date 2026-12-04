@@ -17,6 +17,9 @@ type Props = {
     readonly onPick: () => void;
     readonly onFile: (event: ChangeEvent<HTMLInputElement>) => void;
     readonly onRemove: () => void;
+    // Worded for a wish or an idea (R2, R14).
+    readonly previewAlt: string;
+    readonly fromLinkHint: string;
 };
 
 // R2, R3: a photo picked on the phone, or the image « Remplir » found (not shown: the shop would see who looks, decision 0061).
@@ -26,6 +29,8 @@ export function WishPhotoField({
     onPick,
     onFile,
     onRemove,
+    previewAlt,
+    fromLinkHint,
 }: Props) {
     const { t } = useTranslation(WISHLIST_NAMESPACE);
     const src =
@@ -74,7 +79,7 @@ export function WishPhotoField({
                         <span className="relative size-18 flex-none overflow-hidden rounded-xl">
                             <Image
                                 src={src}
-                                alt={t('photo.preview')}
+                                alt={previewAlt}
                                 fill
                                 unoptimized
                                 sizes="72px"
@@ -85,7 +90,7 @@ export function WishPhotoField({
                     <span className="flex min-w-0 flex-1 flex-col gap-1">
                         {choice.kind === WishPhotoChoiceEnum.LINK ? (
                             <span className="text-sm text-muted-foreground">
-                                {t('photo.fromLink')}
+                                {fromLinkHint}
                             </span>
                         ) : null}
                         <span className="flex flex-wrap gap-1">

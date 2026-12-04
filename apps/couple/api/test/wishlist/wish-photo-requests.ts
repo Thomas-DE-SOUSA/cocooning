@@ -1,7 +1,7 @@
 import { WISH_PHOTO_FORM_FIELD } from '@cocooning/couple-contract/wishlist';
 import { ApiRouterEnum } from '@cocooning/couple-shared-kernel/routers';
 import type { TestFileResponse, TestResponse } from '../shared/app/test-client';
-import { WishLabelRequests } from './wish-label-requests';
+import { GiftIdeaRequests } from './gift-idea-requests';
 import { JPEG_PHOTO } from './wishlist-test-data';
 
 const withWish = (route: string, wishId: string): string =>
@@ -18,7 +18,7 @@ const photoForm = (bytes: Uint8Array): FormData => {
 };
 
 // One method per route of the photo of a wish and of « Remplir » (decision 0061).
-export abstract class WishPhotoRequests extends WishLabelRequests {
+export abstract class WishPhotoRequests extends GiftIdeaRequests {
     uploadPhoto(
         userId: string,
         wishId: string,

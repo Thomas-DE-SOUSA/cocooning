@@ -45,6 +45,14 @@ export const WISH_LABEL_CONFLICTS: WishlistConflicts = new Map([
     ],
 ]);
 
+// No outbox for a gift idea (decision 0067): only a stale save of an idea deleted in between collides.
+export const GIFT_IDEA_CONFLICTS: WishlistConflicts = new Map([
+    [
+        'wishlist_gift_idea_pkey',
+        WishlistExceptionCodeEnum.GIFT_IDEA_VERSION_CONFLICT,
+    ],
+]);
+
 export const wishlistConflict = (code: WishlistExceptionCode) =>
     new WishlistException({
         code,

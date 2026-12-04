@@ -22,6 +22,7 @@ Le couple parle français, le code est en anglais. Aucune réglementation ne fix
 | **Note perso / partagée** | `NoteVisibility` `PRIVATE` / `SHARED` | Une note perso n'est visible que de son propriétaire ; une note partagée est visible et modifiable par les deux |
 | **Liste** | `Note` à cocher (`NoteListKindEnum`) | Une liste de courses ou de tâches de l'onglet Listes : une note à cocher, commune ou rien que pour moi (décision 0058) |
 | **Envie** | `Wish`, contexte `wishlist` | Une fiche de la liste d'envies d'un partenaire, vue par l'autre, qui peut la prendre pour l'offrir sans que l'auteur le sache (décision 0060) |
+| **Idée de cadeau** | `GiftIdea`, contexte `wishlist` | Une fiche qu'un partenaire garde pour l'autre, que l'autre ne voit jamais (décision 0066) |
 | **Agenda** | contexte `agenda` | Le calendrier partagé du couple |
 | **Événement d'agenda** | `CalendarEvent` | Un rendez-vous du calendrier, partagé ou rien que pour son auteur, avec son auteur visible. Nommé ainsi pour ne pas le confondre avec un événement de domaine (`*.event.ts`) |
 | **Message flash** | `FlashMessage` | Un mot court envoyé à l'autre (« je t'aime »), notifié par Web Push |

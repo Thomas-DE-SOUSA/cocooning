@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { WISHLIST_NAMESPACE } from '../../data/wishlist-i18n-namespace';
 import { useLongPress } from '../../hooks/use-long-press';
 import { useWishActionsDrawer } from '../../hooks/use-wish-actions-drawer';
-import { useWishDrawer } from '../../hooks/use-wish-drawer';
+import { useSheetDrawer } from '../../hooks/use-sheet-drawer';
 import { useWishLabelFilter } from '../../hooks/use-wish-label-filter';
 import type { WishCard } from '../../view-models/wish-card.view-model';
 import { WishSheetModeEnum } from '../../view-models/wish-sheet.view-model';
@@ -26,7 +26,7 @@ type Props = {
 export function WishesContainer({ viewModel }: Props) {
     const { t } = useTranslation(WISHLIST_NAMESPACE);
     const filter = useWishLabelFilter(viewModel.cards, viewModel.labels);
-    const drawer = useWishDrawer();
+    const drawer = useSheetDrawer();
     const actions = useWishActionsDrawer();
     const isMine = viewModel.view === WishlistViewEnum.MINE;
     const bindLongPress = useLongPress((wishId) => {

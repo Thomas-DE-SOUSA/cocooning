@@ -3,6 +3,11 @@ import { LabelColorEnum } from '@cocooning/couple-shared-kernel/enums';
 import { flattenLocale } from '@/i18n/__tests__/flatten-locale';
 import { I18N_CONFIG } from '@/i18n/config';
 import { RESOURCES } from '@/i18n/resources';
+import {
+    GIFT_IDEA_DONE_KEYS,
+    GIFT_IDEA_FAILURE_KEYS,
+} from './gift-idea-toast-keys';
+import { SHEET_KEYS } from './sheet-keys';
 import { WISH_DONE_KEYS, WISH_FAILURE_KEYS } from './wish-toast-keys';
 import {
     WISHLIST_NAMESPACE,
@@ -11,7 +16,7 @@ import {
 
 const REQUIRED_KEYS = [
     'title',
-    ...['label', 'MINE', 'PARTNER', 'GIFTS', 'giftsCount'].map(
+    ...['label', 'MINE', 'PARTNER', 'IDEAS', 'GIFTS', 'giftsCount'].map(
         (key) => `views.${key}`,
     ),
     'filter.label',
@@ -20,6 +25,20 @@ const REQUIRED_KEYS = [
     'grid.empty.MINE',
     'grid.empty.PARTNER',
     'grid.emptyFiltered',
+    ...['secret', 'empty', 'planned'].map((key) => `ideas.${key}`),
+    ...['HIGH', 'MEDIUM', 'LOW'].map((level) => `ideas.levels.${level}`),
+    ...['secret', 'plan', 'unplan', 'pending'].map(
+        (key) => `ideas.detail.${key}`,
+    ),
+    'ideas.deletion.description',
+    'ideas.add',
+    ...Object.values(SHEET_KEYS).flatMap((keys) =>
+        Object.entries(keys)
+            .filter(([name]) => name !== 'levels')
+            .map(([, key]) => key),
+    ),
+    ...Object.values(GIFT_IDEA_DONE_KEYS),
+    ...Object.values(GIFT_IDEA_FAILURE_KEYS),
     'card.setAside',
     'card.claimedByMe',
     ...[
@@ -28,6 +47,8 @@ const REQUIRED_KEYS = [
         'bought_one',
         'bought_other',
         'secret',
+        'fromList',
+        'fromIdeas',
         'empty',
         'seeOnSite',
         'purchased',

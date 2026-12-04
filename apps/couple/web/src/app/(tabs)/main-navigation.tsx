@@ -18,7 +18,11 @@ const TABS = [
         href: WebRouterEnum.WISHLIST,
         key: 'navigation.wishlist',
         icon: Gift,
-        routes: [WebRouterEnum.WISHLIST, WebRouterEnum.WISH],
+        routes: [
+            WebRouterEnum.WISHLIST,
+            WebRouterEnum.WISH,
+            WebRouterEnum.GIFT_IDEA,
+        ],
     },
     {
         href: WebRouterEnum.MESSAGES,

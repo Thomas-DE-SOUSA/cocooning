@@ -1,14 +1,18 @@
 'use client';
 
+import { SHEET_KEYS } from '../../data/sheet-keys';
 import { wishSheetGateway } from '../../gateways';
 import { useWishSheet } from '../../hooks/use-wish-sheet';
 import type { WishLabelItem } from '../../view-models/wish-label.view-model';
-import type { WishSheetTarget } from '../../view-models/wish-sheet.view-model';
+import {
+    CardKindEnum,
+    type SheetTarget,
+} from '../../view-models/wish-sheet.view-model';
 import { WishSheetView } from '../views/wish-sheet.view';
 import { NewWishLabelDrawerContainer } from './new-wish-label-drawer.container';
 
 type Props = {
-    readonly target: WishSheetTarget;
+    readonly target: SheetTarget;
     readonly labels: readonly WishLabelItem[];
     readonly onClose: () => void;
 };
@@ -24,20 +28,17 @@ export function WishSheetContainer({ target, labels, onClose }: Props) {
     return (
         <>
             <WishSheetView
+                keys={SHEET_KEYS[CardKindEnum.WISH]}
                 isEdition={sheet.isEdition}
                 form={sheet.form}
-                labels={sheet.labels}
-                photo={{
-                    choice: sheet.photo.choice,
-                    inputRef: sheet.photo.inputRef,
-                    onPick: sheet.photo.openPicker,
-                    onFile: sheet.photo.pickFile,
-                    onRemove: sheet.photo.remove,
+                labelPicker={{
+                    labels: sheet.labels,
+                    onNewLabel: sheet.newLabel.open,
                 }}
+                photo={sheet.photoField}
                 isFilling={sheet.fill.isFilling}
                 isSaving={sheet.isSaving}
                 onFill={sheet.fill.fill}
-                onNewLabel={sheet.newLabel.open}
                 onCancel={onClose}
                 onSubmit={sheet.submit}
             />
