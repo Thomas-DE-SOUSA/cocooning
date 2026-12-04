@@ -22,8 +22,10 @@ export function presentGifts(
     claims: readonly WishClaimResponse[],
     labels: WishLabelIndex,
 ): { readonly summary: GiftsSummaryView; readonly gifts: readonly GiftRow[] } {
-    const { toBuyCount, boughtCount, totalLeftCents } =
-        presentGiftsSummary(claims);
+    const { toBuyCount, boughtCount, totalLeftCents } = presentGiftsSummary(
+        claims,
+        [],
+    );
     return {
         summary: {
             toBuyCount,
