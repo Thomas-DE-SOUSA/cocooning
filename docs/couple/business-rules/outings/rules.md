@@ -111,6 +111,26 @@ Depuis sa page, un date fait revient dans la liste ; ses souvenirs restent, et u
 - Source : décision 0068 (choix proposé). Validée par : Thomas De Sousa, 2026-12-07 (« go »).
 - Dans le code : `Outing.revisit` (date fait seul, `OUTING_STATUS_INVALID` sinon) repasse à `PLANNED` et garde les souvenirs ; un nouveau `markDone` en ajoute un. Écran : « On y retourne » remplace « On l'a fait » sur la page d'un date fait (`OutingActions`, `useOutingCommands`).
 
+## Carte et autour de moi
+
+### R15. Nos dates se voient aussi sur une carte
+
+Chaque vue de la liste se montre aussi en carte, avec les mêmes filtres : un point par date qui a une position, de la couleur de son étiquette. Un date tapé à la main reçoit sa position depuis son adresse quand l'app la trouve.
+
+- Source : [décision 0071](../../decisions/outings/0071-carte-des-dates.md) ; propriétaire, 2026-12-07 (« J'adore », maquette `Dates-carte`). Validée par : Thomas De Sousa, 2026-12-07.
+
+### R16. Autour de moi trie du plus proche au plus loin
+
+Avec ma position, la liste se trie par distance à vol d'oiseau, affichée sur chaque date ; les dates sans position viennent à la fin.
+
+- Source : décision 0071. Validée par : Thomas De Sousa, 2026-12-07.
+
+### R17. Ma position reste sur mon téléphone
+
+L'app explique pourquoi avant de demander ma position. Elle ne l'envoie jamais, ne la garde pas et ne la montre pas à mon âme sœur.
+
+- Source : décision 0071. Validée par : Thomas De Sousa, 2026-12-07.
+
 ## Cas et exceptions
 
 | Situation | Ce qui s'applique |
@@ -135,3 +155,4 @@ Depuis sa page, un date fait revient dans la liste ; ses souvenirs restent, et u
 
 - [Glossaire des dates](glossary.md)
 - [Décision 0068](../../decisions/outings/0068-dates-du-couple.md)
+- [Décision 0071](../../decisions/outings/0071-carte-des-dates.md)

@@ -25,3 +25,5 @@ Les termes propres à l'onglet Dates, avec leur nom dans le code. Les termes com
 | **On l'a fait / Souvenir** | `Outing.markDone()`, `OutingMemory` | Le jour où on l'a fait, un mot et une photo facultatifs ; le date passe dans « Souvenirs » |
 | **Jour / Mot d'un souvenir** | `OutingMemory` `day`, `note` | Le jour du souvenir (aujourd'hui à Paris par défaut) et son mot facultatif |
 | **On y retourne** | `Outing.revisit()` | Remettre un date fait dans la liste, en gardant ses souvenirs |
+| **Carte** | vue `MAP` de la liste | Nos dates ou mes dates montrés en points sur une carte (décision 0071) |
+| **Autour de moi** | tri par distance | La liste triée du plus proche au plus loin de ma position, qui reste sur mon téléphone (R17) |
