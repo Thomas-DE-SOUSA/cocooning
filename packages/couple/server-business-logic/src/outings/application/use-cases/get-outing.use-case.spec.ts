@@ -46,9 +46,19 @@ describe('Feature: read one date (R1)', () => {
             cuisine: 'Italienne',
             link: 'https://damimmo.example/',
             note: 'La burrata',
+            latitude: 48.8724276,
+            longitude: 2.3592417,
+            photoId: null,
             visibility: 'SHARED',
             status: 'DONE',
-            memories: [{ outingMemoryId: memoryId, day: TODAY, note: null }],
+            memories: [
+                {
+                    outingMemoryId: memoryId,
+                    day: TODAY,
+                    note: null,
+                    photoId: null,
+                },
+            ],
             updatedAt: NOW,
         });
     });

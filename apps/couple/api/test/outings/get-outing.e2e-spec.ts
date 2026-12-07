@@ -43,6 +43,7 @@ describe('Feature: a partner reads one date (R1)', () => {
                 isOwner: false,
                 ...daMimmo(restaurant),
                 area: { kind: 'PARIS_DISTRICT', district: 10 },
+                photoId: null,
                 visibility: 'SHARED',
                 status: 'PLANNED',
                 memories: [],

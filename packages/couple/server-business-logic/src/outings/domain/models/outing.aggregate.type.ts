@@ -10,6 +10,7 @@ import type {
 } from '@cocooning/shared-kernel/domain';
 import type { OutingDetails } from '../value-objects/outing-details';
 import type { OutingId } from '../value-objects/outing-id.vo';
+import type { OutingPhoto } from '../value-objects/outing-photo';
 import type {
     OutingMemory,
     OutingMemorySnapshot,
@@ -20,6 +21,7 @@ export type OutingProps = {
     readonly coupleId: string;
     readonly ownerId: string;
     details: OutingDetails;
+    photo: OutingPhoto | null;
     visibility: OutingVisibility;
     status: OutingStatus;
     memories: ReadonlyArray<OutingMemory>;
@@ -58,6 +60,9 @@ export type OutingSnapshot = {
     readonly cuisine: string | null;
     readonly link: string | null;
     readonly note: string | null;
+    readonly latitude: number | null;
+    readonly longitude: number | null;
+    readonly photo: OutingPhoto | null;
     readonly visibility: OutingVisibility;
     readonly status: OutingStatus;
     // The most recent first (R12).

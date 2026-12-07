@@ -4,7 +4,7 @@ Cette page décrit les deux agrégats du contexte `outings` : leur état, leurs 
 
 ## Rôle et limites
 
-`Outing` porte un date : son couple, son auteur, ses détails (`OutingDetails` : nom, étiquette, adresse et zone, fourchette, prix fixe, cuisine, lien, note), sa visibilité, son statut et ses souvenirs. `OutingMemory` est une entité de l'agrégat : un jour, un mot facultatif et l'instant où il a été écrit ; elle n'existe pas sans son date et suit sa visibilité ([décision 0069](../../decisions/outings/0069-modele-des-dates.md)). `OutingLabel` reprend `WishLabel` avec un type, `RESTAURANT` ou `CUSTOM`. La photo et la position arrivent avec le lot serveur B.
+`Outing` porte un date : son couple, son auteur, ses détails (`OutingDetails` : nom, étiquette, adresse et zone, fourchette, prix fixe, cuisine, lien, note, position), sa photo, sa visibilité, son statut et ses souvenirs. `OutingMemory` est une entité de l'agrégat : un jour, un mot facultatif, une photo facultative et l'instant où il a été écrit ; elle n'existe pas sans son date et suit sa visibilité ([décision 0069](../../decisions/outings/0069-modele-des-dates.md)). `OutingLabel` reprend `WishLabel` avec un type, `RESTAURANT` ou `CUSTOM`.
 
 ## Comment c'est construit
 
@@ -18,6 +18,9 @@ Cette page décrit les deux agrégats du contexte `outings` : leur état, leurs 
 | `Outing.revisit(userId, now)` | Date fait seul ; repasse à `PLANNED`, garde ses souvenirs ; `OutingRevisitedEvent` (R14) | idem |
 | `Outing.editMemory(userId, outingMemoryId, memory, now)` | Réécrit le jour et le mot d'un souvenir (`OUTING_MEMORY_NOT_FOUND`) ; `OutingMemoryEditedEvent` (R12) | idem, `domain/models/outing-memories.ts` |
 | `Outing.delete(userId, now)` | Suppression douce avec ses souvenirs ; `OutingDeletedEvent` (R1) | idem |
+| `Outing.replacePhoto(userId, contentType, now)`, `removePhoto(userId, now)` | Qui voit le date change sa photo, sous un nouvel identifiant ; rend la clé du fichier à ranger et celle à supprimer (`OutingPhotoReplacement`) ; `OutingEditedEvent` | idem, `domain/value-objects/outing-photo.ts` |
+| `Outing.replaceMemoryPhoto(userId, outingMemoryId, contentType, now)`, `removeMemoryPhoto(...)` | La photo d'un souvenir, de même (`OUTING_MEMORY_NOT_FOUND`) ; `OutingMemoryEditedEvent` (`outingMemoryId`) | idem, `domain/models/outing-memories.ts` (`setMemoryPhoto`) |
+| `Outing.photoFileKeys` | Les fichiers du date et de ses souvenirs, supprimés avec lui | idem |
 | `OutingLabel.create`, `createStarterSet`, `edit`, `delete` | Étiquette du couple (`CUSTOM`) ; les cinq de départ (Restaurant en `RESTAURANT`) ; renommer et recolorer, Restaurant compris ; supprimer, jamais Restaurant (R7, R8) | `domain/models/outing-label.aggregate.ts`, `starter-outing-labels.ts` |
 
 ## Invariants
@@ -33,4 +36,6 @@ Cette page décrit les deux agrégats du contexte `outings` : leur état, leurs 
 | INV-007 | Les souvenirs sont rangés du jour le plus récent au plus ancien | `sortMemories`, `byMostRecentMemory` |
 | INV-008 | L'étiquette Restaurant ne se supprime pas, `OUTING_LABEL_UNDELETABLE` ; une étiquette portée par un date que voit le lecteur non plus, `OUTING_LABEL_IN_USE` avec leur nombre (R8) | `OutingLabel.delete`, `OutingLabelPreconditionService.ensureLabelUnused` |
 | INV-009 | Vingt étiquettes vivantes au plus par couple, `OUTING_LABEL_LIMIT_REACHED` (R7) ; une seule Restaurant vivante | `ensureLabelRoomLeft`, index `outing_label_couple_id_restaurant_key` |
-| INV-010 | Un événement ne porte jamais le contenu d'un date, d'un souvenir ou le nom d'une étiquette (`core.md` règle 33) | événements de `domain/events/` |
+| INV-011 | Une photo de date ou de souvenir a un identifiant neuf à chaque changement et un type d'image détecté sur ses octets ; sa clé commence par le `coupleId` (décision 0027) | `newOutingPhoto`, `OutingPhotoContent`, `outingPhotoFileKey` |
+| INV-012 | Une position a sa latitude (au plus `OUTING_LATITUDE_MAX_DEGREES`) et sa longitude (au plus `OUTING_LONGITUDE_MAX_DEGREES`), ou aucune, `OUTING_POSITION_INVALID` | `OutingPosition.create` |
+| INV-010 | Un événement ne porte jamais le contenu d'un date, d'un souvenir, d'une photo ou le nom d'une étiquette (`core.md` règle 33) | événements de `domain/events/` |

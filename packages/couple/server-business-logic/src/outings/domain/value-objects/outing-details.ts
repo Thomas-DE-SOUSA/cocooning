@@ -16,6 +16,7 @@ import type { OutingArea } from './outing-area.vo';
 import { OutingFixedPrice } from './outing-fixed-price.vo';
 import { OutingLink } from './outing-link.vo';
 import { OutingName } from './outing-name.vo';
+import { OutingPosition } from './outing-position.vo';
 
 // What a partner types in the date form, before validation.
 export type OutingDetailsInput = {
@@ -28,6 +29,8 @@ export type OutingDetailsInput = {
     readonly cuisine: string | null;
     readonly link: string | null;
     readonly note: string | null;
+    readonly latitude: number | null;
+    readonly longitude: number | null;
 };
 
 export type OutingDetails = {
@@ -40,6 +43,7 @@ export type OutingDetails = {
     readonly cuisine: string | null;
     readonly link: OutingLink | null;
     readonly note: string | null;
+    readonly position: OutingPosition | null;
 };
 
 // R5: only a date of the Restaurant label has a cuisine.
@@ -60,7 +64,7 @@ const toCuisine = (
     });
 };
 
-// R3 to R5, R10: the same checks at creation and at each edit; the use case loads the couple's label first (R7).
+// R3 to R5, R10, decision 0069: the same checks at creation and at each edit; the use case loads the couple's label first (R7).
 export const createOutingDetails = (
     input: OutingDetailsInput,
     labelKind: OutingLabelKind,
@@ -80,5 +84,6 @@ export const createOutingDetails = (
             code: OutingsExceptionCodeEnum.OUTING_NOTE_INVALID,
             message: 'Invalid outing note',
         }),
+        position: OutingPosition.create(input.latitude, input.longitude),
     };
 };

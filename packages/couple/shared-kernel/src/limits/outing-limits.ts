@@ -16,3 +16,11 @@ export const OUTING_MEMORY_NOTE_MAX_LENGTH = 500;
 // R7 of outings: the name of a date label, and the live labels of one couple, as in the agenda.
 export const OUTING_LABEL_NAME_MAX_LENGTH = 30;
 export const OUTING_LABEL_MAX_COUNT = 20;
+
+// R9 of outings: the text of a place search, sent while typing (decision 0069).
+export const OUTING_PLACE_QUERY_MIN_LENGTH = 2;
+export const OUTING_PLACE_QUERY_MAX_LENGTH = 100;
+
+// Decision 0069: the position of a date (WGS 84 degrees), from a place found, for the map of a later lot.
+export const OUTING_LATITUDE_MAX_DEGREES = 90;
+export const OUTING_LONGITUDE_MAX_DEGREES = 180;

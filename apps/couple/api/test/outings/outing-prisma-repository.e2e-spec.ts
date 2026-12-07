@@ -153,6 +153,7 @@ describe('Feature: the Prisma adapter of OutingRepository', () => {
                 day: '2026-11-01',
                 note: null,
                 recordedAt: NOW.toISOString(),
+                photo: null,
             },
         ]);
     });
@@ -223,6 +224,32 @@ describe('Feature: the Prisma adapter of OutingRepository', () => {
                 PARTNER_A,
                 CORRUPTED.outingId,
             ),
+        ).rejects.toMatchObject({
+            code: OutingsExceptionCodeEnum.OUTING_DATA_CORRUPTED,
+        });
+    });
+
+    it.each([
+        [
+            'a photo id without its type',
+            { photoId: '01936b2e-7c4a-7000-8000-0000000004a1' },
+        ],
+        ['a photo type without its id', { photoContentType: 'image/jpeg' }],
+        [
+            'an unknown photo type',
+            {
+                photoId: '01936b2e-7c4a-7000-8000-0000000004a1',
+                photoContentType: 'image/gif',
+            },
+        ],
+    ])('answers OUTING_DATA_CORRUPTED on %s', async (_label, photo) => {
+        const prisma = app.get(PrismaService);
+        await prisma.includingDeleted.outing.update({
+            where: { id: SHARED.outingId },
+            data: photo,
+        });
+        await expect(
+            repository.findVisibleById(COUPLE_ID, PARTNER_A, SHARED.outingId),
         ).rejects.toMatchObject({
             code: OutingsExceptionCodeEnum.OUTING_DATA_CORRUPTED,
         });

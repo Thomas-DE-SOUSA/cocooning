@@ -1,17 +1,7 @@
-import { WishlistExceptionCodeEnum } from '@cocooning/couple-contract/wishlist';
-import { WishlistException } from '@cocooning/couple-server-business-logic/wishlist';
-
 type BodyBound = {
     readonly maxBytes: number;
     readonly overflow: 'truncate' | 'refuse';
 };
-
-const tooLarge = (maxBytes: number): WishlistException =>
-    new WishlistException({
-        code: WishlistExceptionCodeEnum.WISH_PHOTO_TOO_LARGE,
-        message: 'Wish photo too large',
-        context: { max: maxBytes },
-    });
 
 const declaredLength = (response: Response): number | null => {
     const raw = response.headers.get('content-length');
@@ -54,10 +44,11 @@ async function readUpTo(
 }
 
 // Reads the body chunk by chunk and stops at maxBytes: a page is cut there, an image past it is refused, and nothing
-// past the bound is ever read (decision 0061).
+// past the bound is ever read (decision 0061); tooLarge is the refusal of the context that reads.
 export async function readBoundedBody(
     response: Response,
     { maxBytes, overflow }: BodyBound,
+    tooLarge: (maxBytes: number) => Error,
 ): Promise<Uint8Array> {
     const length = declaredLength(response);
     if (overflow === 'refuse' && length !== null && length > maxBytes) {

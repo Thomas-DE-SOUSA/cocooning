@@ -6,8 +6,11 @@ import {
     COUPLE_ID,
     PARTNER_A,
     PARTNER_B,
+    PNG_PHOTO,
     STRANGER,
     aWalk,
+    outingOf,
+    photoFileKeyOf,
     refusal,
 } from './outings-test-data';
 
@@ -28,6 +31,27 @@ describe('Feature: a partner deletes a date (R1)', () => {
         walk = aWalk(
             (await outings.starterLabelIds(PARTNER_A))['Balade'] ?? '',
         );
+    });
+
+    it('deletes the files of the photos of the date and of its memories (decision 0069)', async () => {
+        const outingId = await outings.createdId(PARTNER_A, walk);
+        const done = outingOf(await outings.markDone(PARTNER_A, outingId));
+        const memoryId = done.memories[0]?.outingMemoryId ?? '';
+        const { photoId } = outingOf(
+            await outings.uploadPhoto(PARTNER_A, outingId),
+        );
+        const withMemoryPhoto = outingOf(
+            await outings.uploadPhoto(PARTNER_A, outingId, PNG_PHOTO, memoryId),
+        );
+        await outings.delete(PARTNER_B, outingId);
+        const keys = [photoId, withMemoryPhoto.memories[0]?.photoId ?? null];
+        await expect(
+            Promise.all(
+                keys.map((key) =>
+                    outings.fileStorage.read(photoFileKeyOf(key)),
+                ),
+            ),
+        ).resolves.toEqual([null, null]);
     });
 
     it('lets the partner delete a shared date done, with its memories: 204, softly, an outbox row', async () => {

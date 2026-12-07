@@ -1,5 +1,6 @@
 import type { Prisma } from '@cocooning/couple-prisma/client';
 import type { OutingSnapshot } from '@cocooning/couple-server-business-logic/outings';
+import { toOutingPhotoColumns } from './outing-photo-columns';
 import { toDayColumn, toDeletedAtColumn } from './outings-columns';
 
 // The columns an update may change: never the id, the couple, the author, the creation date or the version.
@@ -16,6 +17,9 @@ export function toOutingState(snapshot: OutingSnapshot) {
         cuisine: snapshot.cuisine,
         link: snapshot.link,
         note: snapshot.note,
+        latitude: snapshot.latitude,
+        longitude: snapshot.longitude,
+        ...toOutingPhotoColumns(snapshot.photo),
         visibility: snapshot.visibility,
         status: snapshot.status,
         updatedAt: new Date(snapshot.metadata.updatedAt),
@@ -34,5 +38,6 @@ export function toOutingMemoryRows(
         day: toDayColumn(memory.day),
         note: memory.note,
         recordedAt: new Date(memory.recordedAt),
+        ...toOutingPhotoColumns(memory.photo),
     }));
 }

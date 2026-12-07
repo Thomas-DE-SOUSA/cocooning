@@ -2,7 +2,9 @@ import {
     OUTING_ADDRESS_MAX_LENGTH,
     OUTING_CUISINE_MAX_LENGTH,
     OUTING_FIXED_PRICE_MAX_CENTS,
+    OUTING_LATITUDE_MAX_DEGREES,
     OUTING_LINK_MAX_LENGTH,
+    OUTING_LONGITUDE_MAX_DEGREES,
     OUTING_NAME_MAX_LENGTH,
     OUTING_NOTE_MAX_LENGTH,
 } from '@cocooning/couple-shared-kernel/limits';
@@ -21,6 +23,8 @@ const DA_MIMMO = {
     cuisine: null,
     link: null,
     note: null,
+    latitude: null,
+    longitude: null,
     visibility: 'SHARED',
 };
 
@@ -49,8 +53,16 @@ describe.each([
             cuisine: 'a'.repeat(OUTING_CUISINE_MAX_LENGTH),
             link: 'a'.repeat(OUTING_LINK_MAX_LENGTH),
             note: 'a'.repeat(OUTING_NOTE_MAX_LENGTH),
+            latitude: -OUTING_LATITUDE_MAX_DEGREES,
+            longitude: OUTING_LONGITUDE_MAX_DEGREES,
         };
         expect(schema.safeParse(body).success).toBe(true);
+    });
+
+    it('accepts the position of a place found (decision 0069)', () => {
+        expect(
+            schema.parse({ ...DA_MIMMO, latitude: 48.87, longitude: 2.36 }),
+        ).toMatchObject({ latitude: 48.87, longitude: 2.36 });
     });
 
     it('accepts a free entry, at zero cents (R4)', () => {
@@ -83,6 +95,17 @@ describe.each([
         ['a link too long', { link: 'a'.repeat(OUTING_LINK_MAX_LENGTH + 1) }],
         ['a note too long', { note: 'a'.repeat(OUTING_NOTE_MAX_LENGTH + 1) }],
         ['a missing note', { note: undefined }],
+        [
+            'a latitude past the pole',
+            { latitude: OUTING_LATITUDE_MAX_DEGREES + 0.1, longitude: 0 },
+        ],
+        [
+            'a longitude past the antimeridian',
+            { latitude: 0, longitude: -OUTING_LONGITUDE_MAX_DEGREES - 0.1 },
+        ],
+        ['a latitude without its longitude', { latitude: 48.87 }],
+        ['a longitude without its latitude', { longitude: 2.36 }],
+        ['a missing position', { latitude: undefined, longitude: undefined }],
     ])('rejects %s', (_label, change) => {
         expect(schema.safeParse({ ...DA_MIMMO, ...change }).success).toBe(
             false,

@@ -11,10 +11,12 @@ import {
     FakeEventPublisherAdapter,
     FakeLoggerAdapter,
     FakeUuidV7GeneratorProvider,
+    InMemoryFileStorage,
 } from '@cocooning/shared-kernel/testing';
 import { OutingLabel } from '../../domain/models/outing-label.aggregate';
 import { Outing } from '../../domain/models/outing.aggregate';
 import { OutingLabelPreconditionService } from '../../domain/services/outing-label-precondition.service';
+import { OutingPhotoFileService } from '../../domain/services/outing-photo-file.service';
 import { OutingPreconditionService } from '../../domain/services/outing-precondition.service';
 import { StarterOutingLabelsService } from '../../domain/services/starter-outing-labels.service';
 import {
@@ -23,7 +25,9 @@ import {
 } from '../../domain/value-objects/outing-details';
 import { OutingId } from '../../domain/value-objects/outing-id.vo';
 import { OutingLabelName } from '../../domain/value-objects/outing-label-name.vo';
+import { FakeOutingLinkReader } from '../secondary/adapters/fake-outing-link-reader';
 import { FakePairedCoupleProvider } from '../secondary/adapters/fake-paired-couple.provider';
+import { FakePlaceSearch } from '../secondary/adapters/fake-place-search';
 import { OutingInMemoryRepository } from '../secondary/adapters/outing-in-memory.repository';
 import { OutingLabelInMemoryRepository } from '../secondary/adapters/outing-label-in-memory.repository';
 import {
@@ -44,6 +48,9 @@ export class OutingsTestFakes {
     readonly outingRepository = new OutingInMemoryRepository();
     readonly outingLabelRepository = new OutingLabelInMemoryRepository();
     readonly pairedCoupleProvider = new FakePairedCoupleProvider();
+    readonly placeSearch = new FakePlaceSearch();
+    readonly linkReader = new FakeOutingLinkReader();
+    readonly fileStorage = new InMemoryFileStorage();
     readonly eventPublisher = new FakeEventPublisherAdapter();
     readonly logger = new FakeLoggerAdapter();
     protected readonly eventPublishingService = new EventPublishingService(
@@ -56,6 +63,9 @@ export class OutingsTestFakes {
     protected readonly labelPreconditions = new OutingLabelPreconditionService(
         this.outingLabelRepository,
         this.outingRepository,
+    );
+    protected readonly photoFiles = new OutingPhotoFileService(
+        this.fileStorage,
     );
     protected readonly starterLabels = new StarterOutingLabelsService(
         this.outingLabelRepository,

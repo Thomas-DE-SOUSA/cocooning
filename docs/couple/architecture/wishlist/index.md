@@ -35,7 +35,7 @@ Construit aujourd'hui : domaine et application, tables `wishlist_wish`, `wishlis
 | Vingt et un use cases | `ListMyWishes`, `ListPartnerWishes`, `GetWish`, `CreateWish`, `EditWish`, `SetWishAside`, `RestoreWish`, `DeleteWish`, `ClaimWish`, `UnclaimWish`, `MarkWishClaimPurchased`, `ListMyWishClaims`, `ListWishLabels`, `CreateWishLabel`, `EditWishLabel`, `DeleteWishLabel`, `SetWishPhoto`, `SetWishPhotoFromLink`, `RemoveWishPhoto`, `GetWishPhotoFile`, `PreviewWishLink` | `application/use-cases/` |
 | `toWishView`, `toWishClaimView`, `toWishLabelView`, `toWishPhotoFileView`, `toWishLinkPreviewView` | Vues : une envie, la même pour les deux partenaires, avec `isOwner`, `claimedByMe` et `photoId` ; les octets d'une photo et leur type ; ce que « Remplir » a lu ; un élément de « À offrir » (`wishClaimId`, `purchased`) ; une étiquette | `application/mappers/` |
 | `WishPrismaRepository`, `WishClaimPrismaRepository`, `WishLabelPrismaRepository`, `GiftIdeaPrismaRepository`, `PairedCouplePrismaProvider` | Adaptateurs Prisma | `apps/couple/api/src/modules/wishlist/secondary/` |
-| `FetchWishLinkReader`, `GuardedFetch`, `PublicAddressGuard` | Adaptateur `fetch` de `WishLinkReader` et sa garde (voir [la lecture d'un lien](link-reading.md)) | `apps/couple/api/src/modules/wishlist/secondary/providers/` |
+| `FetchWishLinkReader`, `GuardedFetch`, `PublicAddressGuard` | Adaptateur `fetch` de `WishLinkReader` et sa garde (voir [la lecture d'un lien](link-reading.md)) | `apps/couple/api/src/modules/wishlist/secondary/providers/`, garde et lecture bornée dans `apps/couple/api/src/web-reading/` |
 
 Les chemins sans préfixe partent de `packages/couple/server-business-logic/src/wishlist/`.
 

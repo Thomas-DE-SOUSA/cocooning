@@ -1,4 +1,5 @@
 import {
+    type InstantPhotoContentType,
     type OutingStatus,
     OutingStatusEnum,
     OutingVisibilityEnum,
@@ -23,7 +24,20 @@ import {
 import { OutingAccessValidator } from '../services/outing-access.validator';
 import type { OutingDetails } from '../value-objects/outing-details';
 import { OutingId } from '../value-objects/outing-id.vo';
-import { rewriteMemory, sortMemories } from './outing-memories';
+import {
+    type OutingPhoto,
+    type OutingPhotoReplacement,
+    existingOutingPhoto,
+    newOutingPhoto,
+    outingPhotoFileKey,
+    outingPhotoFileKeys,
+} from '../value-objects/outing-photo';
+import {
+    findMemory,
+    rewriteMemory,
+    setMemoryPhoto,
+    sortMemories,
+} from './outing-memories';
 import { OutingMemory } from './outing-memory.entity';
 import {
     outingPropsFromSnapshot,
@@ -52,6 +66,7 @@ export class Outing extends AggregateRoot {
         const outing = new Outing({
             ...input,
             id: OutingId.generate(),
+            photo: null,
             status: OutingStatusEnum.PLANNED,
             memories: [],
             version: INITIAL_VERSION,
@@ -125,6 +140,70 @@ export class Outing extends AggregateRoot {
         this.touch(OutingMemoryEditedEvent, userId, now, { outingMemoryId });
     }
 
+    // Decision 0069: a new photo under a new key, returned so that its file is stored before the date is saved.
+    replacePhoto(
+        userId: string,
+        contentType: InstantPhotoContentType,
+        now: Date,
+    ): OutingPhotoReplacement {
+        const previous = this.props.photo;
+        this.props.photo = newOutingPhoto(contentType);
+        this.touch(OutingEditedEvent, userId, now, null);
+        return this.replacementOf(this.props.photo, previous);
+    }
+
+    // The key returned is the file to delete once the date is saved.
+    removePhoto(userId: string, now: Date): string {
+        const photo = existingOutingPhoto(this.props.photo);
+        this.props.photo = null;
+        this.touch(OutingEditedEvent, userId, now, null);
+        return this.fileKeyOf(photo);
+    }
+
+    // R12, decision 0069: the photo of one memory, as the photo of the date.
+    replaceMemoryPhoto(
+        userId: string,
+        outingMemoryId: string,
+        contentType: InstantPhotoContentType,
+        now: Date,
+    ): OutingPhotoReplacement {
+        const previous = this.memoryPhoto(outingMemoryId);
+        const photo = newOutingPhoto(contentType);
+        this.writeMemoryPhoto(userId, outingMemoryId, photo, now);
+        return this.replacementOf(photo, previous);
+    }
+
+    removeMemoryPhoto(
+        userId: string,
+        outingMemoryId: string,
+        now: Date,
+    ): string {
+        const photo = existingOutingPhoto(this.memoryPhoto(outingMemoryId));
+        this.writeMemoryPhoto(userId, outingMemoryId, null, now);
+        return this.fileKeyOf(photo);
+    }
+
+    memoryPhoto(outingMemoryId: string): OutingPhoto | null {
+        return findMemory(this.props.memories, outingMemoryId).photo;
+    }
+
+    // The files of the date and of its memories, deleted with it.
+    get photoFileKeys(): ReadonlyArray<string> {
+        const { coupleId, photo, memories } = this.props;
+        return outingPhotoFileKeys(coupleId, [
+            photo,
+            ...memories.map((memory) => memory.photo),
+        ]);
+    }
+
+    get photo(): OutingPhoto | null {
+        return this.props.photo;
+    }
+
+    get coupleId(): string {
+        return this.props.coupleId;
+    }
+
     get id(): OutingId {
         return this.props.id;
     }
@@ -135,6 +214,34 @@ export class Outing extends AggregateRoot {
 
     toSnapshot(): OutingSnapshot {
         return outingSnapshotFromProps(this.props);
+    }
+
+    private writeMemoryPhoto(
+        userId: string,
+        outingMemoryId: string,
+        photo: OutingPhoto | null,
+        now: Date,
+    ): void {
+        this.props.memories = setMemoryPhoto(
+            this.props.memories,
+            outingMemoryId,
+            photo,
+        );
+        this.touch(OutingMemoryEditedEvent, userId, now, { outingMemoryId });
+    }
+
+    private fileKeyOf(photo: OutingPhoto): string {
+        return outingPhotoFileKey(this.props.coupleId, photo);
+    }
+
+    private replacementOf(
+        photo: OutingPhoto,
+        previous: OutingPhoto | null,
+    ): OutingPhotoReplacement {
+        return {
+            key: this.fileKeyOf(photo),
+            previousKey: previous === null ? null : this.fileKeyOf(previous),
+        };
     }
 
     private ensureStatus(expected: OutingStatus): void {

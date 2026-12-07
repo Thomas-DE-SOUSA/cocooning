@@ -41,6 +41,13 @@ const TEST_ENVIRONMENT = {
     // The specs drive the background task with NoteCardEnrichmentScheduler.tick(), never a timer.
     NOTE_CARD_ENRICHMENT_ENABLED: 'false',
     NOTE_CARD_ENRICHMENT_INTERVAL_MS: '10000',
+    // The specs replace Photon by a fake (OutingsTestApp): no network.
+    PLACE_SEARCH_PHOTON_URL: 'http://photon.test',
+    PLACE_SEARCH_TIMEOUT_MS: '1000',
+    PLACE_SEARCH_RESULT_LIMIT: '5',
+    PLACE_SEARCH_USER_AGENT: 'Cocooning/e2e',
+    PLACE_SEARCH_BIAS_LATITUDE: '48.8566',
+    PLACE_SEARCH_BIAS_LONGITUDE: '2.3522',
 } as const;
 
 Object.assign(process.env, TEST_ENVIRONMENT);

@@ -8,7 +8,7 @@ import type {
     TestAccount,
     TestCouple,
 } from '@cocooning/couple-e2e-shared/fixtures';
-import type { TestResponse } from '../shared/app/test-client';
+import type { TestFileResponse, TestResponse } from '../shared/app/test-client';
 
 export const NOW = new Date('2026-12-07T10:00:00.000Z');
 export const TODAY = '2026-12-07';
@@ -31,6 +31,8 @@ export type OutingBody = {
     readonly cuisine: string | null;
     readonly link: string | null;
     readonly note: string | null;
+    readonly latitude: number | null;
+    readonly longitude: number | null;
 };
 
 export type CreateOutingBody = OutingBody & { readonly visibility: string };
@@ -46,6 +48,8 @@ export const daMimmo = (labelId: string): OutingBody => ({
     cuisine: 'Italienne',
     link: 'https://damimmo.example/',
     note: 'La burrata',
+    latitude: null,
+    longitude: null,
 });
 
 // A date with its name only.
@@ -59,6 +63,8 @@ export const aWalk = (labelId: string): OutingBody => ({
     cuisine: null,
     link: null,
     note: null,
+    latitude: null,
+    longitude: null,
 });
 
 export type OutingLabelBody = {
@@ -117,3 +123,22 @@ export const itemsOf = (
     (response.body as { items: OutingResponse[] }).items;
 
 export const MILLISECONDS_PER_MINUTE = 60_000;
+
+// The first bytes of a JPEG and a PNG, enough to be told apart; a GIF is not a photo of the app.
+export const JPEG_PHOTO = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
+export const PNG_PHOTO = new Uint8Array([
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3,
+]);
+export const GIF_IMAGE = new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61]);
+
+export const photoFileKeyOf = (photoId: string | null): string =>
+    `${COUPLE_ID}/outing-photos/${photoId}`;
+
+// The JSON refusal of a file route, read from its bytes.
+export const fileRefusalOf = (response: TestFileResponse) => ({
+    status: response.status,
+    body: JSON.parse(new TextDecoder().decode(response.bytes)) as unknown,
+});
+
+export const PLACE_PAGE = 'https://damimmo.example/';
+export const PLACE_IMAGE = 'https://damimmo.example/salle.jpg';

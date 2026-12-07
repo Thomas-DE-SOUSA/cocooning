@@ -9,6 +9,7 @@ import {
     OutingStatusEnum,
     OutingVisibilityEnum,
 } from '@cocooning/couple-shared-kernel/enums';
+import { toOutingPhoto } from './outing-photo-columns';
 import type { OutingRow } from './outing-prisma.payload';
 import {
     fromDayColumn,
@@ -49,6 +50,9 @@ export function toOutingSnapshot(raw: OutingRow): OutingSnapshot {
         cuisine: raw.cuisine,
         link: raw.link,
         note: raw.note,
+        latitude: raw.latitude,
+        longitude: raw.longitude,
+        photo: toOutingPhoto(raw),
         visibility: toEnumColumn(
             raw.visibility,
             OutingVisibilityEnum,
@@ -66,6 +70,7 @@ export function toOutingSnapshot(raw: OutingRow): OutingSnapshot {
             day: fromDayColumn(memory.day),
             note: memory.note,
             recordedAt: memory.recordedAt.toISOString(),
+            photo: toOutingPhoto(memory),
         })),
         version: raw.version,
         metadata: toMetadataSnapshot(raw),

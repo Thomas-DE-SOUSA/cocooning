@@ -1,18 +1,22 @@
 import { WishlistExceptionCodeEnum } from '@cocooning/couple-contract/wishlist';
 import { FakeLoggerAdapter } from '@cocooning/shared-kernel/testing';
 import { FetchWishLinkReader } from './fetch-wish-link.reader';
-import { type FetchFunction, GuardedFetch } from './guarded-fetch';
-import { PublicAddressGuard } from './public-address.guard';
+import {
+    type FetchFunction,
+    GuardedFetch,
+    PublicAddressGuard,
+} from '../../../../web-reading';
+import { WISH_LINK_FAILURES } from './wish-link-failures';
 
 const SHOP = 'https://shop.example/baskets';
 
 const reader = (logger: FakeLoggerAdapter, answer: () => Response) => {
     const fetchFunction: FetchFunction = () => Promise.resolve(answer());
-    const guard = new PublicAddressGuard(() =>
+    const guard = new PublicAddressGuard(WISH_LINK_FAILURES, () =>
         Promise.resolve([{ address: '93.184.215.14' }]),
     );
     return new FetchWishLinkReader(
-        new GuardedFetch(guard, 1000, fetchFunction),
+        new GuardedFetch(guard, 1000, WISH_LINK_FAILURES, fetchFunction),
         logger,
     );
 };

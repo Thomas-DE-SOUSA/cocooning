@@ -12,11 +12,12 @@ const OutingAreaResponseSchema = z.object({
     district: z.number().nullable(),
 });
 
-// R12: a memory, its day written YYYY-MM-DD; the most recent first.
+// R12: a memory, its day written YYYY-MM-DD; the most recent first. photoId changes with each new photo.
 const OutingMemoryResponseSchema = z.object({
     outingMemoryId: z.string(),
     day: z.string(),
     note: z.string().nullable(),
+    photoId: z.string().nullable(),
 });
 
 // The body of every date read: the OutingView of the use cases, the same for both partners.
@@ -34,6 +35,10 @@ export const OutingResponseSchema = z.object({
     cuisine: z.string().nullable(),
     link: z.string().nullable(),
     note: z.string().nullable(),
+    latitude: z.number().nullable(),
+    longitude: z.number().nullable(),
+    // A new id at each new photo, so that the screen reads the new bytes; the storage key never leaves the API.
+    photoId: z.string().nullable(),
     visibility: z.enum(Object.values(OutingVisibilityEnum)),
     status: z.enum(Object.values(OutingStatusEnum)),
     memories: z.array(OutingMemoryResponseSchema),

@@ -39,6 +39,7 @@ describe('Feature: a partner creates a date (R1, R3 to R5, R10)', () => {
                 isOwner: true,
                 ...daMimmo(restaurant),
                 area: { kind: 'PARIS_DISTRICT', district: 10 },
+                photoId: null,
                 visibility: 'SHARED',
                 status: 'PLANNED',
                 memories: [],
@@ -66,6 +67,36 @@ describe('Feature: a partner creates a date (R1, R3 to R5, R10)', () => {
         );
         expect(response.status).toBe(201);
         expect(outingOf(response).visibility).toBe('PRIVATE');
+    });
+
+    it('keeps the position and the country of a place found, abroad in the world (R10, decision 0069)', async () => {
+        const response = await outings.create(PARTNER_A, {
+            ...aWalk(labels['Balade'] ?? ''),
+            address: 'Via Roma 1, 00100 Roma',
+            countryCode: 'IT',
+            latitude: 41.9,
+            longitude: 12.49,
+        });
+        expect(response.status).toBe(201);
+        expect(outingOf(response)).toMatchObject({
+            countryCode: 'IT',
+            area: { kind: 'WORLD', district: null },
+            latitude: 41.9,
+            longitude: 12.49,
+        });
+        const { outingId } = outingOf(response);
+        expect(outingOf(await outings.get(PARTNER_B, outingId))).toMatchObject({
+            latitude: 41.9,
+            longitude: 12.49,
+        });
+    });
+
+    it('refuses a latitude without its longitude with 422', async () => {
+        const response = await outings.create(PARTNER_A, {
+            ...aWalk(labels['Balade'] ?? ''),
+            latitude: 41.9,
+        });
+        expect(response.status).toBe(422);
     });
 
     it('refuses a cuisine outside the Restaurant with 422 (R5)', async () => {

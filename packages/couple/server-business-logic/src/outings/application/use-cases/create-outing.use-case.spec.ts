@@ -67,6 +67,9 @@ describe('Feature: create a date (R1, R3 to R5, R10)', () => {
                 cuisine: 'Italienne',
                 link: 'https://damimmo.example/',
                 note: 'La burrata',
+                latitude: 48.8724276,
+                longitude: 2.3592417,
+                photoId: null,
                 visibility: OutingVisibilityEnum.SHARED,
                 status: OutingStatusEnum.PLANNED,
                 memories: [],
@@ -91,6 +94,9 @@ describe('Feature: create a date (R1, R3 to R5, R10)', () => {
                     cuisine: null,
                     link: null,
                     note: null,
+                    latitude: null,
+                    longitude: null,
+                    photo: null,
                     visibility: OutingVisibilityEnum.SHARED,
                     status: OutingStatusEnum.PLANNED,
                     memories: [],
@@ -216,6 +222,26 @@ describe('Feature: create a date (R1, R3 to R5, R10)', () => {
                 { note: 'a'.repeat(2001) },
                 'OUTING_NOTE_INVALID',
             ],
+            [
+                'a latitude without its longitude',
+                { latitude: 48.87 },
+                'OUTING_POSITION_INVALID',
+            ],
+            [
+                'a longitude without its latitude',
+                { longitude: 2.36 },
+                'OUTING_POSITION_INVALID',
+            ],
+            [
+                'a latitude past the pole',
+                { latitude: 90.1, longitude: 2.36 },
+                'OUTING_POSITION_INVALID',
+            ],
+            [
+                'a longitude past the antimeridian',
+                { latitude: 48.87, longitude: -180.1 },
+                'OUTING_POSITION_INVALID',
+            ],
         ])('refuses %s and stores nothing', async (_label, details, code) => {
             await expect(create(details)).rejects.toMatchObject({ code });
             expectNothingStored();
@@ -228,6 +254,14 @@ describe('Feature: create a date (R1, R3 to R5, R10)', () => {
             await expect(
                 create({ fixedPriceCents: 100_000_000 }),
             ).resolves.toMatchObject({ fixedPriceCents: 100_000_000 });
+        });
+    });
+
+    describe('Scenario: decision 0069, the position of a place found', () => {
+        it('keeps a position at the edges of the map', async () => {
+            await expect(
+                create({ latitude: -90, longitude: 180 }),
+            ).resolves.toMatchObject({ latitude: -90, longitude: 180 });
         });
     });
 

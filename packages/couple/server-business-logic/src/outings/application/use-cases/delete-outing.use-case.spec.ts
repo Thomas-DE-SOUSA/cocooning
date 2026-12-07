@@ -9,8 +9,11 @@ import {
     AS_B,
     AS_STRANGER,
     MILLISECONDS_PER_HOUR,
+    JPEG_PHOTO,
     NOW,
+    PNG_PHOTO,
     idOf,
+    photoFileKeyOf,
 } from '../../__tests__/fixtures/outings-test.data';
 
 const DELETED_AT = new Date(NOW.getTime() + MILLISECONDS_PER_HOUR);
@@ -50,6 +53,31 @@ describe('Feature: delete a date (R1)', () => {
         };
         expect(ctx.outingRepository.persistedEvents).toEqual([expected]);
         expect(ctx.eventPublisher.published).toEqual([expected]);
+    });
+
+    it('deletes the files of the photo of the date and of its memories once it is saved', async () => {
+        const outing = ctx.givenOutingOf(AS_A, bar, {}, { done: true });
+        const outingId = outing.id.getValue();
+        const memoryId = outing.toSnapshot().memories[0]?.id ?? '';
+        const view = await ctx
+            .setOutingPhotoUseCase()
+            .execute(AS_A, { outingId, content: JPEG_PHOTO });
+        const memoryView = await ctx
+            .setOutingMemoryPhotoUseCase()
+            .execute(AS_A, {
+                outingId,
+                outingMemoryId: memoryId,
+                content: PNG_PHOTO,
+            });
+        await ctx.deleteOutingUseCase().execute(AS_B, { outingId });
+        await expect(
+            ctx.fileStorage.read(photoFileKeyOf(view.photoId)),
+        ).resolves.toBeNull();
+        await expect(
+            ctx.fileStorage.read(
+                photoFileKeyOf(memoryView.memories[0]?.photoId ?? null),
+            ),
+        ).resolves.toBeNull();
     });
 
     it.each([

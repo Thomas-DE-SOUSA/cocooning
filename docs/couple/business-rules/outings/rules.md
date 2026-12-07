@@ -1,6 +1,6 @@
 # Règles des dates
 
-Ce que le couple veut que l'onglet Dates impose : la liste commune et les dates privés, la fiche d'un date, ses étiquettes, la recherche, les filtres et les souvenirs. À lire avant de toucher au contexte `outings`. Le lot serveur A de la [décision 0068](../../decisions/outings/0068-dates-du-couple.md) construit R1 à R5, R7, R8, R10, R12 à R14 côté serveur ; R6 et R9 viennent avec le lot serveur B, R11 avec le client. Chaque lot ajoute ses lignes « Dans le code ».
+Ce que le couple veut que l'onglet Dates impose : la liste commune et les dates privés, la fiche d'un date, ses étiquettes, la recherche, les filtres et les souvenirs. À lire avant de toucher au contexte `outings`. Les lots serveur A et B de la [décision 0068](../../decisions/outings/0068-dates-du-couple.md) construisent R1 à R10 et R12 à R14 côté serveur (le lot B : R6, R9, les photos et la position) ; R11 vient avec le client. Chaque lot ajoute ses lignes « Dans le code ».
 
 ## La liste
 
@@ -23,7 +23,7 @@ Je peux partager un de mes dates privés. Un date commun ne redevient privé que
 L'étiquette et le nom sont obligatoires. L'adresse, la fourchette de prix, le prix fixe, la cuisine, le lien, la note et la photo sont facultatifs.
 
 - Source : décision 0068 ; retour du propriétaire du 2026-12-07 (« label obligatoire »). Validée par : Thomas De Sousa, 2026-12-07 (« go »).
-- Dans le code : `createOutingDetails` (`OutingName`, `OutingAddress`, `OutingLink`, `toOptionalOutingText`), bornes de `@cocooning/couple-shared-kernel/limits` (`OUTING_NAME_MAX_LENGTH`, `OUTING_ADDRESS_MAX_LENGTH`, `OUTING_LINK_MAX_LENGTH`, `OUTING_NOTE_MAX_LENGTH`) ; l'étiquette est un UUID obligatoire du contrat (`OutingDetailsSchema`), chargée parmi celles du couple (`OutingLabelPreconditionService.loadOutingLabel`, `OUTING_LABEL_NOT_FOUND`). La photo vient avec le lot serveur B.
+- Dans le code : `createOutingDetails` (`OutingName`, `OutingAddress`, `OutingLink`, `toOptionalOutingText`), bornes de `@cocooning/couple-shared-kernel/limits` (`OUTING_NAME_MAX_LENGTH`, `OUTING_ADDRESS_MAX_LENGTH`, `OUTING_LINK_MAX_LENGTH`, `OUTING_NOTE_MAX_LENGTH`) ; l'étiquette est un UUID obligatoire du contrat (`OutingDetailsSchema`), chargée parmi celles du couple (`OutingLabelPreconditionService.loadOutingLabel`, `OUTING_LABEL_NOT_FOUND`). La photo (`OutingPhoto`, `SetOutingPhotoUseCase`, `RemoveOutingPhotoUseCase`, `GetOutingPhotoFileUseCase`) se change par qui voit le date, aux formats et au poids d'une photo instantanée (`OutingPhotoContent`, `OUTING_PHOTO_INVALID`, `OUTING_PHOTO_TOO_LARGE`) ; la position d'un lieu trouvé (`OutingPosition`, latitude et longitude ensemble, `OUTING_POSITION_INVALID`) suit les détails ([décision 0069](../../decisions/outings/0069-modele-des-dates.md)).
 
 ### R4. Le prix a une fourchette et un prix fixe, ensemble ou séparés
 
@@ -44,6 +44,7 @@ Le champ Cuisine ne s'offre que pour un date de l'étiquette Restaurant. Le filt
 Avec un lien, « Remplir » préremplit le nom, la photo, l'adresse et la fourchette de prix quand la page les donne. Ce qui manque se remplit à la main ; rien n'est écrasé sans que je le voie.
 
 - Source : décision 0068 ; comme la règle R3 des [envies](../wishlist/rules.md). Validée par : Thomas De Sousa, 2026-12-07 (« go »).
+- Dans le code : `PreviewOutingLinkUseCase` (`POST /outing-link-previews`) lit la page par le port `OutingLinkReader` (`preview`) et n'enregistre rien ; `toOutingLinkPreview` ne garde que ce que le formulaire accepte tel quel (nom ramené à une ligne et coupé à `OUTING_NAME_MAX_LENGTH`, adresse d'au plus `OUTING_ADDRESS_MAX_LENGTH`, image `http(s)`, pays ISO à deux lettres). L'adaptateur `FetchOutingLinkReader` lit sans IA le lieu schema.org de la page (`Restaurant`, `FoodEstablishment`, `LocalBusiness`, `TouristAttraction`… : nom, image, `PostalAddress`, `priceRange` écrit `€` à `€€€` ou en `$`, `£`), puis ses balises Open Graph (`og:title`, `og:image`, `business:contact_data:*`), puis son `<title>`, par la lecture gardée commune avec les envies (`apps/couple/api/src/web-reading/`, décision 0069). Quand le partenaire garde l'image trouvée, la PWA enregistre d'abord le date, puis `SetOutingPhotoFromLinkUseCase` (`PUT /outings/:outingId/photo/from-link`) la télécharge et la range comme une photo du téléphone ; un refus (`OUTING_LINK_FORBIDDEN`, `OUTING_LINK_UNREADABLE`, `OUTING_PHOTO_INVALID`, `OUTING_PHOTO_TOO_LARGE`, tous `422`) laisse le date enregistré sans photo.
 
 ## Étiquettes
 
@@ -70,6 +71,7 @@ Seuls comptent les dates que voit celui qui supprime : si seuls des dates privé
 La recherche cherche d'abord dans les dates que je vois (nom, adresse, cuisine, étiquette), puis propose des lieux trouvés sur OpenStreetMap, puis « Remplir à la main ». Choisir un lieu ouvre « Nouveau date » avec son nom et son adresse.
 
 - Source : décision 0068 ; propriétaire, 2026-12-07 (« chercher aussi et si y'a pas proposer Rien ne correspond »). Validée par : Thomas De Sousa, 2026-12-07 (« go »).
+- Dans le code : les lieux d'OpenStreetMap par `SearchPlacesUseCase` (`GET /outing-places?query=`, texte de `OUTING_PLACE_QUERY_MIN_LENGTH` à `OUTING_PLACE_QUERY_MAX_LENGTH` signes) et le port `PlaceSearch`, dont l'adaptateur `PhotonPlaceSearch` appelle Photon ([décision 0069](../../decisions/outings/0069-modele-des-dates.md)) à l'adresse, au délai, au nombre de lieux et au point de Paris de la configuration (`PLACE_SEARCH_*`) ; un lieu (`PlaceSuggestion`) donne nom, ligne d'adresse, code postal, ville, pays, position et type (`osm_value`), et `toPlaceSuggestions` écarte un lieu sans nom ni position. Photon en panne ou trop lent répond `503` `OUTING_PLACE_SEARCH_UNAVAILABLE` : l'écran propose alors « Remplir à la main ». La recherche dans nos dates viendra avec le client.
 
 ### R10. Où se déduit de l'adresse
 
@@ -91,7 +93,7 @@ Dans un même groupe, les choix s'additionnent (Paris 10e ou Paris 11e) ; d'un g
 Le date quitte la liste et entre dans « Souvenirs » avec le jour (aujourd'hui par défaut), un mot et une photo facultatifs. « Souvenirs » va du plus récent au plus ancien et compte nos souvenirs.
 
 - Source : décision 0068 ; propriétaire, 2026-12-07 (« de fou bonne idée l'historique »). Validée par : Thomas De Sousa, 2026-12-07 (« go »).
-- Dans le code : `Outing.markDone` ajoute un `OutingMemory` (`createOutingMemoryInput` : jour de Paris par défaut, `OUTING_MEMORY_DAY_INVALID`, mot d'au plus `OUTING_MEMORY_NOTE_MAX_LENGTH`) et passe le date à `DONE` ; `ListOutingMemoriesUseCase` (`GET /outing-memories`) range les dates faits par souvenir le plus récent (`byLatestMemory`) ; `EditOutingMemoryUseCase` corrige le jour et le mot d'un souvenir. La photo vient avec le lot serveur B.
+- Dans le code : `Outing.markDone` ajoute un `OutingMemory` (`createOutingMemoryInput` : jour de Paris par défaut, `OUTING_MEMORY_DAY_INVALID`, mot d'au plus `OUTING_MEMORY_NOTE_MAX_LENGTH`) et passe le date à `DONE` ; `ListOutingMemoriesUseCase` (`GET /outing-memories`) range les dates faits par souvenir le plus récent (`byLatestMemory`) ; `EditOutingMemoryUseCase` corrige le jour et le mot d'un souvenir. La photo d'un souvenir se change par qui voit le date (`SetOutingMemoryPhotoUseCase`, `RemoveOutingMemoryPhotoUseCase`, `GetOutingMemoryPhotoFileUseCase`) et suit sa visibilité.
 
 ### R13. Un date privé fait devient commun
 
@@ -120,6 +122,12 @@ Depuis sa page, un date fait revient dans la liste ; ses souvenirs restent, et u
 | 21e étiquette | Refusée, `409` `OUTING_LABEL_LIMIT_REACHED` (R7) |
 | Supprimer une étiquette portée, ou Restaurant | Refusé, `409` `OUTING_LABEL_IN_USE` avec le nombre de dates que je vois qui la portent, ou `OUTING_LABEL_UNDELETABLE` (R8) |
 | Adresse sans code postal | Pas de zone, hors du filtre Où (R10) |
+| Mon âme sœur lit, change ou retire la photo d'un de mes dates privés ou de ses souvenirs | Introuvable, `404` `OUTING_NOT_FOUND` (R1) |
+| Une photo qui n'en est pas une, ou plus lourde qu'une photo instantanée | Refusée, `422` `OUTING_PHOTO_INVALID` ou `OUTING_PHOTO_TOO_LARGE` |
+| Lire ou retirer la photo d'un date ou d'un souvenir qui n'en a pas | `404` `OUTING_PHOTO_NOT_FOUND` |
+| « Remplir » sur une adresse locale, ou une page illisible | Refusé, `422` `OUTING_LINK_FORBIDDEN` ou `OUTING_LINK_UNREADABLE` (R6) |
+| Une latitude sans longitude, ou hors des bornes | Refusée, `422` `OUTING_POSITION_INVALID` |
+| Photon en panne ou trop lent | `503` `OUTING_PLACE_SEARCH_UNAVAILABLE`, « Remplir à la main » (R9) |
 
 ## Voir aussi
 
