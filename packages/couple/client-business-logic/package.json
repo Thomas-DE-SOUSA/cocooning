@@ -27,6 +27,10 @@
             "types": "./src/notes/index.ts",
             "default": "./dist/notes/index.js"
         },
+        "./outings": {
+            "types": "./src/outings/index.ts",
+            "default": "./dist/outings/index.js"
+        },
         "./pairing": {
             "types": "./src/pairing/index.ts",
             "default": "./dist/pairing/index.js"

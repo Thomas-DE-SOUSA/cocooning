@@ -1,5 +1,5 @@
+import { formatEuroCents } from '@cocooning/couple-client-business-logic/shared';
 import {
-    formatWishPrice,
     toWishFormInput,
     wishHeartCount,
 } from '@cocooning/couple-client-business-logic/wishlist';
@@ -17,7 +17,7 @@ import { wishHref, wishPhotoSrc } from './wishlist-href.presenter';
 export const presentWishPrice = (priceCents: number | null): string | null =>
     priceCents === null
         ? null
-        : formatWishPrice(priceCents, I18N_CONFIG.defaultLocale);
+        : formatEuroCents(priceCents, I18N_CONFIG.defaultLocale);
 
 // R5: only the author edits; the sheet starts from the wish as it is, with its photo.
 const editionOf = (wish: WishResponse): WishCard['edition'] =>

@@ -1,4 +1,4 @@
-import { toWishPriceText } from '@cocooning/couple-client-business-logic/wishlist';
+import { toEuroText } from '@cocooning/couple-client-business-logic/shared';
 import type { WishLinkPreviewResponse } from '@cocooning/couple-contract/wishlist';
 import { toast } from '@cocooning/design-system';
 import { useTransition } from 'react';
@@ -24,7 +24,7 @@ export function useWishLinkFill({ gateway, form, onImage }: Options) {
         if (preview.title !== null)
             form.setValue('title', preview.title, FILLED);
         if (preview.priceCents !== null) {
-            form.setValue('price', toWishPriceText(preview.priceCents), FILLED);
+            form.setValue('price', toEuroText(preview.priceCents), FILLED);
         }
         if (preview.imageUrl !== null) onImage(preview.imageUrl);
         const isEmpty = Object.values(preview).every((value) => value === null);
