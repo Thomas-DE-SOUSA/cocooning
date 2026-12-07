@@ -9,4 +9,8 @@ export * from './outing-memories';
 export * from './outing-price';
 export * from './outing-search';
 export * from './outing-search-text';
+export * from './outing-photo-file';
+export * from './outing-photo-upload';
 export * from './paris-day';
+export * from './place-form-fields';
+export * from './place-search';
