@@ -2,7 +2,7 @@
 
 Cette page décrit les quatre tables PostgreSQL du contexte `outings` : leurs colonnes, leurs index et leurs contraintes. À lire avant de modifier `packages/couple/prisma/prisma/models/outings-*.prisma` ou les adaptateurs Prisma de `OutingRepository` et `OutingLabelRepository`.
 
-Les tables naissent avec la migration `20261207100000_outings_outings` (`packages/couple/prisma/prisma/migrations/`), écrite à la main, sur des tables vides : les index s'y créent sans `CONCURRENTLY`. La même migration écrit les cinq étiquettes de départ de chaque couple déjà formé (`pairing_status = 'PAIRED'`, non supprimé), au nom de son premier partenaire, à une milliseconde d'écart pour garder leur ordre, sans ligne d'outbox ; elle saute un couple qui a déjà une étiquette ([décision 0069](../../decisions/outings/0069-modele-des-dates.md)). Les dates techniques sont des `TIMESTAMP(3)` sans fuseau, écrites en UTC par Prisma.
+Les tables naissent avec la migration `20261207100000_outings_outings` ; `20261208100000_outings_photos` ajoute les colonnes de photo de `outing` et `outing_memory`, `20261208110000_outings_position` la position de `outing`, toutes nullables (`packages/couple/prisma/prisma/migrations/`), écrite à la main, sur des tables vides : les index s'y créent sans `CONCURRENTLY`. La même migration écrit les cinq étiquettes de départ de chaque couple déjà formé (`pairing_status = 'PAIRED'`, non supprimé), au nom de son premier partenaire, à une milliseconde d'écart pour garder leur ordre, sans ligne d'outbox ; elle saute un couple qui a déjà une étiquette ([décision 0069](../../decisions/outings/0069-modele-des-dates.md)). Les dates techniques sont des `TIMESTAMP(3)` sans fuseau, écrites en UTC par Prisma.
 
 ## `outing`
 
@@ -24,6 +24,9 @@ L'agrégat `Outing` (modèle `Outing`, fichier `outings-outing.prisma`). Chaque 
 | `cuisine` | `VARCHAR(40)`, nullable | Cuisine d'un restaurant, `OUTING_CUISINE_MAX_LENGTH` (R5) |
 | `link` | `VARCHAR(2000)`, nullable | Adresse `http(s)`, `OUTING_LINK_MAX_LENGTH` |
 | `note` | `VARCHAR(2000)`, nullable | Note, `OUTING_NOTE_MAX_LENGTH` |
+| `latitude`, `longitude` | `DOUBLE PRECISION`, nullable | La position d'un lieu trouvé, en degrés, les deux ou aucune (`OutingPosition`, décision 0069) |
+| `photo_id` | `UUID`, nullable | La photo du date, son fichier sous `<couple_id>/outing-photos/<photo_id>` du stockage ; neuf à chaque photo |
+| `photo_content_type` | `VARCHAR(20)`, nullable | Le type de la photo (`InstantPhotoContentTypeEnum`), lu sur ses octets ; avec `photo_id` ou sans les deux, sinon `OUTING_DATA_CORRUPTED` |
 | `visibility` | `VARCHAR(20)` | `SHARED` ou `PRIVATE` (`OutingVisibilityEnum`, R1) |
 | `status` | `VARCHAR(20)` | `PLANNED` ou `DONE` (`OutingStatusEnum`, R12, R14) |
 | `version` | `INTEGER` | Verrou optimiste : 1 à la création, incrémenté par le repository |
@@ -49,6 +52,7 @@ Les souvenirs (entité `OutingMemory`, modèle `OutingMemory`, fichier `outings-
 | `day` | `DATE` | Le jour de Paris de « On l'a fait », écrit à minuit UTC comme les jours de l'agenda (R12) |
 | `note` | `VARCHAR(500)`, nullable | Le mot, `OUTING_MEMORY_NOTE_MAX_LENGTH` (R12) |
 | `recorded_at` | `TIMESTAMP(3)` | L'instant où il a été écrit, pour départager deux souvenirs du même jour |
+| `photo_id`, `photo_content_type` | `UUID`, `VARCHAR(20)`, nullables | La photo du souvenir, comme celle du date, sous `<couple_id>/outing-photos/<photo_id>` |
 
 | Index ou contrainte | Colonnes | Pourquoi |
 |---|---|---|
