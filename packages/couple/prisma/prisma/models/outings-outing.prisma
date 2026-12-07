@@ -27,6 +27,9 @@ model Outing {
   link             String?   @db.VarChar(2000)
   /// OUTING_NOTE_MAX_LENGTH (R3).
   note             String?   @db.VarChar(2000)
+  /// The position of a place found (decision 0069), WGS 84 degrees, both set or neither; for the map of a later lot.
+  latitude         Float?    @db.DoublePrecision
+  longitude        Float?    @db.DoublePrecision
   /// The photo of the date (decision 0069), its file under <couple_id>/outing-photos/<photo_id>; both set or neither.
   photoId          String?   @map("photo_id") @db.Uuid
   /// InstantPhotoContentTypeEnum, read from the bytes of the photo.

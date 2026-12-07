@@ -37,6 +37,8 @@ export const DA_MIMMO: Omit<OutingDetailsInput, 'labelId'> = {
     cuisine: null,
     link: null,
     note: null,
+    latitude: null,
+    longitude: null,
 };
 
 // A restaurant with every detail filled.
@@ -49,6 +51,8 @@ export const FULL_DA_MIMMO: Omit<OutingDetailsInput, 'labelId'> = {
     cuisine: ' Italienne ',
     link: 'https://damimmo.example/',
     note: ' La burrata ',
+    latitude: 48.8724276,
+    longitude: 2.3592417,
 };
 
 // The first bytes of a JPEG and a PNG, enough for detectInstantPhotoContentType; a GIF is not a photo of the app.

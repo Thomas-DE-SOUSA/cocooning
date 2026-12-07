@@ -1,7 +1,8 @@
+import {
+    OUTING_LATITUDE_MAX_DEGREES as LATITUDE_LIMIT,
+    OUTING_LONGITUDE_MAX_DEGREES as LONGITUDE_LIMIT,
+} from '@cocooning/couple-shared-kernel/limits';
 import { z } from 'zod';
-
-const LATITUDE_LIMIT = 90;
-const LONGITUDE_LIMIT = 180;
 // Photon answers at most 50 features; a short list is all the search bar shows.
 const RESULT_LIMIT_MAX = 50;
 

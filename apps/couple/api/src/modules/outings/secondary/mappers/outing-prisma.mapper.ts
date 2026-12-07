@@ -50,6 +50,8 @@ export function toOutingSnapshot(raw: OutingRow): OutingSnapshot {
         cuisine: raw.cuisine,
         link: raw.link,
         note: raw.note,
+        latitude: raw.latitude,
+        longitude: raw.longitude,
         photo: toOutingPhoto(raw),
         visibility: toEnumColumn(
             raw.visibility,

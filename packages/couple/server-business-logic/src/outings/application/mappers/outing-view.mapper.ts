@@ -28,6 +28,8 @@ export type OutingView = {
     readonly cuisine: string | null;
     readonly link: string | null;
     readonly note: string | null;
+    readonly latitude: number | null;
+    readonly longitude: number | null;
     readonly photoId: string | null;
     readonly visibility: OutingVisibility;
     readonly status: OutingStatus;
@@ -51,6 +53,8 @@ export const toOutingView = (outing: Outing, readerId: string): OutingView => {
         cuisine: snapshot.cuisine,
         link: snapshot.link,
         note: snapshot.note,
+        latitude: snapshot.latitude,
+        longitude: snapshot.longitude,
         photoId: snapshot.photo === null ? null : snapshot.photo.photoId,
         visibility: snapshot.visibility,
         status: snapshot.status,

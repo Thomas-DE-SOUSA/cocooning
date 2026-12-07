@@ -35,6 +35,8 @@ export const OutingResponseSchema = z.object({
     cuisine: z.string().nullable(),
     link: z.string().nullable(),
     note: z.string().nullable(),
+    latitude: z.number().nullable(),
+    longitude: z.number().nullable(),
     // A new id at each new photo, so that the screen reads the new bytes; the storage key never leaves the API.
     photoId: z.string().nullable(),
     visibility: z.enum(Object.values(OutingVisibilityEnum)),

@@ -60,6 +60,8 @@ export type OutingSnapshot = {
     readonly cuisine: string | null;
     readonly link: string | null;
     readonly note: string | null;
+    readonly latitude: number | null;
+    readonly longitude: number | null;
     readonly photo: OutingPhoto | null;
     readonly visibility: OutingVisibility;
     readonly status: OutingStatus;

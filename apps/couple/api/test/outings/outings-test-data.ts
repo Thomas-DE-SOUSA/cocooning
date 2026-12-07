@@ -31,6 +31,8 @@ export type OutingBody = {
     readonly cuisine: string | null;
     readonly link: string | null;
     readonly note: string | null;
+    readonly latitude: number | null;
+    readonly longitude: number | null;
 };
 
 export type CreateOutingBody = OutingBody & { readonly visibility: string };
@@ -46,6 +48,8 @@ export const daMimmo = (labelId: string): OutingBody => ({
     cuisine: 'Italienne',
     link: 'https://damimmo.example/',
     note: 'La burrata',
+    latitude: null,
+    longitude: null,
 });
 
 // A date with its name only.
@@ -59,6 +63,8 @@ export const aWalk = (labelId: string): OutingBody => ({
     cuisine: null,
     link: null,
     note: null,
+    latitude: null,
+    longitude: null,
 });
 
 export type OutingLabelBody = {

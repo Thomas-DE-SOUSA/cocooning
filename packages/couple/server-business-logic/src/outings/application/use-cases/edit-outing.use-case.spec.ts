@@ -16,6 +16,7 @@ import {
     MILLISECONDS_PER_HOUR,
     NOW,
     PARTNER_A,
+    JPEG_PHOTO,
     idOf,
 } from '../../__tests__/fixtures/outings-test.data';
 
@@ -93,6 +94,25 @@ describe('Feature: edit a date (R1, R3 to R5, R10)', () => {
             };
             expect(ctx.outingRepository.persistedEvents).toEqual([expected]);
             expect(ctx.eventPublisher.published).toEqual([expected]);
+        });
+
+        it('writes the position sent again, clears it when sent empty, and keeps the photo (decision 0069)', async () => {
+            await ctx.setOutingPhotoUseCase().execute(AS_A, {
+                outingId: outing.id.getValue(),
+                content: JPEG_PHOTO,
+            });
+            await expect(edit(AS_B)).resolves.toMatchObject({
+                latitude: 48.8724276,
+                longitude: 2.3592417,
+                photoId: idOf(13),
+            });
+            await expect(
+                edit(AS_B, { latitude: null, longitude: null }),
+            ).resolves.toMatchObject({
+                latitude: null,
+                longitude: null,
+                photoId: idOf(13),
+            });
         });
 
         it('clears the area with the address', async () => {

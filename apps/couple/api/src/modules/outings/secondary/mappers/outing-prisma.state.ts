@@ -17,6 +17,8 @@ export function toOutingState(snapshot: OutingSnapshot) {
         cuisine: snapshot.cuisine,
         link: snapshot.link,
         note: snapshot.note,
+        latitude: snapshot.latitude,
+        longitude: snapshot.longitude,
         ...toOutingPhotoColumns(snapshot.photo),
         visibility: snapshot.visibility,
         status: snapshot.status,

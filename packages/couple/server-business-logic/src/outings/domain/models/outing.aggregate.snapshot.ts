@@ -5,6 +5,7 @@ import { OutingFixedPrice } from '../value-objects/outing-fixed-price.vo';
 import { OutingId } from '../value-objects/outing-id.vo';
 import { OutingLink } from '../value-objects/outing-link.vo';
 import { OutingName } from '../value-objects/outing-name.vo';
+import { OutingPosition } from '../value-objects/outing-position.vo';
 import { OutingMemory } from './outing-memory.entity';
 import type { OutingProps, OutingSnapshot } from './outing.aggregate.type';
 
@@ -34,6 +35,10 @@ export const outingPropsFromSnapshot = (
         cuisine: snapshot.cuisine,
         link: snapshot.link === null ? null : OutingLink.from(snapshot.link),
         note: snapshot.note,
+        position:
+            snapshot.latitude === null || snapshot.longitude === null
+                ? null
+                : OutingPosition.from(snapshot.latitude, snapshot.longitude),
     },
     photo: snapshot.photo,
     visibility: snapshot.visibility,
@@ -74,6 +79,8 @@ export const outingSnapshotFromProps = ({
     cuisine: details.cuisine,
     link: details.link === null ? null : details.link.value,
     note: details.note,
+    latitude: details.position === null ? null : details.position.latitude,
+    longitude: details.position === null ? null : details.position.longitude,
     photo,
     visibility,
     status,
