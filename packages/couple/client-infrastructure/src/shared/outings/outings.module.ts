@@ -22,8 +22,13 @@ import { resolveOutingLabelsEndpoints } from './endpoints/outing-labels.endpoint
 import { resolveOutingsEndpoints } from './endpoints/outings.endpoints';
 import { ApiOutingLabelsGateway } from './gateways/api-outing-labels.gateway';
 import { ApiOutingsGateway } from './gateways/api-outings.gateway';
+import {
+    buildOutingPhotoUseCases,
+    type OutingPhotoUseCases,
+} from './outing-photo-use-cases';
 
-export type OutingsModule = ReturnType<typeof buildUseCases>;
+export type OutingsModule = ReturnType<typeof buildUseCases> &
+    OutingPhotoUseCases;
 
 type Gateways = {
     readonly outings: ApiOutingsGateway;
@@ -56,7 +61,7 @@ export function createOutingsModule(
     getSessionToken: SessionTokenProvider,
 ): OutingsModule {
     const httpConfig = createCoupleHttpConfig(timeoutMs);
-    return buildUseCases({
+    const outingUseCases = buildUseCases({
         outings: new ApiOutingsGateway(
             resolveOutingsEndpoints(apiBaseUrl),
             httpConfig,
@@ -68,4 +73,8 @@ export function createOutingsModule(
             getSessionToken,
         ),
     });
+    return {
+        ...outingUseCases,
+        ...buildOutingPhotoUseCases(apiBaseUrl, httpConfig, getSessionToken),
+    };
 }
