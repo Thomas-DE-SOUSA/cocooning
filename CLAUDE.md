@@ -61,10 +61,10 @@ Cocooning is a pnpm + Turborepo monorepo for a couple's shared life (notes edite
 ```
 cocooning/
 ├── apps/couple/
-│   ├── api/                        # * NestJS API, composition root (env, health, session guard, E2E harness), context modules (authentication, pairing, notes, agenda, messaging with the outbox relay and Web Push, wishlist), operating commands (create-account, record-together-periods)
+│   ├── api/                        # * NestJS API, composition root (env, health, session guard, E2E harness), context modules (authentication, pairing, notes, agenda, messaging with the outbox relay and Web Push, wishlist, outings), operating commands (create-account, record-together-periods)
 │   └── web/                        # * Next.js 16 PWA on port 3200: root layout, French i18n, Serwist, proxy.ts, sign-in screen and sign-out (module authentication), pairing screen (module pairing), then Web Push
 ├── packages/
-│   ├── couple/                     # contexts: pairing, then authentication, notes, agenda, messaging, wishlist
+│   ├── couple/                     # contexts: pairing, then authentication, notes, agenda, messaging, wishlist, outings
 │   │   ├── server-business-logic/  # * Domain + Application layers (DDD)
 │   │   ├── client-business-logic/  # * Frontend business logic, framework-free (ApiError, Translator, authentication: sign-in form, gateway port, use case; pairing: gateway port, four use cases, join form; notes: four gateway ports (notes, spaces and folders, note cards, lists), twenty-four use cases, note title, folder name, smart folder template, note card and list forms, checklist lines (who checked, « Fait »); agenda: two gateway ports (events, labels), eleven use cases, event form with who it is for, label form; messaging: five gateway ports, eleven use cases, flash message form; wishlist: six gateway ports, thirty-three use cases, wish form with its price in euros, gift idea form (the wish form without label), wish label form, hearts, price, label filter and « À offrir » summary with the planned gift ideas; testing fakes)
 │   │   ├── client-infrastructure/  # * Frontend adapters: HTTP config of the couple, session forwarding, authentication, pairing, notes, agenda, messaging and wishlist gateways and modules
