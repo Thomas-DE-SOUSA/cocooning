@@ -40,7 +40,7 @@ export function TabBar({ label, items }: Props) {
                             <span
                                 className={cn(
                                     'inline-flex h-8 w-12 items-center justify-center rounded-full',
-                                    item.isActive && 'bg-secondary',
+                                    item.isActive && 'bg-primary/12',
                                 )}
                             >
                                 <item.icon

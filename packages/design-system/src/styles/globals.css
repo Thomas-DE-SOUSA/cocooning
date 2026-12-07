@@ -9,7 +9,7 @@
     --foreground: #2b211b;
     --card: #fffdf8;
     --card-foreground: #2b211b;
-    --primary: #a65a33;
+    --primary: #b04a6c;
     --primary-foreground: #fffdf8;
     --secondary: #e6ede3;
     --secondary-foreground: #3f5a3c;
@@ -19,7 +19,7 @@
     --destructive-foreground: #fffdf8;
     --border: #eadfd1;
     --input: #8c7a6d;
-    --ring: #a65a33;
+    --ring: #b04a6c;
     --label-sage: #5e7f57;
     --label-rose: #c25b7e;
     --label-terracotta: #a65a33;
@@ -37,7 +37,7 @@
         --foreground: #f3eadf;
         --card: #27201c;
         --card-foreground: #f3eadf;
-        --primary: #d98a5f;
+        --primary: #e89ab5;
         --primary-foreground: #1c1714;
         --secondary: #2f3a2e;
         --secondary-foreground: #b9d0b4;
@@ -47,7 +47,7 @@
         --destructive-foreground: #1c1714;
         --border: #3a302a;
         --input: #8a7b6f;
-        --ring: #d98a5f;
+        --ring: #e89ab5;
         --label-sage: #9fc196;
         --label-rose: #e89ab5;
         --label-terracotta: #d98a5f;
