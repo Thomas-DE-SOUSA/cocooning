@@ -23,6 +23,6 @@ export function proxy(request: NextRequest): NextResponse {
 // Literal patterns, since Next analyses the matcher at build time. The files of the PWA are fetched without the session cookie.
 export const config = {
     matcher: [
-        '/((?!_next/static|_next/image|sw\\.js|swe-worker-.*|manifest\\.webmanifest|icons/|apple-icon\\.png|favicon\\.ico).*)',
+        '/((?!_next/static|_next/image|sw\\.js|swe-worker-.*|manifest\\.webmanifest|icons/|brand/|apple-icon\\.png|icon\\.png|favicon\\.ico).*)',
     ],
 };
