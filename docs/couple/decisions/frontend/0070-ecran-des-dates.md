@@ -1,10 +1,10 @@
 ---
 nature: technique
-status: proposée
+status: acceptée
 date: 2026-12-07
 deciders: [Thomas De Sousa]
-validated-by: à compléter
-validated-on:
+validated-by: Thomas De Sousa, 2026-12-07
+validated-on: 2026-12-07
 supersedes:
 superseded-by:
 premortem:
@@ -29,6 +29,8 @@ La [décision 0068](../outings/0068-dates-du-couple.md) pose l'onglet Dates et l
 9. **« Pour qui »** se change dans la feuille de modification : « Enregistrer » envoie les détails, puis `share` ou `makePrivate` si le choix a changé, puis la photo. « Rien que pour moi » est grisé sur un date commun de l'autre et sur un date fait (R2, R13).
 10. **« Y aller »** est un simple lien : Plans d'Apple sur un iPhone, Google Maps ailleurs, choisi par l'agent du navigateur après l'hydratation (le serveur rend Google Maps).
 11. **« On l'a fait »** ouvre une feuille : le jour (aujourd'hui à Paris, calculé par la page serveur), un mot et une photo facultatifs. La server action rend l'identifiant du souvenir ajouté, pour sa photo.
+
+Réponse du propriétaire à la PR #86, le 2026-12-07 : « go ».
 
 ## Alternatives écartées
 
