@@ -1,12 +1,12 @@
 ---
 nature: produit
-status: acceptée
+status: remplacée
 date: 2026-12-07
 deciders: [Thomas De Sousa]
 validated-by: Thomas De Sousa, 2026-12-07
 validated-on: 2026-12-07
 supersedes:
-superseded-by:
+superseded-by: 0022
 premortem:
 ---
 

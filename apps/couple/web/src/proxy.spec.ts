@@ -57,7 +57,7 @@ describe('Feature: files of the PWA', () => {
         '/icons/icon-192.png',
         '/apple-icon.png',
         '/icon.png',
-        '/brand/heart-logo.png',
+        '/brand/couple.png',
         '/_next/static/chunks/main.js',
     ])('never runs the proxy on %s', (url) => {
         expect(unstable_doesMiddlewareMatch({ config, url })).toBe(false);
