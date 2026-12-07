@@ -2,6 +2,7 @@ import { AgendaExceptionCodeEnum } from '@cocooning/couple-contract/agenda';
 import { AuthenticationExceptionCodeEnum } from '@cocooning/couple-contract/authentication';
 import { NoteExceptionCodeEnum } from '@cocooning/couple-contract/notes';
 import { MessagingExceptionCodeEnum } from '@cocooning/couple-contract/messaging';
+import { OutingsExceptionCodeEnum } from '@cocooning/couple-contract/outings';
 import { PairingExceptionCodeEnum } from '@cocooning/couple-contract/pairing';
 import { WishlistExceptionCodeEnum } from '@cocooning/couple-contract/wishlist';
 import { PersistenceExceptionCodeEnum } from '@cocooning/couple-prisma/errors';
@@ -17,6 +18,7 @@ const EVERY_CODE_ENUM = [
     AgendaExceptionCodeEnum,
     MessagingExceptionCodeEnum,
     WishlistExceptionCodeEnum,
+    OutingsExceptionCodeEnum,
     PersistenceExceptionCodeEnum,
     CoupleSharedKernelExceptionCodeEnum,
     SharedKernelExceptionCodeEnum,
@@ -35,6 +37,8 @@ const INTERNAL_CODES: readonly string[] = [
     WishlistExceptionCodeEnum.WISH_DATA_CORRUPTED,
     WishlistExceptionCodeEnum.WISH_LABEL_DATA_CORRUPTED,
     WishlistExceptionCodeEnum.GIFT_IDEA_DATA_CORRUPTED,
+    OutingsExceptionCodeEnum.OUTING_DATA_CORRUPTED,
+    OutingsExceptionCodeEnum.OUTING_LABEL_DATA_CORRUPTED,
     PersistenceExceptionCodeEnum.PERSISTENCE_NOT_INITIALIZED,
     PersistenceExceptionCodeEnum.PERSISTENCE_LOCK_OUTSIDE_TRANSACTION,
     CoupleSharedKernelExceptionCodeEnum.EXECUTION_CONTEXT_MISSING,

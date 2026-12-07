@@ -1,6 +1,6 @@
 # Règles des dates
 
-Ce que le couple veut que l'onglet Dates impose : la liste commune et les dates privés, la fiche d'un date, ses étiquettes, la recherche, les filtres et les souvenirs. À lire avant de toucher au contexte `outings`. Aucune règle n'est encore construite : chacune le sera par les lots de la [décision 0068](../../decisions/outings/0068-dates-du-couple.md), qui ajouteront leur ligne « Dans le code ».
+Ce que le couple veut que l'onglet Dates impose : la liste commune et les dates privés, la fiche d'un date, ses étiquettes, la recherche, les filtres et les souvenirs. À lire avant de toucher au contexte `outings`. Le lot serveur A de la [décision 0068](../../decisions/outings/0068-dates-du-couple.md) construit R1 à R5, R7, R8, R10, R12 à R14 côté serveur ; R6 et R9 viennent avec le lot serveur B, R11 avec le client. Chaque lot ajoute ses lignes « Dans le code ».
 
 ## La liste
 
@@ -9,30 +9,35 @@ Ce que le couple veut que l'onglet Dates impose : la liste commune et les dates 
 Un date « Pour nous deux » est dans « Nos dates » : nous le voyons, le modifions et le supprimons tous les deux. Un date « Rien que pour moi » est dans « Mes dates » : mon âme sœur ne le voit jamais, nulle part.
 
 - Source : décision 0068, [décision 0018](../../decisions/0018-portee-par-couple-et-proprietaire.md). Validée par : Thomas De Sousa, 2026-12-07 (« go »).
+- Dans le code : `Outing.create` (`ownerId` et `coupleId` de l'`ExecutionContext`, visibilité choisie) ; `OutingRepository` filtre chaque lecture et chaque compte par `SHARED` ou l'auteur qui lit (`findVisibleById`, `findVisibleByStatus`, `countVisibleWithLabel`) ; `OutingPreconditionService.loadVisibleOuting` répond `OUTING_NOT_FOUND` (404) au date privé de l'autre comme à un date inconnu, sur chaque route ; modifier et supprimer ne vérifient pas l'auteur. Les routes demandent un couple formé (`OutingsCoupleGuardService`, `OUTING_COUPLE_NOT_PAIRED`).
 
 ### R2. Seul l'auteur d'un date commun peut le rendre privé
 
 Je peux partager un de mes dates privés. Un date commun ne redevient privé que par celui qui l'a ajouté : personne ne fait disparaître une idée de l'autre.
 
 - Source : décision 0068 (choix proposé). Validée par : Thomas De Sousa, 2026-12-07 (« go »).
+- Dans le code : `Outing.share` ; `Outing.makePrivate` vérifie l'auteur (`OutingAccessValidator.ensureOwner`, `OUTING_RESERVED_TO_OWNER`, 403).
 
 ### R3. Un date a une étiquette et un nom, le reste est facultatif
 
 L'étiquette et le nom sont obligatoires. L'adresse, la fourchette de prix, le prix fixe, la cuisine, le lien, la note et la photo sont facultatifs.
 
 - Source : décision 0068 ; retour du propriétaire du 2026-12-07 (« label obligatoire »). Validée par : Thomas De Sousa, 2026-12-07 (« go »).
+- Dans le code : `createOutingDetails` (`OutingName`, `OutingAddress`, `OutingLink`, `toOptionalOutingText`), bornes de `@cocooning/couple-shared-kernel/limits` (`OUTING_NAME_MAX_LENGTH`, `OUTING_ADDRESS_MAX_LENGTH`, `OUTING_LINK_MAX_LENGTH`, `OUTING_NOTE_MAX_LENGTH`) ; l'étiquette est un UUID obligatoire du contrat (`OutingDetailsSchema`), chargée parmi celles du couple (`OutingLabelPreconditionService.loadOutingLabel`, `OUTING_LABEL_NOT_FOUND`). La photo vient avec le lot serveur B.
 
 ### R4. Le prix a une fourchette et un prix fixe, ensemble ou séparés
 
 La fourchette (€, €€ ou €€€) dit l'ordre de prix et sert aux filtres. Le prix fixe, en euros par personne, dit le prix d'une entrée ou d'une activité (« 12,50 € »). On peut remplir l'une, l'autre, les deux ou aucun. Le prix fixe ne range pas un date dans une fourchette.
 
 - Source : décision 0068 ; propriétaire, 2026-12-07 (« l'utilisateur peut faire un prix fixe + fourchette »). Validée par : Thomas De Sousa, 2026-12-07 (« go »).
+- Dans le code : `priceRange` de `OutingPriceRangeEnum` et `OutingFixedPrice` en centimes d'euro, de 0 (entrée gratuite) à `OUTING_FIXED_PRICE_MAX_CENTS`, indépendants l'un de l'autre.
 
 ### R5. La cuisine appartient aux restaurants
 
 Le champ Cuisine ne s'offre que pour un date de l'étiquette Restaurant. Le filtre Cuisine ne montre que les cuisines déjà écrites sur nos dates.
 
 - Source : décision 0068 (choix proposé). Validée par : Thomas De Sousa, 2026-12-07 (« go »).
+- Dans le code : `createOutingDetails(input, label.kind)` refuse une cuisine hors d'une étiquette `RESTAURANT` (`OUTING_CUISINE_NOT_ALLOWED`, 422). Le filtre Cuisine viendra avec le client.
 
 ### R6. « Remplir » lit la page du lien
 
@@ -47,12 +52,14 @@ Avec un lien, « Remplir » préremplit le nom, la photo, l'adresse et la fourch
 Une étiquette a un nom et une couleur parmi les huit de l'agenda. Le couple démarre avec Restaurant, Bar, Expo, Voyage et Balade. Chacun peut en ajouter, en renommer, en recolorer : vingt au plus.
 
 - Source : décision 0068 ; propriétaire, 2026-12-07 (« liste commune modifiable »). Validée par : Thomas De Sousa, 2026-12-07 (« go »).
+- Dans le code : `OutingLabel` (`OutingLabelName`, `LabelColorEnum`, `OutingLabelKindEnum`), `OUTING_LABEL_MAX_COUNT` (`OutingLabelPreconditionService.ensureLabelRoomLeft`, `OUTING_LABEL_LIMIT_REACHED`). Les étiquettes de départ (`STARTER_OUTING_LABELS`) sont écrites par la migration `20261207100000_outings_outings` pour les couples déjà formés, et par `CreateStarterOutingLabelsUseCase` (`POST /outing-labels/starter`, idempotent) pour les autres.
 
 ### R8. Une étiquette portée par un date ne se supprime pas
 
 Supprimer une étiquette encore posée sur un date est refusé, et l'app dit combien de dates la portent. L'étiquette Restaurant ne se supprime jamais : elle ouvre la cuisine (R5).
 
 - Source : décision 0068 (choix proposé). Validée par : Thomas De Sousa, 2026-12-07 (« go »).
+- Dans le code : `OutingLabel.delete` refuse l'étiquette Restaurant (`OUTING_LABEL_UNDELETABLE`, 409) ; `OutingLabelPreconditionService.ensureLabelUnused` refuse une étiquette portée par des dates que voit celui qui supprime (`OUTING_LABEL_IN_USE`, 409, `context.outingCount`) ; les dates privés de l'autre ne sont pas comptés (écart [outings 001](../../gaps/outings.md)).
 
 ## Chercher et filtrer
 
@@ -67,6 +74,7 @@ La recherche cherche d'abord dans les dates que je vois (nom, adresse, cuisine, 
 Une adresse à Paris donne son arrondissement (Paris 10e) ; ailleurs en Île-de-France, « Autour de Paris » ; ailleurs en France, « France » ; hors de France, « Monde ». Le filtre Où montre d'abord les arrondissements qui ont le plus de dates, les autres sous « Autres… ». Un date sans adresse n'a pas de zone.
 
 - Source : décision 0068 ; propriétaire, 2026-12-07 (« surtout Paris pour arrondissement sinon autour / France / monde »). Validée par : Thomas De Sousa, 2026-12-07 (« go »).
+- Dans le code : `resolveOutingArea` (`OutingArea`, `OutingAreaKindEnum`), appelé par `createOutingDetails` à chaque écriture de l'adresse ; colonnes `area_kind` et `area_district` ; `countryCode` d'un lieu trouvé, autre que `FR`, donne `WORLD`.
 
 ### R11. Les filtres se cumulent
 
@@ -81,28 +89,34 @@ Dans un même groupe, les choix s'additionnent (Paris 10e ou Paris 11e) ; d'un g
 Le date quitte la liste et entre dans « Souvenirs » avec le jour (aujourd'hui par défaut), un mot et une photo facultatifs. « Souvenirs » va du plus récent au plus ancien et compte nos souvenirs.
 
 - Source : décision 0068 ; propriétaire, 2026-12-07 (« de fou bonne idée l'historique »). Validée par : Thomas De Sousa, 2026-12-07 (« go »).
+- Dans le code : `Outing.markDone` ajoute un `OutingMemory` (`createOutingMemoryInput` : jour de Paris par défaut, `OUTING_MEMORY_DAY_INVALID`, mot d'au plus `OUTING_MEMORY_NOTE_MAX_LENGTH`) et passe le date à `DONE` ; `ListOutingMemoriesUseCase` (`GET /outing-memories`) range les dates faits par souvenir le plus récent (`byLatestMemory`) ; `EditOutingMemoryUseCase` corrige le jour et le mot d'un souvenir. La photo vient avec le lot serveur B.
 
 ### R13. Un date privé fait devient commun
 
 « On l'a fait » sur un de mes dates le passe dans « Nos dates » : nous l'avons fait à deux, il n'est plus secret.
 
 - Source : décision 0068 (choix proposé). Validée par : Thomas De Sousa, 2026-12-07 (« go »).
+- Dans le code : `Outing.markDone` passe le date à `SHARED` ; `Outing.makePrivate` refuse un date fait (`OUTING_STATUS_INVALID`).
 
 ### R14. « On y retourne » remet un date dans la liste
 
 Depuis sa page, un date fait revient dans la liste ; ses souvenirs restent, et un nouveau « On l'a fait » en ajoute un.
 
 - Source : décision 0068 (choix proposé). Validée par : Thomas De Sousa, 2026-12-07 (« go »).
+- Dans le code : `Outing.revisit` (date fait seul, `OUTING_STATUS_INVALID` sinon) repasse à `PLANNED` et garde les souvenirs ; un nouveau `markDone` en ajoute un.
 
 ## Cas et exceptions
 
 | Situation | Ce qui s'applique |
 |---|---|
-| Date sans étiquette ou sans nom | Refusé (R3) |
-| Mon âme sœur ouvre un de mes dates privés | Introuvable, comme s'il n'existait pas (R1) |
-| L'autre rend privé un date commun que j'ai ajouté | Refusé (R2) |
-| 21e étiquette | Refusée (R7) |
-| Supprimer une étiquette portée, ou Restaurant | Refusé, avec le nombre de dates qui la portent (R8) |
+| Date sans étiquette ou sans nom | Refusé, `422` (`OUTING_NAME_INVALID`) ; étiquette d'un autre couple `404` `OUTING_LABEL_NOT_FOUND` (R3) |
+| Mon âme sœur ouvre un de mes dates privés | Introuvable, `404` `OUTING_NOT_FOUND`, comme s'il n'existait pas, sur chaque route (R1) |
+| L'autre rend privé un date commun que j'ai ajouté | Refusé, `403` `OUTING_RESERVED_TO_OWNER` (R2) |
+| Rendre privé un date fait | Refusé, `409` `OUTING_STATUS_INVALID` (R13) |
+| Une cuisine sur un date qui n'est pas un restaurant | Refusée, `422` `OUTING_CUISINE_NOT_ALLOWED` (R5) |
+| « On l'a fait » sur un date fait, « On y retourne » sur un date à faire | Refusé, `409` `OUTING_STATUS_INVALID` (R12, R14) |
+| 21e étiquette | Refusée, `409` `OUTING_LABEL_LIMIT_REACHED` (R7) |
+| Supprimer une étiquette portée, ou Restaurant | Refusé, `409` `OUTING_LABEL_IN_USE` avec le nombre de dates que je vois qui la portent, ou `OUTING_LABEL_UNDELETABLE` (R8) |
 | Adresse sans code postal | Pas de zone, hors du filtre Où (R10) |
 
 ## Voir aussi

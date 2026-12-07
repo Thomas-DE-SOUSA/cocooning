@@ -7,4 +7,5 @@ Les écarts constatés dans le code du domaine, un registre par contexte, créé
 | [authentication](authentication.md) | 2 |
 | [frontend](frontend.md) | 2 |
 | [notes](notes.md) | 3 |
+| [outings](outings.md) | 1 |
 | [wishlist](wishlist.md) | 1 |
