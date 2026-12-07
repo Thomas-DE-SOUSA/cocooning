@@ -23,7 +23,8 @@ const photoForm = (bytes: Uint8Array): FormData => {
     return form;
 };
 
-// One method per route of the photos of a date and of its memories (decision 0069); a memory id picks the memory.
+// One method per route of the photos of a date and of its memories, and of « Remplir » (decision 0069); a memory id
+// picks the memory.
 export abstract class OutingPhotoRequests extends OutingsRequests {
     uploadPhoto(
         userId: string,
@@ -67,5 +68,20 @@ export abstract class OutingPhotoRequests extends OutingsRequests {
         return this.as(userId).delete(
             photoRoute(route, outingId, outingMemoryId),
         );
+    }
+
+    setPhotoFromLink(
+        userId: string,
+        outingId: string,
+        imageUrl: string,
+    ): Promise<TestResponse> {
+        return this.as(userId).put(
+            ApiRouterEnum.OUTING_PHOTO_FROM_LINK.replace(':outingId', outingId),
+            { imageUrl },
+        );
+    }
+
+    previewLink(userId: string, url: string): Promise<TestResponse> {
+        return this.as(userId).post(ApiRouterEnum.OUTING_LINK_PREVIEW, { url });
     }
 }

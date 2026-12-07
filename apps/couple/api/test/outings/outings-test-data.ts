@@ -133,3 +133,6 @@ export const fileRefusalOf = (response: TestFileResponse) => ({
     status: response.status,
     body: JSON.parse(new TextDecoder().decode(response.bytes)) as unknown,
 });
+
+export const PLACE_PAGE = 'https://damimmo.example/';
+export const PLACE_IMAGE = 'https://damimmo.example/salle.jpg';

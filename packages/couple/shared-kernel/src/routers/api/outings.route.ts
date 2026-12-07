@@ -17,6 +17,8 @@ export const OutingsRouteEnum = {
     OUTING_PHOTO_UPLOAD: '/outings/:outingId/photo',
     OUTING_PHOTO_FILE_GET: '/outings/:outingId/photo',
     OUTING_PHOTO_REMOVE: '/outings/:outingId/photo',
+    OUTING_PHOTO_FROM_LINK: '/outings/:outingId/photo/from-link',
+    OUTING_LINK_PREVIEW: '/outing-link-previews',
     OUTING_MEMORY_PHOTO_UPLOAD:
         '/outings/:outingId/memories/:outingMemoryId/photo',
     OUTING_MEMORY_PHOTO_FILE_GET:

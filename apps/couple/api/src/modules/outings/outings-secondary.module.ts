@@ -5,6 +5,7 @@ import {
     PairedCoupleProvider,
 } from '@cocooning/couple-server-business-logic/outings';
 import {
+    fetchOutingLinkReaderProvider,
     PairedCouplePrismaProvider,
     photonPlaceSearchProvider,
 } from './secondary/providers';
@@ -19,7 +20,11 @@ const adapters = [
     { provide: PairedCoupleProvider, useClass: PairedCouplePrismaProvider },
 ];
 
-const providers = [...adapters, photonPlaceSearchProvider];
+const providers = [
+    ...adapters,
+    photonPlaceSearchProvider,
+    fetchOutingLinkReaderProvider,
+];
 
 @Module({
     providers,

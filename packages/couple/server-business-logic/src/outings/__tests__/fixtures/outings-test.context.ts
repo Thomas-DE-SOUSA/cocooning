@@ -22,6 +22,8 @@ import { GetOutingPhotoFileUseCase } from '../../application/use-cases/get-outin
 import { SetOutingMemoryPhotoUseCase } from '../../application/use-cases/set-outing-memory-photo.use-case';
 import { RemoveOutingMemoryPhotoUseCase } from '../../application/use-cases/remove-outing-memory-photo.use-case';
 import { GetOutingMemoryPhotoFileUseCase } from '../../application/use-cases/get-outing-memory-photo-file.use-case';
+import { PreviewOutingLinkUseCase } from '../../application/use-cases/preview-outing-link.use-case';
+import { SetOutingPhotoFromLinkUseCase } from '../../application/use-cases/set-outing-photo-from-link.use-case';
 import { OutingsTestFakes } from './outings-test.fakes';
 
 // Wires the use cases as the API does; configures the process-wide UUID generator: call `OutingId.resetForTests()` in afterEach.
@@ -141,6 +143,21 @@ export class OutingsTestContext extends OutingsTestFakes {
         return new GetOutingMemoryPhotoFileUseCase(
             this.preconditions,
             this.photoFiles,
+        );
+    }
+
+    previewOutingLinkUseCase(): PreviewOutingLinkUseCase {
+        return new PreviewOutingLinkUseCase(this.linkReader);
+    }
+
+    setOutingPhotoFromLinkUseCase(): SetOutingPhotoFromLinkUseCase {
+        return new SetOutingPhotoFromLinkUseCase(
+            this.outingRepository,
+            this.preconditions,
+            this.linkReader,
+            this.photoFiles,
+            this.dateTimeProvider,
+            this.eventPublishingService,
         );
     }
 

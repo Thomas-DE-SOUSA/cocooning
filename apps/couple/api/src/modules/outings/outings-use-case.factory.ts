@@ -2,6 +2,7 @@ import type { FactoryProvider, Type } from '@nestjs/common';
 import {
     OutingLabelPreconditionService,
     OutingLabelRepository,
+    OutingLinkReader,
     OutingPhotoFileService,
     OutingPreconditionService,
     OutingRepository,
@@ -22,6 +23,7 @@ export type OutingsDependencies = {
     readonly labelPreconditions: OutingLabelPreconditionService;
     readonly starterLabels: StarterOutingLabelsService;
     readonly photoFiles: OutingPhotoFileService;
+    readonly linkReader: OutingLinkReader;
     readonly clock: DateTimeProvider;
     readonly publishing: EventPublishingService;
 };
@@ -30,6 +32,7 @@ const DEPENDENCIES = [
     OutingRepository,
     OutingLabelRepository,
     FileStorage,
+    OutingLinkReader,
     DateTimeProvider,
     EventPublisher,
     Logger,
@@ -40,6 +43,7 @@ const collect = (
     repository: OutingRepository,
     labelRepository: OutingLabelRepository,
     fileStorage: FileStorage,
+    linkReader: OutingLinkReader,
     clock: DateTimeProvider,
     publisher: EventPublisher,
     logger: Logger,
@@ -55,6 +59,7 @@ const collect = (
         ),
         starterLabels: new StarterOutingLabelsService(labelRepository),
         photoFiles: new OutingPhotoFileService(fileStorage),
+        linkReader,
         clock,
         publishing: new EventPublishingService(publisher, logger),
     };

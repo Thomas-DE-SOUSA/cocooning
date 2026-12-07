@@ -7,6 +7,7 @@ export * from './outing-fixed-price.vo';
 export * from './outing-id.vo';
 export * from './outing-label-id.vo';
 export * from './outing-label-name.vo';
+export * from './outing-link-preview';
 export * from './outing-link.vo';
 export * from './outing-memory-id.vo';
 export * from './outing-memory-input';

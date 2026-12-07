@@ -5,20 +5,25 @@ import {
     truncateAllTables,
 } from '@cocooning/couple-e2e-shared/fixtures';
 import { PrismaService } from '@cocooning/couple-prisma/nest';
-import { PlaceSearch } from '@cocooning/couple-server-business-logic/outings';
+import {
+    OutingLinkReader,
+    PlaceSearch,
+} from '@cocooning/couple-server-business-logic/outings';
 import { DateTimeProvider, FileStorage } from '@cocooning/shared-kernel/ports';
 import { DeterministicDateTimeProvider } from '@cocooning/shared-kernel/testing';
 import { closeTestApp, createTestApp } from '../shared/app/create-test-app';
 import { TestClient } from '../shared/app/test-client';
+import { FakeOutingLinkReader } from './fake-outing-link-reader';
 import { FakePlaceSearch } from './fake-place-search';
 import { OutingPhotoRequests } from './outing-photo-requests';
 import { COUPLES, NOW, PARTNERS, partnerAccount } from './outings-test-data';
 
-// The real AppModule on a clock the spec moves, and a fake Photon (no spec reaches it); reset() seeds the accounts and
-// the two formed couples, without labels.
+// The real AppModule on a clock the spec moves, a fake Photon and a fake web (no spec reaches them); reset() seeds the
+// accounts and the two formed couples, without labels.
 export class OutingsTestApp extends OutingPhotoRequests {
     readonly clock = new DeterministicDateTimeProvider(NOW);
     readonly placeSearch = new FakePlaceSearch();
+    readonly linkReader = new FakeOutingLinkReader();
     private app: INestApplication | null = null;
     private client: TestClient | null = null;
 
@@ -40,6 +45,7 @@ export class OutingsTestApp extends OutingPhotoRequests {
             overrides: [
                 { provide: DateTimeProvider, useValue: this.clock },
                 { provide: PlaceSearch, useValue: this.placeSearch },
+                { provide: OutingLinkReader, useValue: this.linkReader },
             ],
         });
         this.app = app;
@@ -53,6 +59,7 @@ export class OutingsTestApp extends OutingPhotoRequests {
     async reset(): Promise<void> {
         this.clock.setNow(NOW);
         this.placeSearch.reset();
+        this.linkReader.reset();
         await truncateAllTables(this.prisma);
         await Promise.all([
             ...PARTNERS.map((userId) =>

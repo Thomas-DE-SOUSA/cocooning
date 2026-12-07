@@ -59,3 +59,5 @@ export const PNG_PHOTO = new Uint8Array([
 export const GIF_IMAGE = new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61]);
 export const photoFileKeyOf = (photoId: string | null): string =>
     `${COUPLE_ID}/outing-photos/${photoId}`;
+export const PLACE_PAGE = 'https://damimmo.example/';
+export const PLACE_IMAGE = 'https://damimmo.example/salle.jpg';
