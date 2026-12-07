@@ -17,12 +17,13 @@ Il n'y a pas de contexte composite (D3) : chaque contexte est un module autonome
 | `notes` | Les notes riches, perso ou partagées, éditées à deux en temps réel (Tiptap et Yjs, P5) ; les listes de courses et de tâches sont des notes à cocher (décision 0058) | Ses événements « note créée » et « note partagée », lus par le relais des notifications de `messaging` |
 | `agenda` | Les événements du calendrier du couple, partagés ou rien que pour leur auteur, l'auteur visible ([décision 0046](../couple/decisions/agenda/0046-regles-de-l-agenda.md)) | Ses événements « événement créé » et « événement partagé », lus par le relais des notifications de `messaging` |
 | `wishlist` | Les envies de chaque partenaire, leurs étiquettes communes, et le « Je m'en occupe » secret de l'autre ([décision 0060](../couple/decisions/wishlist/0060-envies-du-couple.md)) | Ses événements « envie mise de côté », « remise » et « retirée », lus par le relais des notifications de `messaging` pour prévenir celui qui comptait l'offrir |
+| `outings` | Nos idées de sorties à deux, les « dates » : la liste commune et les dates privés de chacun, leurs étiquettes communes et nos souvenirs ([décision 0068](../couple/decisions/outings/0068-dates-du-couple.md)) ; serveurs des lots A et B construits ([décision 0069](../couple/decisions/outings/0069-modele-des-dates.md)) ; il lit les lieux d'OpenStreetMap par Photon et les pages des liens par la lecture gardée commune avec `wishlist` | Rien : aucune notification, son outbox `outing_event` n'est lue par aucun relais |
 | `messaging` | Les photos instantanées (spontanées ou sur invitation à heure aléatoire, P2), les messages flash, les abonnements aux notifications des téléphones et le relais de l'outbox | Les notifications Web Push de tout le couple |
 
 ## Relations
 
 ```
-authentication ──(userId)──> pairing ──(coupleId)──> notes, agenda, wishlist, messaging
+authentication ──(userId)──> pairing ──(coupleId)──> notes, agenda, wishlist, outings, messaging
 notes, agenda, wishlist, messaging ──(événements via outbox)──> relais de messaging, dans l'API ──> Web Push
 ```
 
@@ -30,6 +31,7 @@ notes, agenda, wishlist, messaging ──(événements via outbox)──> relais
 - Les événements de domaine sont écrits dans l'outbox PostgreSQL dans la même transaction que l'agrégat. Le relais du contexte `messaging`, qui tourne dans le processus de l'API, les lit et envoie les notifications Web Push (D6, [décision 0051](../couple/decisions/messaging/0051-relais-des-notifications.md)). Il n'y a ni file de messages ni worker séparé. Les événements de `notes` et d'`agenda` sont leur langage publié : `messaging` lit leurs classes pour leur `EVENT_NAME` et leurs données (visibilité), jamais leurs tables d'agrégats.
 - L'édition en temps réel des notes passe par un serveur Hocuspocus dans le processus de l'API (P5, [décision 0040](../couple/decisions/notes/0040-edition-a-deux-par-hocuspocus-dans-l-api.md)) : persistance du document Yjs dans la note, contrôle d'accès à la connexion.
 - Le `coupleId` d'une requête vient de `pairing` : le couple formé du partenaire ([décision 0041](../couple/decisions/0041-couple-de-la-requete.md)).
+- Aucun contexte ne réagit encore à l'événement d'un autre : le relais de `messaging` ne sert que les notifications et ne lit pas `pairing_event`. Les étiquettes de départ des dates, que la décision 0069 voulait créer par une réaction à `CouplePairedEvent`, sont écrites par la migration et par une route idempotente ([les dates](../couple/architecture/outings/index.md)).
 
 ## Points ouverts
 

@@ -1,0 +1,21 @@
+/// A memory of a date (R12): a child of the aggregate `Outing`, rewritten with it. No deletedAt: it lives and dies with its date.
+model OutingMemory {
+  id               String   @id @db.Uuid
+  coupleId         String   @map("couple_id") @db.Uuid
+  outingId         String   @map("outing_id") @db.Uuid
+  /// The Paris day of « On l'a fait », written at midnight UTC as the agenda's days.
+  day              DateTime @db.Date
+  /// OUTING_MEMORY_NOTE_MAX_LENGTH (R12).
+  note             String?  @db.VarChar(500)
+  recordedAt       DateTime @map("recorded_at")
+  /// The photo of the memory (decision 0069), its file under <couple_id>/outing-photos/<photo_id>; both set or neither.
+  photoId          String?  @map("photo_id") @db.Uuid
+  /// InstantPhotoContentTypeEnum, read from the bytes of the photo.
+  photoContentType String?  @map("photo_content_type") @db.VarChar(20)
+
+  outing Outing @relation(fields: [outingId], references: [id], onDelete: Cascade)
+
+  // The memories of a date (core.md rule 27: coupleId leads).
+  @@index([coupleId, outingId])
+  @@map("outing_memory")
+}

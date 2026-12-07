@@ -1,14 +1,13 @@
 import { Injectable } from '@nestjs/common';
-import { WishlistExceptionCodeEnum } from '@cocooning/couple-contract/wishlist';
 import {
-    WishlistException,
     WishLinkReader,
     type WishLinkPreview,
 } from '@cocooning/couple-server-business-logic/wishlist';
 import { INSTANT_PHOTO_MAX_BYTES } from '@cocooning/couple-shared-kernel/limits';
 import { isBaseException } from '@cocooning/shared-kernel/exceptions';
 import type { Logger } from '@cocooning/shared-kernel/ports';
-import type { GuardedFetch, GuardedRequest } from './guarded-fetch';
+import type { GuardedFetch, GuardedRequest } from '../../../../web-reading';
+import { WISH_LINK_FAILURES } from './wish-link-failures';
 import { readWishLinkPage } from './wish-link-page';
 
 // The head of a shop page, where its Open Graph tags and most JSON-LD sit; the rest is never read.
@@ -26,12 +25,6 @@ const IMAGE: GuardedRequest = {
     overflow: 'refuse',
 };
 
-const unreadable = (): WishlistException =>
-    new WishlistException({
-        code: WishlistExceptionCodeEnum.WISH_LINK_UNREADABLE,
-        message: 'The address could not be read',
-    });
-
 // R3, decision 0061: « Remplir » and the image it found, through GuardedFetch. Never logs an address nor a page
 // (core.md rule 33): only the operation and the kind of failure.
 @Injectable()
@@ -46,7 +39,8 @@ export class FetchWishLinkReader extends WishLinkReader {
     override preview(url: string): Promise<WishLinkPreview> {
         return this.reading('preview', async () => {
             const page = await this.guardedFetch.read(url, PAGE);
-            if (!HTML_TYPES.test(page.contentType)) throw unreadable();
+            if (!HTML_TYPES.test(page.contentType))
+                throw WISH_LINK_FAILURES.unreadable();
             const html = new TextDecoder().decode(page.bytes);
             return readWishLinkPage(html, page.finalUrl);
         });
@@ -73,7 +67,7 @@ export class FetchWishLinkReader extends WishLinkReader {
                 failure: error instanceof Error ? error.name : typeof error,
             });
             if (isBaseException(error)) throw error;
-            throw unreadable();
+            throw WISH_LINK_FAILURES.unreadable();
         }
     }
 }

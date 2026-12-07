@@ -44,4 +44,16 @@ describe('Feature: the active tab (decisions 0044, 0053)', () => {
             isActiveTab('/lists', [WebRouterEnum.WISHLIST, WebRouterEnum.WISH]),
         ).toBe(false);
     });
+
+    it.each([
+        ['a view', '/dates'],
+        ['a date', '/dates/01936b2e-7c4a-7000-8000-000000000b11'],
+    ])('keeps "Dates" active on %s (decision 0070)', (_label, pathname) => {
+        expect(
+            isActiveTab(pathname, [
+                WebRouterEnum.OUTINGS,
+                WebRouterEnum.OUTING,
+            ]),
+        ).toBe(true);
+    });
 });

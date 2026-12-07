@@ -1,0 +1,24 @@
+/// A label shared by the couple for its dates (decision 0069): the aggregate `OutingLabel`, a name, a colour and a kind (R7).
+/// One live RESTAURANT per couple: the partial unique index outing_label_couple_id_restaurant_key is written in the migration.
+model OutingLabel {
+  id        String    @id @db.Uuid
+  coupleId  String    @map("couple_id") @db.Uuid
+  /// The partner who created it; both partners edit and delete it (R7).
+  ownerId   String    @map("owner_id") @db.Uuid
+  /// OUTING_LABEL_NAME_MAX_LENGTH of the couple shared kernel (R7).
+  name      String    @db.VarChar(30)
+  /// LabelColorEnum of the couple shared kernel, the eight tints of the agenda (R7).
+  color     String    @db.VarChar(20)
+  /// OutingLabelKindEnum: RESTAURANT, never deleted and the only one with a cuisine (R5, R8), or CUSTOM.
+  kind      String    @db.VarChar(20)
+  version   Int       @map("version")
+  createdAt DateTime  @map("created_at")
+  updatedAt DateTime  @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  outings Outing[]
+
+  // The labels of a couple in creation order, and their count (core.md rule 27: coupleId leads).
+  @@index([coupleId, createdAt])
+  @@map("outing_label")
+}

@@ -34,6 +34,10 @@
         "./wishlist": {
             "types": "./src/wishlist/index.ts",
             "default": "./dist/wishlist/index.js"
+        },
+        "./outings": {
+            "types": "./src/outings/index.ts",
+            "default": "./dist/outings/index.js"
         }
     },
     "dependencies": {

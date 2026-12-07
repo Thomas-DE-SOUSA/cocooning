@@ -1,5 +1,5 @@
 import type { WishLinkPreview } from '@cocooning/couple-server-business-logic/wishlist';
-import { pageMetaTags, pageTitle } from './page-meta-tags';
+import { pageMetaTags, pageTitle } from '../../../../web-reading';
 import { numberOf, priceCentsOf } from './page-price';
 import { pageProduct } from './page-product';
 
