@@ -6,7 +6,7 @@ Cette page décrit comment le contexte `outings` est construit : ses couches, se
 
 `outings` porte nos idées de sorties à deux, les « dates » ([décision 0068](../../decisions/outings/0068-dates-du-couple.md)) : la liste commune « Nos dates », les dates privés « Mes dates », leurs étiquettes communes et les souvenirs de « On l'a fait », avec deux agrégats ([décision 0069](../../decisions/outings/0069-modele-des-dates.md)). Le contexte reçoit le `coupleId` par un port étroit ([décision 0041](../../decisions/0041-couple-de-la-requete.md)) ; il n'envoie aucune notification : son outbox `outing_event` n'est lue par aucun relais.
 
-Construit aujourd'hui (serveur, lots A et B) : domaine et application, tables `outing`, `outing_memory`, `outing_label` et `outing_event` (voir [les tables](tables.md)), adaptateurs Prisma, contrat HTTP et vingt-cinq routes de l'API ; le lot B ajoute la recherche de lieux par Photon (R9), « Remplir » (R6), les photos des dates et des souvenirs et la position d'un lieu trouvé. Viennent ensuite le client, l'écran et la release.
+Construit aujourd'hui (serveur, lots A et B) : domaine et application, tables `outing`, `outing_memory`, `outing_label` et `outing_event` (voir [les tables](tables.md)), adaptateurs Prisma, contrat HTTP et vingt-cinq routes de l'API ; le lot B ajoute la recherche de lieux par Photon (R9), « Remplir » (R6), les photos des dates et des souvenirs et la position d'un lieu trouvé. Côté PWA, le client du lot A (ports, use cases, formulaires, recherche et filtres sur le téléphone, voir [le front de la PWA](../frontend/index.md)). Viennent ensuite le client du lot B, l'écran et la release.
 
 ## Comment c'est construit
 

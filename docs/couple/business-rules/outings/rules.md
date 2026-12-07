@@ -1,6 +1,6 @@
 # Règles des dates
 
-Ce que le couple veut que l'onglet Dates impose : la liste commune et les dates privés, la fiche d'un date, ses étiquettes, la recherche, les filtres et les souvenirs. À lire avant de toucher au contexte `outings`. Les lots serveur A et B de la [décision 0068](../../decisions/outings/0068-dates-du-couple.md) construisent R1 à R10 et R12 à R14 côté serveur (le lot B : R6, R9, les photos et la position) ; R11 vient avec le client. Chaque lot ajoute ses lignes « Dans le code ».
+Ce que le couple veut que l'onglet Dates impose : la liste commune et les dates privés, la fiche d'un date, ses étiquettes, la recherche, les filtres et les souvenirs. À lire avant de toucher au contexte `outings`. Les lots serveur A et B de la [décision 0068](../../decisions/outings/0068-dates-du-couple.md) construisent R1 à R10 et R12 à R14 côté serveur (le lot B : R6, R9, les photos et la position) ; R11 vient avec le client, qui applique aussi R4, R5, R9 (nos dates), R10 et R12. Chaque lot ajoute ses lignes « Dans le code ».
 
 ## La liste
 
@@ -30,14 +30,14 @@ L'étiquette et le nom sont obligatoires. L'adresse, la fourchette de prix, le p
 La fourchette (€, €€ ou €€€) dit l'ordre de prix et sert aux filtres. Le prix fixe, en euros par personne, dit le prix d'une entrée ou d'une activité (« 12,50 € »). On peut remplir l'une, l'autre, les deux ou aucun. Le prix fixe ne range pas un date dans une fourchette.
 
 - Source : décision 0068 ; propriétaire, 2026-12-07 (« l'utilisateur peut faire un prix fixe + fourchette »). Validée par : Thomas De Sousa, 2026-12-07 (« go »).
-- Dans le code : `priceRange` de `OutingPriceRangeEnum` et `OutingFixedPrice` en centimes d'euro, de 0 (entrée gratuite) à `OUTING_FIXED_PRICE_MAX_CENTS`, indépendants l'un de l'autre.
+- Dans le code : `priceRange` de `OutingPriceRangeEnum` et `OutingFixedPrice` en centimes d'euro, de 0 (entrée gratuite) à `OUTING_FIXED_PRICE_MAX_CENTS`, indépendants l'un de l'autre. Côté PWA, `createOutingFormSchema(t)` (`packages/couple/client-business-logic/src/outings/`) lit le prix fixe tapé en euros (« 12,50 € ») et l'envoie en centimes ; `formatOutingPrice` écrit « €€ », « 12,50 € » ou « € · 12,50 € » ; `filterOutings` ne garde jamais pour un filtre de fourchette un date qui n'a qu'un prix fixe.
 
 ### R5. La cuisine appartient aux restaurants
 
 Le champ Cuisine ne s'offre que pour un date de l'étiquette Restaurant. Le filtre Cuisine ne montre que les cuisines déjà écrites sur nos dates.
 
 - Source : décision 0068 (choix proposé). Validée par : Thomas De Sousa, 2026-12-07 (« go »).
-- Dans le code : `createOutingDetails(input, label.kind)` refuse une cuisine hors d'une étiquette `RESTAURANT` (`OUTING_CUISINE_NOT_ALLOWED`, 422). Le filtre Cuisine viendra avec le client.
+- Dans le code : `createOutingDetails(input, label.kind)` refuse une cuisine hors d'une étiquette `RESTAURANT` (`OUTING_CUISINE_NOT_ALLOWED`, 422). Côté PWA, `CreateOutingUseCase` et `EditOutingUseCase` reçoivent le type de l'étiquette choisie et n'envoient la cuisine que pour `RESTAURANT` (une cuisine tapée avant de changer d'étiquette part en `null`) ; le filtre Cuisine ne propose que les cuisines écrites sur les dates de la vue, une fois chacune sans casse ni accents (`listOutingCuisines`).
 
 ### R6. « Remplir » lit la page du lien
 
@@ -62,7 +62,7 @@ Supprimer une étiquette encore posée sur un date est refusé, et l'app dit com
 Seuls comptent les dates que voit celui qui supprime : si seuls des dates privés de mon âme sœur portent l'étiquette, elle est supprimée, et ces dates restent sans étiquette jusqu'à leur prochaine modification. Le secret de « Mes dates » passe avant (R1).
 
 - Source : décision 0068 (choix proposé) ; secret d'abord, choix « A » du propriétaire le 2026-12-07 (écart [outings 001](../../gaps/outings.md)). Validée par : Thomas De Sousa, 2026-12-07 (« go »).
-- Dans le code : `OutingLabel.delete` refuse l'étiquette Restaurant (`OUTING_LABEL_UNDELETABLE`, 409) ; `OutingLabelPreconditionService.ensureLabelUnused` refuse une étiquette portée par des dates que voit celui qui supprime (`OUTING_LABEL_IN_USE`, 409, `context.outingCount`) ; les dates privés de l'autre ne sont pas comptés (écart [outings 001](../../gaps/outings.md)).
+- Dans le code : `OutingLabel.delete` refuse l'étiquette Restaurant (`OUTING_LABEL_UNDELETABLE`, 409) ; `OutingLabelPreconditionService.ensureLabelUnused` refuse une étiquette portée par des dates que voit celui qui supprime (`OUTING_LABEL_IN_USE`, 409, `context.outingCount`) ; les dates privés de l'autre ne sont pas comptés (écart [outings 001](../../gaps/outings.md)). Côté PWA, l'`ApiError` du refus ne porte pas `context.outingCount` : l'écran compte les dates qu'il a lus par `countOutingsByLabel`.
 
 ## Chercher et filtrer
 
@@ -71,20 +71,22 @@ Seuls comptent les dates que voit celui qui supprime : si seuls des dates privé
 La recherche cherche d'abord dans les dates que je vois (nom, adresse, cuisine, étiquette), puis propose des lieux trouvés sur OpenStreetMap, puis « Remplir à la main ». Choisir un lieu ouvre « Nouveau date » avec son nom et son adresse.
 
 - Source : décision 0068 ; propriétaire, 2026-12-07 (« chercher aussi et si y'a pas proposer Rien ne correspond »). Validée par : Thomas De Sousa, 2026-12-07 (« go »).
-- Dans le code : les lieux d'OpenStreetMap par `SearchPlacesUseCase` (`GET /outing-places?query=`, texte de `OUTING_PLACE_QUERY_MIN_LENGTH` à `OUTING_PLACE_QUERY_MAX_LENGTH` signes) et le port `PlaceSearch`, dont l'adaptateur `PhotonPlaceSearch` appelle Photon ([décision 0069](../../decisions/outings/0069-modele-des-dates.md)) à l'adresse, au délai, au nombre de lieux et au point de Paris de la configuration (`PLACE_SEARCH_*`) ; un lieu (`PlaceSuggestion`) donne nom, ligne d'adresse, code postal, ville, pays, position et type (`osm_value`), et `toPlaceSuggestions` écarte un lieu sans nom ni position. Photon en panne ou trop lent répond `503` `OUTING_PLACE_SEARCH_UNAVAILABLE` : l'écran propose alors « Remplir à la main ». La recherche dans nos dates viendra avec le client.
+- Dans le code : les lieux d'OpenStreetMap par `SearchPlacesUseCase` (`GET /outing-places?query=`, texte de `OUTING_PLACE_QUERY_MIN_LENGTH` à `OUTING_PLACE_QUERY_MAX_LENGTH` signes) et le port `PlaceSearch`, dont l'adaptateur `PhotonPlaceSearch` appelle Photon ([décision 0069](../../decisions/outings/0069-modele-des-dates.md)) à l'adresse, au délai, au nombre de lieux et au point de Paris de la configuration (`PLACE_SEARCH_*`) ; un lieu (`PlaceSuggestion`) donne nom, ligne d'adresse, code postal, ville, pays, position et type (`osm_value`), et `toPlaceSuggestions` écarte un lieu sans nom ni position. Photon en panne ou trop lent répond `503` `OUTING_PLACE_SEARCH_UNAVAILABLE` : l'écran propose alors « Remplir à la main ».
+- Dans le code : côté PWA, la recherche dans les dates que je vois se fait sur le téléphone, sans appel au serveur (décision 0069) : `searchOutings(outings, labels, query)` garde les dates dont le nom, l'adresse, la cuisine ou le nom de l'étiquette contient chaque mot tapé, sans casse ni accents (`toOutingSearchText`).
 
 ### R10. Où se déduit de l'adresse
 
 Une adresse à Paris donne son arrondissement (Paris 10e) ; ailleurs en Île-de-France, « Autour de Paris » ; ailleurs en France, « France » ; hors de France, « Monde ». Le filtre Où montre d'abord les arrondissements qui ont le plus de dates, les autres sous « Autres… ». Un date sans adresse n'a pas de zone.
 
 - Source : décision 0068 ; propriétaire, 2026-12-07 (« surtout Paris pour arrondissement sinon autour / France / monde »). Validée par : Thomas De Sousa, 2026-12-07 (« go »).
-- Dans le code : `resolveOutingArea` (`OutingArea`, `OutingAreaKindEnum`), appelé par `createOutingDetails` à chaque écriture de l'adresse ; colonnes `area_kind` et `area_district` ; `countryCode` d'un lieu trouvé, autre que `FR`, donne `WORLD`.
+- Dans le code : `resolveOutingArea` (`OutingArea`, `OutingAreaKindEnum`), appelé par `createOutingDetails` à chaque écriture de l'adresse ; colonnes `area_kind` et `area_district` ; `countryCode` d'un lieu trouvé, autre que `FR`, donne `WORLD`. Côté PWA, `presentOutingAreaOptions` montre les trois arrondissements qui ont le plus de dates de la vue (`OUTING_TOP_DISTRICT_COUNT`), les autres sous « Autres… », puis Autour de Paris, France et Monde ; `presentOutingArea` dit comment écrire la zone (« 1er » à part) ; un date sans zone ne passe jamais un filtre Où (`filterOutings`) ; `toOutingFormInput` garde le pays d'un date modifié.
 
 ### R11. Les filtres se cumulent
 
 Dans un même groupe, les choix s'additionnent (Paris 10e ou Paris 11e) ; d'un groupe à l'autre, ils se combinent (Restaurant et €€). Chaque filtre choisi reste en puce sous la recherche, et se retire d'un geste.
 
 - Source : décision 0068, maquette `Dates`. Validée par : Thomas De Sousa, 2026-12-07 (« go »).
+- Dans le code : côté PWA, sans appel au serveur (décision 0069) : `filterOutings(outings, filters)` (`OutingFilters`, un groupe vide ne filtre rien), les puces `listOutingFilterChoices` et `removeOutingFilterChoice`, une option de la feuille choisie ou retirée par `toggleOutingFilterChoice`, et le nombre de dates de la vue par étiquette `countOutingsByLabel` (`packages/couple/client-business-logic/src/outings/domain/models/`).
 
 ## Souvenirs
 
@@ -93,7 +95,7 @@ Dans un même groupe, les choix s'additionnent (Paris 10e ou Paris 11e) ; d'un g
 Le date quitte la liste et entre dans « Souvenirs » avec le jour (aujourd'hui par défaut), un mot et une photo facultatifs. « Souvenirs » va du plus récent au plus ancien et compte nos souvenirs.
 
 - Source : décision 0068 ; propriétaire, 2026-12-07 (« de fou bonne idée l'historique »). Validée par : Thomas De Sousa, 2026-12-07 (« go »).
-- Dans le code : `Outing.markDone` ajoute un `OutingMemory` (`createOutingMemoryInput` : jour de Paris par défaut, `OUTING_MEMORY_DAY_INVALID`, mot d'au plus `OUTING_MEMORY_NOTE_MAX_LENGTH`) et passe le date à `DONE` ; `ListOutingMemoriesUseCase` (`GET /outing-memories`) range les dates faits par souvenir le plus récent (`byLatestMemory`) ; `EditOutingMemoryUseCase` corrige le jour et le mot d'un souvenir. La photo d'un souvenir se change par qui voit le date (`SetOutingMemoryPhotoUseCase`, `RemoveOutingMemoryPhotoUseCase`, `GetOutingMemoryPhotoFileUseCase`) et suit sa visibilité.
+- Dans le code : `Outing.markDone` ajoute un `OutingMemory` (`createOutingMemoryInput` : jour de Paris par défaut, `OUTING_MEMORY_DAY_INVALID`, mot d'au plus `OUTING_MEMORY_NOTE_MAX_LENGTH`) et passe le date à `DONE` ; `ListOutingMemoriesUseCase` (`GET /outing-memories`) range les dates faits par souvenir le plus récent (`byLatestMemory`) ; `EditOutingMemoryUseCase` corrige le jour et le mot d'un souvenir. La photo d'un souvenir se change par qui voit le date (`SetOutingMemoryPhotoUseCase`, `RemoveOutingMemoryPhotoUseCase`, `GetOutingMemoryPhotoFileUseCase`) et suit sa visibilité. Côté PWA, `createMarkOutingDoneFormSchema(t, dateTimeProvider)` donne aujourd'hui à Paris à un jour laissé vide (`toParisDay`), `createOutingMemoryFormSchema(t)` corrige un souvenir, et `presentOutingMemories` range « Souvenirs » par souvenir le plus récent et compte chaque souvenir (un date fait deux fois en compte deux).
 
 ### R13. Un date privé fait devient commun
 
