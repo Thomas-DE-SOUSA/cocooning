@@ -77,3 +77,4 @@ Le registre unique des décisions du domaine `couple`, dans l'ordre chronologiqu
 | 0065 | frontend | [Notes cachées, « Nous » ouvert par un cœur en haut de chaque onglet](frontend/0065-navigation-allegee.md) | produit | acceptée | 2026-12-04 | Thomas De Sousa |
 | 0066 | wishlist | [Mes idées de cadeaux pour l'autre, secrètes, à côté des envies](wishlist/0066-idees-de-cadeaux.md) | produit | acceptée | 2026-12-04 | Thomas De Sousa |
 | 0067 | wishlist | [Les idées de cadeaux, un agrégat `GiftIdea` du contexte `wishlist`](wishlist/0067-modele-des-idees.md) | technique | acceptée | 2026-12-04 | Thomas De Sousa |
+| 0068 | outings | [Les dates, nos idées de sorties à deux](outings/0068-dates-du-couple.md) | produit | proposée | 2026-12-07 | Thomas De Sousa |
