@@ -31,7 +31,7 @@ export function TabBar({ label, items }: Props) {
                             href={item.href}
                             aria-current={item.isActive ? 'page' : false}
                             className={cn(
-                                'flex min-h-14 flex-col items-center justify-center gap-1 text-xs',
+                                'flex min-h-14 flex-col items-center justify-center gap-1 text-[11px]',
                                 item.isActive
                                     ? 'font-bold text-primary'
                                     : 'font-medium text-muted-foreground',
