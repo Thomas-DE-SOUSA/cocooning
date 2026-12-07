@@ -45,6 +45,7 @@ export default {
                 'agenda',
                 'messaging',
                 'wishlist',
+                'outings',
                 // Apps
                 'api',
                 'web',
