@@ -1,5 +1,5 @@
+import { toEuroText } from '@cocooning/couple-client-business-logic/shared';
 import {
-    toWishPriceText,
     type WishForm,
     type WishFormInput,
 } from '@cocooning/couple-client-business-logic/wishlist';
@@ -27,7 +27,7 @@ export const presentNewWish = (): WishFormInput => ({
 // The validated form sent as the fields hold it: the server action validates it again (core-frontend.md rule 14).
 export const toWishFormValues = (form: WishForm): WishFormInput => ({
     title: form.title,
-    price: toWishPriceText(form.price),
+    price: toEuroText(form.price),
     size: textOf(form.size),
     shoeSize: textOf(form.shoeSize),
     color: textOf(form.color),

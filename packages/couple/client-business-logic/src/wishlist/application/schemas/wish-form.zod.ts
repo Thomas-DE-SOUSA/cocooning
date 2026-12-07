@@ -3,11 +3,16 @@ import {
     WISH_DETAIL_MAX_LENGTH,
     WISH_LINK_MAX_LENGTH,
     WISH_NOTE_MAX_LENGTH,
+    WISH_PRICE_MAX_CENTS,
     WISH_TITLE_MAX_LENGTH,
 } from '@cocooning/couple-shared-kernel/limits';
 import { z } from 'zod';
+import {
+    euroPriceText,
+    linkText,
+    optionalText,
+} from '../../../shared/form-fields.zod';
 import type { Translator } from '../../../shared/translator';
-import { linkText, optionalText, priceText } from './wish-form-fields.zod';
 
 // R2, R4, R6 as the API checks them: a title, every other detail optional (an empty input becomes null), the price
 // typed in euros, a desire level « Très envie » unless chosen, and the label of R6 or none.
@@ -18,7 +23,8 @@ export const createWishFormSchema = (t: Translator) =>
             .trim()
             .min(1, t('form.title.errors.required'))
             .max(WISH_TITLE_MAX_LENGTH, t('form.title.errors.tooLong')),
-        price: priceText(
+        price: euroPriceText(
+            WISH_PRICE_MAX_CENTS,
             t('form.price.errors.invalid'),
             t('form.price.errors.tooHigh'),
         ),

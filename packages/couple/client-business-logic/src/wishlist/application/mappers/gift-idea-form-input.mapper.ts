@@ -1,5 +1,5 @@
 import type { GiftIdeaDetails } from '@cocooning/couple-contract/wishlist';
-import { toWishPriceText } from '../../domain/models/wish-price';
+import { toEuroText } from '../../../shared/euro-price';
 import type { GiftIdeaFormInput } from '../schemas/gift-idea-form.zod';
 
 const textOf = (value: string | null): string => value ?? '';
@@ -9,7 +9,7 @@ export const toGiftIdeaFormInput = (
     card: GiftIdeaDetails,
 ): GiftIdeaFormInput => ({
     title: card.title,
-    price: toWishPriceText(card.priceCents),
+    price: toEuroText(card.priceCents),
     size: textOf(card.size),
     shoeSize: textOf(card.shoeSize),
     color: textOf(card.color),
