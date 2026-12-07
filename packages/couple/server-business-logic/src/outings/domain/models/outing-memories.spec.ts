@@ -6,7 +6,7 @@ const memory = (
     id: string,
     day: string,
     recordedAt: string,
-): OutingMemorySnapshot => ({ id, day, note: null, recordedAt });
+): OutingMemorySnapshot => ({ id, day, note: null, recordedAt, photo: null });
 
 const outing = (
     id: string,

@@ -11,14 +11,20 @@ import {
     EditOutingLabelController,
     EditOutingMemoryController,
     GetOutingController,
+    GetOutingMemoryPhotoFileController,
+    GetOutingPhotoFileController,
     ListOutingLabelsController,
     ListOutingMemoriesController,
     ListPlannedOutingsController,
     MakeOutingPrivateController,
     MarkOutingDoneController,
+    RemoveOutingMemoryPhotoController,
+    RemoveOutingPhotoController,
     RevisitOutingController,
     SearchPlacesController,
     ShareOutingController,
+    UploadOutingMemoryPhotoController,
+    UploadOutingPhotoController,
 } from './primary/controllers';
 
 @Module({
@@ -41,6 +47,12 @@ import {
         EditOutingLabelController,
         DeleteOutingLabelController,
         SearchPlacesController,
+        UploadOutingPhotoController,
+        GetOutingPhotoFileController,
+        RemoveOutingPhotoController,
+        UploadOutingMemoryPhotoController,
+        GetOutingMemoryPhotoFileController,
+        RemoveOutingMemoryPhotoController,
     ],
     providers: [OutingsCoupleGuard],
 })

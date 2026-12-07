@@ -11,10 +11,12 @@ import {
     FakeEventPublisherAdapter,
     FakeLoggerAdapter,
     FakeUuidV7GeneratorProvider,
+    InMemoryFileStorage,
 } from '@cocooning/shared-kernel/testing';
 import { OutingLabel } from '../../domain/models/outing-label.aggregate';
 import { Outing } from '../../domain/models/outing.aggregate';
 import { OutingLabelPreconditionService } from '../../domain/services/outing-label-precondition.service';
+import { OutingPhotoFileService } from '../../domain/services/outing-photo-file.service';
 import { OutingPreconditionService } from '../../domain/services/outing-precondition.service';
 import { StarterOutingLabelsService } from '../../domain/services/starter-outing-labels.service';
 import {
@@ -46,6 +48,7 @@ export class OutingsTestFakes {
     readonly outingLabelRepository = new OutingLabelInMemoryRepository();
     readonly pairedCoupleProvider = new FakePairedCoupleProvider();
     readonly placeSearch = new FakePlaceSearch();
+    readonly fileStorage = new InMemoryFileStorage();
     readonly eventPublisher = new FakeEventPublisherAdapter();
     readonly logger = new FakeLoggerAdapter();
     protected readonly eventPublishingService = new EventPublishingService(
@@ -58,6 +61,9 @@ export class OutingsTestFakes {
     protected readonly labelPreconditions = new OutingLabelPreconditionService(
         this.outingLabelRepository,
         this.outingRepository,
+    );
+    protected readonly photoFiles = new OutingPhotoFileService(
+        this.fileStorage,
     );
     protected readonly starterLabels = new StarterOutingLabelsService(
         this.outingLabelRepository,

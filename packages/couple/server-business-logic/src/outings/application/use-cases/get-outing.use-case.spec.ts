@@ -46,9 +46,17 @@ describe('Feature: read one date (R1)', () => {
             cuisine: 'Italienne',
             link: 'https://damimmo.example/',
             note: 'La burrata',
+            photoId: null,
             visibility: 'SHARED',
             status: 'DONE',
-            memories: [{ outingMemoryId: memoryId, day: TODAY, note: null }],
+            memories: [
+                {
+                    outingMemoryId: memoryId,
+                    day: TODAY,
+                    note: null,
+                    photoId: null,
+                },
+            ],
             updatedAt: NOW,
         });
     });

@@ -12,6 +12,7 @@ export * from './outing-label.zod';
 export * from './outing-memory-note.zod';
 export * from './outing-memory-params.request';
 export * from './outing-params.request';
+export * from './outing-photo-form-field';
 export * from './outing.zod';
 export * from './place-search-query.request';
 export * from './place-suggestion.zod';

@@ -35,6 +35,7 @@ export const outingPropsFromSnapshot = (
         link: snapshot.link === null ? null : OutingLink.from(snapshot.link),
         note: snapshot.note,
     },
+    photo: snapshot.photo,
     visibility: snapshot.visibility,
     status: snapshot.status,
     memories: snapshot.memories.map((memory) =>
@@ -49,6 +50,7 @@ export const outingSnapshotFromProps = ({
     coupleId,
     ownerId,
     details,
+    photo,
     visibility,
     status,
     memories,
@@ -72,6 +74,7 @@ export const outingSnapshotFromProps = ({
     cuisine: details.cuisine,
     link: details.link === null ? null : details.link.value,
     note: details.note,
+    photo,
     visibility,
     status,
     memories: memories.map((memory) => memory.toSnapshot()),

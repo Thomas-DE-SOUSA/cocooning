@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import {
     CreateOutingUseCase,
-    DeleteOutingUseCase,
     EditOutingMemoryUseCase,
     EditOutingUseCase,
     GetOutingUseCase,
@@ -16,6 +15,7 @@ import {
 } from '@cocooning/couple-server-business-logic/outings';
 import { OutingsSecondaryModule } from './outings-secondary.module';
 import { LABEL_USE_CASES } from './outings-label-use-cases';
+import { PHOTO_USE_CASES } from './outings-photo-use-cases';
 import { PLACE_USE_CASES } from './outings-place-use-cases';
 import { outingsUseCase } from './outings-use-case.factory';
 
@@ -61,13 +61,13 @@ const useCases = [
                 d.publishing,
             ),
     ),
-    outingChange(DeleteOutingUseCase),
     outingChange(ShareOutingUseCase),
     outingChange(MakeOutingPrivateUseCase),
     outingChange(MarkOutingDoneUseCase),
     outingChange(RevisitOutingUseCase),
     outingChange(EditOutingMemoryUseCase),
     ...LABEL_USE_CASES,
+    ...PHOTO_USE_CASES,
     ...PLACE_USE_CASES,
 ];
 

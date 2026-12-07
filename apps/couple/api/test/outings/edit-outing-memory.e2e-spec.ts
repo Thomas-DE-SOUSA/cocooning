@@ -39,7 +39,12 @@ describe('Feature: a partner corrects a memory (R12)', () => {
         );
         expect(response.status).toBe(200);
         expect(outingOf(response).memories).toEqual([
-            { outingMemoryId: memoryId, day: '2026-11-30', note: 'Pluie' },
+            {
+                outingMemoryId: memoryId,
+                day: '2026-11-30',
+                note: 'Pluie',
+                photoId: null,
+            },
         ]);
         const events = await readOutingEvents(outings.prisma, outingId);
         expect(events[2]).toEqual({

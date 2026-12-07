@@ -39,6 +39,7 @@ describe('Feature: a partner creates a date (R1, R3 to R5, R10)', () => {
                 isOwner: true,
                 ...daMimmo(restaurant),
                 area: { kind: 'PARIS_DISTRICT', district: 10 },
+                photoId: null,
                 visibility: 'SHARED',
                 status: 'PLANNED',
                 memories: [],

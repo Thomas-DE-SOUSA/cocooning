@@ -6,17 +6,17 @@ import {
 } from '@cocooning/couple-e2e-shared/fixtures';
 import { PrismaService } from '@cocooning/couple-prisma/nest';
 import { PlaceSearch } from '@cocooning/couple-server-business-logic/outings';
-import { DateTimeProvider } from '@cocooning/shared-kernel/ports';
+import { DateTimeProvider, FileStorage } from '@cocooning/shared-kernel/ports';
 import { DeterministicDateTimeProvider } from '@cocooning/shared-kernel/testing';
 import { closeTestApp, createTestApp } from '../shared/app/create-test-app';
 import { TestClient } from '../shared/app/test-client';
 import { FakePlaceSearch } from './fake-place-search';
-import { OutingsRequests } from './outings-requests';
+import { OutingPhotoRequests } from './outing-photo-requests';
 import { COUPLES, NOW, PARTNERS, partnerAccount } from './outings-test-data';
 
 // The real AppModule on a clock the spec moves, and a fake Photon (no spec reaches it); reset() seeds the accounts and
 // the two formed couples, without labels.
-export class OutingsTestApp extends OutingsRequests {
+export class OutingsTestApp extends OutingPhotoRequests {
     readonly clock = new DeterministicDateTimeProvider(NOW);
     readonly placeSearch = new FakePlaceSearch();
     private app: INestApplication | null = null;
@@ -24,6 +24,10 @@ export class OutingsTestApp extends OutingsRequests {
 
     get prisma(): PrismaService {
         return this.started().app.get(PrismaService);
+    }
+
+    get fileStorage(): FileStorage {
+        return this.started().app.get(FileStorage);
     }
 
     get nest(): INestApplication {

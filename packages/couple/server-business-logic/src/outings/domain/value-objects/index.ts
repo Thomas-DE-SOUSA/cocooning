@@ -11,4 +11,7 @@ export * from './outing-link.vo';
 export * from './outing-memory-id.vo';
 export * from './outing-memory-input';
 export * from './outing-name.vo';
+export * from './outing-photo';
+export * from './outing-photo-content.vo';
+export * from './outing-photo-id.vo';
 export * from './place-suggestion';

@@ -1,40 +1,44 @@
 /// A date of the couple (decisions 0068, 0069): the aggregate `Outing`, an idea of an outing together.
 /// A shared date is both partners'; a private one is its author's only: every read filters on visibility or owner_id (R1).
 model Outing {
-  id              String    @id @db.Uuid
-  coupleId        String    @map("couple_id") @db.Uuid
+  id               String    @id @db.Uuid
+  coupleId         String    @map("couple_id") @db.Uuid
   /// The author of the date; the only one who makes it private (R2).
-  ownerId         String    @map("owner_id") @db.Uuid
+  ownerId          String    @map("owner_id") @db.Uuid
   /// OUTING_NAME_MAX_LENGTH of the couple shared kernel (R3).
-  name            String    @db.VarChar(120)
+  name             String    @db.VarChar(120)
   /// The required label of the date (R3); a label is only ever soft-deleted.
-  labelId         String    @map("label_id") @db.Uuid
+  labelId          String    @map("label_id") @db.Uuid
   /// OUTING_ADDRESS_MAX_LENGTH (R3).
-  address         String?   @db.VarChar(300)
+  address          String?   @db.VarChar(300)
   /// The ISO country of a place found, in capitals; null for a typed address (France assumed, R10).
-  countryCode     String?   @map("country_code") @db.VarChar(2)
+  countryCode      String?   @map("country_code") @db.VarChar(2)
   /// OutingAreaKindEnum, computed from the address at each write, never at a read (R10); null without a postcode.
-  areaKind        String?   @map("area_kind") @db.VarChar(20)
+  areaKind         String?   @map("area_kind") @db.VarChar(20)
   /// The Paris district, 1 to 20, when area_kind is PARIS_DISTRICT.
-  areaDistrict    Int?      @map("area_district") @db.SmallInt
+  areaDistrict     Int?      @map("area_district") @db.SmallInt
   /// OutingPriceRangeEnum: LOW, MEDIUM or HIGH (R4).
-  priceRange      String?   @map("price_range") @db.VarChar(20)
+  priceRange       String?   @map("price_range") @db.VarChar(20)
   /// Per person, in euro cents, at most OUTING_FIXED_PRICE_MAX_CENTS (R4).
-  fixedPriceCents Int?      @map("fixed_price_cents")
+  fixedPriceCents  Int?      @map("fixed_price_cents")
   /// Only for a date of the Restaurant label, OUTING_CUISINE_MAX_LENGTH (R5).
-  cuisine         String?   @db.VarChar(40)
+  cuisine          String?   @db.VarChar(40)
   /// An http(s) address, OUTING_LINK_MAX_LENGTH (R3).
-  link            String?   @db.VarChar(2000)
+  link             String?   @db.VarChar(2000)
   /// OUTING_NOTE_MAX_LENGTH (R3).
-  note            String?   @db.VarChar(2000)
+  note             String?   @db.VarChar(2000)
+  /// The photo of the date (decision 0069), its file under <couple_id>/outing-photos/<photo_id>; both set or neither.
+  photoId          String?   @map("photo_id") @db.Uuid
+  /// InstantPhotoContentTypeEnum, read from the bytes of the photo.
+  photoContentType String?   @map("photo_content_type") @db.VarChar(20)
   /// OutingVisibilityEnum: SHARED or PRIVATE (R1).
-  visibility      String    @db.VarChar(20)
+  visibility       String    @db.VarChar(20)
   /// OutingStatusEnum: PLANNED or DONE (R12, R14).
-  status          String    @db.VarChar(20)
-  version         Int       @map("version")
-  createdAt       DateTime  @map("created_at")
-  updatedAt       DateTime  @map("updated_at")
-  deletedAt       DateTime? @map("deleted_at")
+  status           String    @db.VarChar(20)
+  version          Int       @map("version")
+  createdAt        DateTime  @map("created_at")
+  updatedAt        DateTime  @map("updated_at")
+  deletedAt        DateTime? @map("deleted_at")
 
   label    OutingLabel    @relation(fields: [labelId], references: [id], onDelete: Restrict)
   memories OutingMemory[]

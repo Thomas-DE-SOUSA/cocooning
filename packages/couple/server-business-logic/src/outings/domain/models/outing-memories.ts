@@ -1,5 +1,6 @@
 import { OutingsExceptionCodeEnum } from '@cocooning/couple-contract/outings';
 import { OutingsException } from '../exceptions/outings.exception';
+import type { OutingPhoto } from '../value-objects/outing-photo';
 import type {
     OutingMemoryInput,
     OutingSnapshot,
@@ -25,7 +26,7 @@ export const sortMemories = (
         byMostRecentMemory(left.toSnapshot(), right.toSnapshot()),
     );
 
-const findMemory = (
+export const findMemory = (
     memories: ReadonlyArray<OutingMemory>,
     outingMemoryId: string,
 ): OutingMemory => {
@@ -48,6 +49,18 @@ export const rewriteMemory = (
         ...memories.filter((kept) => kept !== edited),
         edited.rewrite(day, note),
     ]);
+};
+
+// Decision 0069: the photo of one memory, the order kept.
+export const setMemoryPhoto = (
+    memories: ReadonlyArray<OutingMemory>,
+    outingMemoryId: string,
+    photo: OutingPhoto | null,
+): ReadonlyArray<OutingMemory> => {
+    const changed = findMemory(memories, outingMemoryId);
+    return memories.map((memory) =>
+        memory === changed ? memory.withPhoto(photo) : memory,
+    );
 };
 
 const NO_MEMORY = '';

@@ -16,6 +16,12 @@ import { MarkOutingDoneUseCase } from '../../application/use-cases/mark-outing-d
 import { SearchPlacesUseCase } from '../../application/use-cases/search-places.use-case';
 import { RevisitOutingUseCase } from '../../application/use-cases/revisit-outing.use-case';
 import { ShareOutingUseCase } from '../../application/use-cases/share-outing.use-case';
+import { SetOutingPhotoUseCase } from '../../application/use-cases/set-outing-photo.use-case';
+import { RemoveOutingPhotoUseCase } from '../../application/use-cases/remove-outing-photo.use-case';
+import { GetOutingPhotoFileUseCase } from '../../application/use-cases/get-outing-photo-file.use-case';
+import { SetOutingMemoryPhotoUseCase } from '../../application/use-cases/set-outing-memory-photo.use-case';
+import { RemoveOutingMemoryPhotoUseCase } from '../../application/use-cases/remove-outing-memory-photo.use-case';
+import { GetOutingMemoryPhotoFileUseCase } from '../../application/use-cases/get-outing-memory-photo-file.use-case';
 import { OutingsTestFakes } from './outings-test.fakes';
 
 // Wires the use cases as the API does; configures the process-wide UUID generator: call `OutingId.resetForTests()` in afterEach.
@@ -56,7 +62,7 @@ export class OutingsTestContext extends OutingsTestFakes {
     }
 
     deleteOutingUseCase(): DeleteOutingUseCase {
-        return new DeleteOutingUseCase(...this.outingDependencies());
+        return new DeleteOutingUseCase(...this.photoDependencies());
     }
 
     shareOutingUseCase(): ShareOutingUseCase {
@@ -106,6 +112,46 @@ export class OutingsTestContext extends OutingsTestFakes {
 
     searchPlacesUseCase(): SearchPlacesUseCase {
         return new SearchPlacesUseCase(this.placeSearch);
+    }
+
+    setOutingPhotoUseCase(): SetOutingPhotoUseCase {
+        return new SetOutingPhotoUseCase(...this.photoDependencies());
+    }
+
+    removeOutingPhotoUseCase(): RemoveOutingPhotoUseCase {
+        return new RemoveOutingPhotoUseCase(...this.photoDependencies());
+    }
+
+    getOutingPhotoFileUseCase(): GetOutingPhotoFileUseCase {
+        return new GetOutingPhotoFileUseCase(
+            this.preconditions,
+            this.photoFiles,
+        );
+    }
+
+    setOutingMemoryPhotoUseCase(): SetOutingMemoryPhotoUseCase {
+        return new SetOutingMemoryPhotoUseCase(...this.photoDependencies());
+    }
+
+    removeOutingMemoryPhotoUseCase(): RemoveOutingMemoryPhotoUseCase {
+        return new RemoveOutingMemoryPhotoUseCase(...this.photoDependencies());
+    }
+
+    getOutingMemoryPhotoFileUseCase(): GetOutingMemoryPhotoFileUseCase {
+        return new GetOutingMemoryPhotoFileUseCase(
+            this.preconditions,
+            this.photoFiles,
+        );
+    }
+
+    private photoDependencies() {
+        return [
+            this.outingRepository,
+            this.preconditions,
+            this.photoFiles,
+            this.dateTimeProvider,
+            this.eventPublishingService,
+        ] as const;
     }
 
     private outingDependencies() {

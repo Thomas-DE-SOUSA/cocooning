@@ -40,6 +40,7 @@ describe('Feature: « On l’a fait » (R12, R13)', () => {
             outingMemoryId: memory?.outingMemoryId,
             day: TODAY,
             note: 'Magnifique',
+            photoId: null,
         });
         const events = await readOutingEvents(outings.prisma, outingId);
         expect(events[1]).toEqual({
