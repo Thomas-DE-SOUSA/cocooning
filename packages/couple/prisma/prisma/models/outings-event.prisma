@@ -1,0 +1,18 @@
+/// Outbox of the outings context (decision 0021): written in the transaction of the date or the label.
+/// No relay reads it yet: the dates send no notification (decision 0068). No foreign key to the aggregate.
+model OutingEvent {
+  id          String    @id @db.Uuid
+  coupleId    String    @map("couple_id") @db.Uuid
+  aggregateId String    @map("aggregate_id") @db.Uuid
+  eventName   String    @map("event_name") @db.VarChar(120)
+  eventData   Json      @map("event_data") @db.JsonB
+  userId      String    @map("user_id") @db.Uuid
+  occurredAt  DateTime  @map("occurred_at")
+  version     Int       @map("version")
+  published   Boolean   @default(false) @map("published")
+  publishedAt DateTime? @map("published_at")
+
+  @@unique([aggregateId, version])
+  @@index([published, occurredAt])
+  @@map("outing_event")
+}

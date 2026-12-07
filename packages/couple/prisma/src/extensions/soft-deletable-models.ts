@@ -12,6 +12,8 @@ export const SOFT_DELETABLE_MODELS: ReadonlySet<Prisma.ModelName> =
         'GiftIdea',
         'InstantPhoto',
         'Note',
+        'Outing',
+        'OutingLabel',
         'Wish',
         'WishClaim',
         'WishLabel',
