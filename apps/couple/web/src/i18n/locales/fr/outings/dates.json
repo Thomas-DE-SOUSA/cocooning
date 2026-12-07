@@ -1,0 +1,320 @@
+{
+    "title": "Dates",
+    "views": {
+        "label": "Listes de dates",
+        "OURS": "Nos dates",
+        "MINE": "Mes dates",
+        "MEMORIES": "Souvenirs"
+    },
+    "secret": "Rien d'ici n'apparaît chez ton âme sœur.",
+    "area": {
+        "PARIS_FIRST_DISTRICT": "Paris 1er",
+        "PARIS_DISTRICT": "Paris {{district}}e",
+        "AROUND_PARIS": "Autour de Paris",
+        "FRANCE": "France",
+        "WORLD": "Monde"
+    },
+    "list": {
+        "empty": {
+            "OURS": "Pas encore de date à deux. Cherche un lieu ou touche « + » pour ajouter le premier.",
+            "MINE": "Rien que pour toi pour l'instant. Garde ici tes idées de surprises."
+        },
+        "emptyFiltered": "Aucun date avec ces filtres."
+    },
+    "card": {
+        "addedByMe": "ajouté par toi",
+        "addedByPartner": "ajouté par ton âme sœur"
+    },
+    "search": {
+        "label": "Chercher ou ajouter un lieu",
+        "placeholder": "Chercher ou ajouter un lieu…",
+        "cancel": "Annuler",
+        "found": {
+            "OURS": "Déjà dans nos dates",
+            "MINE": "Déjà dans mes dates"
+        },
+        "places": "Ajouter un nouveau lieu",
+        "searching": "Recherche des lieux",
+        "addPlace": "Ajouter {{name}}",
+        "byHand": "Rien ne correspond ? Remplir à la main"
+    },
+    "filters": {
+        "button": "Filtres",
+        "buttonCount": "Filtres · {{count}}",
+        "remove": "Retirer le filtre {{name}}",
+        "title": "Filtres",
+        "description": "Choisir les étiquettes, les prix, les lieux et les cuisines des dates montrés.",
+        "clear": "Effacer",
+        "label": "Étiquette",
+        "labelOption": "{{name}} · {{count}}",
+        "price": "Prix",
+        "area": "Où",
+        "otherDistricts": "Autres…",
+        "cuisine": "Cuisine",
+        "manageLabels": "Modifier les étiquettes",
+        "show_one": "Voir {{count}} date",
+        "show_other": "Voir {{count}} dates"
+    },
+    "add": {
+        "label": "Nouveau date"
+    },
+    "memories": {
+        "count_one": "{{count}} souvenir ensemble",
+        "count_other": "{{count}} souvenirs ensemble",
+        "quote": "« {{note}} »",
+        "empty": "Pas encore de souvenir. Sur la page d'un date, touche « On l'a fait »."
+    },
+    "detail": {
+        "back": "Retour aux dates",
+        "addedByMe": "Ajouté par toi",
+        "addedByPartner": "Ajouté par ton âme sœur",
+        "go": "Y aller",
+        "done": "On l'a fait",
+        "revisit": "On y retourne",
+        "doneHint": "Fait ensemble : il est dans « Souvenirs ».",
+        "edit": "Modifier",
+        "delete": "Supprimer",
+        "memories": "Nos souvenirs",
+        "photo": "Photo du date",
+        "memoryPhoto": "Photo du souvenir"
+    },
+    "deletion": {
+        "title": "Supprimer « {{name}} » ?",
+        "description": "Le date et ses souvenirs disparaissent pour vous deux.",
+        "descriptionPrivate": "Le date et ses souvenirs disparaissent.",
+        "confirm": "Supprimer",
+        "deleting": "Suppression en cours",
+        "keep": "Garder"
+    },
+    "sheet": {
+        "createTitle": "Nouveau date",
+        "editTitle": "Modifier le date",
+        "description": "L'étiquette, le nom, l'adresse, le prix, le lien et la photo d'un date.",
+        "cancel": "Annuler",
+        "create": "Ajouter aux dates",
+        "creating": "Ajout en cours",
+        "save": "Enregistrer",
+        "saving": "Enregistrement en cours",
+        "priceHint": "Fourchette pour les filtres, prix fixe facultatif (par personne)",
+        "privateLocked": "Ce date reste pour nous deux : seule la personne qui l'a ajouté peut le rendre privé, et seulement avant qu'il soit fait."
+    },
+    "visibility": {
+        "label": "Pour qui",
+        "SHARED": "Pour nous deux",
+        "PRIVATE": "Rien que pour moi"
+    },
+    "photo": {
+        "add": "Ajouter une photo",
+        "hint": "ou elle vient du lien",
+        "preview": "Photo du date",
+        "fromLink": "Photo trouvée sur la page : elle sera gardée avec le date.",
+        "change": "Changer",
+        "remove": "Retirer",
+        "errors": {
+            "empty": "Cette photo est vide.",
+            "tooHeavy": "Cette photo dépasse 10 Mo."
+        }
+    },
+    "fill": {
+        "label": "Remplir",
+        "filling": "Lecture de la page",
+        "needLink": "Colle d'abord le lien de la page.",
+        "nothing": "Rien trouvé sur cette page : remplis le date à la main.",
+        "failed": "Lecture de la page impossible"
+    },
+    "doneSheet": {
+        "title": "On l'a fait",
+        "description": "Le jour, un mot et une photo de ce date, rangé ensuite dans « Souvenirs ».",
+        "save": "Ranger dans les souvenirs",
+        "saving": "Enregistrement en cours",
+        "photo": "Ajouter une photo du souvenir"
+    },
+    "form": {
+        "label": {
+            "legend": "Étiquette",
+            "new": "+ Nouvelle",
+            "errors": {
+                "required": "Choisis une étiquette."
+            }
+        },
+        "name": {
+            "label": "Nom",
+            "errors": {
+                "required": "Donne-lui un nom.",
+                "tooLong": "Ce nom est trop long : 120 signes au plus."
+            }
+        },
+        "address": {
+            "label": "Adresse",
+            "errors": {
+                "tooLong": "Cette adresse est trop longue : 300 signes au plus."
+            }
+        },
+        "priceRange": {
+            "legend": "Prix",
+            "none": "Aucune fourchette"
+        },
+        "fixedPrice": {
+            "label": "Prix fixe par personne",
+            "placeholder": "12,50 €",
+            "errors": {
+                "invalid": "Un prix en euros, par exemple 12 ou 12,50.",
+                "tooHigh": "Ce prix est trop élevé."
+            }
+        },
+        "cuisine": {
+            "label": "Cuisine",
+            "placeholder": "Italien, japonais…",
+            "errors": {
+                "tooLong": "Cette cuisine est trop longue : 40 signes au plus."
+            }
+        },
+        "link": {
+            "label": "Lien",
+            "errors": {
+                "invalid": "Ce lien doit commencer par http:// ou https://.",
+                "tooLong": "Ce lien est trop long : 2 000 signes au plus."
+            }
+        },
+        "note": {
+            "label": "Note",
+            "errors": {
+                "tooLong": "Ce texte est trop long."
+            }
+        },
+        "position": {
+            "errors": {
+                "invalid": "La position du lieu est incomplète : choisis le lieu à nouveau."
+            }
+        },
+        "day": {
+            "label": "Le jour",
+            "errors": {
+                "required": "Choisis le jour.",
+                "invalid": "Ce jour n'existe pas."
+            }
+        },
+        "memoryNote": {
+            "label": "Un mot"
+        },
+        "labelName": {
+            "label": "Nom",
+            "errors": {
+                "required": "Donne un nom à l'étiquette.",
+                "tooLong": "Ce nom est trop long : 30 signes au plus."
+            }
+        },
+        "labelColor": {
+            "label": "Couleur",
+            "errors": {
+                "required": "Choisis une couleur."
+            }
+        }
+    },
+    "labelSheet": {
+        "createTitle": "Nouvelle étiquette",
+        "editTitle": "Modifier l'étiquette",
+        "description": "Le nom et la couleur d'une étiquette de dates commune au couple.",
+        "create": "Créer l'étiquette",
+        "creating": "Création en cours",
+        "save": "Enregistrer",
+        "saving": "Enregistrement en cours",
+        "sharedHint": "Les étiquettes de dates sont communes : ton âme sœur les voit et les utilise aussi.",
+        "delete": "Supprimer l'étiquette",
+        "deleteConfirm": "Supprimer pour nous deux",
+        "deleting": "Suppression en cours",
+        "keep": "Garder",
+        "deleteDescription": "Elle disparaît des étiquettes de vos dates.",
+        "restaurantKept": "Restaurant ne se supprime pas : c'est elle qui ouvre la cuisine.",
+        "inUse_one": "Elle est encore sur {{count}} date : change d'abord son étiquette.",
+        "inUse_other": "Elle est encore sur {{count}} dates : change d'abord leur étiquette."
+    },
+    "labelsSheet": {
+        "title": "Étiquettes des dates",
+        "description": "Renommer, changer la couleur ou supprimer une étiquette commune au couple.",
+        "hint": "Communes au couple : touche une étiquette pour la renommer, changer sa couleur ou la supprimer.",
+        "edit": "Modifier l'étiquette {{name}}",
+        "count_one": "{{count}} date",
+        "count_other": "{{count}} dates",
+        "close": "Fermer"
+    },
+    "colors": {
+        "SAGE": "Sauge",
+        "ROSE": "Rose",
+        "TERRACOTTA": "Terre cuite",
+        "OCHRE": "Ocre",
+        "SLATE": "Ardoise",
+        "PLUM": "Prune",
+        "MINT": "Menthe",
+        "PEBBLE": "Galet"
+    },
+    "unavailable": {
+        "title": "Impossible d'afficher les dates",
+        "refresh": "Réessayer"
+    },
+    "toast": {
+        "created": "Date ajouté",
+        "saved": "Date modifié",
+        "createFailed": "Ajout impossible",
+        "saveFailed": "Enregistrement impossible",
+        "photoFailed": "Date enregistré sans sa photo",
+        "photoNotFound": "Date enregistré, photo introuvable",
+        "visibilityFailed": "Date enregistré, mais « Pour qui » n'a pas changé",
+        "deleted": "Date supprimé",
+        "deleteFailed": "Suppression impossible",
+        "done": "Rangé dans les souvenirs",
+        "doneFailed": "Impossible de le ranger dans les souvenirs",
+        "memoryPhotoFailed": "Souvenir rangé sans sa photo",
+        "revisited": "Le date revient dans la liste",
+        "revisitFailed": "Impossible de le remettre dans la liste",
+        "labelCreated": "Étiquette créée",
+        "labelSaved": "Étiquette modifiée",
+        "labelDeleted": "Étiquette supprimée",
+        "labelCreateFailed": "Création de l'étiquette impossible",
+        "labelSaveFailed": "Enregistrement de l'étiquette impossible",
+        "labelDeleteFailed": "Suppression de l'étiquette impossible",
+        "placesFailed": "Recherche de lieux impossible"
+    },
+    "apiErrors": {
+        "OUTING_NOT_FOUND": "Ce date n'existe plus. La liste est mise à jour.",
+        "OUTING_COUPLE_NOT_PAIRED": "Votre couple n'est pas encore formé.",
+        "OUTING_RESERVED_TO_OWNER": "Seule la personne qui a ajouté ce date peut le rendre privé.",
+        "OUTING_NAME_INVALID": "Ce nom n'est pas valable : de 1 à 120 signes.",
+        "OUTING_ADDRESS_INVALID": "Cette adresse est trop longue.",
+        "OUTING_FIXED_PRICE_INVALID": "Ce prix n'est pas valable.",
+        "OUTING_CUISINE_INVALID": "Cette cuisine est trop longue.",
+        "OUTING_CUISINE_NOT_ALLOWED": "Seul un restaurant a une cuisine.",
+        "OUTING_LINK_INVALID": "Ce lien n'est pas une adresse web valable.",
+        "OUTING_NOTE_INVALID": "Cette note est trop longue : 2 000 signes au plus.",
+        "OUTING_POSITION_INVALID": "La position du lieu n'est pas valable.",
+        "OUTING_STATUS_INVALID": "Le date vient de changer. La liste est mise à jour.",
+        "OUTING_VERSION_CONFLICT": "Le date vient de changer. Réessayez.",
+        "OUTING_DATA_CORRUPTED": "Les données du date sont illisibles.",
+        "OUTING_MEMORY_NOT_FOUND": "Ce souvenir n'existe plus.",
+        "OUTING_MEMORY_DAY_INVALID": "Ce jour n'est pas valable.",
+        "OUTING_MEMORY_NOTE_INVALID": "Ce mot est trop long.",
+        "OUTING_LABEL_NOT_FOUND": "Cette étiquette n'existe plus. La liste est mise à jour.",
+        "OUTING_LABEL_NAME_INVALID": "Ce nom n'est pas valable : de 1 à 30 signes.",
+        "OUTING_LABEL_LIMIT_REACHED": "Vous avez déjà 20 étiquettes de dates.",
+        "OUTING_LABEL_UNDELETABLE": "Restaurant ne se supprime pas : c'est elle qui ouvre la cuisine.",
+        "OUTING_LABEL_IN_USE": "Cette étiquette est encore sur des dates.",
+        "OUTING_LABEL_VERSION_CONFLICT": "L'étiquette vient de changer. Réessayez.",
+        "OUTING_LABEL_DATA_CORRUPTED": "Les données des étiquettes sont illisibles.",
+        "OUTING_LINK_FORBIDDEN": "Ce lien ne mène pas à une page publique.",
+        "OUTING_LINK_UNREADABLE": "La page de ce lien ne répond pas ou ne se lit pas.",
+        "OUTING_PHOTO_NOT_FOUND": "Ce date n'a pas de photo.",
+        "OUTING_PHOTO_INVALID": "Photo introuvable ou dans un format que l'app ne lit pas.",
+        "OUTING_PHOTO_TOO_LARGE": "Cette photo dépasse 10 Mo.",
+        "OUTING_PLACE_SEARCH_UNAVAILABLE": "La recherche de lieux ne répond pas : remplis le date à la main.",
+        "AUTHENTICATION_SESSION_MISSING": "Votre session a pris fin. Reconnectez-vous.",
+        "AUTHENTICATION_SESSION_INVALID": "Votre session a pris fin. Reconnectez-vous.",
+        "NETWORK_ERROR": "Cocooning ne répond pas pour le moment. Réessayez dans un instant.",
+        "INVALID_RESPONSE": "La réponse du serveur est illisible. Réessayez dans un instant.",
+        "VALIDATION_ERROR": "Les informations envoyées sont invalides.",
+        "UNAUTHORIZED": "Votre session a pris fin. Reconnectez-vous.",
+        "FORBIDDEN": "Cette action ne vous est pas permise.",
+        "NOT_FOUND": "Ce date est introuvable. La liste est mise à jour.",
+        "CONFLICT": "Le date vient de changer. Réessayez.",
+        "UNKNOWN": "Une erreur inattendue est survenue. Réessayez dans un instant."
+    }
+}
