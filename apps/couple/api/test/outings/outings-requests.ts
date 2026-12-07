@@ -92,6 +92,13 @@ export abstract class OutingsRequests extends OutingLabelRequests {
         );
     }
 
+    searchPlaces(userId: string, query: string): Promise<TestResponse> {
+        const search = new URLSearchParams({ query }).toString();
+        return this.as(userId).get(
+            `${ApiRouterEnum.OUTING_PLACE_SEARCH}?${search}`,
+        );
+    }
+
     editMemory(
         userId: string,
         outingId: string,

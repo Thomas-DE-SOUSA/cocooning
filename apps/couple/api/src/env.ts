@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { authenticationEnvSchema } from './modules/authentication/env';
 import { messagingEnvSchema } from './modules/messaging/env';
 import { notesEnvSchema } from './modules/notes/env';
+import { outingsEnvSchema } from './modules/outings/env';
 import { pairingEnvSchema } from './modules/pairing/env';
 
 const MAX_PORT = 65_535;
@@ -31,7 +32,8 @@ export const environmentSchema = apiEnvSchema
     .extend(authenticationEnvSchema.shape)
     .extend(pairingEnvSchema.shape)
     .extend(messagingEnvSchema.shape)
-    .extend(notesEnvSchema.shape);
+    .extend(notesEnvSchema.shape)
+    .extend(outingsEnvSchema.shape);
 
 export type Environment = z.infer<typeof environmentSchema>;
 

@@ -1,7 +1,7 @@
 import type { RouteGroup } from '../route-group';
 
 // Decision 0069. The planned dates and the memories, then one date told apart by the HTTP verb, its actions and its
-// memories; the labels likewise, and the starter set of a couple.
+// memories; the labels likewise, and the starter set of a couple. Then the places found on OpenStreetMap (R9).
 export const OutingsRouteEnum = {
     OUTING_LIST: '/outings',
     OUTING_MEMORY_LIST: '/outing-memories',
@@ -19,4 +19,5 @@ export const OutingsRouteEnum = {
     OUTING_LABEL_STARTER_CREATE: '/outing-labels/starter',
     OUTING_LABEL_EDIT: '/outing-labels/:outingLabelId',
     OUTING_LABEL_DELETE: '/outing-labels/:outingLabelId',
+    OUTING_PLACE_SEARCH: '/outing-places',
 } as const satisfies RouteGroup;

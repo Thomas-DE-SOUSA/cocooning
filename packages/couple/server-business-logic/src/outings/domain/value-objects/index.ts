@@ -1,3 +1,4 @@
+export * from './coordinates';
 export * from './optional-outing-text';
 export * from './outing-address.vo';
 export * from './outing-area.vo';
@@ -7,6 +8,7 @@ export * from './outing-id.vo';
 export * from './outing-label-id.vo';
 export * from './outing-label-name.vo';
 export * from './outing-link.vo';
-export * from './outing-memory-input';
 export * from './outing-memory-id.vo';
+export * from './outing-memory-input';
 export * from './outing-name.vo';
+export * from './place-suggestion';

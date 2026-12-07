@@ -13,6 +13,7 @@ import { ListOutingMemoriesUseCase } from '../../application/use-cases/list-outi
 import { ListPlannedOutingsUseCase } from '../../application/use-cases/list-planned-outings.use-case';
 import { MakeOutingPrivateUseCase } from '../../application/use-cases/make-outing-private.use-case';
 import { MarkOutingDoneUseCase } from '../../application/use-cases/mark-outing-done.use-case';
+import { SearchPlacesUseCase } from '../../application/use-cases/search-places.use-case';
 import { RevisitOutingUseCase } from '../../application/use-cases/revisit-outing.use-case';
 import { ShareOutingUseCase } from '../../application/use-cases/share-outing.use-case';
 import { OutingsTestFakes } from './outings-test.fakes';
@@ -101,6 +102,10 @@ export class OutingsTestContext extends OutingsTestFakes {
             this.dateTimeProvider,
             this.eventPublishingService,
         );
+    }
+
+    searchPlacesUseCase(): SearchPlacesUseCase {
+        return new SearchPlacesUseCase(this.placeSearch);
     }
 
     private outingDependencies() {

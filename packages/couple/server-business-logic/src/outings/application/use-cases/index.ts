@@ -13,4 +13,5 @@ export * from './list-planned-outings.use-case';
 export * from './make-outing-private.use-case';
 export * from './mark-outing-done.use-case';
 export * from './revisit-outing.use-case';
+export * from './search-places.use-case';
 export * from './share-outing.use-case';

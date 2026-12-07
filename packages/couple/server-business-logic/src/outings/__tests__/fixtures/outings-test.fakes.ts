@@ -24,6 +24,7 @@ import {
 import { OutingId } from '../../domain/value-objects/outing-id.vo';
 import { OutingLabelName } from '../../domain/value-objects/outing-label-name.vo';
 import { FakePairedCoupleProvider } from '../secondary/adapters/fake-paired-couple.provider';
+import { FakePlaceSearch } from '../secondary/adapters/fake-place-search';
 import { OutingInMemoryRepository } from '../secondary/adapters/outing-in-memory.repository';
 import { OutingLabelInMemoryRepository } from '../secondary/adapters/outing-label-in-memory.repository';
 import {
@@ -44,6 +45,7 @@ export class OutingsTestFakes {
     readonly outingRepository = new OutingInMemoryRepository();
     readonly outingLabelRepository = new OutingLabelInMemoryRepository();
     readonly pairedCoupleProvider = new FakePairedCoupleProvider();
+    readonly placeSearch = new FakePlaceSearch();
     readonly eventPublisher = new FakeEventPublisherAdapter();
     readonly logger = new FakeLoggerAdapter();
     protected readonly eventPublishingService = new EventPublishingService(

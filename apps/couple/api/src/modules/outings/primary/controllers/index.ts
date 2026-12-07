@@ -14,3 +14,4 @@ export * from './make-outing-private.controller';
 export * from './mark-outing-done.controller';
 export * from './revisit-outing.controller';
 export * from './share-outing.controller';
+export * from './search-places.controller';

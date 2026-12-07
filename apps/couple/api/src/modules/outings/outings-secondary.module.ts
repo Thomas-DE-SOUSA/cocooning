@@ -4,17 +4,22 @@ import {
     OutingRepository,
     PairedCoupleProvider,
 } from '@cocooning/couple-server-business-logic/outings';
-import { PairedCouplePrismaProvider } from './secondary/providers';
+import {
+    PairedCouplePrismaProvider,
+    photonPlaceSearchProvider,
+} from './secondary/providers';
 import {
     OutingLabelPrismaRepository,
     OutingPrismaRepository,
 } from './secondary/repositories';
 
-const providers = [
+const adapters = [
     { provide: OutingRepository, useClass: OutingPrismaRepository },
     { provide: OutingLabelRepository, useClass: OutingLabelPrismaRepository },
     { provide: PairedCoupleProvider, useClass: PairedCouplePrismaProvider },
 ];
+
+const providers = [...adapters, photonPlaceSearchProvider];
 
 @Module({
     providers,

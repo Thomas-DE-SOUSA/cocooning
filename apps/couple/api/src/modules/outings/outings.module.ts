@@ -17,6 +17,7 @@ import {
     MakeOutingPrivateController,
     MarkOutingDoneController,
     RevisitOutingController,
+    SearchPlacesController,
     ShareOutingController,
 } from './primary/controllers';
 
@@ -39,6 +40,7 @@ import {
         CreateStarterOutingLabelsController,
         EditOutingLabelController,
         DeleteOutingLabelController,
+        SearchPlacesController,
     ],
     providers: [OutingsCoupleGuard],
 })

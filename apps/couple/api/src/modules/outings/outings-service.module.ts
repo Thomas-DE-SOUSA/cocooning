@@ -16,6 +16,7 @@ import {
 } from '@cocooning/couple-server-business-logic/outings';
 import { OutingsSecondaryModule } from './outings-secondary.module';
 import { LABEL_USE_CASES } from './outings-label-use-cases';
+import { PLACE_USE_CASES } from './outings-place-use-cases';
 import { outingsUseCase } from './outings-use-case.factory';
 
 const outingChange = <T>(
@@ -67,6 +68,7 @@ const useCases = [
     outingChange(RevisitOutingUseCase),
     outingChange(EditOutingMemoryUseCase),
     ...LABEL_USE_CASES,
+    ...PLACE_USE_CASES,
 ];
 
 // Decision 0006: the guard service reading pairing is a provider, injected where the couple of a request is needed.
