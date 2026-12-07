@@ -1,10 +1,10 @@
 ---
 nature: produit
-status: proposée
+status: acceptée
 date: 2026-12-07
 deciders: [Thomas De Sousa]
-validated-by: à compléter
-validated-on:
+validated-by: Thomas De Sousa, 2026-12-07
+validated-on: 2026-12-07
 supersedes:
 superseded-by:
 premortem:
@@ -29,7 +29,7 @@ Un « date » est une sortie à deux. Le mot reste en français dans l'app ; le 
 - **Remplir** lit la page du lien, comme pour les envies : nom, photo, adresse et fourchette de prix quand la page les donne.
 - **On l'a fait** range le date dans « Souvenirs » avec le jour, un mot et une photo facultatifs. « Souvenirs » les montre du plus récent au plus ancien, avec leur nombre (« 12 souvenirs ensemble »).
 
-Choix proposés par Claude, à confirmer par le « go » de cette décision :
+Choix proposés par Claude et retenus par le « go » du propriétaire sur cette décision, le 2026-12-07 :
 
 - l'étiquette Restaurant ne se supprime pas : c'est elle qui ouvre le champ Cuisine et le filtre Cuisine ; les autres se renomment, changent de couleur et se suppriment ;
 - une étiquette encore posée sur un date ne se supprime pas, l'app dit combien de dates la portent ;
