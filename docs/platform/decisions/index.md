@@ -28,4 +28,5 @@ Le registre des décisions qui touchent tout le monorepo : dépôt, outillage, v
 | 0018 | [Dépôt public, historique nettoyé](0018-depot-public-historique-nettoye.md) | technique | acceptée | 2026-11-24 | Thomas De Sousa |
 | 0019 | [L'adresse de Cocooning s'ouvre à internet par Tailscale Funnel](0019-adresse-publique-par-funnel.md) | technique | acceptée | 2026-12-04 | Thomas De Sousa |
 | 0020 | [Les images de production se construisent sur GitHub, la VM les télécharge](0020-images-construites-sur-github.md) | technique | acceptée | 2026-12-04 | Thomas De Sousa |
-| 0021 | [L'accent de l'app prend le rose du logo](0021-accent-rose-du-logo.md) | produit | acceptée | 2026-12-07 | Thomas De Sousa |
+| 0021 | [L'accent de l'app prend le rose du logo](0021-accent-rose-du-logo.md) | produit | remplacée par 0022 | 2026-12-07 | Thomas De Sousa |
+| 0022 | [Le logo du couple et son vieux rose](0022-logo-du-couple-et-vieux-rose.md) | produit | acceptée | 2026-12-07 | Thomas De Sousa |

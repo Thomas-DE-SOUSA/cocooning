@@ -1,12 +1,12 @@
 # Tokens
 
-Cette page liste les tokens de la direction « Lin et terre cuite » tels qu'ils sont écrits dans le code, et dit où les changer. À lire avant de styler un écran ou de toucher au thème. Les valeurs, leurs contrastes et leur raison d'être sont dans la [décision plateforme 0017](../platform/decisions/0017-direction-artistique-lin-et-terre-cuite.md), dont l'accent est devenu le rose du logo ([décision plateforme 0021](../platform/decisions/0021-accent-rose-du-logo.md)) ; cette page ne les répète pas.
+Cette page liste les tokens de la direction « Lin et terre cuite » tels qu'ils sont écrits dans le code, et dit où les changer. À lire avant de styler un écran ou de toucher au thème. Les valeurs, leurs contrastes et leur raison d'être sont dans la [décision plateforme 0017](../platform/decisions/0017-direction-artistique-lin-et-terre-cuite.md), dont l'accent est devenu le vieux rose du logo ([décision plateforme 0022](../platform/decisions/0022-logo-du-couple-et-vieux-rose.md)) ; cette page ne les répète pas.
 
 ## Où ils vivent
 
 - Couleurs, arrondis et familles de polices : `packages/design-system/src/styles/globals.css`. Chaque couleur est une variable de `:root`, redéfinie dans le bloc `prefers-color-scheme: dark`, puis exposée à Tailwind par `@theme inline` (`--color-*`). Le clair ou le sombre suit le réglage du téléphone.
 - Fichiers des polices : `apps/couple/web/src/app/fonts.ts` les déclare par `next/font/google`, qui les télécharge au build et les sert depuis la PWA. Il pose `--font-fraunces` et `--font-inter` sur `<html>` (`layout.tsx`, `global-error.tsx`).
-- Icônes et logo (décision plateforme 0021) : `apps/couple/web/public/icons/`, `src/app/apple-icon.png`, `src/app/icon.png`, et le C dans son cœur de la connexion, `public/brand/heart-logo.png`.
+- Icônes et logo (décision plateforme 0022) : `apps/couple/web/public/icons/`, `src/app/apple-icon.png`, `src/app/icon.png`, et le dessin du couple de la connexion, `public/brand/couple.png`, un masque peint en `bg-primary`.
 - Couleur de la barre du téléphone et du manifeste : `apps/couple/web/src/app/pwa-theme.ts`, copie des deux fonds de page.
 
 Les couleurs sont écrites en hexadécimal, comme dans la décision, pour que les contrastes vérifiés restent exacts.
@@ -19,7 +19,7 @@ Les couleurs sont écrites en hexadécimal, comme dans la décision, pour que le
 | `bg-card`, `text-card-foreground` | surface : carte, champ, éditeur |
 | `text-muted-foreground` | texte secondaire (date, propriétaire de la note) |
 | `bg-muted` | fond discret : squelette, survol d'un bouton `ghost` |
-| `bg-primary`, `text-primary-foreground`, `text-primary` | accent rose du logo (décision 0021) : bouton principal, lien, case cochée ; `bg-primary/12` sous l'onglet actif |
+| `bg-primary`, `text-primary-foreground`, `text-primary` | accent vieux rose du logo (décision plateforme 0022) : bouton principal, lien, case cochée ; `bg-primary/12` sous l'onglet actif |
 | `bg-secondary`, `text-secondary-foreground` | étiquette sauge : « Partagée » |
 | `bg-destructive`, `text-destructive`, `text-destructive-foreground` | suppression, erreur de champ |
 | `border-input` | bordure d'un champ ou d'une case vide (3:1 au moins) |
