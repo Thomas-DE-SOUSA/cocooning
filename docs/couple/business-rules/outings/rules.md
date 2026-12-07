@@ -58,7 +58,9 @@ Une étiquette a un nom et une couleur parmi les huit de l'agenda. Le couple dé
 
 Supprimer une étiquette encore posée sur un date est refusé, et l'app dit combien de dates la portent. L'étiquette Restaurant ne se supprime jamais : elle ouvre la cuisine (R5).
 
-- Source : décision 0068 (choix proposé). Validée par : Thomas De Sousa, 2026-12-07 (« go »).
+Seuls comptent les dates que voit celui qui supprime : si seuls des dates privés de mon âme sœur portent l'étiquette, elle est supprimée, et ces dates restent sans étiquette jusqu'à leur prochaine modification. Le secret de « Mes dates » passe avant (R1).
+
+- Source : décision 0068 (choix proposé) ; secret d'abord, choix « A » du propriétaire le 2026-12-07 (écart [outings 001](../../gaps/outings.md)). Validée par : Thomas De Sousa, 2026-12-07 (« go »).
 - Dans le code : `OutingLabel.delete` refuse l'étiquette Restaurant (`OUTING_LABEL_UNDELETABLE`, 409) ; `OutingLabelPreconditionService.ensureLabelUnused` refuse une étiquette portée par des dates que voit celui qui supprime (`OUTING_LABEL_IN_USE`, 409, `context.outingCount`) ; les dates privés de l'autre ne sont pas comptés (écart [outings 001](../../gaps/outings.md)).
 
 ## Chercher et filtrer
