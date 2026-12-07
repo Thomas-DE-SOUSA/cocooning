@@ -4,6 +4,7 @@ import { AuthenticationRouteEnum } from './authentication.route';
 import { HealthRouteEnum } from './health.route';
 import { MessagingRouteEnum } from './messaging.route';
 import { NotesRouteEnum } from './notes.route';
+import { OutingsRouteEnum } from './outings.route';
 import { PairingRouteEnum } from './pairing.route';
 import { WishlistRouteEnum } from './wishlist.route';
 
@@ -15,6 +16,7 @@ export const API_ROUTE_GROUPS = [
     AgendaRouteEnum,
     MessagingRouteEnum,
     WishlistRouteEnum,
+    OutingsRouteEnum,
 ] as const satisfies readonly RouteGroup[];
 
 export const ApiRouterEnum = {
@@ -25,4 +27,5 @@ export const ApiRouterEnum = {
     ...AgendaRouteEnum,
     ...MessagingRouteEnum,
     ...WishlistRouteEnum,
+    ...OutingsRouteEnum,
 } as const satisfies RouteGroup;
