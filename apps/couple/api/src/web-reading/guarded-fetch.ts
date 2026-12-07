@@ -1,7 +1,6 @@
-import { WishlistExceptionCodeEnum } from '@cocooning/couple-contract/wishlist';
-import { WishlistException } from '@cocooning/couple-server-business-logic/wishlist';
-import type { PublicAddressGuard } from './public-address.guard';
 import { readBoundedBody } from './bounded-body';
+import type { PublicAddressGuard } from './public-address.guard';
+import type { WebReadingFailures } from './web-reading-failures';
 
 export type FetchFunction = typeof fetch;
 
@@ -23,18 +22,13 @@ export const MAX_REDIRECTS = 5;
 const REDIRECT_STATUSES: ReadonlyArray<number> = [301, 302, 303, 307, 308];
 const USER_AGENT = 'Mozilla/5.0 (compatible; Cocooning)';
 
-const unreadable = (): WishlistException =>
-    new WishlistException({
-        code: WishlistExceptionCodeEnum.WISH_LINK_UNREADABLE,
-        message: 'The address could not be read',
-    });
-
-// Decision 0061: follows the redirects by hand so that PublicAddressGuard checks every address, bounded by one
-// deadline for the whole read (WEB_SEARCH_TIMEOUT_MS, decision 0054) and by maxBytes.
+// Decisions 0061, 0069: follows the redirects by hand so that PublicAddressGuard checks every address, bounded by one
+// deadline for the whole read (WEB_SEARCH_TIMEOUT_MS, decision 0054) and by maxBytes. Shared by wishlist and outings.
 export class GuardedFetch {
     constructor(
         private readonly guard: PublicAddressGuard,
         private readonly timeoutMs: number,
+        private readonly failures: WebReadingFailures,
         private readonly fetchFunction: FetchFunction = fetch,
     ) {}
 
@@ -59,14 +53,14 @@ export class GuardedFetch {
         const next = this.redirectOf(response, url);
         if (next === null) return this.bodyOf(response, url, request);
         await response.body?.cancel();
-        if (redirectsLeft === 0) throw unreadable();
+        if (redirectsLeft === 0) throw this.failures.unreadable();
         return this.follow(next, request, signal, redirectsLeft - 1);
     }
 
     private redirectOf(response: Response, current: URL): URL | null {
         if (!REDIRECT_STATUSES.includes(response.status)) return null;
         const location = response.headers.get('location');
-        if (location === null) throw unreadable();
+        if (location === null) throw this.failures.unreadable();
         return new URL(location, current);
     }
 
@@ -77,12 +71,16 @@ export class GuardedFetch {
     ): Promise<GuardedResponse> {
         if (!response.ok) {
             await response.body?.cancel();
-            throw unreadable();
+            throw this.failures.unreadable();
         }
         return {
             finalUrl,
             contentType: response.headers.get('content-type') ?? '',
-            bytes: await readBoundedBody(response, request),
+            bytes: await readBoundedBody(
+                response,
+                request,
+                this.failures.tooLarge,
+            ),
         };
     }
 }

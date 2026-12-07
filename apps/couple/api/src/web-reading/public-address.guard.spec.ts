@@ -1,5 +1,20 @@
-import { WishlistExceptionCodeEnum } from '@cocooning/couple-contract/wishlist';
 import { type AddressLookup, PublicAddressGuard } from './public-address.guard';
+import type { WebReadingFailures } from './web-reading-failures';
+class ReadingFailure extends Error {
+    constructor(
+        readonly code: string,
+        readonly context: { readonly max: number } | null = null,
+    ) {
+        super(code);
+    }
+}
+
+// The failures of this spec, told apart by their code; each context gives its own exceptions.
+const FAILURES: WebReadingFailures = {
+    forbidden: () => new ReadingFailure('FORBIDDEN'),
+    unreadable: () => new ReadingFailure('UNREADABLE'),
+    tooLarge: (max) => new ReadingFailure('TOO_LARGE', { max }),
+};
 
 const PUBLIC_V4 = '93.184.215.14';
 const PUBLIC_V6 = '2606:2800:21f:cb07:6820:80da:af6b:8b2c';
@@ -16,9 +31,9 @@ const lookupOf =
     };
 
 const guardResolving = (addresses: ReadonlyArray<string>) =>
-    new PublicAddressGuard(lookupOf({ 'shop.example': addresses }));
+    new PublicAddressGuard(FAILURES, lookupOf({ 'shop.example': addresses }));
 
-const forbidden = { code: WishlistExceptionCodeEnum.WISH_LINK_FORBIDDEN };
+const forbidden = { code: 'FORBIDDEN' };
 
 describe('Feature: only public addresses are read (decision 0061)', () => {
     describe('Scenario: a shop on the public internet', () => {
@@ -104,7 +119,10 @@ describe('Feature: only public addresses are read (decision 0061)', () => {
                 '::ffff:7f00:1',
             ],
         ])('refuses %s, resolved as written', async (_label, url, host) => {
-            const guard = new PublicAddressGuard(lookupOf({ [host]: [host] }));
+            const guard = new PublicAddressGuard(
+                FAILURES,
+                lookupOf({ [host]: [host] }),
+            );
             await expect(
                 guard.ensurePublic(new URL(url)),
             ).rejects.toMatchObject(forbidden);
@@ -118,7 +136,7 @@ describe('Feature: only public addresses are read (decision 0061)', () => {
             'gopher://shop.example/',
             'data:text/html,hello',
         ])('refuses %s without resolving it', async (url) => {
-            const guard = new PublicAddressGuard(lookupOf({}));
+            const guard = new PublicAddressGuard(FAILURES, lookupOf({}));
             await expect(
                 guard.ensurePublic(new URL(url)),
             ).rejects.toMatchObject(forbidden);
@@ -129,13 +147,13 @@ describe('Feature: only public addresses are read (decision 0061)', () => {
         it.each([
             ['an unknown host', lookupOf({})],
             ['a host without address', lookupOf({ 'shop.example': [] })],
-        ])('answers WISH_LINK_UNREADABLE for %s', async (_label, lookup) => {
+        ])('answers UNREADABLE for %s', async (_label, lookup) => {
             await expect(
-                new PublicAddressGuard(lookup).ensurePublic(
+                new PublicAddressGuard(FAILURES, lookup).ensurePublic(
                     new URL('https://shop.example/'),
                 ),
             ).rejects.toMatchObject({
-                code: WishlistExceptionCodeEnum.WISH_LINK_UNREADABLE,
+                code: 'UNREADABLE',
             });
         });
     });

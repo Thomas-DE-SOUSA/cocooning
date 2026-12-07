@@ -1,5 +1,4 @@
 import { isIP } from 'node:net';
-import { WishlistExceptionCodeEnum } from '@cocooning/couple-contract/wishlist';
 import {
     type FetchFunction,
     GuardedFetch,
@@ -7,6 +6,22 @@ import {
     MAX_REDIRECTS,
 } from './guarded-fetch';
 import { type AddressLookup, PublicAddressGuard } from './public-address.guard';
+import type { WebReadingFailures } from './web-reading-failures';
+class ReadingFailure extends Error {
+    constructor(
+        readonly code: string,
+        readonly context: { readonly max: number } | null = null,
+    ) {
+        super(code);
+    }
+}
+
+// The failures of this spec, told apart by their code; each context gives its own exceptions.
+const FAILURES: WebReadingFailures = {
+    forbidden: () => new ReadingFailure('FORBIDDEN'),
+    unreadable: () => new ReadingFailure('UNREADABLE'),
+    tooLarge: (max) => new ReadingFailure('TOO_LARGE', { max }),
+};
 
 const PUBLIC = '93.184.215.14';
 const HOSTS: Readonly<Record<string, string>> = {
@@ -56,7 +71,12 @@ const webOf = (pages: Readonly<Record<string, () => Response>>) => {
 };
 
 const guardedFetch = (fetchFunction: FetchFunction, timeoutMs = 1000) =>
-    new GuardedFetch(new PublicAddressGuard(lookup), timeoutMs, fetchFunction);
+    new GuardedFetch(
+        new PublicAddressGuard(FAILURES, lookup),
+        timeoutMs,
+        FAILURES,
+        fetchFunction,
+    );
 
 describe('Feature: the API reads an address of the couple, guarded at every hop (decision 0061)', () => {
     describe('Scenario: a public page, directly or through public redirects', () => {
@@ -85,7 +105,7 @@ describe('Feature: the API reads an address of the couple, guarded at every hop 
             ]);
         });
 
-        it(`follows ${MAX_REDIRECTS} redirects, and refuses one more with WISH_LINK_UNREADABLE`, async () => {
+        it(`follows ${MAX_REDIRECTS} redirects, and refuses one more with UNREADABLE`, async () => {
             const hops = (count: number) =>
                 Object.fromEntries(
                     Array.from({ length: count }, (_unused, index) => [
@@ -110,7 +130,7 @@ describe('Feature: the API reads an address of the couple, guarded at every hop 
                     PAGE,
                 ),
             ).rejects.toMatchObject({
-                code: WishlistExceptionCodeEnum.WISH_LINK_UNREADABLE,
+                code: 'UNREADABLE',
             });
         });
     });
@@ -124,7 +144,7 @@ describe('Feature: the API reads an address of the couple, guarded at every hop 
                     PAGE,
                 ),
             ).rejects.toMatchObject({
-                code: WishlistExceptionCodeEnum.WISH_LINK_FORBIDDEN,
+                code: 'FORBIDDEN',
             });
             expect(asked).toEqual([]);
         });
@@ -146,7 +166,7 @@ describe('Feature: the API reads an address of the couple, guarded at every hop 
                         PAGE,
                     ),
                 ).rejects.toMatchObject({
-                    code: WishlistExceptionCodeEnum.WISH_LINK_FORBIDDEN,
+                    code: 'FORBIDDEN',
                 });
                 expect(asked).toEqual(['https://shop.example/a']);
             },
@@ -177,7 +197,7 @@ describe('Feature: the API reads an address of the couple, guarded at every hop 
             ).resolves.toMatchObject({ bytes: new Uint8Array(16).fill(97) });
         });
 
-        it('refuses an image past maxBytes while reading it, with WISH_PHOTO_TOO_LARGE', async () => {
+        it('refuses an image past maxBytes while reading it, with TOO_LARGE', async () => {
             const { fetchFunction } = webOf({
                 'https://shop.example/i': ok('a'.repeat(17), 'image/jpeg'),
             });
@@ -187,7 +207,7 @@ describe('Feature: the API reads an address of the couple, guarded at every hop 
                     IMAGE,
                 ),
             ).rejects.toMatchObject({
-                code: WishlistExceptionCodeEnum.WISH_PHOTO_TOO_LARGE,
+                code: 'TOO_LARGE',
                 context: { max: IMAGE.maxBytes },
             });
         });
@@ -205,7 +225,7 @@ describe('Feature: the API reads an address of the couple, guarded at every hop 
                     IMAGE,
                 ),
             ).rejects.toMatchObject({
-                code: WishlistExceptionCodeEnum.WISH_PHOTO_TOO_LARGE,
+                code: 'TOO_LARGE',
             });
         });
 
@@ -229,12 +249,12 @@ describe('Feature: the API reads an address of the couple, guarded at every hop 
                 'a redirect without location',
                 () => new Response(null, { status: 302 }),
             ],
-        ])('answers WISH_LINK_UNREADABLE for %s', async (_label, page) => {
+        ])('answers UNREADABLE for %s', async (_label, page) => {
             const { fetchFunction } = webOf({ 'https://shop.example/': page });
             await expect(
                 guardedFetch(fetchFunction).read('https://shop.example/', PAGE),
             ).rejects.toMatchObject({
-                code: WishlistExceptionCodeEnum.WISH_LINK_UNREADABLE,
+                code: 'UNREADABLE',
             });
         });
 

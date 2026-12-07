@@ -3,9 +3,9 @@ import { ConfigService } from '@nestjs/config';
 import { WishLinkReader } from '@cocooning/couple-server-business-logic/wishlist';
 import { Logger } from '@cocooning/shared-kernel/ports';
 import type { Environment } from '../../../../env';
+import { GuardedFetch, PublicAddressGuard } from '../../../../web-reading';
 import { FetchWishLinkReader } from './fetch-wish-link.reader';
-import { GuardedFetch } from './guarded-fetch';
-import { PublicAddressGuard } from './public-address.guard';
+import { WISH_LINK_FAILURES } from './wish-link-failures';
 
 // Decision 0061: the page of a link is read within the delay of the pages of decision 0054.
 export const fetchWishLinkReaderProvider: FactoryProvider<WishLinkReader> = {
@@ -14,8 +14,9 @@ export const fetchWishLinkReaderProvider: FactoryProvider<WishLinkReader> = {
     useFactory: (config: ConfigService<Environment, true>, logger: Logger) => {
         logger.setContext(FetchWishLinkReader.name);
         const guardedFetch = new GuardedFetch(
-            new PublicAddressGuard(),
+            new PublicAddressGuard(WISH_LINK_FAILURES),
             config.getOrThrow('WEB_SEARCH_TIMEOUT_MS', { infer: true }),
+            WISH_LINK_FAILURES,
         );
         return new FetchWishLinkReader(guardedFetch, logger);
     },
