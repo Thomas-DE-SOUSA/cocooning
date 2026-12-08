@@ -119,6 +119,7 @@ Je supprime l'étiquette « Sport » : les événements qui la portaient restent
 Une tâche a un titre, qui la fait (« Moi », « Toi » ou « Nous deux »), un écart de 1 à 365 jours, un jour de départ (« À partir du ») et, si je veux, un dernier jour (« Jusqu'au »). Elle tombe le jour de départ puis tous les N jours.
 
 - Dans le code : agrégat `CalendarTask`, `createCalendarTaskDetails` (`CalendarTaskTitle`, `CalendarTaskRecurrence`), `CreateCalendarTaskUseCase` ; les fois sont calculées par `isOccurrence` (`domain/services/calendar-task-occurrences.ts`), jamais stockées ; refus `CALENDAR_TASK_TITLE_INVALID`, `CALENDAR_TASK_INTERVAL_INVALID` (hors de `CALENDAR_TASK_INTERVAL_MIN_DAYS` à `CALENDAR_TASK_INTERVAL_MAX_DAYS`), `CALENDAR_TASK_DAYS_INVALID`, `CALENDAR_TASK_REMINDER_INVALID`.
+- Côté PWA : `createCalendarTaskFormSchema(t)` vérifie le titre, l'écart (tapé en texte, de 1 à 365), « À partir du » et « Jusqu'au » (le même jour accepté) et l'heure du rappel quand il est allumé, comme l'API ; `CreateCalendarTaskUseCase` envoie « Qui la fait » relatif à l'auteur. Les fois se calculent sur le téléphone par `isOccurrence` et `followingDayOf`, réécrites dans `packages/couple/client-business-logic/src/agenda/domain/models/calendar-task-occurrences.ts` sur le même calcul de jours que l'API (`addDays`, `daysBetween` de `@cocooning/shared-kernel/utils`) ; `nextOccurrences` donne les prochaines fois de la feuille.
 - Source : [décision 0075](../../decisions/agenda/0075-taches-qui-se-repetent.md) ; propriétaire, 2026-12-08 (maquette `Agenda-taches`, « ca me va »). Validée par : Thomas De Sousa, 2026-12-08.
 
 ### R16. Une tâche se voit le jour où elle tombe
@@ -126,6 +127,7 @@ Une tâche a un titre, qui la fait (« Moi », « Toi » ou « Nous deux »), un
 Sous les événements du jour, « À faire » montre les tâches du jour et combien sont cochées (« 1 sur 2 »). Dans le calendrier du mois, un petit rond vide marque les jours où tombe une tâche, à côté des points des événements.
 
 - Dans le code : `ListCalendarTasksUseCase` rend les tâches visibles et leurs coches des `CALENDAR_TASK_COMPLETION_WINDOW_DAYS` derniers jours (`toCalendarTaskView`) ; « À faire » et les ronds du mois viendront avec l'écran.
+- Côté PWA : `presentDayTasks(tasks, day, today, viewerId)` rend les tâches du jour, « N sur M » (`doneCount`, `totalCount`) et, pour chacune, qui la fait vu par qui regarde ; `presentTaskDays(tasks, from, to)` les jours du mois où tombe une tâche, jusqu'à leur « Jusqu'au ».
 - Source : [décision 0075](../../decisions/agenda/0075-taches-qui-se-repetent.md) ; propriétaire, 2026-12-08 (maquette `Agenda-taches`, « ca me va »). Validée par : Thomas De Sousa, 2026-12-08.
 
 ### R17. Cocher une tâche
@@ -133,6 +135,7 @@ Sous les événements du jour, « À faire » montre les tâches du jour et comb
 Chacun de nous deux coche ou décoche une tâche qu'il voit, quelle que soit la personne qui doit la faire ; la tâche dit qui l'a cochée et à quelle heure (« Fait par toi à 8:12 »).
 
 - Dans le code : `CheckCalendarTaskUseCase`, `UncheckCalendarTaskUseCase`, `CalendarTask.check` et `uncheck`, entité `CalendarTaskCompletion` (`doneBy`, `recordedAt`) ; cocher une fois déjà cochée ou décocher une fois pas cochée ne change rien.
+- Côté PWA : `CheckCalendarTaskUseCase` et `UncheckCalendarTaskUseCase` (`ApiCalendarTasksGateway`) ; chaque tâche faite de « À faire » porte sa coche : la fois à décocher, `doneBy` (`ME` ou `YOU` pour qui regarde) et l'heure de Paris de la coche (`doneAt`).
 - Source : [décision 0075](../../decisions/agenda/0075-taches-qui-se-repetent.md) ; propriétaire, 2026-12-08 (maquette `Agenda-taches`, « ca me va »). Validée par : Thomas De Sousa, 2026-12-08.
 
 ### R18. Une tâche pas cochée attend la fois suivante
@@ -152,6 +155,7 @@ Exemple, une tâche tous les 3 jours prévue le lundi 7 :
 | « Aujourd'hui », le mercredi 9 | samedi 12, mardi 15, vendredi 18 |
 
 - Dans le code : `CalendarTaskCompletionValidator.ensureCheckable` (`CALENDAR_TASK_OCCURRENCE_INVALID`, `CALENDAR_TASK_NOT_DUE`, `CALENDAR_TASK_OCCURRENCE_PASSED` une fois la fois suivante venue, `CALENDAR_TASK_DONE_DAY_INVALID`) ; « aujourd'hui » (jour de Paris, `parisDayOf`) après le jour prévu pose `anchorOn` sur aujourd'hui (`recordCompletion`, `CalendarTaskRecurrence.restartOn`), sauf pour une série déjà finie ; décocher ne ramène pas `anchorOn`.
+- Côté PWA : `isCheckable` et `recurrenceAfterCheck` suivent `ensureCheckable` et le rattrapage de l'API ; le jour d'aujourd'hui, `presentDayTasks` montre d'abord la dernière fois passée sans coche tant que la suivante n'est pas venue (`late`, `isYesterday` pour « Prévue hier »), encore faite si on l'a cochée « le jour prévu » aujourd'hui ; un rattrapage « aujourd'hui » compte comme la fois du jour. `presentCatchUp` donne les deux réponses de « faite quand ? » et la prochaine fois de chacune ; le tableau ci-dessus est dans `calendar-task-check.spec.ts` du client.
 - Source : [décision 0075](../../decisions/agenda/0075-taches-qui-se-repetent.md) ; propriétaire, 2026-12-08 (maquette `Agenda-taches`, « ca me va »). Validée par : Thomas De Sousa, 2026-12-08.
 
 ### R19. Modifier une tâche change toutes les fois suivantes
@@ -159,6 +163,7 @@ Exemple, une tâche tous les 3 jours prévue le lundi 7 :
 Changer le titre, qui la fait, l'écart, le jour de départ ou le dernier jour vaut pour toutes les fois à venir ; changer le jour de départ décale tout le reste. Les fois déjà cochées restent. Les deux modifient et suppriment une tâche commune.
 
 - Dans le code : `EditCalendarTaskUseCase` et `CalendarTask.edit` remplacent tout, coches gardées ; `DeleteCalendarTaskUseCase` (suppression douce) ; une tâche partagée se charge pour les deux partenaires.
+- Côté PWA : `EditCalendarTaskUseCase(calendarTaskId, form, isOwner)` envoie tout le formulaire, « Qui la fait » relatif à l'auteur ; `toCalendarTaskFormInput(task)` rouvre la feuille avec « À partir du » sur `anchorOn`.
 - Source : [décision 0075](../../decisions/agenda/0075-taches-qui-se-repetent.md) ; propriétaire, 2026-12-08 (maquette `Agenda-taches`, « ca me va »). Validée par : Thomas De Sousa, 2026-12-08.
 
 ### R20. Une tâche peut être rien que pour moi
@@ -166,6 +171,7 @@ Changer le titre, qui la fait, l'écart, le jour de départ ou le dernier jour v
 Avec « Moi », une tâche peut être « rien que pour moi » : mon âme sœur ne la voit pas, ni dans « À faire », ni dans le calendrier, et ne reçoit pas son rappel.
 
 - Dans le code : `CalendarTaskRepository.findVisibleById` et `findVisible` filtrent par la requête, `CALENDAR_TASK_NOT_FOUND` pour la tâche privée de l'autre ; `CalendarTaskAccessValidator` refuse `CALENDAR_TASK_AUDIENCE_INVALID` (privée sans « Moi ») et `CALENDAR_TASK_RESERVED_TO_OWNER` (l'autre qui change la visibilité).
+- Côté PWA : `createCalendarTaskFormSchema(t)` refuse « Rien que pour moi » sans « Moi » (`form.audience.errors.privateNotForMe`, comme un événement) ; l'autre partenaire ne lit que les tâches partagées et les renvoie partagées.
 - Source : [décision 0075](../../decisions/agenda/0075-taches-qui-se-repetent.md) ; propriétaire, 2026-12-08 (maquette `Agenda-taches`, « ca me va »). Validée par : Thomas De Sousa, 2026-12-08.
 
 ### R21. Le rappel prévient qui doit la faire
