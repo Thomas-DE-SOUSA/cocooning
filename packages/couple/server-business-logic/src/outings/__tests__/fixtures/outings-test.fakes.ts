@@ -14,6 +14,7 @@ import {
     InMemoryFileStorage,
 } from '@cocooning/shared-kernel/testing';
 import { OutingPositionLookupService } from '../../application/services/outing-position-lookup.service';
+import { UnlocatedOutingsService } from '../../application/services/unlocated-outings.service';
 import { OutingLabel } from '../../domain/models/outing-label.aggregate';
 import { Outing } from '../../domain/models/outing.aggregate';
 import { OutingLabelPreconditionService } from '../../domain/services/outing-label-precondition.service';
@@ -29,8 +30,10 @@ import { OutingLabelName } from '../../domain/value-objects/outing-label-name.vo
 import { FakeOutingLinkReader } from '../secondary/adapters/fake-outing-link-reader';
 import { FakePairedCoupleProvider } from '../secondary/adapters/fake-paired-couple.provider';
 import { FakePlaceSearch } from '../secondary/adapters/fake-place-search';
+import { FakePlaceSearchPacer } from '../secondary/adapters/fake-place-search-pacer';
 import { OutingInMemoryRepository } from '../secondary/adapters/outing-in-memory.repository';
 import { OutingLabelInMemoryRepository } from '../secondary/adapters/outing-label-in-memory.repository';
+import { UnlocatedOutingInMemoryRepository } from '../secondary/adapters/unlocated-outing-in-memory.repository';
 import {
     DA_MIMMO,
     MILLISECONDS_PER_HOUR,
@@ -50,6 +53,10 @@ export class OutingsTestFakes {
     readonly outingLabelRepository = new OutingLabelInMemoryRepository();
     readonly pairedCoupleProvider = new FakePairedCoupleProvider();
     readonly placeSearch = new FakePlaceSearch();
+    readonly placeSearchPacer = new FakePlaceSearchPacer();
+    readonly unlocatedOutingRepository = new UnlocatedOutingInMemoryRepository(
+        this.outingRepository,
+    );
     readonly linkReader = new FakeOutingLinkReader();
     readonly fileStorage = new InMemoryFileStorage();
     readonly eventPublisher = new FakeEventPublisherAdapter();
@@ -61,6 +68,11 @@ export class OutingsTestFakes {
     protected readonly positionLookup = new OutingPositionLookupService(
         this.placeSearch,
         this.logger,
+    );
+    protected readonly unlocatedOutings = new UnlocatedOutingsService(
+        this.outingRepository,
+        this.positionLookup,
+        this.placeSearchPacer,
     );
     protected readonly preconditions = new OutingPreconditionService(
         this.outingRepository,
