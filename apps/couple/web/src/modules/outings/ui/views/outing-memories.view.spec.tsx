@@ -1,33 +1,13 @@
-import { AN_EXPO_OUTING_LABEL } from '@cocooning/couple-client-business-logic/testing';
 import { render, screen } from '@testing-library/react';
 import { WithI18n } from '@/testing/with-i18n';
+import { ORSAY_MEMORY } from './__tests__/outing-memory-cards';
 import { OutingMemoriesView } from './outing-memories.view';
 
-describe('Feature: « Souvenirs » (R12)', () => {
+describe('Feature: « Souvenirs » (R12, R13)', () => {
     it('shows each date by its most recent memory', () => {
         render(
             <WithI18n>
-                <OutingMemoriesView
-                    memories={[
-                        {
-                            outingId: 'orsay',
-                            href: '/dates/orsay',
-                            name: 'Musée d’Orsay',
-                            labelId: AN_EXPO_OUTING_LABEL.outingLabelId,
-                            latitude: null,
-                            longitude: null,
-                            areaText: null,
-                            label: AN_EXPO_OUTING_LABEL,
-                            photoSrc: null,
-                            latest: {
-                                outingMemoryId: 'm',
-                                day: 'samedi 22 novembre 2026',
-                                note: 'Une heure devant les Van Gogh',
-                                photoSrc: null,
-                            },
-                        },
-                    ]}
-                />
+                <OutingMemoriesView memories={[ORSAY_MEMORY]} />
             </WithI18n>,
         );
 
@@ -39,6 +19,19 @@ describe('Feature: « Souvenirs » (R12)', () => {
         expect(
             screen.getByText('« Une heure devant les Van Gogh »'),
         ).toBeTruthy();
+        expect(screen.queryByText("Rien qu'à moi")).toBeNull();
+    });
+
+    it('R13: marks a memory I kept for me', () => {
+        render(
+            <WithI18n>
+                <OutingMemoriesView
+                    memories={[{ ...ORSAY_MEMORY, isPrivate: true }]}
+                />
+            </WithI18n>,
+        );
+
+        expect(screen.getByText("Rien qu'à moi")).toBeTruthy();
     });
 
     it('says how to make a first memory', () => {

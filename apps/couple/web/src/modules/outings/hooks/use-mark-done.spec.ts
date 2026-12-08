@@ -1,4 +1,5 @@
 import { ApiErrorCodeEnum } from '@cocooning/couple-client-business-logic/shared';
+import type { OutingVisibility } from '@cocooning/couple-shared-kernel/enums';
 import { act, renderHook } from '@testing-library/react';
 import {
     A_NEW_MEMORY_ID,
@@ -15,6 +16,7 @@ const OUTING_ID = '01936b2e-7c4a-7000-8000-000000000b11';
 async function markDone(
     gateway: FakeOutingCommandGateway,
     choice: OutingPhotoChoice,
+    visibility: OutingVisibility = 'SHARED',
 ) {
     const events: string[] = [];
     const { result } = renderHook(() =>
@@ -30,12 +32,16 @@ async function markDone(
         }),
     );
     await act(async () =>
-        result.current.save({ day: '2026-12-06', note: null }, choice),
+        result.current.save(
+            { day: '2026-12-06', note: null },
+            visibility,
+            choice,
+        ),
     );
     return events;
 }
 
-describe("Feature: « On l'a fait » (R12)", () => {
+describe("Feature: « On l'a fait » (R12, R13)", () => {
     it('adds the memory, then sends its photo', async () => {
         const gateway = new FakeOutingCommandGateway();
         const file = new File(['x'], 'soir.jpg');
@@ -47,7 +53,7 @@ describe("Feature: « On l'a fait » (R12)", () => {
         });
 
         expect(gateway.calls).toEqual([
-            `markDone:${OUTING_ID}:2026-12-06:`,
+            `markDone:${OUTING_ID}:2026-12-06::SHARED`,
             `uploadMemoryPhoto:${OUTING_ID}:${A_NEW_MEMORY_ID}:soir.jpg`,
         ]);
         expect(events).toEqual(['done']);
@@ -82,7 +88,23 @@ describe("Feature: « On l'a fait » (R12)", () => {
             kind: OutingPhotoChoiceEnum.NONE,
         });
 
-        expect(gateway.calls).toEqual([`markDone:${OUTING_ID}:2026-12-06:`]);
+        expect(gateway.calls).toEqual([
+            `markDone:${OUTING_ID}:2026-12-06::SHARED`,
+        ]);
         expect(events).toEqual(['failed:CONFLICT']);
+    });
+
+    it('keeps the memory for me when I choose it (R13)', async () => {
+        const gateway = new FakeOutingCommandGateway();
+
+        await markDone(
+            gateway,
+            { kind: OutingPhotoChoiceEnum.NONE },
+            'PRIVATE',
+        );
+
+        expect(gateway.calls).toEqual([
+            `markDone:${OUTING_ID}:2026-12-06::PRIVATE`,
+        ]);
     });
 });

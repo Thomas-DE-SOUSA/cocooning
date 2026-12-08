@@ -63,10 +63,26 @@ const toMemoryCards = (
     outings: readonly OutingResponse[],
     index: OutingLabelIndex,
 ): readonly OutingMemoryCard[] =>
-    presentOutingMemories(outings).outings.flatMap((outing) => {
+    outings.flatMap((outing) => {
         const card = toOutingMemoryCard(outing, index);
         return card === null ? [] : [card];
     });
+
+// R12, R13: « Souvenirs » by their most recent memory, our memories and mine alone counted apart.
+const presentMemoriesScreen = (
+    tabs: readonly OutingsViewTab[],
+    memories: readonly OutingResponse[],
+    index: OutingLabelIndex,
+): OutingsScreenViewModel => {
+    const summary = presentOutingMemories(memories);
+    return {
+        step: OutingsStepEnum.MEMORIES,
+        tabs,
+        sharedMemoryCount: summary.sharedMemoryCount,
+        privateMemoryCount: summary.privateMemoryCount,
+        memories: toMemoryCards(summary.outings, index),
+    };
+};
 
 function presentScreen(
     view: OutingsView,
@@ -75,12 +91,7 @@ function presentScreen(
 ): OutingsScreenViewModel {
     const index = indexOutingLabels(lists.labels);
     if (view === OutingsViewEnum.MEMORIES) {
-        return {
-            step: OutingsStepEnum.MEMORIES,
-            tabs,
-            memoryCount: presentOutingMemories(lists.memories).memoryCount,
-            memories: toMemoryCards(lists.memories, index),
-        };
+        return presentMemoriesScreen(tabs, lists.memories, index);
     }
     return {
         step: OutingsStepEnum.PLANNED,

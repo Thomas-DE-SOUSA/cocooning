@@ -8,7 +8,10 @@ import {
     ApiErrorCodeEnum,
     type Translator,
 } from '@cocooning/couple-client-business-logic/shared';
-import { OutingParamsRequestSchema } from '@cocooning/couple-contract/outings';
+import {
+    MarkOutingDoneRequestSchema,
+    OutingParamsRequestSchema,
+} from '@cocooning/couple-contract/outings';
 import { fail, ok, type Result } from '@cocooning/shared-kernel/utils';
 import { z } from 'zod';
 
@@ -42,10 +45,11 @@ export type MarkOutingDoneContext = {
     readonly markOutingDone: MarkOutingDoneUseCase;
 };
 
-// R12: « On l'a fait » with its day and its word; the memory it added comes back for its photo.
+// R12, R13: « On l'a fait » with its day, its word and who sees it; the memory it added comes back for its photo.
 export async function markOutingDone(
     outingIdInput: unknown,
     input: unknown,
+    visibilityInput: unknown,
     knownMemoryIdsInput: unknown,
     context: MarkOutingDoneContext,
 ): Promise<Result<string | null, ApiError>> {
@@ -53,13 +57,21 @@ export async function markOutingDone(
         outingId: outingIdInput,
     });
     const form = createOutingMemoryFormSchema(context.t).safeParse(input);
+    const visibility =
+        MarkOutingDoneRequestSchema.shape.visibility.safeParse(visibilityInput);
     const known = KnownMemoryIdsSchema.safeParse(knownMemoryIdsInput);
-    if (!params.success || !form.success || !known.success) {
+    if (
+        !params.success ||
+        !form.success ||
+        !visibility.success ||
+        !known.success
+    ) {
         return fail(invalidInput('Invalid memory form'));
     }
     const done = await context.markOutingDone.execute(
         params.data.outingId,
         form.data,
+        visibility.data,
     );
     if (!done.success) return done;
     const added = done.value.memories.find(

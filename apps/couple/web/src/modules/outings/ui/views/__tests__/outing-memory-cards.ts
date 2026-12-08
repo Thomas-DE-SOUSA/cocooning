@@ -12,6 +12,7 @@ export const ORSAY_MEMORY: OutingMemoryCard = {
     areaText: { display: 'PARIS_DISTRICT', district: 7 },
     label: AN_EXPO_OUTING_LABEL,
     photoSrc: null,
+    isPrivate: false,
     latest: {
         outingMemoryId: 'm',
         day: 'samedi 22 novembre 2026',

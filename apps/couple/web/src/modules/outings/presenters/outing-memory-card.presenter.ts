@@ -1,5 +1,6 @@
 import { presentOutingArea } from '@cocooning/couple-client-business-logic/outings';
 import type { OutingResponse } from '@cocooning/couple-contract/outings';
+import { OutingVisibilityEnum } from '@cocooning/couple-shared-kernel/enums';
 import { I18N_CONFIG } from '@/i18n/config';
 import type {
     OutingMemoryCard,
@@ -60,5 +61,6 @@ export const toOutingMemoryCard = (
         latest: item,
         photoSrc:
             item.photoSrc ?? outingPhotoSrc(outing.outingId, outing.photoId),
+        isPrivate: outing.visibility === OutingVisibilityEnum.PRIVATE,
     };
 };

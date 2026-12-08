@@ -11,10 +11,12 @@ type Props = {
     readonly outingId: string;
     readonly knownMemoryIds: readonly string[];
     readonly today: string;
+    readonly isPrivate: boolean;
     readonly onClose: () => void;
 };
 
-// R12: the « On l'a fait » sheet; each opening starts from today and an empty word.
+// R12, R13: the « On l'a fait » sheet; each opening starts from today, an empty word and, on one of my dates, a
+// memory mine alone.
 export function MarkDoneDrawerContainer({
     isOpen,
     opening,
@@ -52,6 +54,7 @@ function MarkDoneSheetContainer({
         <MarkDoneSheetView
             form={sheet.form}
             photo={sheet.photoField}
+            visibility={sheet.visibility}
             isSaving={sheet.isSaving}
             onCancel={onClose}
             onSubmit={sheet.submit}

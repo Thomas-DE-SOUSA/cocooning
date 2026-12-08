@@ -1,5 +1,6 @@
 import type { OutingMemoryFormInput } from '@cocooning/couple-client-business-logic/outings';
 import type { ApiError } from '@cocooning/couple-client-business-logic/shared';
+import type { OutingVisibility } from '@cocooning/couple-shared-kernel/enums';
 import { fail, ok, type Result } from '@cocooning/shared-kernel/utils';
 import { OutingCommandGateway } from '../ports/outing-command.gateway';
 
@@ -29,10 +30,14 @@ export class FakeOutingCommandGateway extends OutingCommandGateway {
         return this.answer('revisit', outingId, null);
     }
 
-    override markDone(outingId: string, form: OutingMemoryFormInput) {
+    override markDone(
+        outingId: string,
+        form: OutingMemoryFormInput,
+        visibility: OutingVisibility,
+    ) {
         return this.answer<string | null>(
             'markDone',
-            `${outingId}:${form.day}:${form.note}`,
+            `${outingId}:${form.day}:${form.note}:${visibility}`,
             A_NEW_MEMORY_ID,
         );
     }

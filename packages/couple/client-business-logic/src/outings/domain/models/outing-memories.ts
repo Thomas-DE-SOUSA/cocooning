@@ -1,9 +1,11 @@
 import type { OutingResponse } from '@cocooning/couple-contract/outings';
+import { OutingVisibilityEnum } from '@cocooning/couple-shared-kernel/enums';
 
-type Remembered = Pick<OutingResponse, 'memories'>;
+type Remembered = Pick<OutingResponse, 'memories' | 'visibility'>;
 
 export type OutingMemoriesSummary<T extends Remembered> = {
-    readonly memoryCount: number;
+    readonly sharedMemoryCount: number;
+    readonly privateMemoryCount: number;
     readonly outings: readonly T[];
 };
 
@@ -16,14 +18,20 @@ const latestDayOf = ({ memories }: Remembered): string =>
 const byLatestMemory = (one: Remembered, other: Remembered): number =>
     latestDayOf(other).localeCompare(latestDayOf(one));
 
-// R12: « Souvenirs », the dates done from the most recent memory to the oldest, and how many memories we have
-// together: a date done twice counts twice.
+const countMemories = (outings: readonly Remembered[]): number =>
+    outings.reduce((count, { memories }) => count + memories.length, 0);
+
+const isPrivate = ({ visibility }: Remembered): boolean =>
+    visibility === OutingVisibilityEnum.PRIVATE;
+
+// R12, R13: « Souvenirs », the dates done from the most recent memory to the oldest, and how many memories we have
+// together and how many are mine alone: a date done twice counts twice.
 export const presentOutingMemories = <T extends Remembered>(
     outings: readonly T[],
 ): OutingMemoriesSummary<T> => ({
-    memoryCount: outings.reduce(
-        (count, { memories }) => count + memories.length,
-        0,
+    sharedMemoryCount: countMemories(
+        outings.filter((outing) => !isPrivate(outing)),
     ),
+    privateMemoryCount: countMemories(outings.filter(isPrivate)),
     outings: [...outings].sort(byLatestMemory),
 });

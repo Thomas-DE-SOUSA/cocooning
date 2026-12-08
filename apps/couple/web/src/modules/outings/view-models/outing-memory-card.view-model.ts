@@ -12,8 +12,8 @@ export type OutingMemoryItem = {
     readonly photoSrc: string | null;
 };
 
-// R12, R15: a date of « Souvenirs », shown by its most recent memory; its photo, else the photo of the date; its
-// position and area for the map.
+// R12, R13, R15: a date of « Souvenirs », shown by its most recent memory; its photo, else the photo of the date;
+// whether it stayed mine alone; its position and area for the map.
 export type OutingMemoryCard = Pick<
     OutingResponse,
     'outingId' | 'name' | 'labelId' | 'latitude' | 'longitude'
@@ -23,4 +23,5 @@ export type OutingMemoryCard = Pick<
     readonly label: OutingLabelResponse | null;
     readonly latest: OutingMemoryItem;
     readonly photoSrc: string | null;
+    readonly isPrivate: boolean;
 };
