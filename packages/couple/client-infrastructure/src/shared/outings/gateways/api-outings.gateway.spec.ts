@@ -33,6 +33,7 @@ const DETAILS = {
     longitude: 2.3555,
 };
 const MEMORY = { day: '2026-12-07', note: null };
+const DONE = { ...MEMORY, visibility: 'SHARED' } as const;
 const READ = { headers: { ...ACCEPT, ...SESSION_COOKIE }, body: null };
 const sent = (body: unknown) => ({
     headers: { ...JSON_BODY, ...SESSION_COOKIE },
@@ -101,14 +102,14 @@ describe('Feature: the PWA reaches the dates of the couple', () => {
     it('marks done and corrects a memory (R12)', async () => {
         fakeFetch.givenResponse(200, JSON.stringify(A_DONE_OUTING));
         await expect(
-            anOutingsGateway().markDone(OUTING_ID, MEMORY),
+            anOutingsGateway().markDone(OUTING_ID, DONE),
         ).resolves.toEqual(ok(A_DONE_OUTING));
         await anOutingsGateway().editMemory(OUTING_ID, MEMORY_ID, MEMORY);
         expect(fakeFetch.calls).toEqual([
             {
                 url: `${API}/outings/${OUTING_ID}/done`,
                 method: 'POST',
-                ...sent(MEMORY),
+                ...sent(DONE),
             },
             {
                 url: `${API}/outings/${OUTING_ID}/memories/${MEMORY_ID}`,
@@ -139,7 +140,11 @@ describe('Feature: the PWA reaches the dates of the couple', () => {
                 name: ' ',
                 visibility: 'SHARED',
             }),
-            anOutingsGateway().markDone(OUTING_ID, { day: 'hier', note: null }),
+            anOutingsGateway().markDone(OUTING_ID, {
+                day: 'hier',
+                note: null,
+                visibility: 'SHARED',
+            }),
         ]);
         expect(
             results.map(

@@ -53,7 +53,9 @@ export type OutingsScreenViewModel =
     | {
           readonly step: typeof OutingsStepEnum.MEMORIES;
           readonly tabs: readonly OutingsViewTab[];
-          readonly memoryCount: number;
+          // R13: the memories of the dates I kept for me are counted apart.
+          readonly sharedMemoryCount: number;
+          readonly privateMemoryCount: number;
           readonly memories: readonly OutingMemoryCard[];
       }
     | {

@@ -1,6 +1,6 @@
 # État du projet
 
-> Mis à jour : 2026-12-08 (carte des souvenirs en PR `feat/outings-memories-map` : maquette `Dates-souvenirs` validée, bouton liste / carte dans « Souvenirs », points à cœur, fiche « Fait le » et « Revoir », R15 complétée ; serveur du mot de passe mergé (#97) ; reste client et écran du mot de passe, puis release groupée thème + mot de passe + carte des souvenirs ; thème mergé (#96) ; décisions 0072 et 0073 mergées, #95).
+> Mis à jour : 2026-12-08 (**release #101 en production** : thème Auto/Clair/Sombre (#96), changement du mot de passe serveur #97, client #99, écran #100, carte des souvenirs #98 ; aucune migration, API saine, 0 erreur, 2 Go d'images retirés, disque à 27 % ; à essayer sur les deux téléphones : thème, mot de passe (autre téléphone déconnecté), carte des souvenirs).
 > Ce fichier est réécrit, jamais allongé (60 lignes au plus). L'historique est dans `journal/`.
 
 ## Où on en est

@@ -7,12 +7,13 @@ import { OUTINGS_NAMESPACE } from '../../data/outings-i18n-namespace';
 import type { OutingMemoryCard } from '../../view-models/outing-memory-card.view-model';
 import { areaWords } from '../components/area-words';
 import { LabelTile } from '../components/label-tile';
+import { PrivateMemoryBadge } from '../components/private-memory-badge';
 
 type Props = { readonly memory: OutingMemoryCard };
 
 const META_SEPARATOR = ' · ';
 
-// R12, R15: the memory of the pin touched, at the bottom of the map: its photo, the day we did it, « Revoir » to its page.
+// R12, R13, R15: the memory of the pin touched (with its badge when I kept it for me), at the bottom of the map: its photo, the day we did it, « Revoir » to its page.
 export function OutingMemoryMapCardView({ memory }: Props) {
     const { t } = useTranslation(OUTINGS_NAMESPACE);
     const meta = [memory.label?.name ?? null, areaWords(t, memory.areaText)]
@@ -32,7 +33,10 @@ export function OutingMemoryMapCardView({ memory }: Props) {
                 iconClassName="size-6"
             />
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="truncate font-bold">{memory.name}</span>
+                <span className="flex items-center gap-2">
+                    <span className="truncate font-bold">{memory.name}</span>
+                    {memory.isPrivate ? <PrivateMemoryBadge /> : null}
+                </span>
                 {meta === '' ? null : (
                     <span className="truncate text-[13px] text-muted-foreground">
                         {meta}

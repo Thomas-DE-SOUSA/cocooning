@@ -1,4 +1,5 @@
 import { OutingsExceptionCodeEnum } from '@cocooning/couple-contract/outings';
+import { OutingVisibilityEnum } from '@cocooning/couple-shared-kernel/enums';
 import { OutingRevisitedEvent } from '../../domain/events/outing-revisited.event';
 import type { OutingLabel } from '../../domain/models/outing-label.aggregate';
 import { OutingId } from '../../domain/value-objects/outing-id.vo';
@@ -42,13 +43,33 @@ describe('Feature: « On y retourne » (R14)', () => {
         };
         expect(ctx.outingRepository.persistedEvents).toEqual([expected]);
         expect(ctx.eventPublisher.published).toEqual([expected]);
-        const done = await ctx
-            .markOutingDoneUseCase()
-            .execute(AS_A, { outingId, day: '2026-12-20', note: null });
+        const done = await ctx.markOutingDoneUseCase().execute(AS_A, {
+            outingId,
+            day: '2026-12-20',
+            note: null,
+            visibility: OutingVisibilityEnum.SHARED,
+        });
         expect(done.memories.map(({ day }) => day)).toEqual([
             '2026-12-20',
             TODAY,
         ]);
+    });
+
+    it('R13, R14: puts a private date done back in my private list, unseen by the partner', async () => {
+        const outing = ctx.givenOutingOf(
+            AS_A,
+            bar,
+            {},
+            { visibility: OutingVisibilityEnum.PRIVATE, done: true },
+        );
+        const outingId = outing.id.getValue();
+        await expect(revisit(AS_A, outingId)).resolves.toMatchObject({
+            status: 'PLANNED',
+            visibility: 'PRIVATE',
+        });
+        await expect(revisit(AS_B, outingId)).rejects.toMatchObject({
+            code: OutingsExceptionCodeEnum.OUTING_NOT_FOUND,
+        });
     });
 
     it.each([

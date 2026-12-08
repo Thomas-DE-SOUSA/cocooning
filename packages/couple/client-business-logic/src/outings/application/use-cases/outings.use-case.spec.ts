@@ -117,7 +117,11 @@ describe('Feature: the dates of the couple from the PWA', () => {
     });
 
     it('marks done, corrects the memory, goes back (R12, R14)', async () => {
-        await new MarkOutingDoneUseCase(gateway).execute(OUTING_ID, MEMORY);
+        await new MarkOutingDoneUseCase(gateway).execute(
+            OUTING_ID,
+            MEMORY,
+            'SHARED',
+        );
         await new EditOutingMemoryUseCase(gateway).execute(
             OUTING_ID,
             MEMORY_ID,
@@ -125,7 +129,11 @@ describe('Feature: the dates of the couple from the PWA', () => {
         );
         await new RevisitOutingUseCase(gateway).execute(OUTING_ID);
         expect(gateway.calls).toEqual([
-            { operation: 'markDone', outingId: OUTING_ID, request: MEMORY },
+            {
+                operation: 'markDone',
+                outingId: OUTING_ID,
+                request: { ...MEMORY, visibility: 'SHARED' },
+            },
             {
                 operation: 'editMemory',
                 outingId: OUTING_ID,
@@ -133,6 +141,21 @@ describe('Feature: the dates of the couple from the PWA', () => {
                 request: MEMORY,
             },
             { operation: 'revisit', outingId: OUTING_ID },
+        ]);
+    });
+
+    it('keeps the memory for me when I choose it (R13)', async () => {
+        await new MarkOutingDoneUseCase(gateway).execute(
+            OUTING_ID,
+            MEMORY,
+            'PRIVATE',
+        );
+        expect(gateway.calls).toEqual([
+            {
+                operation: 'markDone',
+                outingId: OUTING_ID,
+                request: { ...MEMORY, visibility: 'PRIVATE' },
+            },
         ]);
     });
 

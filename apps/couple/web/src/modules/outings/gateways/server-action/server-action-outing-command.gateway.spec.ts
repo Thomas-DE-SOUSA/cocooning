@@ -19,8 +19,10 @@ describe('Feature: the commands of a date through the server actions', () => {
                 sent.push(`revisit:${id}`),
                 Promise.resolve(ok(null))
             ),
-            markDone: (id, form, known) => (
-                sent.push(`markDone:${id}:${form.day}:${known.length}`),
+            markDone: (id, form, visibility, known) => (
+                sent.push(
+                    `markDone:${id}:${form.day}:${visibility}:${known.length}`,
+                ),
                 Promise.resolve(ok(MEMORY_ID))
             ),
             uploadMemoryPhoto: (id, memoryId, form) => {
@@ -38,6 +40,7 @@ describe('Feature: the commands of a date through the server actions', () => {
             await gateway.markDone(
                 OUTING_ID,
                 { day: '2026-12-06', note: '' },
+                'PRIVATE',
                 [],
             ),
         ).toEqual(ok(MEMORY_ID));
@@ -50,7 +53,7 @@ describe('Feature: the commands of a date through the server actions', () => {
         expect(sent).toEqual([
             `delete:${OUTING_ID}`,
             `revisit:${OUTING_ID}`,
-            `markDone:${OUTING_ID}:2026-12-06:0`,
+            `markDone:${OUTING_ID}:2026-12-06:PRIVATE:0`,
             `photo:${OUTING_ID}:${MEMORY_ID}:soir.jpg`,
         ]);
     });

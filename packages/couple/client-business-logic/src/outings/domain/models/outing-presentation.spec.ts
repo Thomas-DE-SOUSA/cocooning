@@ -1,6 +1,7 @@
 import {
     OutingAreaKindEnum,
     OutingPriceRangeEnum,
+    OutingVisibilityEnum,
 } from '@cocooning/couple-shared-kernel/enums';
 import { A_DONE_OUTING, AN_OUTING } from '../../../testing/outings-fixtures';
 import { OutingAreaDisplayEnum, presentOutingArea } from './outing-area';
@@ -79,12 +80,24 @@ describe('Feature: « Souvenirs » (R12)', () => {
         const once = { ...A_DONE_OUTING, name: 'Once' };
         const none = { ...AN_OUTING, name: 'None' };
         const summary = presentOutingMemories([none, once, twice]);
-        expect(summary.memoryCount).toBe(4);
+        expect(summary.sharedMemoryCount).toBe(4);
+        expect(summary.privateMemoryCount).toBe(0);
         expect(summary.outings.map(({ name }) => name)).toEqual([
             'Twice',
             'Once',
             'None',
         ]);
+    });
+
+    it('counts apart the memories of the dates I kept for me (R13)', () => {
+        const mine = {
+            ...A_DONE_OUTING,
+            visibility: OutingVisibilityEnum.PRIVATE,
+            memories: [memory('2026-11-22'), memory('2026-10-01')],
+        };
+        const summary = presentOutingMemories([A_DONE_OUTING, mine]);
+        expect(summary.sharedMemoryCount).toBe(1);
+        expect(summary.privateMemoryCount).toBe(2);
     });
 });
 

@@ -128,7 +128,7 @@ export class OutingsTestFakes {
         return label;
     }
 
-    // A date of the author, as if already in the database, without events; done on TODAY if asked.
+    // A date of the author, as if already in the database, without events; done on TODAY if asked, keeping its visibility.
     givenOutingOf(
         context: ExecutionContext,
         label: OutingLabel,
@@ -154,6 +154,7 @@ export class OutingsTestFakes {
             outing.markDone(
                 context.userId,
                 { day: TODAY, note: null },
+                visibility,
                 this.dateTimeProvider.now(),
             );
         outing.clearDomainEvents();

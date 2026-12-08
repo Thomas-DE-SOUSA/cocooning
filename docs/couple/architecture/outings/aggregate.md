@@ -15,7 +15,7 @@ Cette page décrit les deux agrégats du contexte `outings` : leur état, leurs 
 | `Outing.locate(location)` | La position trouvée pour l'adresse, et le pays trouvé si le date n'en a pas, la zone recalculée ; ni événement ni date de modification : ce n'est pas un geste d'un partenaire (R15, décision 0071) | idem, `domain/services/outing-place.resolver.ts` |
 | `Outing.share(userId, now)` | Passe à `SHARED` ; `OutingSharedEvent` (R2) | idem |
 | `Outing.makePrivate(userId, now)` | Auteur seul, date à faire seul ; `OutingMadePrivateEvent` (R2, R13) | idem |
-| `Outing.markDone(userId, memory, now)` | Date à faire seul ; ajoute un souvenir, passe à `DONE` et à `SHARED` ; `OutingMarkedDoneEvent` (`outingMemoryId`) (R12, R13) | idem |
+| `Outing.markDone(userId, memory, visibility, now)` | Date à faire seul ; ajoute un souvenir, passe à `DONE` et à la visibilité demandée, `PRIVATE` refusé sur un date commun (`doneOutingVisibility`, `OUTING_DONE_PRIVATE_NOT_ALLOWED`) ; `OutingMarkedDoneEvent` (`outingMemoryId`) (R12, R13) | idem |
 | `Outing.revisit(userId, now)` | Date fait seul ; repasse à `PLANNED`, garde ses souvenirs ; `OutingRevisitedEvent` (R14) | idem |
 | `Outing.editMemory(userId, outingMemoryId, memory, now)` | Réécrit le jour et le mot d'un souvenir (`OUTING_MEMORY_NOT_FOUND`) ; `OutingMemoryEditedEvent` (R12) | idem, `domain/models/outing-memories.ts` |
 | `Outing.delete(userId, now)` | Suppression douce avec ses souvenirs ; `OutingDeletedEvent` (R1) | idem |
@@ -33,7 +33,7 @@ Cette page décrit les deux agrégats du contexte `outings` : leur état, leurs 
 | INV-003 | La zone se calcule de l'adresse à chaque écriture, jamais à la lecture (R10) | `resolveOutingArea` |
 | INV-004 | Un date privé de l'autre n'est jamais lu ni compté : `OUTING_NOT_FOUND` partout (R1) | `OutingRepository`, `OutingPreconditionService.loadVisibleOuting` |
 | INV-005 | Seul l'auteur rend privé un date commun, `OUTING_RESERVED_TO_OWNER`, et seulement à faire, `OUTING_STATUS_INVALID` (R2, R13) | `Outing.makePrivate`, `OutingAccessValidator` |
-| INV-006 | « On l'a fait » sur un date à faire, « On y retourne » sur un date fait, `OUTING_STATUS_INVALID` ; un date fait est commun (R12 à R14) | `Outing.markDone`, `Outing.revisit` |
+| INV-006 | « On l'a fait » sur un date à faire, « On y retourne » sur un date fait, `OUTING_STATUS_INVALID` ; un date commun fait reste commun, `OUTING_DONE_PRIVATE_NOT_ALLOWED`, un date privé fait reste privé ou devient commun au choix (R12 à R14) | `Outing.markDone`, `doneOutingVisibility`, `Outing.revisit` |
 | INV-007 | Les souvenirs sont rangés du jour le plus récent au plus ancien | `sortMemories`, `byMostRecentMemory` |
 | INV-008 | L'étiquette Restaurant ne se supprime pas, `OUTING_LABEL_UNDELETABLE` ; une étiquette portée par un date que voit le lecteur non plus, `OUTING_LABEL_IN_USE` avec leur nombre (R8) | `OutingLabel.delete`, `OutingLabelPreconditionService.ensureLabelUnused` |
 | INV-009 | Vingt étiquettes vivantes au plus par couple, `OUTING_LABEL_LIMIT_REACHED` (R7) ; une seule Restaurant vivante | `ensureLabelRoomLeft`, index `outing_label_couple_id_restaurant_key` |

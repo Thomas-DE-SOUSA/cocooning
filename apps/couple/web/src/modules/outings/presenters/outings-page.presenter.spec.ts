@@ -74,10 +74,12 @@ describe('Feature: the lists of the Dates tab (R1, R8, R12)', () => {
 
         expect(page.viewModel).toMatchObject({
             step: 'MEMORIES',
-            memoryCount: 1,
+            sharedMemoryCount: 1,
+            privateMemoryCount: 0,
             memories: [
                 {
                     outingId: A_DONE_OUTING.outingId,
+                    isPrivate: false,
                     latest: {
                         day: 'samedi 7 novembre 2026',
                         note: 'La mousse au chocolat à volonté !',
@@ -85,6 +87,24 @@ describe('Feature: the lists of the Dates tab (R1, R8, R12)', () => {
                     photoSrc: `/api/outings/${A_DONE_OUTING.outingId}/photo?v=${A_DONE_OUTING.photoId}`,
                 },
             ],
+        });
+    });
+
+    it('R13: counts apart and marks the memories of a date I kept for me', () => {
+        const mine = {
+            ...A_DONE_OUTING,
+            outingId: A_PRIVATE_OUTING.outingId,
+            visibility: A_PRIVATE_OUTING.visibility,
+        };
+        const page = presentOutingsPage('MEMORIES', {
+            ...READING,
+            memories: ok({ items: [A_DONE_OUTING, mine] }),
+        });
+
+        expect(page.viewModel).toMatchObject({
+            sharedMemoryCount: 1,
+            privateMemoryCount: 1,
+            memories: [{ isPrivate: false }, { isPrivate: true }],
         });
     });
 

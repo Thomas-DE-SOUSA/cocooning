@@ -12,6 +12,7 @@ import { resolveOutingFailureFollowUp } from '../presenters/outing-failure.prese
 import { OutingFailureFollowUpEnum as FollowUp } from '../view-models/outing-command.view-model';
 import { useMarkDone } from './use-mark-done';
 import { useMarkDoneForm } from './use-mark-done-form';
+import { useMemoryVisibility } from './use-memory-visibility';
 import { useOutingPhotoChoice } from './use-outing-photo-choice';
 
 type Options = {
@@ -19,14 +20,23 @@ type Options = {
     readonly outingId: string;
     readonly knownMemoryIds: readonly string[];
     readonly today: string;
+    // R13: one of my dates, whose memory may stay mine alone.
+    readonly isPrivate: boolean;
     readonly onClose: () => void;
 };
 
-// Composition hook of « On l'a fait » (R12): the form, its photo, the save, a toast, then the page read again.
-export function useMarkDoneSheet({ today, onClose, ...options }: Options) {
+// Composition hook of « On l'a fait » (R12, R13): the form, its photo, who sees the memory, the save, a toast, then
+// the page read again.
+export function useMarkDoneSheet({
+    today,
+    isPrivate,
+    onClose,
+    ...options
+}: Options) {
     const { t } = useTranslation(OUTINGS_NAMESPACE);
     const router = useRouter();
     const form = useMarkDoneForm(today);
+    const visibility = useMemoryVisibility(isPrivate);
     const photo = useOutingPhotoChoice(
         null,
         useCallback((refusalKey: string) => toast.error(t(refusalKey)), [t]),
@@ -66,7 +76,9 @@ export function useMarkDoneSheet({ today, onClose, ...options }: Options) {
             onFile: photo.pickFile,
             onRemove: photo.remove,
         },
+        visibility: visibility.choice,
         isSaving: saving.isSaving,
-        submit: (values: OutingMemoryForm) => saving.save(values, photo.choice),
+        submit: (values: OutingMemoryForm) =>
+            saving.save(values, visibility.value, photo.choice),
     };
 }

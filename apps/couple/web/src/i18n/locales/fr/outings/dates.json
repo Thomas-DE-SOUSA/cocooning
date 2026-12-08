@@ -93,6 +93,10 @@
     "memories": {
         "count_one": "{{count}} souvenir ensemble",
         "count_other": "{{count}} souvenirs ensemble",
+        "privateCount_one": "{{count}} rien qu'à moi",
+        "privateCount_other": "{{count}} rien qu'à moi",
+        "split": "{{together}} · {{mine}}",
+        "privateBadge": "Rien qu'à moi",
         "quote": "« {{note}} »",
         "empty": "Pas encore de souvenir. Sur la page d'un date, touche « On l'a fait »."
     },
@@ -159,7 +163,14 @@
         "description": "Le jour, un mot et une photo de ce date, rangé ensuite dans « Souvenirs ».",
         "save": "Ranger dans les souvenirs",
         "saving": "Enregistrement en cours",
-        "photo": "Ajouter une photo du souvenir"
+        "photo": "Ajouter une photo du souvenir",
+        "visibility": {
+            "label": "Ce souvenir est",
+            "hint": {
+                "PRIVATE": "Il va dans tes souvenirs, ton âme sœur ne le voit pas. « On y retourne » le remet dans « Mes dates ».",
+                "SHARED": "Il devient commun : ton âme sœur le voit dans « Souvenirs »."
+            }
+        }
     },
     "form": {
         "label": {
@@ -320,6 +331,7 @@
         "OUTING_NOTE_INVALID": "Cette note est trop longue : 2 000 signes au plus.",
         "OUTING_POSITION_INVALID": "La position du lieu n'est pas valable.",
         "OUTING_STATUS_INVALID": "Le date vient de changer. La liste est mise à jour.",
+        "OUTING_DONE_PRIVATE_NOT_ALLOWED": "Un date commun reste commun une fois fait.",
         "OUTING_VERSION_CONFLICT": "Le date vient de changer. Réessayez.",
         "OUTING_DATA_CORRUPTED": "Les données du date sont illisibles.",
         "OUTING_MEMORY_NOT_FOUND": "Ce souvenir n'existe plus.",

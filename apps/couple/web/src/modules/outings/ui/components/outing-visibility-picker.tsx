@@ -1,11 +1,11 @@
 'use client';
 
 import { OutingVisibilityEnum } from '@cocooning/couple-shared-kernel/enums';
-import { cn } from '@cocooning/design-system';
 import { Controller } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { OUTINGS_NAMESPACE } from '../../data/outings-i18n-namespace';
 import type { OutingFormState } from '../../view-models/outing-form-state.view-model';
+import { VisibilitySegments } from './visibility-segments';
 
 type Props = {
     readonly form: OutingFormState;
@@ -15,6 +15,7 @@ type Props = {
 
 const LABEL_ID = 'outing-visibility-label';
 const LOCKED_ID = 'outing-visibility-locked';
+const ORDER = Object.values(OutingVisibilityEnum);
 
 // R1, R2: « Pour nous deux » or « Rien que pour moi ».
 export function OutingVisibilityPicker({ form, canMakePrivate }: Props) {
@@ -31,45 +32,16 @@ export function OutingVisibilityPicker({ form, canMakePrivate }: Props) {
                 control={form.control}
                 name="visibility"
                 render={({ field }) => (
-                    <div
-                        role="radiogroup"
-                        aria-labelledby={LABEL_ID}
-                        aria-describedby={
-                            canMakePrivate ? undefined : LOCKED_ID
+                    <VisibilitySegments
+                        value={field.value ?? null}
+                        order={ORDER}
+                        labelledBy={LABEL_ID}
+                        describedBy={canMakePrivate ? null : LOCKED_ID}
+                        lockedChoice={
+                            canMakePrivate ? null : OutingVisibilityEnum.PRIVATE
                         }
-                        className="grid h-12 grid-cols-2 gap-1 rounded-[14px] border border-border bg-card p-1"
-                    >
-                        {Object.values(OutingVisibilityEnum).map(
-                            (visibility) => {
-                                const isChecked = field.value === visibility;
-                                const isLocked =
-                                    visibility ===
-                                        OutingVisibilityEnum.PRIVATE &&
-                                    !canMakePrivate &&
-                                    !isChecked;
-                                return (
-                                    <button
-                                        key={visibility}
-                                        type="button"
-                                        role="radio"
-                                        aria-checked={isChecked}
-                                        disabled={isLocked}
-                                        onClick={() =>
-                                            field.onChange(visibility)
-                                        }
-                                        className={cn(
-                                            'rounded-[10px] text-sm focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50',
-                                            isChecked
-                                                ? 'bg-primary font-bold text-primary-foreground'
-                                                : 'text-foreground',
-                                        )}
-                                    >
-                                        {t(`visibility.${visibility}`)}
-                                    </button>
-                                );
-                            },
-                        )}
-                    </div>
+                        onChoose={field.onChange}
+                    />
                 )}
             />
             {canMakePrivate ? null : (

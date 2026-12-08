@@ -13,7 +13,8 @@ import { OutingMemoriesView } from '../views/outing-memories.view';
 import { OutingMemoriesMapContainer } from './outing-memories-map.container';
 
 type Props = {
-    readonly memoryCount: number;
+    readonly sharedMemoryCount: number;
+    readonly privateMemoryCount: number;
     readonly memories: readonly OutingMemoryCard[];
     readonly initialMode: OutingListMode;
     readonly mapStyles: OutingsMapStyles;
@@ -27,7 +28,8 @@ export function OutingMemoriesContainer({ memories, ...props }: Props) {
     return (
         <>
             <OutingMemoriesHeader
-                memoryCount={props.memoryCount}
+                sharedMemoryCount={props.sharedMemoryCount}
+                privateMemoryCount={props.privateMemoryCount}
                 mode={mode.mode}
                 onChooseMode={mode.choose}
             />

@@ -79,10 +79,11 @@ export abstract class OutingsRequests extends OutingLabelRequests {
         userId: string,
         outingId: string,
         body: MemoryBody = { day: null, note: null },
+        visibility = 'SHARED',
     ): Promise<TestResponse> {
         return this.as(userId).post(
             withOuting(ApiRouterEnum.OUTING_MARK_DONE, outingId),
-            body,
+            { ...body, visibility },
         );
     }
 

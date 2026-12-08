@@ -92,24 +92,24 @@ Dans un même groupe, les choix s'additionnent (Paris 10e ou Paris 11e) ; d'un g
 
 ### R12. « On l'a fait » range le date dans les souvenirs
 
-Le date quitte la liste et entre dans « Souvenirs » avec le jour (aujourd'hui par défaut), un mot et une photo facultatifs. « Souvenirs » va du plus récent au plus ancien et compte nos souvenirs.
+Le date quitte la liste et entre dans « Souvenirs » avec le jour (aujourd'hui par défaut), un mot et une photo facultatifs. « Souvenirs » va du plus récent au plus ancien et compte nos souvenirs, ceux rien qu'à moi à part (R13).
 
 - Source : décision 0068 ; propriétaire, 2026-12-07 (« de fou bonne idée l'historique »). Validée par : Thomas De Sousa, 2026-12-07 (« go »).
-- Dans le code : `Outing.markDone` ajoute un `OutingMemory` (`createOutingMemoryInput` : jour de Paris par défaut, `OUTING_MEMORY_DAY_INVALID`, mot d'au plus `OUTING_MEMORY_NOTE_MAX_LENGTH`) et passe le date à `DONE` ; `ListOutingMemoriesUseCase` (`GET /outing-memories`) range les dates faits par souvenir le plus récent (`byLatestMemory`) ; `EditOutingMemoryUseCase` corrige le jour et le mot d'un souvenir. La photo d'un souvenir se change par qui voit le date (`SetOutingMemoryPhotoUseCase`, `RemoveOutingMemoryPhotoUseCase`, `GetOutingMemoryPhotoFileUseCase`) et suit sa visibilité. Côté PWA, `SetOutingMemoryPhotoUseCase`, `RemoveOutingMemoryPhotoUseCase` et `GetOutingMemoryPhotoFileUseCase` (`ApiOutingMemoryPhotosGateway`) ; `createMarkOutingDoneFormSchema(t, dateTimeProvider)` donne aujourd'hui à Paris à un jour laissé vide (`toParisDay`), `createOutingMemoryFormSchema(t)` corrige un souvenir, et `presentOutingMemories` range « Souvenirs » par souvenir le plus récent et compte chaque souvenir (un date fait deux fois en compte deux). Écran : « On l'a fait » sur la page d'un date ouvre une feuille, jour d'aujourd'hui à Paris, un mot et une photo (`MarkDoneSheetView`, `useMarkDoneSheet`) ; vue « Souvenirs » `/dates?view=MEMORIES` (« N souvenirs ensemble », `OutingMemoriesView`) ; les souvenirs d'un date sur sa page ; leur photo par `/api/outings/:outingId/memories/:outingMemoryId/photo`. Corriger un souvenir n'a pas encore d'écran.
+- Dans le code : `Outing.markDone` ajoute un `OutingMemory` (`createOutingMemoryInput` : jour de Paris par défaut, `OUTING_MEMORY_DAY_INVALID`, mot d'au plus `OUTING_MEMORY_NOTE_MAX_LENGTH`) et passe le date à `DONE` ; `ListOutingMemoriesUseCase` (`GET /outing-memories`) range les dates faits par souvenir le plus récent (`byLatestMemory`) ; `EditOutingMemoryUseCase` corrige le jour et le mot d'un souvenir. La photo d'un souvenir se change par qui voit le date (`SetOutingMemoryPhotoUseCase`, `RemoveOutingMemoryPhotoUseCase`, `GetOutingMemoryPhotoFileUseCase`) et suit sa visibilité. Côté PWA, `SetOutingMemoryPhotoUseCase`, `RemoveOutingMemoryPhotoUseCase` et `GetOutingMemoryPhotoFileUseCase` (`ApiOutingMemoryPhotosGateway`) ; `createMarkOutingDoneFormSchema(t, dateTimeProvider)` donne aujourd'hui à Paris à un jour laissé vide (`toParisDay`), `createOutingMemoryFormSchema(t)` corrige un souvenir, et `presentOutingMemories` range « Souvenirs » par souvenir le plus récent et compte chaque souvenir (un date fait deux fois en compte deux), ceux des dates restés privés à part (`sharedMemoryCount`, `privateMemoryCount`). Écran : « On l'a fait » sur la page d'un date ouvre une feuille, jour d'aujourd'hui à Paris, un mot et une photo (`MarkDoneSheetView`, `useMarkDoneSheet`) ; vue « Souvenirs » `/dates?view=MEMORIES` (« N souvenirs ensemble », « 3 souvenirs ensemble · 1 rien qu'à moi » dès qu'un souvenir est privé, `OutingMemoriesHeader`, `OutingMemoriesView`) ; les souvenirs d'un date sur sa page ; leur photo par `/api/outings/:outingId/memories/:outingMemoryId/photo`. Corriger un souvenir n'a pas encore d'écran.
 
-### R13. Un date privé fait devient commun
+### R13. Un date privé fait reste à moi, sauf si je le partage
 
-« On l'a fait » sur un de mes dates le passe dans « Nos dates » : nous l'avons fait à deux, il n'est plus secret.
+« On l'a fait » sur un de mes dates me laisse choisir : « Rien que pour moi » (par défaut), il entre dans mes « Souvenirs » sans que mon âme sœur le voie ; « Pour nous deux », il devient commun. Un date commun fait reste commun.
 
-- Source : décision 0068 (choix proposé). Validée par : Thomas De Sousa, 2026-12-07 (« go »).
-- Dans le code : `Outing.markDone` passe le date à `SHARED` ; `Outing.makePrivate` refuse un date fait (`OUTING_STATUS_INVALID`). Écran : rien de particulier sur un date privé ; une fois fait, il revient sur sa page dans « Souvenirs », et « Rien que pour moi » est grisé dans sa feuille.
+- Source : [décision 0074](../../decisions/outings/0074-souvenir-rien-que-pour-moi.md), qui remplace le choix de la décision 0068 (un date privé fait devenait toujours commun) ; propriétaire, 2026-12-08 (« C'est cool si j'ai le choix », maquette `Dates-fait-prive`). Validée par : Thomas De Sousa, 2026-12-08 (« go ça me va »).
+- Dans le code : `POST /outings/:outingId/done` reçoit `visibility` (`MarkOutingDoneRequestSchema`, obligatoire) ; `Outing.markDone(userId, memory, visibility, now)` prend la visibilité que rend `doneOutingVisibility(actuelle, demandée)` : un date privé reste privé (`PRIVATE`) ou devient commun (`SHARED`), un date commun reste commun et `PRIVATE` y est refusé (`OUTING_DONE_PRIVATE_NOT_ALLOWED`, 422). Un date privé fait reste filtré pour l'autre par `OutingRepository` comme tout date privé (R1). `Outing.makePrivate` refuse un date fait (`OUTING_STATUS_INVALID`). Côté PWA, `MarkOutingDoneUseCase(outingId, form, visibility)` envoie la visibilité choisie. Écran : sur un de mes dates, la feuille « On l'a fait » demande « Ce souvenir est » « Rien que pour moi » (par défaut, à chaque ouverture) ou « Pour nous deux », avec la phrase qui dit ce que voit l'autre (`MemoryVisibilityField`, `useMemoryVisibility`) ; sur un date commun, elle ne demande rien et envoie `SHARED` ; un refus `OUTING_DONE_PRIVATE_NOT_ALLOWED` s'affiche en toast. Dans « Souvenirs », un souvenir resté à moi porte le badge « Rien qu'à moi » (`PrivateMemoryBadge`). Une fois fait, il revient sur sa page dans « Souvenirs », et « Rien que pour moi » est grisé dans sa feuille.
 
 ### R14. « On y retourne » remet un date dans la liste
 
-Depuis sa page, un date fait revient dans la liste ; ses souvenirs restent, et un nouveau « On l'a fait » en ajoute un.
+Depuis sa page, un date fait revient dans sa liste : « Nos dates » s'il est commun, « Mes dates » s'il est resté à moi (R13) ; ses souvenirs restent, et un nouveau « On l'a fait » en ajoute un.
 
 - Source : décision 0068 (choix proposé). Validée par : Thomas De Sousa, 2026-12-07 (« go »).
-- Dans le code : `Outing.revisit` (date fait seul, `OUTING_STATUS_INVALID` sinon) repasse à `PLANNED` et garde les souvenirs ; un nouveau `markDone` en ajoute un. Écran : « On y retourne » remplace « On l'a fait » sur la page d'un date fait (`OutingActions`, `useOutingCommands`).
+- Dans le code : `Outing.revisit` (date fait seul, `OUTING_STATUS_INVALID` sinon) repasse à `PLANNED`, garde la visibilité et les souvenirs ; un nouveau `markDone` en ajoute un. Écran : « On y retourne » remplace « On l'a fait » sur la page d'un date fait (`OutingActions`, `useOutingCommands`).
 
 ## Carte et autour de moi
 
@@ -146,6 +146,7 @@ L'app explique pourquoi avant de demander ma position. Elle ne l'envoie jamais, 
 | Mon âme sœur ouvre un de mes dates privés | Introuvable, `404` `OUTING_NOT_FOUND`, comme s'il n'existait pas, sur chaque route (R1) |
 | L'autre rend privé un date commun que j'ai ajouté | Refusé, `403` `OUTING_RESERVED_TO_OWNER` (R2) |
 | Rendre privé un date fait | Refusé, `409` `OUTING_STATUS_INVALID` (R13) |
+| « On l'a fait » « Rien que pour moi » sur un date commun | Refusé, `422` `OUTING_DONE_PRIVATE_NOT_ALLOWED` (R13) |
 | Une cuisine sur un date qui n'est pas un restaurant | Refusée, `422` `OUTING_CUISINE_NOT_ALLOWED` (R5) |
 | « On l'a fait » sur un date fait, « On y retourne » sur un date à faire | Refusé, `409` `OUTING_STATUS_INVALID` (R12, R14) |
 | 21e étiquette | Refusée, `409` `OUTING_LABEL_LIMIT_REACHED` (R7) |

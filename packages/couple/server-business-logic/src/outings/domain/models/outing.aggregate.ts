@@ -2,6 +2,7 @@ import {
     type InstantPhotoContentType,
     type OutingStatus,
     OutingStatusEnum,
+    type OutingVisibility,
     OutingVisibilityEnum,
 } from '@cocooning/couple-shared-kernel/enums';
 import {
@@ -22,6 +23,7 @@ import {
     outingsEventParamsOf,
 } from '../events/outings-event-params';
 import { OutingAccessValidator } from '../services/outing-access.validator';
+import { doneOutingVisibility } from '../services/outing-done-visibility';
 import { locatedOutingDetails } from '../services/outing-place.resolver';
 import type { OutingDetails } from '../value-objects/outing-details';
 import { OutingId } from '../value-objects/outing-id.vo';
@@ -115,13 +117,19 @@ export class Outing extends AggregateRoot {
         this.record(OutingDeletedEvent, userId, now, null);
     }
 
-    // R12, R13: « On l'a fait » adds a memory, moves the date to « Souvenirs » and shares it.
-    markDone(userId: string, memory: OutingMemoryInput, now: Date): void {
+    // R12, R13: « On l'a fait » adds a memory, moves the date to « Souvenirs », private or shared as asked.
+    markDone(
+        userId: string,
+        memory: OutingMemoryInput,
+        visibility: OutingVisibility,
+        now: Date,
+    ): void {
         this.ensureStatus(OutingStatusEnum.PLANNED);
+        const kept = doneOutingVisibility(this.props.visibility, visibility);
         const added = OutingMemory.record(memory.day, memory.note, now);
         this.props.memories = sortMemories([...this.props.memories, added]);
         this.props.status = OutingStatusEnum.DONE;
-        this.props.visibility = OutingVisibilityEnum.SHARED;
+        this.props.visibility = kept;
         const outingMemoryId = added.toSnapshot().id;
         this.touch(OutingMarkedDoneEvent, userId, now, { outingMemoryId });
     }

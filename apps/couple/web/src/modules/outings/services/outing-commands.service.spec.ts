@@ -40,10 +40,11 @@ describe('Feature: the commands of the page of a date sent by the server actions
         expect(outings.calls).toHaveLength(1);
     });
 
-    it('R12: marks the date done and gives back the memory it added', async () => {
+    it('R12, R13: marks the date done for me alone and gives back the memory it added', async () => {
         const result = await markOutingDone(
             AN_OUTING.outingId,
             { day: '2026-12-06', note: ' Super ' },
+            'PRIVATE',
             [],
             { t, markOutingDone: new MarkOutingDoneUseCase(outings) },
         );
@@ -51,7 +52,11 @@ describe('Feature: the commands of the page of a date sent by the server actions
         expect(outings.calls).toEqual([
             expect.objectContaining({
                 operation: 'markDone',
-                request: { day: '2026-12-06', note: 'Super' },
+                request: {
+                    day: '2026-12-06',
+                    note: 'Super',
+                    visibility: 'PRIVATE',
+                },
             }),
         ]);
         expect(result).toEqual(ok(MEMORY?.outingMemoryId));
@@ -61,6 +66,7 @@ describe('Feature: the commands of the page of a date sent by the server actions
         const result = await markOutingDone(
             AN_OUTING.outingId,
             { day: '2026-12-06', note: '' },
+            'SHARED',
             KNOWN,
             { t, markOutingDone: new MarkOutingDoneUseCase(outings) },
         );
@@ -69,20 +75,28 @@ describe('Feature: the commands of the page of a date sent by the server actions
     });
 
     it.each([
-        ['an invalid day', { day: '2026-13-01', note: '' }, []],
-        ['a missing day', { day: '', note: '' }, []],
+        ['an invalid day', { day: '2026-13-01', note: '' }, 'SHARED', []],
+        ['a missing day', { day: '', note: '' }, 'SHARED', []],
+        ['an unknown visibility', { day: '2026-12-06', note: '' }, 'BOTH', []],
         [
             'known memories that are not ids',
             { day: '2026-12-06', note: '' },
+            'SHARED',
             ['x'],
         ],
-    ])('refuses %s without calling the API', async (_label, form, known) => {
-        const result = await markOutingDone(AN_OUTING.outingId, form, known, {
-            t,
-            markOutingDone: new MarkOutingDoneUseCase(outings),
-        });
+    ])(
+        'refuses %s without calling the API',
+        async (_label, form, visibility, known) => {
+            const result = await markOutingDone(
+                AN_OUTING.outingId,
+                form,
+                visibility,
+                known,
+                { t, markOutingDone: new MarkOutingDoneUseCase(outings) },
+            );
 
-        expect(codeOf(result)).toBe('VALIDATION_ERROR');
-        expect(outings.calls).toEqual([]);
-    });
+            expect(codeOf(result)).toBe('VALIDATION_ERROR');
+            expect(outings.calls).toEqual([]);
+        },
+    );
 });

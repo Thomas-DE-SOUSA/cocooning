@@ -1,5 +1,6 @@
 import type { OutingMemoryFormInput } from '@cocooning/couple-client-business-logic/outings';
 import type { ApiError } from '@cocooning/couple-client-business-logic/shared';
+import type { OutingVisibility } from '@cocooning/couple-shared-kernel/enums';
 import type { Result } from '@cocooning/shared-kernel/utils';
 import { runServerAction } from '@/shared/application/server-action/run-server-action';
 import { OutingCommandGateway } from '../ports/outing-command.gateway';
@@ -14,6 +15,7 @@ export type OutingCommandActions = {
     readonly markDone: (
         outingId: string,
         form: OutingMemoryFormInput,
+        visibility: OutingVisibility,
         knownMemoryIds: readonly string[],
     ) => Promise<Result<string | null, ApiError>>;
     readonly uploadMemoryPhoto: (
@@ -43,9 +45,12 @@ export class ServerActionOutingCommandGateway extends OutingCommandGateway {
     override markDone(
         outingId: string,
         form: OutingMemoryFormInput,
+        visibility: OutingVisibility,
         knownMemoryIds: readonly string[],
     ) {
-        return run(() => this.actions.markDone(outingId, form, knownMemoryIds));
+        return run(() =>
+            this.actions.markDone(outingId, form, visibility, knownMemoryIds),
+        );
     }
 
     override uploadMemoryPhoto(
