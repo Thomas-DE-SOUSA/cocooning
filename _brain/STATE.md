@@ -1,6 +1,6 @@
 # État du projet
 
-> Mis à jour : 2026-12-08 (**release #105 en production** : décision 0074, « On l'a fait » sur un date privé propose « Rien que pour moi » (par défaut) ou « Pour nous deux », badge cadenas et compteur à part dans « Souvenirs » (#102 à #104) ; aucune migration, API saine, 0 erreur ; release #101 (thème, mot de passe, carte des souvenirs) aussi en production ; tout est à essayer sur les deux téléphones).
+> Mis à jour : 2026-12-08 (**tâches de l'agenda** : maquette `Agenda-taches` validée, décisions 0075 (produit) et 0076 (technique), R15 à R21 en PR #106 (branche `docs/agenda-tasks`, avec la mémoire) ; ensuite lots serveur tâches, serveur rappel (`CALENDAR_TASK_REMINDER_SCHEDULER_ENABLED`, à poser sur la VM à la release), client, écran ; release #105 (souvenir rien que pour moi, décision 0074) et #101 (thème, mot de passe, carte des souvenirs) en production, à essayer sur les téléphones).
 > Ce fichier est réécrit, jamais allongé (60 lignes au plus). L'historique est dans `journal/`.
 
 ## Où on en est
