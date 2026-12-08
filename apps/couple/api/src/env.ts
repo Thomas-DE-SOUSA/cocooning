@@ -1,5 +1,6 @@
 import { couplePrismaEnvSchema } from '@cocooning/couple-prisma/env';
 import { z } from 'zod';
+import { agendaEnvSchema } from './modules/agenda/env';
 import { authenticationEnvSchema } from './modules/authentication/env';
 import { messagingEnvSchema } from './modules/messaging/env';
 import { notesEnvSchema } from './modules/notes/env';
@@ -31,6 +32,7 @@ export const environmentSchema = apiEnvSchema
     .extend(couplePrismaEnvSchema.shape)
     .extend(authenticationEnvSchema.shape)
     .extend(pairingEnvSchema.shape)
+    .extend(agendaEnvSchema.shape)
     .extend(messagingEnvSchema.shape)
     .extend(notesEnvSchema.shape)
     .extend(outingsEnvSchema.shape);

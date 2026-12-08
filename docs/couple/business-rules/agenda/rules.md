@@ -172,6 +172,7 @@ Avec « Moi », une tâche peut être « rien que pour moi » : mon âme sœur n
 
 Avec une heure de rappel, à cette heure (heure de Paris), si la fois du jour n'est pas cochée, une notification avec le titre prévient la personne qui doit la faire, les deux pour « Nous deux ». Un rappel au plus par jour ; rien pour une fois passée. Créer ou modifier une tâche ne notifie personne.
 
+- Dans le code : `CalendarTaskReminderScheduler` (tâche planifiée de l'API, une fois par minute, `apps/couple/api/src/modules/agenda/primary/scheduler/`) appelle `RemindCalendarTasksUseCase` ; `CalendarTaskReminderService` lit d'une requête les tâches de tous les couples dont l'heure est passée aujourd'hui à Paris et pas encore rappelées ce jour (`CalendarTaskRepository.findWithReminderDue`), `CalendarTask.remind` garde celles dont aujourd'hui est une fois non cochée (`isReminderDue`), pose `lastRemindedOn` et écrit `CalendarTaskReminderDueEvent` avec le titre ; le relais de `messaging` en fait une notification `CALENDAR_TASK_REMINDER` (`calendarTaskReminderOf`, `push-notification-reminder.ts`) pour l'auteur (« Moi », ou une tâche « rien que pour moi »), l'autre (« Toi ») ou les deux (« Nous deux »). Une API arrêtée à l'heure du rappel l'envoie au premier passage du même jour, jamais le lendemain. Dans la PWA, le service worker affiche le titre et « À faire aujourd'hui. » (`pushNotificationOf`) ; un toucher ouvre l'agenda.
 - Source : [décision 0075](../../decisions/agenda/0075-taches-qui-se-repetent.md) ; propriétaire, 2026-12-08 (maquette `Agenda-taches`, « ca me va »). Validée par : Thomas De Sousa, 2026-12-08.
 
 ## Cas et exceptions
@@ -191,6 +192,9 @@ Avec une heure de rappel, à cette heure (heure de Paris), si la fois du jour n'
 | Une tâche « rien que pour moi » avec « Toi » ou « Nous deux » | Refusée, `422` `CALENDAR_TASK_AUDIENCE_INVALID` (R20) |
 | Changer la visibilité de la tâche partagée de l'autre | Refusé, `403` `CALENDAR_TASK_RESERVED_TO_OWNER` (R20) |
 | Titre vide ou trop long, écart hors de 1 à 365, dernier jour avant le premier, heure de rappel invalide | Refusé, `422` `CALENDAR_TASK_TITLE_INVALID`, `CALENDAR_TASK_INTERVAL_INVALID`, `CALENDAR_TASK_DAYS_INVALID` ou `CALENDAR_TASK_REMINDER_INVALID` (R15) |
+| Fois du jour cochée avant l'heure du rappel, ou jour où la tâche ne tombe pas | Aucun rappel (R21) |
+| L'API arrêtée à l'heure du rappel | Le rappel part au premier passage de la tâche planifiée le même jour ; jamais le lendemain, une fois passée n'est jamais rappelée (R21) |
+| Tâche modifiée ou supprimée pendant le passage du rappel | Le passage est annulé (`CALENDAR_TASK_VERSION_CONFLICT`, journalisé) et repris la minute suivante (R21) |
 | Deux écritures de la même tâche en même temps | Refusée, `409` `CALENDAR_TASK_VERSION_CONFLICT` |
 | Deux écritures du même événement en même temps | Refusée, `409` `CALENDAR_EVENT_VERSION_CONFLICT` |
 | Titre vide ou trop long, description trop longue | Refusé, `422` `CALENDAR_EVENT_TITLE_INVALID` ou `CALENDAR_EVENT_DESCRIPTION_INVALID` (R2, R6) |

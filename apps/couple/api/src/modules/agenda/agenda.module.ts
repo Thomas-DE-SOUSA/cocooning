@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AgendaServiceModule } from './agenda-service.module';
 import { AgendaCoupleGuard } from './primary/couple';
+import { CalendarTaskReminderScheduler } from './primary/scheduler';
 import {
     CheckCalendarTaskController,
     CreateCalendarTaskController,
@@ -42,6 +43,6 @@ import {
         CheckCalendarTaskController,
         UncheckCalendarTaskController,
     ],
-    providers: [AgendaCoupleGuard],
+    providers: [AgendaCoupleGuard, CalendarTaskReminderScheduler],
 })
 export class AgendaModule {}

@@ -61,7 +61,7 @@ Cocooning is a pnpm + Turborepo monorepo for a couple's shared life (notes edite
 ```
 cocooning/
 ├── apps/couple/
-│   ├── api/                        # * NestJS API, composition root (env, health, session guard, E2E harness), context modules (authentication, pairing, notes, agenda, messaging with the outbox relay and Web Push, wishlist, outings), operating commands (create-account, record-together-periods, locate-outings)
+│   ├── api/                        # * NestJS API, composition root (env, health, session guard, E2E harness), context modules (authentication, pairing, notes, agenda with the task reminder scheduler, messaging with the outbox relay and Web Push, wishlist, outings), operating commands (create-account, record-together-periods, locate-outings)
 │   └── web/                        # * Next.js 16 PWA on port 3200: root layout, French i18n, Serwist, proxy.ts, sign-in screen, password change and sign-out (module authentication), pairing screen (module pairing), modules agenda, messaging (Web Push), wishlist and outings (Dates tab, decision 0070)
 ├── packages/
 │   ├── couple/                     # contexts: pairing, then authentication, notes, agenda, messaging, wishlist, outings
