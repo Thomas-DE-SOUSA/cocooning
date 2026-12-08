@@ -83,3 +83,4 @@ Le registre unique des décisions du domaine `couple`, dans l'ordre chronologiqu
 | 0071 | outings | [La carte des dates et « Autour de moi », la position reste sur le téléphone](outings/0071-carte-des-dates.md) | technique | acceptée | 2026-12-07 | Thomas De Sousa |
 | 0072 | frontend | [Le thème clair ou sombre se choisit sur chaque téléphone](frontend/0072-theme-choisi-sur-le-telephone.md) | produit | acceptée | 2026-12-08 | Thomas De Sousa |
 | 0073 | authentication | [Changer son mot de passe depuis « Nous »](authentication/0073-changer-son-mot-de-passe.md) | produit | acceptée | 2026-12-08 | Thomas De Sousa |
+| 0074 | outings | [Un date privé fait reste à moi, sauf si je le partage](outings/0074-souvenir-rien-que-pour-moi.md) | produit | acceptée | 2026-12-08 | Thomas De Sousa |
