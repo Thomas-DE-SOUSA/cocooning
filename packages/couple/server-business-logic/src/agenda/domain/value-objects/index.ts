@@ -5,3 +5,7 @@ export * from './calendar-event-moment.vo';
 export * from './calendar-event-title.vo';
 export * from './calendar-label-id.vo';
 export * from './calendar-label-name.vo';
+export * from './calendar-task-details';
+export * from './calendar-task-id.vo';
+export * from './calendar-task-recurrence.vo';
+export * from './calendar-task-title.vo';

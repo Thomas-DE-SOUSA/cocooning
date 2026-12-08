@@ -5,13 +5,13 @@ import {
     calendarEventOf,
     DINNER,
 } from './agenda-test-data';
-import { CalendarLabelRequests } from './calendar-label-requests';
+import { CalendarTaskRequests } from './calendar-task-requests';
 
 const withEvent = (route: string, calendarEventId: string): string =>
     route.replace(':calendarEventId', calendarEventId);
 
 // One method per event route of the agenda, sent as a partner signed in at the clock of the test app.
-export abstract class AgendaRequests extends CalendarLabelRequests {
+export abstract class AgendaRequests extends CalendarTaskRequests {
     create(
         userId: string,
         body: CalendarEventBody = DINNER,

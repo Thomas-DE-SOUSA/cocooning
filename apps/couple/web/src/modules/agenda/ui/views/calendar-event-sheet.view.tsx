@@ -9,11 +9,16 @@ import type { UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { AGENDA_NAMESPACE } from '../../data/agenda-i18n-namespaces';
 import {
+    type AgendaSheetKind,
+    AgendaSheetKindEnum,
+} from '../../view-models/agenda-sheet.view-model';
+import {
     type CalendarEventCommand,
     CalendarEventCommandEnum,
 } from '../../view-models/calendar-event-command.view-model';
 import type { CalendarLabelItem } from '../../view-models/calendar-label.view-model';
-import { CalendarEventDeletion } from '../components/calendar-event-deletion';
+import { SheetDeletion } from '../components/sheet-deletion';
+import { SheetKindSwitch } from '../components/sheet-kind-switch';
 import { SheetTopBar } from '../components/sheet-top-bar';
 import { CalendarEventFormView } from './calendar-event-form.view';
 
@@ -30,6 +35,7 @@ type Props = {
     readonly pending: CalendarEventCommand | null;
     readonly isBusy: boolean;
     readonly isDeletionAsked: boolean;
+    readonly onChooseKind: ((kind: AgendaSheetKind) => void) | null;
     readonly onAllDayChange: (allDay: boolean) => void;
     readonly onCancel: () => void;
     readonly onNewLabel: () => void;
@@ -54,7 +60,8 @@ const LABEL_KEYS = {
     },
 } as const;
 
-// The bottom sheet of an event: cancel, title and submit on top, the form, then the deletion of an edited event (R9).
+// The bottom sheet of an event: cancel, title and submit on top, « Événement » | « Tâche » on a new one (decision 0075),
+// the form, then the deletion of an edited event (R9).
 export function CalendarEventSheetView(props: Props) {
     const { t } = useTranslation(AGENDA_NAMESPACE);
     const keys = LABEL_KEYS[props.isEdition ? 'edit' : 'create'];
@@ -75,6 +82,12 @@ export function CalendarEventSheetView(props: Props) {
                 onCancel={props.onCancel}
             />
             <div className="flex flex-col gap-6 overflow-y-auto px-5 pt-2 pb-6">
+                {props.onChooseKind === null ? null : (
+                    <SheetKindSwitch
+                        kind={AgendaSheetKindEnum.EVENT}
+                        onChoose={props.onChooseKind}
+                    />
+                )}
                 <CalendarEventFormView
                     formId={FORM_ID}
                     form={props.form}
@@ -87,7 +100,13 @@ export function CalendarEventSheetView(props: Props) {
                     onSubmit={props.onSubmit}
                 />
                 {props.isEdition ? (
-                    <CalendarEventDeletion
+                    <SheetDeletion
+                        labels={{
+                            ask: t('drawer.delete'),
+                            confirm: t('drawer.confirmDelete'),
+                            deleting: t('drawer.deleting'),
+                            keep: t('drawer.keep'),
+                        }}
                         isPending={
                             props.pending ===
                             CalendarEventCommandEnum.DELETE_CALENDAR_EVENT

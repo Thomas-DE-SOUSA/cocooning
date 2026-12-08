@@ -8,6 +8,7 @@ import { WishlistExceptionCodeEnum } from '@cocooning/couple-contract/wishlist';
 import { PersistenceExceptionCodeEnum } from '@cocooning/couple-prisma/errors';
 import type { ExceptionStatusTable } from '@cocooning/server-infrastructure/nest';
 import { SharedKernelExceptionCodeEnum } from '@cocooning/shared-kernel/exceptions';
+import { AGENDA_TASK_EXCEPTION_STATUSES } from './agenda-task-exception-statuses';
 import { OUTINGS_EXCEPTION_STATUSES } from './outings-exception-statuses';
 
 // A code left out answers 500 without its message: data corruption and programming errors (decision 0020).
@@ -174,6 +175,7 @@ export const EXCEPTION_STATUSES: ExceptionStatusTable = {
     [WishlistExceptionCodeEnum.GIFT_IDEA_STATUS_INVALID]: HttpStatus.CONFLICT,
     [WishlistExceptionCodeEnum.GIFT_IDEA_VERSION_CONFLICT]: HttpStatus.CONFLICT,
     [WishlistExceptionCodeEnum.GIFT_IDEA_PHOTO_NOT_FOUND]: HttpStatus.NOT_FOUND,
+    ...AGENDA_TASK_EXCEPTION_STATUSES,
     ...OUTINGS_EXCEPTION_STATUSES,
     [PersistenceExceptionCodeEnum.PERSISTENCE_LOCK_BUSY]: HttpStatus.CONFLICT,
     [SharedKernelExceptionCodeEnum.UUID_INVALID]:

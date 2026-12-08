@@ -2,6 +2,7 @@ import type { ApiError } from '@cocooning/couple-client-business-logic/shared';
 import type {
     CalendarEventListResponse,
     CalendarLabelListResponse,
+    CalendarTaskListResponse,
 } from '@cocooning/couple-contract/agenda';
 import type { CoupleResponse } from '@cocooning/couple-contract/pairing';
 import { WebRouterEnum } from '@cocooning/couple-shared-kernel/routers';
@@ -19,6 +20,7 @@ export type AgendaPageInput = {
     readonly events: Result<CalendarEventListResponse, ApiError>;
     readonly dayEvents: Result<CalendarEventListResponse, ApiError> | null;
     readonly labels: Result<CalendarLabelListResponse, ApiError>;
+    readonly tasks: Result<CalendarTaskListResponse, ApiError>;
     readonly query: AgendaQuery;
     readonly today: string;
 };
@@ -28,6 +30,7 @@ export function presentAgendaPage({
     events,
     dayEvents,
     labels,
+    tasks,
     query,
     today,
 }: AgendaPageInput): AgendaPage {
@@ -39,12 +42,15 @@ export function presentAgendaPage({
         return presentAgendaRefusal(dayEvents.error);
     }
     if (!labels.success) return presentAgendaRefusal(labels.error);
+    if (!tasks.success) return presentAgendaRefusal(tasks.error);
     return {
         redirectTo: null,
         viewModel: presentAgendaCalendar({
             events: events.value,
             dayEvents: dayEvents === null ? null : dayEvents.value,
             labels: labels.value,
+            tasks: tasks.value,
+            partners: couple.value.partners,
             query,
             today,
         }),

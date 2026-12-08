@@ -28,11 +28,12 @@ import {
     TABLET_OF_B,
 } from './push-test-data';
 
-const push = (endpoint: string, ownerId: string, kind: string) => ({
-    endpoint,
-    ownerId,
-    kind,
-});
+const push = (
+    endpoint: string,
+    ownerId: string,
+    kind: string,
+    title: string | null = null,
+) => ({ endpoint, ownerId, kind, title });
 const calendarEvent = (visibility: string) => ({
     title: 'Dîner chez Lou',
     description: null,

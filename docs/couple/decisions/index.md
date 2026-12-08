@@ -84,3 +84,5 @@ Le registre unique des décisions du domaine `couple`, dans l'ordre chronologiqu
 | 0072 | frontend | [Le thème clair ou sombre se choisit sur chaque téléphone](frontend/0072-theme-choisi-sur-le-telephone.md) | produit | acceptée | 2026-12-08 | Thomas De Sousa |
 | 0073 | authentication | [Changer son mot de passe depuis « Nous »](authentication/0073-changer-son-mot-de-passe.md) | produit | acceptée | 2026-12-08 | Thomas De Sousa |
 | 0074 | outings | [Un date privé fait reste à moi, sauf si je le partage](outings/0074-souvenir-rien-que-pour-moi.md) | produit | acceptée | 2026-12-08 | Thomas De Sousa |
+| 0075 | agenda | [Des tâches qui se répètent tous les N jours dans l'agenda](agenda/0075-taches-qui-se-repetent.md) | produit | acceptée | 2026-12-08 | Thomas De Sousa |
+| 0076 | agenda | [Les tâches, un agrégat `CalendarTask` de l'agenda et un rappel planifié dans l'API](agenda/0076-modele-des-taches.md) | technique | acceptée | 2026-12-08 | Thomas De Sousa |

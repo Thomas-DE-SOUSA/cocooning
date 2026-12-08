@@ -22,6 +22,7 @@ const NOVEMBER: AgendaCalendarViewModel = {
             },
         ],
     },
+    taskDays: ['2026-11-24', '2026-11-26'],
 };
 
 function renderCalendar() {
@@ -61,6 +62,16 @@ describe('Feature: the month grid of the agenda', () => {
         expect(
             dayButton('2026-11-25').querySelectorAll('[data-tint]'),
         ).toHaveLength(0);
+    });
+
+    it('R16, draws a hollow ring next to the dots on each day a task falls', () => {
+        renderCalendar();
+
+        const ringOf = (day: string) =>
+            dayButton(day).querySelector('[data-slot="task-ring"]');
+        expect(ringOf('2026-11-24')).not.toBeNull();
+        expect(ringOf('2026-11-26')).not.toBeNull();
+        expect(ringOf('2026-11-25')).toBeNull();
     });
 
     it('fills the chosen day', () => {

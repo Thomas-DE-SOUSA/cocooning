@@ -1,6 +1,7 @@
 export * from './create-test-account';
 export * from './create-test-calendar-events';
 export * from './create-test-calendar-labels';
+export * from './create-test-calendar-tasks';
 export * from './create-test-couple';
 export * from './create-test-folders';
 export * from './create-test-gift-ideas';

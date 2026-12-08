@@ -1,6 +1,7 @@
 import type { Locale } from './config';
 import frAgendaCalendar from './locales/fr/agenda/calendar.json';
 import frAgendaLabels from './locales/fr/agenda/labels.json';
+import frAgendaTasks from './locales/fr/agenda/tasks.json';
 import frPassword from './locales/fr/authentication/password.json';
 import frSignIn from './locales/fr/authentication/sign-in.json';
 import frSignOut from './locales/fr/authentication/sign-out.json';
@@ -31,6 +32,7 @@ export const RESOURCES = {
         'notes/lists': frNotesLists,
         'agenda/calendar': frAgendaCalendar,
         'agenda/labels': frAgendaLabels,
+        'agenda/tasks': frAgendaTasks,
         'messaging/messages': frMessagingMessages,
         'messaging/push': frMessagingPush,
         'wishlist/wishes': frWishlistWishes,

@@ -13,12 +13,14 @@ export type SentPush = {
     readonly endpoint: string;
     readonly ownerId: string;
     readonly kind: PushNotificationKind;
+    readonly title: string | null;
 };
 
-const toSentPush = ({ subscription, kind }: PushDelivery): SentPush => ({
+const toSentPush = ({ subscription, kind, title }: PushDelivery): SentPush => ({
     endpoint: subscription.endpoint.value,
     ownerId: subscription.ownerId,
     kind,
+    title,
 });
 
 // Records every push; a phone answers DELIVERED unless told otherwise by its endpoint.

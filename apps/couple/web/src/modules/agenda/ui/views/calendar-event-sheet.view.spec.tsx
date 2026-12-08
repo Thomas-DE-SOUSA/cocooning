@@ -41,6 +41,11 @@ function SheetHarness({
                 onAskDeletion={() => events.push('askDeletion')}
                 onConfirmDeletion={() => events.push('confirmDeletion')}
                 onKeep={() => events.push('keep')}
+                onChooseKind={
+                    state.isEdition
+                        ? null
+                        : (kind) => events.push(`kind:${kind}`)
+                }
             />
         </Drawer>
     );
@@ -82,6 +87,19 @@ describe('Feature: the drawer of an event', () => {
             expect(events).toEqual(['cancel']);
         });
 
+        it('starts on « Événement » and turns into a task by « Tâche » (decision 0075)', () => {
+            const { events } = renderSheet({});
+
+            expect(
+                screen
+                    .getByRole('radio', { name: 'Événement' })
+                    .getAttribute('aria-checked'),
+            ).toBe('true');
+            fireEvent.click(screen.getByRole('radio', { name: 'Tâche' }));
+
+            expect(events).toEqual(['kind:TASK']);
+        });
+
         it('spins while the event is added', () => {
             renderSheet({
                 pending: CalendarEventCommandEnum.CREATE_CALENDAR_EVENT,
@@ -99,6 +117,7 @@ describe('Feature: the drawer of an event', () => {
                 screen.getByRole('dialog', { name: "Modifier l'événement" }),
             ).toBeTruthy();
             expect(button('Enregistrer')).toBeTruthy();
+            expect(screen.queryByRole('radio', { name: 'Tâche' })).toBeNull();
             fireEvent.click(button("Supprimer l'événement"));
             expect(events).toEqual(['askDeletion']);
         });

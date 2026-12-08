@@ -6,13 +6,14 @@ import type {
 } from './push-notification';
 import type { PushSubscription } from './push-subscription.aggregate';
 
-// R10: every phone of the couple, but never those of the partner who acted.
+// R10: every phone of the couple, but never those of the partner who acted; R21 of agenda: only those of one partner.
 const isRecipient = (
-    notification: PushNotification,
+    { coupleId, excludedPartnerId, recipientId }: PushNotification,
     subscription: PushSubscription,
 ): boolean =>
-    subscription.coupleId === notification.coupleId &&
-    subscription.ownerId !== notification.excludedPartnerId;
+    subscription.coupleId === coupleId &&
+    subscription.ownerId !== excludedPartnerId &&
+    (recipientId === null || subscription.ownerId === recipientId);
 
 export function deliveriesOf(
     notifications: ReadonlyArray<PushNotification>,
@@ -21,7 +22,11 @@ export function deliveriesOf(
     return notifications.flatMap((notification) =>
         subscriptions
             .filter((subscription) => isRecipient(notification, subscription))
-            .map((subscription) => ({ subscription, kind: notification.kind })),
+            .map((subscription) => ({
+                subscription,
+                kind: notification.kind,
+                title: notification.title,
+            })),
     );
 }
 
