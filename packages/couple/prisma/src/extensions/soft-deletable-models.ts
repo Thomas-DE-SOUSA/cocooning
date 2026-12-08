@@ -6,6 +6,7 @@ export const SOFT_DELETABLE_MODELS: ReadonlySet<Prisma.ModelName> =
         'Account',
         'CalendarEvent',
         'CalendarLabel',
+        'CalendarTask',
         'Couple',
         'FlashMessage',
         'Folder',
