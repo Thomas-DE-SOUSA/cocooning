@@ -1,6 +1,6 @@
 # État du projet
 
-> Mis à jour : 2026-12-08 (**release #101 en production** : thème Auto/Clair/Sombre (#96), changement du mot de passe serveur #97, client #99, écran #100, carte des souvenirs #98 ; aucune migration, API saine, 0 erreur, 2 Go d'images retirés, disque à 27 % ; à essayer sur les deux téléphones : thème, mot de passe (autre téléphone déconnecté), carte des souvenirs).
+> Mis à jour : 2026-12-08 (**release #105 en production** : décision 0074, « On l'a fait » sur un date privé propose « Rien que pour moi » (par défaut) ou « Pour nous deux », badge cadenas et compteur à part dans « Souvenirs » (#102 à #104) ; aucune migration, API saine, 0 erreur ; release #101 (thème, mot de passe, carte des souvenirs) aussi en production ; tout est à essayer sur les deux téléphones).
 > Ce fichier est réécrit, jamais allongé (60 lignes au plus). L'historique est dans `journal/`.
 
 ## Où on en est
