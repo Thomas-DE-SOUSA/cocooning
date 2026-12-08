@@ -1,0 +1,18 @@
+{
+    "card": {
+        "title": "Thème"
+    },
+    "choice": {
+        "SYSTEM": "Auto",
+        "LIGHT": "Clair",
+        "DARK": "Sombre"
+    },
+    "toast": {
+        "chooseFailed": "Le thème n'a pas changé"
+    },
+    "apiErrors": {
+        "NETWORK_ERROR": "Cocooning ne répond pas pour le moment. Réessayez dans un instant.",
+        "VALIDATION_ERROR": "Ce thème n'existe pas.",
+        "UNKNOWN": "Une erreur inattendue est survenue. Réessayez dans un instant."
+    }
+}

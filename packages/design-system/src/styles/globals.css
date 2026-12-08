@@ -4,6 +4,7 @@
 
 /* "Lin et terre cuite" (platform decision 0017): every pair is checked against WCAG 2.2 AA there; the label tints in decision 0057. */
 :root {
+    color-scheme: light;
     --radius: 0.75rem;
     --background: #fbf6ee;
     --foreground: #2b211b;
@@ -31,8 +32,39 @@
     --label-none: #b5a79b;
 }
 
+/* Decision 0072: the theme chosen on the phone (data-theme on <html>) wins; without it, Auto follows the phone setting.
+   The two dark blocks hold the same values. */
+:root[data-theme='dark'] {
+    color-scheme: dark;
+    --background: #1c1714;
+    --foreground: #f3eadf;
+    --card: #27201c;
+    --card-foreground: #f3eadf;
+    --primary: #e8a9a6;
+    --primary-foreground: #1c1714;
+    --secondary: #2f3a2e;
+    --secondary-foreground: #b9d0b4;
+    --muted: #332a24;
+    --muted-foreground: #b9aa9c;
+    --destructive: #ee8b7b;
+    --destructive-foreground: #1c1714;
+    --border: #3a302a;
+    --input: #8a7b6f;
+    --ring: #e8a9a6;
+    --label-sage: #9fc196;
+    --label-rose: #e89ab5;
+    --label-terracotta: #d98a5f;
+    --label-ochre: #e0b661;
+    --label-slate: #93b1da;
+    --label-plum: #bfa0d1;
+    --label-mint: #82c4be;
+    --label-pebble: #b9aa9c;
+    --label-none: #6e6157;
+}
+
 @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme='light']) {
+        color-scheme: dark;
         --background: #1c1714;
         --foreground: #f3eadf;
         --card: #27201c;
@@ -57,6 +89,21 @@
         --label-mint: #82c4be;
         --label-pebble: #b9aa9c;
         --label-none: #6e6157;
+    }
+}
+
+/* Tailwind's dark: variant follows the same choice, never prefers-color-scheme alone. */
+@custom-variant dark {
+    &:where([data-theme='dark'], [data-theme='dark'] *) {
+        @slot;
+    }
+    @media (prefers-color-scheme: dark) {
+        &:where(
+            :root:not([data-theme='light']),
+            :root:not([data-theme='light']) *
+        ) {
+            @slot;
+        }
     }
 }
 

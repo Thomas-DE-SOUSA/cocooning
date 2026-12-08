@@ -1,6 +1,6 @@
 # État du projet
 
-> Mis à jour : 2026-12-08 (thème et mot de passe : maquette `Nous-reglages` validée, décisions 0072 et 0073 en PR) (nouveau logo du couple et vieux rose en production, release #80 ; Dates en production, release #87 ; Dates : décision 0068 et règles acceptées, #79).
+> Mis à jour : 2026-12-08 (thème : PR `feat/theme-choice`, cookie `cocooning-theme`, `data-theme`, module web `theme`, toutes les pages rendues à la requête ; mot de passe : serveur en cours sur `feat/password-change-server` ; décisions 0072 et 0073 mergées, #95) (nouveau logo du couple et vieux rose en production, release #80 ; Dates en production, release #87 ; Dates : décision 0068 et règles acceptées, #79).
 > Ce fichier est réécrit, jamais allongé (60 lignes au plus). L'historique est dans `journal/`.
 
 ## Où on en est

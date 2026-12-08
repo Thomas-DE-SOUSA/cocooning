@@ -13,6 +13,7 @@ import frNotesNote from './locales/fr/notes/note.json';
 import frNotesSpace from './locales/fr/notes/space.json';
 import frOutingsDates from './locales/fr/outings/dates.json';
 import frPairingCouple from './locales/fr/pairing/couple.json';
+import frThemeChoice from './locales/fr/theme/choice.json';
 import frWishlistWishes from './locales/fr/wishlist/wishes.json';
 
 export const RESOURCES = {
@@ -32,6 +33,7 @@ export const RESOURCES = {
         'messaging/push': frMessagingPush,
         'wishlist/wishes': frWishlistWishes,
         'outings/dates': frOutingsDates,
+        'theme/choice': frThemeChoice,
     },
 } as const satisfies Record<Locale, Record<string, object>>;
 

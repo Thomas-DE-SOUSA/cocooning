@@ -4,10 +4,19 @@ Cette page liste les tokens de la direction « Lin et terre cuite » tels qu'ils
 
 ## Où ils vivent
 
-- Couleurs, arrondis et familles de polices : `packages/design-system/src/styles/globals.css`. Chaque couleur est une variable de `:root`, redéfinie dans le bloc `prefers-color-scheme: dark`, puis exposée à Tailwind par `@theme inline` (`--color-*`). Le clair ou le sombre suit le réglage du téléphone.
+- Couleurs, arrondis et familles de polices : `packages/design-system/src/styles/globals.css`. Chaque couleur est une variable de `:root`, redéfinie pour le sombre, puis exposée à Tailwind par `@theme inline` (`--color-*`).
 - Fichiers des polices : `apps/couple/web/src/app/fonts.ts` les déclare par `next/font/google`, qui les télécharge au build et les sert depuis la PWA. Il pose `--font-fraunces` et `--font-inter` sur `<html>` (`layout.tsx`, `global-error.tsx`).
 - Icônes et logo (décision plateforme 0022) : `apps/couple/web/public/icons/`, `src/app/apple-icon.png`, `src/app/icon.png`, et le dessin du couple de la connexion, `public/brand/couple.png`, un masque peint en `bg-primary`.
 - Couleur de la barre du téléphone et du manifeste : `apps/couple/web/src/app/pwa-theme.ts`, copie des deux fonds de page.
+
+## Clair ou sombre
+
+Le thème se choisit sur chaque téléphone, dans la carte « Thème » de « Nous » : « Auto », « Clair » ou « Sombre » ([décision 0072](../couple/decisions/frontend/0072-theme-choisi-sur-le-telephone.md)). Le layout racine pose `data-theme="light"` ou `data-theme="dark"` sur `<html>` pour « Clair » et « Sombre », rien pour « Auto ». Les tokens sombres entrent alors de deux façons, avec les mêmes valeurs :
+
+- `:root[data-theme='dark']` : « Sombre », quel que soit le réglage du téléphone ;
+- `@media (prefers-color-scheme: dark)` sur `:root:not([data-theme='light'])` : « Auto » sur un téléphone en sombre.
+
+Les deux blocs portent aussi `color-scheme: dark` (`light` sur `:root`), pour que les champs natifs, les sélecteurs et les barres de défilement suivent. Une couleur changée ou ajoutée l'est dans les deux blocs. La variante `dark:` de Tailwind est redéfinie (`@custom-variant dark`) pour suivre le même choix. Dans le navigateur, rien ne lit `prefers-color-scheme` directement : le thème effectif vient de `readColorScheme()` et `watchColorScheme()` (`apps/couple/web/src/shared/application/theme/effective-color-scheme.ts`), qui lisent `data-theme` d'abord, puis le réglage du téléphone. La couleur de la barre du téléphone suit le choix par `themeColorOf` (`pwa-theme.ts`) ; le manifeste garde le fond clair.
 
 Les couleurs sont écrites en hexadécimal, comme dans la décision, pour que les contrastes vérifiés restent exacts.
 
