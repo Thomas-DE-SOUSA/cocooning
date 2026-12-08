@@ -1,4 +1,6 @@
 import type {
+    ChangePasswordRequest,
+    ChangePasswordResponse,
     SignInRequest,
     SignInResponse,
 } from '@cocooning/couple-contract/authentication';
@@ -12,4 +14,9 @@ export abstract class AuthenticationGateway {
 
     // Acts for the signed-in partner: the adapter forwards the session (decision 0036).
     abstract signOut(): Promise<Result<null, ApiError>>;
+
+    // Acts for the signed-in partner: the adapter forwards the session (decision 0036). The response is the new session of this phone (R8).
+    abstract changePassword(
+        request: ChangePasswordRequest,
+    ): Promise<Result<ChangePasswordResponse, ApiError>>;
 }

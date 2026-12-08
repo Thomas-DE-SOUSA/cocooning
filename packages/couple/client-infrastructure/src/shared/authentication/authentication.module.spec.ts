@@ -1,5 +1,6 @@
 import { FakeFetch } from '@cocooning/client-infrastructure/testing';
 import {
+    ChangePasswordUseCase,
     SignInUseCase,
     SignOutUseCase,
 } from '@cocooning/couple-client-business-logic/authentication';
@@ -49,6 +50,23 @@ describe('Feature: the web app builds the authentication use cases', () => {
                 },
                 body: null,
             },
+        ]);
+    });
+
+    it('wires the password change to the API with the session of the partner', async () => {
+        const { changePassword } = createAuthenticationModule(
+            'http://api.test',
+            5000,
+            () => Promise.resolve('session-token-1'),
+        );
+        await changePassword.execute({
+            currentPassword: 'correct horse battery staple',
+            newPassword: 'a brand new passphrase',
+            newPasswordConfirmation: 'a brand new passphrase',
+        });
+        expect(changePassword).toBeInstanceOf(ChangePasswordUseCase);
+        expect(fakeFetch.calls.map((call) => [call.method, call.url])).toEqual([
+            ['PUT', 'http://api.test/authentication/password'],
         ]);
     });
 });

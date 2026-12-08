@@ -10,6 +10,10 @@ import {
     ApiErrorCodeEnum,
 } from '@cocooning/couple-client-business-logic/shared';
 import {
+    type ChangePasswordRequest,
+    ChangePasswordRequestSchema,
+    type ChangePasswordResponse,
+    ChangePasswordResponseSchema,
     type SignInRequest,
     SignInRequestSchema,
     type SignInResponse,
@@ -20,11 +24,11 @@ import type { SessionTokenProvider } from '../../session/session-headers';
 import { sessionRequest } from '../../session/session-request';
 import type { AuthenticationEndpoints } from '../endpoints/authentication.endpoints';
 
-const INVALID_REQUEST: ApiError = {
+const invalidRequest = (message: string): ApiError => ({
     code: ApiErrorCodeEnum.VALIDATION_ERROR,
-    message: 'Sign-in request does not match its contract',
+    message,
     backendCode: null,
-};
+});
 
 export class ApiAuthenticationGateway extends AuthenticationGateway {
     constructor(
@@ -39,7 +43,10 @@ export class ApiAuthenticationGateway extends AuthenticationGateway {
         request: SignInRequest,
     ): Promise<Result<SignInResponse, ApiError>> {
         const validated = SignInRequestSchema.safeParse(request);
-        if (!validated.success) return fail(INVALID_REQUEST);
+        if (!validated.success)
+            return fail(
+                invalidRequest('Sign-in request does not match its contract'),
+            );
         const result = await httpRequest(
             {
                 url: this.endpoints.signIn,
@@ -64,5 +71,32 @@ export class ApiAuthenticationGateway extends AuthenticationGateway {
             this.httpConfig,
         );
         return result.success ? ok(null) : result;
+    }
+
+    // R8: a new session for this phone, every other session closed by the API.
+    override async changePassword(
+        request: ChangePasswordRequest,
+    ): Promise<Result<ChangePasswordResponse, ApiError>> {
+        const validated = ChangePasswordRequestSchema.safeParse(request);
+        if (!validated.success)
+            return fail(
+                invalidRequest(
+                    'Password change request does not match its contract',
+                ),
+            );
+        const result = await sessionRequest(
+            this.getSessionToken,
+            {
+                url: this.endpoints.changePassword,
+                method: HttpMethodEnum.PUT,
+                body: validated.data,
+            },
+            this.httpConfig,
+        );
+        return parseResponse(
+            result,
+            ChangePasswordResponseSchema,
+            this.httpConfig,
+        );
     }
 }
