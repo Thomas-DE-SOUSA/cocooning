@@ -6,6 +6,7 @@ import {
     AgendaContainer,
     loadCalendarEvents,
     loadCalendarLabels,
+    loadCalendarTasks,
     presentAgendaPage,
     presentAgendaQuery,
     presentAgendaRanges,
@@ -27,16 +28,18 @@ export async function generateMetadata(): Promise<Metadata> {
 // Read for the signed-in partner on every request, never prerendered at build (decision 0036).
 export const dynamic = 'force-dynamic';
 
-// The "Agenda" tab: the grid of the month shown, then the events of the chosen day (decision 0048), coloured by label.
+// The "Agenda" tab: the grid of the month shown, then the events of the chosen day (decision 0048), coloured by label,
+// and its tasks (decision 0075).
 export default async function AgendaPage({ searchParams }: Props) {
     const today = presentToday(new Date());
     const query = presentAgendaQuery(await searchParams, today);
     const ranges = presentAgendaRanges(query);
-    const [couple, events, dayEvents, labels] = await Promise.all([
+    const [couple, events, dayEvents, labels, tasks] = await Promise.all([
         loadMyCouple(),
         loadCalendarEvents(ranges.grid),
         ranges.day === null ? null : loadCalendarEvents(ranges.day),
         loadCalendarLabels(),
+        loadCalendarTasks(),
     ]);
     const destination = resolveHomeDestination(couple);
     if (destination !== null) redirect(destination);
@@ -45,6 +48,7 @@ export default async function AgendaPage({ searchParams }: Props) {
         events,
         dayEvents,
         labels,
+        tasks,
         query,
         today,
     });

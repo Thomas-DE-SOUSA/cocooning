@@ -12,6 +12,7 @@ import {
 import type { AgendaCalendarViewModel } from '../../view-models/agenda-screen.view-model';
 import { AgendaDayButton } from '../components/agenda-day-button';
 import { DayMarksContext } from '../components/day-marks-context';
+import { TaskDaysContext } from '../components/task-days-context';
 
 const MONDAY = 1;
 const LAST_MONTH = 12;
@@ -34,33 +35,36 @@ export function AgendaCalendarView({
     return (
         <Card className="p-3">
             <DayMarksContext value={calendar.marks}>
-                <Calendar
-                    mode="single"
-                    required
-                    locale={fr}
-                    weekStartsOn={MONDAY}
-                    captionLayout="dropdown"
-                    startMonth={toLocalDate(
-                        firstDayOf(`${calendar.firstYear}-01`),
-                    )}
-                    endMonth={toLocalDate(
-                        firstDayOf(`${calendar.lastYear}-${LAST_MONTH}`),
-                    )}
-                    month={toLocalDate(firstDayOf(calendar.month))}
-                    onMonthChange={(month) =>
-                        onChangeMonth(monthOf(fromLocalDate(month)))
-                    }
-                    today={toLocalDate(calendar.today)}
-                    selected={toLocalDate(selectedDay)}
-                    onSelect={(day) => onSelectDay(fromLocalDate(day))}
-                    labels={{
-                        labelPrevious: () => t('calendar.previousMonth'),
-                        labelNext: () => t('calendar.nextMonth'),
-                        labelMonthDropdown: () => t('calendar.monthDropdown'),
-                        labelYearDropdown: () => t('calendar.yearDropdown'),
-                    }}
-                    components={{ DayButton: AgendaDayButton }}
-                />
+                <TaskDaysContext value={calendar.taskDays}>
+                    <Calendar
+                        mode="single"
+                        required
+                        locale={fr}
+                        weekStartsOn={MONDAY}
+                        captionLayout="dropdown"
+                        startMonth={toLocalDate(
+                            firstDayOf(`${calendar.firstYear}-01`),
+                        )}
+                        endMonth={toLocalDate(
+                            firstDayOf(`${calendar.lastYear}-${LAST_MONTH}`),
+                        )}
+                        month={toLocalDate(firstDayOf(calendar.month))}
+                        onMonthChange={(month) =>
+                            onChangeMonth(monthOf(fromLocalDate(month)))
+                        }
+                        today={toLocalDate(calendar.today)}
+                        selected={toLocalDate(selectedDay)}
+                        onSelect={(day) => onSelectDay(fromLocalDate(day))}
+                        labels={{
+                            labelPrevious: () => t('calendar.previousMonth'),
+                            labelNext: () => t('calendar.nextMonth'),
+                            labelMonthDropdown: () =>
+                                t('calendar.monthDropdown'),
+                            labelYearDropdown: () => t('calendar.yearDropdown'),
+                        }}
+                        components={{ DayButton: AgendaDayButton }}
+                    />
+                </TaskDaysContext>
             </DayMarksContext>
         </Card>
     );
