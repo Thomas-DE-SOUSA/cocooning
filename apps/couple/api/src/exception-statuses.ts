@@ -24,6 +24,8 @@ export const EXCEPTION_STATUSES: ExceptionStatusTable = {
         HttpStatus.UNPROCESSABLE_ENTITY,
     [AuthenticationExceptionCodeEnum.AUTHENTICATION_PASSWORD_TOO_WEAK]:
         HttpStatus.UNPROCESSABLE_ENTITY,
+    [AuthenticationExceptionCodeEnum.AUTHENTICATION_PASSWORD_UNCHANGED]:
+        HttpStatus.UNPROCESSABLE_ENTITY,
     [AuthenticationExceptionCodeEnum.AUTHENTICATION_ACCOUNT_ALREADY_EXISTS]:
         HttpStatus.CONFLICT,
     [AuthenticationExceptionCodeEnum.AUTHENTICATION_ACCOUNT_VERSION_CONFLICT]:

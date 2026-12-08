@@ -15,7 +15,7 @@ Mon compte porte mon adresse e-mail, enregistrée sans espaces autour et en minu
 
 Mon mot de passe fait au moins 12 et au plus 128 caractères. Seul son hachage Argon2id est gardé.
 
-- Dans le code : `PasswordPolicyValidator.ensureAcceptable`, appelé par `CreateAccountUseCase` ; `PasswordHasher.hash`. Bornes `PASSWORD_MIN_LENGTH`, `PASSWORD_MAX_LENGTH`.
+- Dans le code : `PasswordPolicyValidator.ensureAcceptable`, appelé par `CreateAccountUseCase` et `ChangePasswordUseCase` ; `PasswordHasher.hash`. Bornes `PASSWORD_MIN_LENGTH`, `PASSWORD_MAX_LENGTH`.
 - Source : décision 0032, [décision 0019](../../decisions/0019-authentification-locale.md). Validée par : Thomas De Sousa, 2026-11-23.
 
 ### R6. Pas d'inscription dans l'application
@@ -63,7 +63,7 @@ Je me déconnecte : toutes mes sessions se ferment, sur tous mes appareils. Cell
 
 Depuis « Nous », je change mon mot de passe en tapant l'actuel puis le nouveau, qui suit R2 et diffère de l'actuel. Mes autres téléphones sont déconnectés ; celui-ci reste connecté. Un mot de passe actuel faux est refusé comme une connexion (R3) et compte dans mes cinq essais (R7).
 
-- Dans le code : pas encore construit (lots de la [décision 0073](../../decisions/authentication/0073-changer-son-mot-de-passe.md)).
+- Dans le code : côté serveur, `ChangePasswordUseCase` ; `PasswordPolicyValidator.ensureAcceptable` (R2) et `ensureChanged` (`AUTHENTICATION_PASSWORD_UNCHANGED`) ; `AuthenticationPreconditionService.loadAccountByPassword`, qui passe l'adresse du compte à `loadAccountByCredentials` (R3, R7) ; `Account.changePassword` (nouveau hachage, version de session + 1, comme `revokeSessions`) ; la nouvelle session vient de `Account.openSession`, comme à la connexion (R4). Le client et l'écran viennent avec les lots suivants de la [décision 0073](../../decisions/authentication/0073-changer-son-mot-de-passe.md).
 - Source : décision 0073 ; propriétaire, 2026-12-08 (« je valide », maquette `Nous-reglages`). Validée par : Thomas De Sousa, 2026-12-08.
 
 ## Cas et exceptions
@@ -76,7 +76,9 @@ Depuis « Nous », je change mon mot de passe en tapant l'actuel puis le nouveau
 | Créer un compte avec une adresse mal formée | Refusée, `AUTHENTICATION_EMAIL_ADDRESS_INVALID` (R1) |
 | Créer un compte avec un mot de passe trop court ou trop long | Refusée, `AUTHENTICATION_PASSWORD_TOO_WEAK` (R2) |
 | Créer un compte avec une adresse déjà prise | Refusée, `AUTHENTICATION_ACCOUNT_ALREADY_EXISTS` (R1) |
-| Changer son mot de passe sans le bon mot de passe actuel | Refusé comme une connexion refusée, compté dans les cinq essais (R8, R3, R7) |
+| Changer son mot de passe sans le bon mot de passe actuel | Refusé comme une connexion refusée, `401` `AUTHENTICATION_CREDENTIALS_INVALID`, compté dans les cinq essais (R8, R3, R7) |
+| Changer son mot de passe pour un nouveau trop court ou trop long | Refusé, `422` `AUTHENTICATION_PASSWORD_TOO_WEAK`, sans compter d'essai (R8, R2) |
+| Changer son mot de passe pour le même | Refusé, `422` `AUTHENTICATION_PASSWORD_UNCHANGED`, sans compter d'essai (R8) |
 | Réinitialiser un mot de passe oublié | Pas possible dans l'app : le propriétaire change le hachage sur la VM (décision 0073) |
 | Trop d'essais de connexion | Refusée, `429` `AUTHENTICATION_TOO_MANY_ATTEMPTS`, quinze minutes au plus (R7) |
 

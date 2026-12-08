@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import {
+    ChangePasswordUseCase,
     ResolveSessionUseCase,
     SignInUseCase,
     SignOutUseCase,
@@ -25,6 +26,18 @@ const useCases = [
     authenticationUseCase(
         SignOutUseCase,
         (d) => new SignOutUseCase(d.repository, d.preconditions, d.clock),
+    ),
+    authenticationUseCase(
+        ChangePasswordUseCase,
+        (d) =>
+            new ChangePasswordUseCase(
+                d.repository,
+                d.preconditions,
+                d.hasher,
+                d.signer,
+                d.clock,
+                d.sessionLifetimeInDays,
+            ),
     ),
 ];
 
