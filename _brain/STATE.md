@@ -1,6 +1,6 @@
 # État du projet
 
-> Mis à jour : 2026-12-08 (**release #111 en production : tâches de l'agenda** (décisions 0075, 0076, #106 à #110) : migration `20261208200000_agenda_tasks` appliquée (table `agenda_task` vide), rappel activé (`CALENDAR_TASK_REMINDER_SCHEDULER_ENABLED=true`), API saine, 0 erreur ; à essayer sur les téléphones : créer les tâches (soin tous les 2 jours, médicament tous les 3 jours, rappel), coche, « faite quand ? », rappel à l'heure ; releases #105 et #101 aussi à essayer ; mémoire du projet pas encore commitée (STATE, journal) : à joindre à la prochaine PR).
+> Mis à jour : 2026-12-08 (**release #111 en production : tâches de l'agenda** (0075, 0076, #106 à #110 ; migration `agenda_task` appliquée, rappel activé, 0 erreur) ; retour du propriétaire : la feuille redescend et remonte en passant de « Événement » à « Tâche » → correction en PR #112 (`fix/agenda-sheet-kind-switch` : un seul `DrawerContent` pour les deux formulaires), à merger puis release ; à essayer sur les téléphones : tâches, rappel, « faite quand ? », et les releases #105, #101).
 > Ce fichier est réécrit, jamais allongé (60 lignes au plus). L'historique est dans `journal/`.
 
 ## Où on en est
