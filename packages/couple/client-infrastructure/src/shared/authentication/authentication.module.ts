@@ -1,4 +1,5 @@
 import {
+    ChangePasswordUseCase,
     SignInUseCase,
     SignOutUseCase,
 } from '@cocooning/couple-client-business-logic/authentication';
@@ -10,9 +11,10 @@ import { ApiAuthenticationGateway } from './gateways/api-authentication.gateway'
 export type AuthenticationModule = {
     readonly signIn: SignInUseCase;
     readonly signOut: SignOutUseCase;
+    readonly changePassword: ChangePasswordUseCase;
 };
 
-// The gateway stays inside: the web app receives use cases only. Sign-in ignores the session, sign-out forwards it.
+// The gateway stays inside: the web app receives use cases only. Sign-in ignores the session, sign-out and the password change forward it.
 export function createAuthenticationModule(
     apiBaseUrl: string,
     timeoutMs: number,
@@ -26,5 +28,6 @@ export function createAuthenticationModule(
     return {
         signIn: new SignInUseCase(gateway),
         signOut: new SignOutUseCase(gateway),
+        changePassword: new ChangePasswordUseCase(gateway),
     };
 }

@@ -139,4 +139,86 @@ describe('Feature: the PWA opens a session through the API', () => {
             expect(fakeFetch.calls).toEqual([]);
         });
     });
+
+    describe('Scenario: R8, the partner changes their password', () => {
+        const CHANGE = {
+            currentPassword: 'correct horse battery staple',
+            newPassword: 'a brand new passphrase',
+        };
+        const NEW_SESSION = { ...SESSION, sessionToken: 'session-token-2' };
+
+        it('puts both passwords with the session cookie and returns the new session', async () => {
+            fakeFetch.givenResponse(200, JSON.stringify(NEW_SESSION));
+            await expect(gateway.changePassword(CHANGE)).resolves.toEqual(
+                ok(NEW_SESSION),
+            );
+            expect(fakeFetch.calls).toEqual([
+                {
+                    url: 'http://api.test/authentication/password',
+                    method: 'PUT',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'Cookie': 'cocooning_session=session-token-1',
+                    },
+                    body: JSON.stringify(CHANGE),
+                },
+            ]);
+        });
+
+        it('returns the refusal of a wrong current password with its backend code', async () => {
+            fakeFetch.givenResponse(
+                401,
+                JSON.stringify({
+                    status: 401,
+                    code: AuthenticationExceptionCodeEnum.AUTHENTICATION_CREDENTIALS_INVALID,
+                    message: 'Invalid credentials',
+                    context: null,
+                }),
+            );
+            await expect(gateway.changePassword(CHANGE)).resolves.toEqual(
+                fail({
+                    code: ApiErrorCodeEnum.UNAUTHORIZED,
+                    message: 'Invalid credentials',
+                    backendCode:
+                        AuthenticationExceptionCodeEnum.AUTHENTICATION_CREDENTIALS_INVALID,
+                }),
+            );
+        });
+
+        it('returns VALIDATION_ERROR for a new password equal to the current one', async () => {
+            fakeFetch.givenResponse(
+                422,
+                JSON.stringify({
+                    status: 422,
+                    code: AuthenticationExceptionCodeEnum.AUTHENTICATION_PASSWORD_UNCHANGED,
+                    message: 'New password equals the current one',
+                    context: null,
+                }),
+            );
+            const result = await gateway.changePassword(CHANGE);
+            expect(result.success === false && result.error).toEqual({
+                code: ApiErrorCodeEnum.VALIDATION_ERROR,
+                message: 'New password equals the current one',
+                backendCode:
+                    AuthenticationExceptionCodeEnum.AUTHENTICATION_PASSWORD_UNCHANGED,
+            });
+        });
+
+        it('refuses an empty current password without calling the API', async () => {
+            const result = await gateway.changePassword({
+                ...CHANGE,
+                currentPassword: '',
+            });
+            expect(result).toEqual(
+                fail({
+                    code: ApiErrorCodeEnum.VALIDATION_ERROR,
+                    message:
+                        'Password change request does not match its contract',
+                    backendCode: null,
+                }),
+            );
+            expect(fakeFetch.calls).toEqual([]);
+        });
+    });
 });
