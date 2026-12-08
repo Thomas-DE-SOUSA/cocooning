@@ -43,6 +43,18 @@ export const TOO_MANY_ATTEMPTS = refusal(
     'Too many sign-in attempts',
 );
 
+export const PASSWORD_TOO_WEAK = refusal(
+    422,
+    AuthenticationExceptionCodeEnum.AUTHENTICATION_PASSWORD_TOO_WEAK,
+    'Password does not meet the policy',
+);
+
+export const PASSWORD_UNCHANGED = refusal(
+    422,
+    AuthenticationExceptionCodeEnum.AUTHENTICATION_PASSWORD_UNCHANGED,
+    'New password equals the current one',
+);
+
 export const sessionOf = (response: TestResponse): SignInResponse =>
     SignInResponseSchema.parse(response.body);
 

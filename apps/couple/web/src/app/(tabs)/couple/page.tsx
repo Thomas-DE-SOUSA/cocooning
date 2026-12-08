@@ -8,7 +8,10 @@ import {
     loadCalendarLabels,
     presentCalendarLabelsCard,
 } from '@/modules/agenda';
-import { SignOutContainer } from '@/modules/authentication';
+import {
+    PasswordChangeContainer,
+    SignOutContainer,
+} from '@/modules/authentication';
 import {
     PUSH_NOTIFICATIONS_NAMESPACE,
     PushNotificationsContainer,
@@ -18,7 +21,9 @@ import {
     PAIRING_NAMESPACE,
     presentCoupleOverviewPage,
 } from '@/modules/pairing';
+import { THEME_NAMESPACE, ThemeChoiceContainer } from '@/modules/theme';
 import { WebRouterEnum } from '@cocooning/couple-shared-kernel/routers';
+import { getThemePreference } from '@/shared/application/theme/get-theme-preference';
 import { BackButton } from '@/shared/ui/back-button';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -29,18 +34,21 @@ export async function generateMetadata(): Promise<Metadata> {
 // Read for the signed-in partner on every request, never prerendered at build (decision 0036).
 export const dynamic = 'force-dynamic';
 
-// "Nous", opened from the heart at the top of each tab (decision 0065): our couple, the labels of our agenda (R12 of agenda), then this phone, its notifications (R11 of
-// messaging) and signing out (decision 0044).
+// "Nous", opened from the heart at the top of each tab (decision 0065): our couple, the theme of this phone (decision 0072), the
+// labels of our agenda (R12 of agenda), then this phone, its notifications (R11 of messaging), its password (R8 of
+// authentication) and signing out (decision 0044).
 export default async function CoupleOverviewPage() {
-    const [couple, labels] = await Promise.all([
+    const [couple, labels, themePreference] = await Promise.all([
         loadMyCouple(),
         loadCalendarLabels(),
+        getThemePreference(),
     ]);
     const page = presentCoupleOverviewPage(couple, new Date());
     if (page.redirectTo !== null) redirect(page.redirectTo);
     const t = await getServerTranslation(PAIRING_NAMESPACE);
     const tLabels = await getServerTranslation(CALENDAR_LABELS_NAMESPACE);
     const tPush = await getServerTranslation(PUSH_NOTIFICATIONS_NAMESPACE);
+    const tTheme = await getServerTranslation(THEME_NAMESPACE);
     const tSignOut = await getServerTranslation('authentication/sign-out');
     const tGeneric = await getServerTranslation('generic');
     return (
@@ -70,6 +78,12 @@ export default async function CoupleOverviewPage() {
             </Card>
             <Card className="flex flex-col gap-3 p-5">
                 <h2 className="text-xl font-semibold">
+                    {tTheme('card.title')}
+                </h2>
+                <ThemeChoiceContainer preference={themePreference} />
+            </Card>
+            <Card className="flex flex-col gap-3 p-5">
+                <h2 className="text-xl font-semibold">
                     {tLabels('card.title')}
                 </h2>
                 <CalendarLabelsContainer
@@ -87,6 +101,7 @@ export default async function CoupleOverviewPage() {
                 <p className="text-sm text-muted-foreground">
                     {tSignOut('device.hint')}
                 </p>
+                <PasswordChangeContainer />
                 <SignOutContainer />
             </Card>
         </main>

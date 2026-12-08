@@ -8,7 +8,7 @@ import type { EmailAddress } from '../value-objects/email-address.vo';
 export type AccountProps = {
     readonly id: AccountId;
     readonly emailAddress: EmailAddress;
-    readonly passwordHash: string;
+    passwordHash: string;
     sessionVersion: number;
     readonly version: number;
     metadata: EntityMetadata;

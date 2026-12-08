@@ -6,6 +6,11 @@ const FORM = {
     emailAddress: 'thomas@cocooning.test',
     password: 'correct horse battery',
 };
+const PASSWORD_FORM = {
+    currentPassword: 'correct horse battery',
+    newPassword: 'staple battery horse',
+    newPasswordConfirmation: 'staple battery horse',
+};
 const answers = () => Promise.resolve(ok(null));
 const rejects = () => Promise.reject(new TypeError('Failed to fetch'));
 
@@ -19,28 +24,37 @@ describe('Feature: authentication through the server actions', () => {
                     return answers();
                 },
                 signOut: answers,
+                changePassword: (form) => {
+                    sent.push(form);
+                    return answers();
+                },
             });
 
             expect(await gateway.signIn(FORM)).toEqual(ok(null));
             expect(await gateway.signOut()).toEqual(ok(null));
-            expect(sent).toEqual([FORM]);
+            expect(await gateway.changePassword(PASSWORD_FORM)).toEqual(
+                ok(null),
+            );
+            expect(sent).toEqual([FORM, PASSWORD_FORM]);
         });
     });
 
     describe('Scenario: the actions cannot be reached', () => {
-        it.each(['signIn', 'signOut'] as const)(
+        const gateway = new ServerActionAuthenticationCommandGateway({
+            signIn: rejects,
+            signOut: rejects,
+            changePassword: rejects,
+        });
+        const commands = {
+            signIn: () => gateway.signIn(FORM),
+            signOut: () => gateway.signOut(),
+            changePassword: () => gateway.changePassword(PASSWORD_FORM),
+        };
+
+        it.each(['signIn', 'signOut', 'changePassword'] as const)(
             'gives a network error instead of rejecting for %s',
             async (command) => {
-                const gateway = new ServerActionAuthenticationCommandGateway({
-                    signIn: rejects,
-                    signOut: rejects,
-                });
-
-                expect(
-                    await (command === 'signIn'
-                        ? gateway.signIn(FORM)
-                        : gateway.signOut()),
-                ).toEqual({
+                expect(await commands[command]()).toEqual({
                     success: false,
                     error: expect.objectContaining({
                         code: ApiErrorCodeEnum.NETWORK_ERROR,

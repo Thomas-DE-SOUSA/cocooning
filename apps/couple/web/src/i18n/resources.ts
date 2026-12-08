@@ -1,6 +1,7 @@
 import type { Locale } from './config';
 import frAgendaCalendar from './locales/fr/agenda/calendar.json';
 import frAgendaLabels from './locales/fr/agenda/labels.json';
+import frPassword from './locales/fr/authentication/password.json';
 import frSignIn from './locales/fr/authentication/sign-in.json';
 import frSignOut from './locales/fr/authentication/sign-out.json';
 import frGeneric from './locales/fr/generic.json';
@@ -13,6 +14,7 @@ import frNotesNote from './locales/fr/notes/note.json';
 import frNotesSpace from './locales/fr/notes/space.json';
 import frOutingsDates from './locales/fr/outings/dates.json';
 import frPairingCouple from './locales/fr/pairing/couple.json';
+import frThemeChoice from './locales/fr/theme/choice.json';
 import frWishlistWishes from './locales/fr/wishlist/wishes.json';
 
 export const RESOURCES = {
@@ -20,6 +22,7 @@ export const RESOURCES = {
         'generic': frGeneric,
         'authentication/sign-in': frSignIn,
         'authentication/sign-out': frSignOut,
+        'authentication/password': frPassword,
         'pairing/couple': frPairingCouple,
         'notes/list': frNotesList,
         'notes/note': frNotesNote,
@@ -32,6 +35,7 @@ export const RESOURCES = {
         'messaging/push': frMessagingPush,
         'wishlist/wishes': frWishlistWishes,
         'outings/dates': frOutingsDates,
+        'theme/choice': frThemeChoice,
     },
 } as const satisfies Record<Locale, Record<string, object>>;
 

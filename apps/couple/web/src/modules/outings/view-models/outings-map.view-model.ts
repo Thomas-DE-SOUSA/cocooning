@@ -12,9 +12,25 @@ export type OutingsMapStyles = {
     readonly dark: string;
 };
 
+// R15: a date to do is a drop with a dot, a memory a drop with a heart.
+export const OutingMapPinKindEnum = {
+    PLANNED: 'PLANNED',
+    MEMORY: 'MEMORY',
+} as const;
+
+export type OutingMapPinKind =
+    (typeof OutingMapPinKindEnum)[keyof typeof OutingMapPinKindEnum];
+
+// What the map reads of a card of « Nos dates », « Mes dates » or « Souvenirs ».
+export type OutingMapCard = Pick<
+    OutingCard,
+    'outingId' | 'name' | 'labelId' | 'latitude' | 'longitude' | 'label'
+>;
+
 // R15: a pin of the map, in the colour of its label; neutral when the label is gone.
 export type OutingMapPin = OutingMapPoint & {
     readonly color: LabelColor | null;
+    readonly kind: OutingMapPinKind;
 };
 
 export type OutingsMapPresentation = {

@@ -1,3 +1,4 @@
+import { presentOutingArea } from '@cocooning/couple-client-business-logic/outings';
 import type { OutingResponse } from '@cocooning/couple-contract/outings';
 import { I18N_CONFIG } from '@/i18n/config';
 import type {
@@ -51,6 +52,10 @@ export const toOutingMemoryCard = (
         outingId: outing.outingId,
         href: outingHref(outing.outingId),
         name: outing.name,
+        labelId: outing.labelId,
+        latitude: outing.latitude,
+        longitude: outing.longitude,
+        areaText: presentOutingArea(outing.area),
         label: labels.get(outing.labelId) ?? null,
         latest: item,
         photoSrc:

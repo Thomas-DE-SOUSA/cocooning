@@ -67,7 +67,10 @@
         "label": "Carte des dates",
         "me": "Ma position",
         "locating": "Recherche de ta position",
-        "go": "Y aller"
+        "go": "Y aller",
+        "memoriesLabel": "Carte des souvenirs",
+        "doneOn": "Fait le {{day}}",
+        "revisit": "Revoir"
     },
     "aroundMe": {
         "chip": "Autour de moi",

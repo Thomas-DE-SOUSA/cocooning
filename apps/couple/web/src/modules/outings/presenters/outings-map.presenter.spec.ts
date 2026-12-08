@@ -19,12 +19,10 @@ describe('Feature: the pins of the map (R15)', () => {
             longitude: null,
         };
 
-        const map = presentOutingsMap([
-            DA_MIMMO_CARD,
-            unlabelled,
-            withoutAddress,
-            ORANGERIE_CARD,
-        ]);
+        const map = presentOutingsMap(
+            [DA_MIMMO_CARD, unlabelled, withoutAddress, ORANGERIE_CARD],
+            'PLANNED',
+        );
 
         expect(
             map.pins.map(({ outingId, color }) => [outingId, color]),
@@ -41,7 +39,16 @@ describe('Feature: the pins of the map (R15)', () => {
         });
     });
 
+    it('marks the pins of « Souvenirs » as memories', () => {
+        const map = presentOutingsMap([DA_MIMMO_CARD], 'MEMORY');
+
+        expect(map.pins.map(({ kind }) => kind)).toEqual(['MEMORY']);
+    });
+
     it('has no box without a pin', () => {
-        expect(presentOutingsMap([])).toEqual({ pins: [], bounds: null });
+        expect(presentOutingsMap([], 'PLANNED')).toEqual({
+            pins: [],
+            bounds: null,
+        });
     });
 });

@@ -4,16 +4,19 @@ import { WithI18n } from '@/testing/with-i18n';
 import { OutingMemoriesView } from './outing-memories.view';
 
 describe('Feature: « Souvenirs » (R12)', () => {
-    it('counts our memories and shows each date by its most recent one', () => {
+    it('shows each date by its most recent memory', () => {
         render(
             <WithI18n>
                 <OutingMemoriesView
-                    memoryCount={12}
                     memories={[
                         {
                             outingId: 'orsay',
                             href: '/dates/orsay',
                             name: 'Musée d’Orsay',
+                            labelId: AN_EXPO_OUTING_LABEL.outingLabelId,
+                            latitude: null,
+                            longitude: null,
+                            areaText: null,
                             label: AN_EXPO_OUTING_LABEL,
                             photoSrc: null,
                             latest: {
@@ -28,7 +31,6 @@ describe('Feature: « Souvenirs » (R12)', () => {
             </WithI18n>,
         );
 
-        expect(screen.getByText('12 souvenirs ensemble')).toBeTruthy();
         expect(
             screen
                 .getByRole('link', { name: /Musée d’Orsay/ })
@@ -42,10 +44,7 @@ describe('Feature: « Souvenirs » (R12)', () => {
     it('says how to make a first memory', () => {
         render(
             <WithI18n>
-                <OutingMemoriesView
-                    memoryCount={0}
-                    memories={[]}
-                />
+                <OutingMemoriesView memories={[]} />
             </WithI18n>,
         );
 
