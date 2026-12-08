@@ -8,7 +8,10 @@ import {
     loadCalendarLabels,
     presentCalendarLabelsCard,
 } from '@/modules/agenda';
-import { SignOutContainer } from '@/modules/authentication';
+import {
+    PasswordChangeContainer,
+    SignOutContainer,
+} from '@/modules/authentication';
 import {
     PUSH_NOTIFICATIONS_NAMESPACE,
     PushNotificationsContainer,
@@ -32,7 +35,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = 'force-dynamic';
 
 // "Nous", opened from the heart at the top of each tab (decision 0065): our couple, the theme of this phone (decision 0072), the
-// labels of our agenda (R12 of agenda), then this phone, its notifications (R11 of messaging) and signing out (decision 0044).
+// labels of our agenda (R12 of agenda), then this phone, its notifications (R11 of messaging), its password (R8 of
+// authentication) and signing out (decision 0044).
 export default async function CoupleOverviewPage() {
     const [couple, labels, themePreference] = await Promise.all([
         loadMyCouple(),
@@ -97,6 +101,7 @@ export default async function CoupleOverviewPage() {
                 <p className="text-sm text-muted-foreground">
                     {tSignOut('device.hint')}
                 </p>
+                <PasswordChangeContainer />
                 <SignOutContainer />
             </Card>
         </main>
