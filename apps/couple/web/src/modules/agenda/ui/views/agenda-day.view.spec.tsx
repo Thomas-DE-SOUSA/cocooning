@@ -6,6 +6,7 @@ import {
     EventSpanKindEnum,
 } from '../../view-models/agenda-screen.view-model';
 import { AgendaDayView } from './agenda-day.view';
+import { aTaskItem, dayTasksOf } from './__tests__/task-items';
 
 const A_DINNER: AgendaDayItem = {
     calendarEventId: 'event-dinner',
@@ -62,6 +63,7 @@ function renderDay(
                     label: 'Mardi 24 novembre',
                     isToday: false,
                     items: [],
+                    tasks: { items: [], doneCount: 0, totalCount: 0 },
                     ...day,
                 }}
                 removedEventId={removedEventId}
@@ -69,6 +71,13 @@ function renderDay(
                 onOpenEvent={(item) => opened.push(item.calendarEventId)}
                 onDeleteEvent={(item) =>
                     opened.push(`delete:${item.calendarEventId}`)
+                }
+                isTaskBusy={false}
+                onToggleTask={(item) =>
+                    opened.push(`toggle:${item.calendarTaskId}`)
+                }
+                onOpenTask={(item) =>
+                    opened.push(`open:${item.calendarTaskId}`)
                 }
             />
         </WithI18n>,
@@ -87,6 +96,13 @@ describe('Feature: the events of the chosen day', () => {
         ).toBeTruthy();
         expect(screen.getByText('Rien de prévu ce jour-là.')).toBeTruthy();
         expect(screen.queryByText("Aujourd'hui")).toBeNull();
+    });
+
+    it('R16, shows « À faire » under a day without events, without saying it is empty', () => {
+        renderDay({ tasks: dayTasksOf([aTaskItem({})]) });
+
+        expect(screen.getByRole('heading', { name: 'À faire' })).toBeTruthy();
+        expect(screen.queryByText('Rien de prévu ce jour-là.')).toBeNull();
     });
 
     it('tells that the chosen day is today', () => {

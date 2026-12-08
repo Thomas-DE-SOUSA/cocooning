@@ -9,6 +9,7 @@ import {
     presentNewCalendarEvent,
 } from '../../presenters/calendar-event-form.presenter';
 import { mergeCalendarLabels } from '../../presenters/calendar-labels.presenter';
+import type { AgendaSheetKind } from '../../view-models/agenda-sheet.view-model';
 import {
     type CalendarEventDrawerTarget,
     CalendarEventDrawerModeEnum,
@@ -20,6 +21,7 @@ import { NewCalendarLabelDrawerContainer } from './new-calendar-label-drawer.con
 type Props = {
     readonly target: CalendarEventDrawerTarget;
     readonly labels: readonly CalendarLabelItem[];
+    readonly onChooseKind: ((kind: AgendaSheetKind) => void) | null;
     readonly onClose: () => void;
 };
 
@@ -33,6 +35,7 @@ const initialFormOf = (target: CalendarEventDrawerTarget) =>
 export function CalendarEventSheetContainer({
     target,
     labels,
+    onChooseKind,
     onClose,
 }: Props) {
     const { form, isAllDay, changeAllDay, pickLabel } = useCalendarEventForm(
@@ -58,6 +61,7 @@ export function CalendarEventSheetContainer({
                 pending={sheet.pending}
                 isBusy={sheet.isBusy}
                 isDeletionAsked={sheet.isDeletionAsked}
+                onChooseKind={onChooseKind}
                 onAllDayChange={changeAllDay}
                 onCancel={onClose}
                 onSubmit={sheet.submit}

@@ -1,5 +1,7 @@
 import type { ViewerAudience } from '@cocooning/couple-client-business-logic/agenda';
 import type { ApiError } from '@cocooning/couple-client-business-logic/shared';
+import type { CalendarTaskResponse } from '@cocooning/couple-contract/agenda';
+import type { AgendaDayTasks } from './agenda-task.view-model';
 import type { CalendarEventMoment } from './calendar-event-moment.view-model';
 import type { CalendarLabelItem } from './calendar-label.view-model';
 import type { AudiencePill, EventTint } from './event-tint.view-model';
@@ -45,12 +47,14 @@ export type AgendaCalendarViewModel = {
     readonly firstYear: number;
     readonly lastYear: number;
     readonly marks: DayMarks;
+    readonly taskDays: readonly string[];
 };
 
 export type AgendaDayViewModel = {
     readonly label: string;
     readonly isToday: boolean;
     readonly items: readonly AgendaDayItem[];
+    readonly tasks: AgendaDayTasks;
 };
 
 // Every day of the visible grid, and the chosen day when it lies outside: a tap shows one without the server.
@@ -68,6 +72,7 @@ export type AgendaScreenViewModel =
           readonly calendar: AgendaCalendarViewModel;
           readonly days: AgendaDays;
           readonly labels: readonly CalendarLabelItem[];
+          readonly tasks: readonly CalendarTaskResponse[];
       }
     | {
           readonly step: typeof AgendaStepEnum.UNAVAILABLE;

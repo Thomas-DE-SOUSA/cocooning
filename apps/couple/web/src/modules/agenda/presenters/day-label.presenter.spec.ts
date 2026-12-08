@@ -1,4 +1,10 @@
-import { presentLongDay, presentShortDay } from './day-label.presenter';
+import {
+    presentLongDay,
+    presentShortDay,
+    presentWeekday,
+    presentWeekdayAndDate,
+    presentWeekdayAndDay,
+} from './day-label.presenter';
 
 describe('Feature: the days written for the couple', () => {
     it('names the chosen day in full, capitalised, without the current year', () => {
@@ -18,5 +24,11 @@ describe('Feature: the days written for the couple', () => {
         expect(presentShortDay('2027-01-02', '2026-12-30')).toBe(
             '2 janvier 2027',
         );
+    });
+
+    it('names a day of a task by its weekday, with its number, then its month', () => {
+        expect(presentWeekday('2026-12-07')).toBe('lundi');
+        expect(presentWeekdayAndDay('2026-12-07')).toBe('lundi 7');
+        expect(presentWeekdayAndDate('2026-12-14')).toBe('lundi 14 décembre');
     });
 });

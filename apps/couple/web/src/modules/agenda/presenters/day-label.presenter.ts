@@ -23,6 +23,8 @@ const SHORT_DAY_WITH_YEAR = formatOf({
     month: 'long',
     year: 'numeric',
 });
+const WEEKDAY = formatOf({ weekday: 'long' });
+const WEEKDAY_AND_DAY = formatOf({ weekday: 'long', day: 'numeric' });
 
 const atUtcMidnight = (day: string): number =>
     Date.parse(`${day}T00:00:00.000Z`);
@@ -43,3 +45,15 @@ export const presentShortDay = (day: string, readOn: string): string =>
     (yearOf(day) === yearOf(readOn) ? SHORT_DAY : SHORT_DAY_WITH_YEAR).format(
         atUtcMidnight(day),
     );
+
+// "lundi", for « Prévue lundi » (R18).
+export const presentWeekday = (day: string): string =>
+    WEEKDAY.format(atUtcMidnight(day));
+
+// "lundi 7", for « Hier, lundi 7 » and the next occurrences of a task (R15, R18).
+export const presentWeekdayAndDay = (day: string): string =>
+    WEEKDAY_AND_DAY.format(atUtcMidnight(day));
+
+// "lundi 14 décembre".
+export const presentWeekdayAndDate = (day: string): string =>
+    LONG_DAY.format(atUtcMidnight(day));

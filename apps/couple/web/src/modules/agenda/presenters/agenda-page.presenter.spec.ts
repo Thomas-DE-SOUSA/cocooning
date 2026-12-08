@@ -5,6 +5,7 @@ import {
 import {
     A_CALENDAR_EVENT_LIST,
     A_CALENDAR_LABEL_LIST,
+    A_CALENDAR_TASK,
     A_PAIRED_COUPLE,
 } from '@cocooning/couple-client-business-logic/testing';
 import { AgendaExceptionCodeEnum } from '@cocooning/couple-contract/agenda';
@@ -30,6 +31,7 @@ const AN_AGENDA: AgendaPageInput = {
     events: ok(A_CALENDAR_EVENT_LIST),
     dayEvents: null,
     labels: ok(A_CALENDAR_LABEL_LIST),
+    tasks: ok({ items: [] }),
     query: { day: '2026-12-05', month: '2026-12' },
     today: '2026-11-24',
 };
@@ -80,7 +82,30 @@ describe('Feature: the agenda page (decision 0036)', () => {
                 label: 'Dimanche 6 décembre',
                 isToday: false,
                 items: [],
+                tasks: { items: [], doneCount: 0, totalCount: 0 },
             });
+        });
+
+        it('R16, rings the days of the grid where a task falls and lists « À faire » of each day', () => {
+            const page = calendarOf(
+                presentAgendaPage({
+                    ...AN_AGENDA,
+                    tasks: ok({ items: [A_CALENDAR_TASK] }),
+                }),
+            );
+
+            expect(page.calendar.taskDays.slice(0, 3)).toEqual([
+                '2026-12-07',
+                '2026-12-10',
+                '2026-12-13',
+            ]);
+            expect(page.tasks).toEqual([A_CALENDAR_TASK]);
+            expect(page.days['2026-12-10']?.tasks).toMatchObject({
+                items: [{ title: 'Médicament du chat', pill: 'BOTH' }],
+                doneCount: 0,
+                totalCount: 1,
+            });
+            expect(page.days['2026-12-11']?.tasks.totalCount).toBe(0);
         });
 
         it('R12, R13, gives the labels of the couple and colours an event by its label', () => {
@@ -157,6 +182,14 @@ describe('Feature: the agenda page (decision 0036)', () => {
                 presentAgendaPage({ ...AN_AGENDA, couple: ok(null) })
                     .redirectTo,
             ).toBe(WebRouterEnum.COUPLE_PAIRING);
+        });
+
+        it('shows a refused reading of the tasks on the screen', () => {
+            const error = aRefusal(ApiErrorCodeEnum.UNKNOWN, null);
+            expect(
+                presentAgendaPage({ ...AN_AGENDA, tasks: fail(error) })
+                    .viewModel,
+            ).toEqual({ step: AgendaStepEnum.UNAVAILABLE, error });
         });
 
         it('shows a refused reading of the labels on the screen', () => {
