@@ -57,6 +57,12 @@ export class Account extends AggregateRoot {
         this.props.metadata = this.props.metadata.recordUpdate(now);
     }
 
+    // R8: a new password closes every session, like a sign-out (R5).
+    changePassword(passwordHash: string, now: Date): void {
+        this.props.passwordHash = passwordHash;
+        this.revokeSessions(now);
+    }
+
     acceptsSession(claims: SessionClaims): boolean {
         return (
             claims.userId === this.props.id.getValue() &&

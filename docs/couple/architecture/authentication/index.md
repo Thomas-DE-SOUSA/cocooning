@@ -4,7 +4,7 @@ Cette page décrit comment le contexte `authentication` est construit : ses couc
 
 ## Rôle et limites
 
-`authentication` garde les deux comptes du couple : adresse e-mail, mot de passe haché, version de session. Il crée un compte, ouvre une session, retrouve le partenaire d'un jeton et ferme les sessions d'un partenaire. Il ne connaît pas le couple : un compte existe avant lui ([décision 0033](../../decisions/authentication/0033-authentication-hors-du-couple.md)), et les autres contextes ne reçoivent que le `userId`.
+`authentication` garde les deux comptes du couple : adresse e-mail, mot de passe haché, version de session. Il crée un compte, ouvre une session, retrouve le partenaire d'un jeton, ferme les sessions d'un partenaire et change son mot de passe. Il ne connaît pas le couple : un compte existe avant lui ([décision 0033](../../decisions/authentication/0033-authentication-hors-du-couple.md)), et les autres contextes ne reçoivent que le `userId`.
 
 L'API expose la connexion et la déconnexion, et son garde de session passe par `ResolveSessionUseCase` à chaque requête ([décision 0034](../../decisions/0034-session-revocable.md)). Aucun endpoint ne crée de compte (R6) : `CreateAccountUseCase` a pour seul adaptateur primaire la commande `create-account`, lancée par le propriétaire sur la VM ([décision plateforme 0016](../../../platform/decisions/0016-commandes-d-exploitation-dans-l-api.md), [runbook des comptes](../../infrastructure/runbooks/authentication/accounts.md)).
 
@@ -19,10 +19,11 @@ L'API expose la connexion et la déconnexion, et son garde de session passe par 
 | `AccountRepository` | Port : `save`, `findById`, `findByEmailAddress` | `domain/ports/account.repository.ts` |
 | `PasswordHasher` | Port : `hash`, `matches` (Argon2id côté API) | `domain/ports/password-hasher.ts` |
 | `SessionTokenSigner` | Port : `sign`, `verify` (JWT HS256 côté API) | `domain/ports/session-token-signer.ts` |
-| `AuthenticationPreconditionService` | Domain service : adresse libre (R1), compte des identifiants (R3), compte d'une session (R5), compte d'un partenaire | `domain/services/authentication-precondition.service.ts` |
-| `PasswordPolicyValidator` | Contrôle statique de la longueur du mot de passe (R2) | `domain/services/password-policy.validator.ts` |
+| `AuthenticationPreconditionService` | Domain service : adresse libre (R1), compte des identifiants (R3), compte d'un partenaire par son mot de passe actuel (`loadAccountByPassword`, R8), compte d'une session (R5), compte d'un partenaire | `domain/services/authentication-precondition.service.ts` |
+| `PasswordPolicyValidator` | Contrôles statiques : longueur du mot de passe (R2), nouveau mot de passe différent de l'actuel (R8) | `domain/services/password-policy.validator.ts` |
 | `CreateAccountUseCase`, `SignInUseCase`, `ResolveSessionUseCase` | Use cases `execute(command)`, sans contexte | `application/use-cases/` |
 | `SignOutUseCase` | Use case `execute(context)`, avec le `PartnerContext` du partenaire connecté | `application/use-cases/sign-out.use-case.ts` |
+| `ChangePasswordUseCase` | Use case `execute(context, command)` : mot de passe actuel et nouveau ; rend une `SessionView` comme la connexion (R8) | `application/use-cases/change-password.use-case.ts` |
 | `SignInRequestSchema`, `SignInResponseSchema`, `SESSION_COOKIE_NAME` | Contrat HTTP de la connexion, partagé par l'API et la PWA : identifiants aux bornes brutes, jeton et échéance rendus au serveur Next, nom du cookie | `packages/couple/contract/src/authentication/` |
 | Table `account` | Persistance de l'agrégat, sans `couple_id` ni outbox (voir [les tables](tables.md)) | `packages/couple/prisma/prisma/models/authentication-account.prisma` |
 | `toAccountView`, `toSessionView` | Vues rendues : compte créé (`userId`, adresse) ; session ouverte (`userId`, jeton, échéance) | `application/mappers/` |
@@ -48,6 +49,13 @@ Se connecter (`SignInUseCase`) :
 Résoudre une session (`ResolveSessionUseCase`) : `SessionTokenSigner.verify` refuse un jeton faux ou expiré, puis `Account.acceptsSession` refuse un jeton d'un autre compte ou d'une version de session dépassée (R5) ; tout refus répond `AUTHENTICATION_SESSION_INVALID`.
 
 Se déconnecter (`SignOutUseCase`) : `Account.revokeSessions` augmente la version de session, puis `AccountRepository.save` l'écrit.
+
+Changer son mot de passe (`ChangePasswordUseCase`, R8) :
+
+1. `PasswordPolicyValidator.ensureAcceptable` (R2) puis `ensureChanged` contrôlent le nouveau mot de passe, avant tout essai compté.
+2. `loadAccountByPassword` charge le compte du partenaire connecté, puis passe son adresse et le mot de passe actuel à `loadAccountByCredentials` : même limite d'essais (R7), même refus `AUTHENTICATION_CREDENTIALS_INVALID` qu'une connexion (R3).
+3. `PasswordHasher.hash`, puis `Account.changePassword` : nouveau hachage, version de session + 1 ; `AccountRepository.save` l'écrit.
+4. `Account.openSession` et `SessionTokenSigner.sign` ouvrent une session à la nouvelle version, rendue comme à la connexion : ce téléphone reste connecté, les autres ne le sont plus.
 
 ## Points d'attention
 

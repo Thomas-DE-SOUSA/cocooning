@@ -2,6 +2,7 @@ import {
     DeterministicDateTimeProvider,
     FakeUuidV7GeneratorProvider,
 } from '@cocooning/shared-kernel/testing';
+import { ChangePasswordUseCase } from '../../application/use-cases/change-password.use-case';
 import { CreateAccountUseCase } from '../../application/use-cases/create-account.use-case';
 import { ResolveSessionUseCase } from '../../application/use-cases/resolve-session.use-case';
 import { SignInUseCase } from '../../application/use-cases/sign-in.use-case';
@@ -69,6 +70,17 @@ export class AuthenticationTestContext {
             this.accountRepository,
             this.preconditions,
             this.dateTimeProvider,
+        );
+    }
+
+    changePasswordUseCase(): ChangePasswordUseCase {
+        return new ChangePasswordUseCase(
+            this.accountRepository,
+            this.preconditions,
+            this.passwordHasher,
+            this.sessionTokenSigner,
+            this.dateTimeProvider,
+            SESSION_LIFETIME_IN_DAYS,
         );
     }
 

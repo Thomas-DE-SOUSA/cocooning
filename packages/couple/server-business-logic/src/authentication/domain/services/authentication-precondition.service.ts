@@ -67,6 +67,20 @@ export class AuthenticationPreconditionService {
         return account;
     }
 
+    // R8: the current password is checked like a sign-in with the account's address (R3, R7).
+    async loadAccountByPassword(
+        accountId: string,
+        password: string,
+        now: Date,
+    ): Promise<Account> {
+        const account = await this.loadAccount(accountId);
+        return this.loadAccountByCredentials(
+            account.emailAddress.value,
+            password,
+            now,
+        );
+    }
+
     // R5: a token issued before the last sign-out is worth nothing.
     async loadAccountOfSession(
         sessionToken: string,
