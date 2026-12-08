@@ -176,6 +176,19 @@ describe('Feature: remind a task at its hour (R21)', () => {
             expect(stored(task)?.lastRemindedOn).toBeNull();
         });
 
+        it('reminds nobody the day of a catch-up « aujourd’hui », today done by it (R18)', async () => {
+            const task = ctx.givenTaskOf(AS_A);
+            ctx.dateTimeProvider.setNow(atParis(TUESDAY, '07:30'));
+            await ctx.checkCalendarTaskUseCase().execute(AS_B, {
+                calendarTaskId: task.id.getValue(),
+                scheduledOn: MONDAY,
+                doneOn: TUESDAY,
+            });
+            await remindAt(TUESDAY, '09:00');
+            expect(reminders()).toEqual([]);
+            expect(stored(task)?.lastRemindedOn).toBeNull();
+        });
+
         it.each([
             ['a day the task does not fall', TUESDAY, {}],
             ['a past occurrence, the day after', TUESDAY, {}],

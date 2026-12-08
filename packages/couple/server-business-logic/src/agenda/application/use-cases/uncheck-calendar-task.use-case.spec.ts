@@ -42,8 +42,8 @@ describe('Feature: uncheck a task (R17)', () => {
     const stored = () => ctx.calendarTaskRepository.storedSnapshots[0];
 
     describe('Scenario: the other partner unchecks a catch-up', () => {
-        it('removes the completion, the series still restarted today', async () => {
-            await uncheck(MONDAY);
+        it('removes the completion of today, the series still restarted today', async () => {
+            await uncheck(TUESDAY);
             expect(stored()).toMatchObject({
                 anchorOn: TUESDAY,
                 completions: [],
@@ -52,7 +52,7 @@ describe('Feature: uncheck a task (R17)', () => {
         });
 
         it('records one unchecked event', async () => {
-            await uncheck(MONDAY);
+            await uncheck(TUESDAY);
             expect(ctx.eventPublisher.published.at(-1)).toEqual({
                 eventId: '00000000-0000-7000-8000-000000000004',
                 eventName: CalendarTaskUncheckedEvent.EVENT_NAME,
@@ -65,8 +65,8 @@ describe('Feature: uncheck a task (R17)', () => {
     });
 
     describe('Scenario: an occurrence that is not checked', () => {
-        it('changes nothing and records no event', async () => {
-            await uncheck(TUESDAY);
+        it('changes nothing and records no event, the caught-up day included', async () => {
+            await uncheck(MONDAY);
             expect(stored()?.completions).toHaveLength(1);
             expect(ctx.calendarTaskRepository.persistedEvents).toHaveLength(1);
         });

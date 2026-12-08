@@ -99,7 +99,7 @@ describe('Feature: check a task (R17, R18)', () => {
     });
 
     describe('Scenario: R18, a real catch-up on Tuesday 8', () => {
-        it('returns the task restarted today, with who checked it and when', async () => {
+        it('returns the task restarted today, today done, with who checked it and when', async () => {
             await expect(checkOn(TUESDAY, MONDAY, TUESDAY)).resolves.toEqual({
                 calendarTaskId: calendarTask.id.getValue(),
                 ownerId: PARTNER_A,
@@ -109,7 +109,7 @@ describe('Feature: check a task (R17, R18)', () => {
                 visibility: 'SHARED',
                 completions: [
                     {
-                        scheduledOn: MONDAY,
+                        scheduledOn: TUESDAY,
                         doneOn: TUESDAY,
                         doneBy: PARTNER_B,
                         recordedAt: morningOf(TUESDAY),
@@ -125,7 +125,7 @@ describe('Feature: check a task (R17, R18)', () => {
                 anchorOn: TUESDAY,
                 completions: [
                     {
-                        scheduledOn: MONDAY,
+                        scheduledOn: TUESDAY,
                         doneOn: TUESDAY,
                         doneBy: PARTNER_B,
                         recordedAt: morningOf(TUESDAY).toISOString(),
@@ -169,13 +169,38 @@ describe('Feature: check a task (R17, R18)', () => {
 
     describe('Scenario: R17, an occurrence already checked', () => {
         it('stays as first checked, with no new event', async () => {
-            await checkOn(TUESDAY, MONDAY, TUESDAY, AS_A);
+            await checkOn(TUESDAY, MONDAY, MONDAY, AS_A);
             await checkOn(TUESDAY, MONDAY, MONDAY);
             expect(stored()).toMatchObject({
-                anchorOn: TUESDAY,
-                completions: [{ doneOn: TUESDAY, doneBy: PARTNER_A }],
+                anchorOn: MONDAY,
+                completions: [{ doneOn: MONDAY, doneBy: PARTNER_A }],
             });
             expect(ctx.calendarTaskRepository.persistedEvents).toHaveLength(1);
+        });
+
+        it('keeps today done by a catch-up when today is checked again', async () => {
+            await checkOn(TUESDAY, MONDAY, TUESDAY, AS_A);
+            await checkOn(TUESDAY, TUESDAY, TUESDAY);
+            expect(stored()).toMatchObject({
+                anchorOn: TUESDAY,
+                completions: [
+                    {
+                        scheduledOn: TUESDAY,
+                        doneOn: TUESDAY,
+                        doneBy: PARTNER_A,
+                    },
+                ],
+            });
+            expect(ctx.calendarTaskRepository.persistedEvents).toHaveLength(1);
+        });
+
+        it('refuses the late occurrence once caught up: it falls before the new start', async () => {
+            await checkOn(TUESDAY, MONDAY, TUESDAY, AS_A);
+            await expect(
+                checkOn(TUESDAY, MONDAY, MONDAY),
+            ).rejects.toMatchObject({
+                code: AgendaExceptionCodeEnum.CALENDAR_TASK_OCCURRENCE_INVALID,
+            });
         });
     });
 
