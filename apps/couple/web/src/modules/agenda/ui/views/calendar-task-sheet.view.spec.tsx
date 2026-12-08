@@ -2,7 +2,7 @@ import type {
     CalendarTaskForm,
     CalendarTaskFormInput,
 } from '@cocooning/couple-client-business-logic/agenda';
-import { Drawer } from '@cocooning/design-system';
+import { Drawer, DrawerContent } from '@cocooning/design-system';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { WithI18n } from '@/testing/with-i18n';
@@ -39,24 +39,26 @@ function SheetHarness({
     );
     return (
         <Drawer open>
-            <CalendarTaskSheetView
-                {...state}
-                isPrivate={false}
-                form={form}
-                nextOccurrences={nextOccurrences}
-                isBusy={state.pending !== null}
-                onChooseKind={
-                    state.isEdition
-                        ? null
-                        : (kind) => events.push(`kind:${kind}`)
-                }
-                onStepInterval={stepInterval}
-                onCancel={() => events.push('cancel')}
-                onSubmit={(values) => submitted.push(values)}
-                onAskDeletion={() => events.push('askDeletion')}
-                onConfirmDeletion={() => events.push('confirmDeletion')}
-                onKeep={() => events.push('keep')}
-            />
+            <DrawerContent>
+                <CalendarTaskSheetView
+                    {...state}
+                    isPrivate={false}
+                    form={form}
+                    nextOccurrences={nextOccurrences}
+                    isBusy={state.pending !== null}
+                    onChooseKind={
+                        state.isEdition
+                            ? null
+                            : (kind) => events.push(`kind:${kind}`)
+                    }
+                    onStepInterval={stepInterval}
+                    onCancel={() => events.push('cancel')}
+                    onSubmit={(values) => submitted.push(values)}
+                    onAskDeletion={() => events.push('askDeletion')}
+                    onConfirmDeletion={() => events.push('confirmDeletion')}
+                    onKeep={() => events.push('keep')}
+                />
+            </DrawerContent>
         </Drawer>
     );
 }
