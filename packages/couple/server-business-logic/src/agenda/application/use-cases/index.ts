@@ -15,3 +15,4 @@ export * from './delete-calendar-task.use-case';
 export * from './edit-calendar-task.use-case';
 export * from './list-calendar-tasks.use-case';
 export * from './uncheck-calendar-task.use-case';
+export * from './remind-calendar-tasks.use-case';

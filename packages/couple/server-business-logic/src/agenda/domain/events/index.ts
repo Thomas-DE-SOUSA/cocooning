@@ -10,4 +10,5 @@ export * from './calendar-task-checked.event';
 export * from './calendar-task-created.event';
 export * from './calendar-task-deleted.event';
 export * from './calendar-task-edited.event';
+export * from './calendar-task-reminder-due.event';
 export * from './calendar-task-unchecked.event';

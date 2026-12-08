@@ -14,4 +14,14 @@ export abstract class CalendarTaskRepository {
         coupleId: string,
         userId: string,
     ): Promise<ReadonlyArray<CalendarTask>>;
+    // R21, the read across couples of the scheduled reminder: the live tasks whose reminder hour (HH:MM, Paris)
+    // is at most time and not yet sent on day; the occurrence and the completion are the aggregate's to check.
+    abstract findWithReminderDue(
+        day: string,
+        time: string,
+    ): Promise<ReadonlyArray<CalendarTask>>;
+    // R21: the reminder day of each task and its event, in one transaction; each write is scoped by its own coupleId.
+    abstract saveReminders(
+        calendarTasks: ReadonlyArray<CalendarTask>,
+    ): Promise<void>;
 }
