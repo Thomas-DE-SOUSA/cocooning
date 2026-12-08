@@ -5,7 +5,9 @@ import { I18N_CONFIG } from '@/i18n/config';
 import { getServerTranslation } from '@/i18n/server';
 import { FONT_VARIABLES } from './fonts';
 import { Provider } from './provider';
-import { PWA_THEME } from './pwa-theme';
+import { forcedColorSchemeOf } from '@/shared/application/theme/color-scheme';
+import { getThemePreference } from '@/shared/application/theme/get-theme-preference';
+import { themeColorOf } from './pwa-theme';
 
 export async function generateMetadata(): Promise<Metadata> {
     const t = await getServerTranslation('generic');
@@ -21,22 +23,22 @@ export async function generateMetadata(): Promise<Metadata> {
     };
 }
 
-export const viewport: Viewport = {
-    themeColor: [
-        { media: '(prefers-color-scheme: light)', color: PWA_THEME.LIGHT },
-        { media: '(prefers-color-scheme: dark)', color: PWA_THEME.DARK },
-    ],
-};
+export async function generateViewport(): Promise<Viewport> {
+    return { themeColor: themeColorOf(await getThemePreference()) };
+}
 
-export default function RootLayout({
+// Decision 0072: the theme chosen on this phone is set before the first paint, no flash of the other theme.
+export default async function RootLayout({
     children,
 }: {
     readonly children: ReactNode;
 }) {
+    const colorScheme = forcedColorSchemeOf(await getThemePreference());
     return (
         <html
             lang={I18N_CONFIG.defaultLocale}
             className={FONT_VARIABLES}
+            data-theme={colorScheme}
         >
             <body>
                 <Provider>{children}</Provider>
