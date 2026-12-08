@@ -1,4 +1,4 @@
-import { Drawer } from '@cocooning/design-system';
+import { Drawer, DrawerContent } from '@cocooning/design-system';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { WithI18n } from '@/testing/with-i18n';
 import { useCalendarEventForm } from '../../hooks/use-calendar-event-form';
@@ -27,26 +27,28 @@ function SheetHarness({
     );
     return (
         <Drawer open>
-            <CalendarEventSheetView
-                {...state}
-                form={form}
-                isAllDay={isAllDay}
-                showsPrivacy
-                labels={[]}
-                onNewLabel={() => events.push('newLabel')}
-                isBusy={state.pending !== null}
-                onAllDayChange={changeAllDay}
-                onCancel={() => events.push('cancel')}
-                onSubmit={() => events.push('submit')}
-                onAskDeletion={() => events.push('askDeletion')}
-                onConfirmDeletion={() => events.push('confirmDeletion')}
-                onKeep={() => events.push('keep')}
-                onChooseKind={
-                    state.isEdition
-                        ? null
-                        : (kind) => events.push(`kind:${kind}`)
-                }
-            />
+            <DrawerContent>
+                <CalendarEventSheetView
+                    {...state}
+                    form={form}
+                    isAllDay={isAllDay}
+                    showsPrivacy
+                    labels={[]}
+                    onNewLabel={() => events.push('newLabel')}
+                    isBusy={state.pending !== null}
+                    onAllDayChange={changeAllDay}
+                    onCancel={() => events.push('cancel')}
+                    onSubmit={() => events.push('submit')}
+                    onAskDeletion={() => events.push('askDeletion')}
+                    onConfirmDeletion={() => events.push('confirmDeletion')}
+                    onKeep={() => events.push('keep')}
+                    onChooseKind={
+                        state.isEdition
+                            ? null
+                            : (kind) => events.push(`kind:${kind}`)
+                    }
+                />
+            </DrawerContent>
         </Drawer>
     );
 }

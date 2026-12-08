@@ -1,7 +1,6 @@
 'use client';
 
 import type { CalendarTaskForm } from '@cocooning/couple-client-business-logic/agenda';
-import { DrawerContent } from '@cocooning/design-system';
 import { useTranslation } from 'react-i18next';
 import { CALENDAR_TASKS_NAMESPACE } from '../../data/calendar-tasks-i18n-namespace';
 import {
@@ -59,7 +58,7 @@ export function CalendarTaskSheetView(props: Props) {
     const isDeleting =
         props.pending === CalendarTaskCommandEnum.DELETE_CALENDAR_TASK;
     return (
-        <DrawerContent>
+        <>
             <SheetTopBar
                 formId={FORM_ID}
                 title={t(keys.title)}
@@ -107,6 +106,6 @@ export function CalendarTaskSheetView(props: Props) {
                     />
                 ) : null}
             </div>
-        </DrawerContent>
+        </>
     );
 }
