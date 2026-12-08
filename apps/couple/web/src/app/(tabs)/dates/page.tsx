@@ -5,6 +5,8 @@ import {
     loadOutings,
     OUTINGS_NAMESPACE,
     OutingsContainer,
+    outingsMapStyles,
+    presentOutingListMode,
     presentOutingsPage,
     presentOutingsView,
 } from '@/modules/outings';
@@ -23,9 +25,11 @@ export async function generateMetadata(): Promise<Metadata> {
 // Read for the signed-in partner on every request, never prerendered at build (decision 0036).
 export const dynamic = 'force-dynamic';
 
-// The Dates tab (decisions 0068, 0070): « Nos dates », « Mes dates » or « Souvenirs », picked by `?view=`.
+// The Dates tab (decisions 0068, 0070, 0071): « Nos dates », « Mes dates » or « Souvenirs », picked by `?view=`; the
+// first two as a list or, with `&mode=MAP`, as a map.
 export default async function OutingsPage({ searchParams }: Props) {
-    const view = presentOutingsView(await searchParams);
+    const params = await searchParams;
+    const view = presentOutingsView(params);
     const [couple, reading, t, tGeneric] = await Promise.all([
         loadMyCouple(),
         loadOutings(),
@@ -45,6 +49,8 @@ export default async function OutingsPage({ searchParams }: Props) {
             <OutingsContainer
                 key={view}
                 viewModel={page.viewModel}
+                initialMode={presentOutingListMode(params)}
+                mapStyles={outingsMapStyles()}
             />
         </main>
     );

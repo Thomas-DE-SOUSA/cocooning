@@ -131,6 +131,8 @@ services:
             API_URL: http://api:3100
             API_TIMEOUT_MS: 5000
             NOTES_COLLABORATION_URL: ${NOTES_COLLABORATION_URL:?set NOTES_COLLABORATION_URL in infrastructure/compose/.env}
+            OUTINGS_MAP_STYLE_LIGHT_URL: https://tiles.openfreemap.org/styles/positron
+            OUTINGS_MAP_STYLE_DARK_URL: https://tiles.openfreemap.org/styles/dark
         network_mode: service:tailscale
         depends_on:
             - tailscale

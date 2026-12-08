@@ -14,9 +14,13 @@ import { outingsOutingPhotoUploadAction } from '../actions/outings-outing-photo-
 import { outingsOutingRevisitAction } from '../actions/outings-outing-revisit.action';
 import { outingsOutingShareAction } from '../actions/outings-outing-share.action';
 import { outingsPlaceSearchAction } from '../actions/outings-place-search.action';
+import { BrowserAroundMeExplanationGateway } from './browser/browser-around-me-explanation.gateway';
+import { BrowserPhonePositionGateway } from './browser/browser-phone-position.gateway';
+import type { AroundMeExplanationGateway } from './ports/around-me-explanation.gateway';
 import type { OutingCommandGateway } from './ports/outing-command.gateway';
 import type { OutingLabelGateway } from './ports/outing-label.gateway';
 import type { OutingSheetGateway } from './ports/outing-sheet.gateway';
+import type { PhonePositionGateway } from './ports/phone-position.gateway';
 import type { PlaceSearchGateway } from './ports/place-search.gateway';
 import { ServerActionOutingCommandGateway } from './server-action/server-action-outing-command.gateway';
 import { ServerActionOutingLabelGateway } from './server-action/server-action-outing-label.gateway';
@@ -52,3 +56,9 @@ export const outingLabelGateway: OutingLabelGateway =
 
 export const placeSearchGateway: PlaceSearchGateway =
     new ServerActionPlaceSearchGateway(outingsPlaceSearchAction);
+
+export const phonePositionGateway: PhonePositionGateway =
+    new BrowserPhonePositionGateway();
+
+export const aroundMeExplanationGateway: AroundMeExplanationGateway =
+    new BrowserAroundMeExplanationGateway();

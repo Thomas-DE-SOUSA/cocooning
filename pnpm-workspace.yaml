@@ -141,6 +141,10 @@ catalogs:
   calendar:
     react-day-picker: ^10.0.2
 
+  # Map of the dates (decision 0071). ESM only, bundled by Next for the browser only: no server nor Jest import.
+  map:
+    maplibre-gl: 6.19.0
+
   # Overlays and controls of the design system, in the shadcn style.
   primitives:
     "@radix-ui/react-switch": ^1.4.1

@@ -9,6 +9,8 @@ export const serverEnv = createEnv({
         API_URL: z.url(),
         API_TIMEOUT_MS: z.coerce.number().int().positive(),
         NOTES_COLLABORATION_URL: z.url({ protocol: /^wss?$/ }),
+        OUTINGS_MAP_STYLE_LIGHT_URL: z.url({ protocol: /^https$/ }),
+        OUTINGS_MAP_STYLE_DARK_URL: z.url({ protocol: /^https$/ }),
     },
     experimental__runtimeEnv: {},
     emptyStringAsUndefined: true,

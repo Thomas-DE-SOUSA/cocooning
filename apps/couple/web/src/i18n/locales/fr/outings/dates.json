@@ -58,6 +58,35 @@
     "add": {
         "label": "Nouveau date"
     },
+    "mode": {
+        "label": "Voir en liste ou en carte",
+        "LIST": "Liste",
+        "MAP": "Carte"
+    },
+    "map": {
+        "label": "Carte des dates",
+        "me": "Ma position",
+        "locating": "Recherche de ta position",
+        "go": "Y aller"
+    },
+    "aroundMe": {
+        "chip": "Autour de moi",
+        "remove": "Retirer « Autour de moi »",
+        "nearby": "Du plus proche au plus loin de toi",
+        "withoutPosition": "Sans adresse précise",
+        "distance": {
+            "METERS": "à {{value}} m",
+            "KILOMETERS": "à {{value}} km"
+        },
+        "refused": "Ton téléphone a refusé ta position. Pour trier par distance, autorise la localisation de ton navigateur dans les réglages du téléphone (Confidentialité puis Service de localisation sur iPhone, Localisation sur Android).",
+        "unavailable": "Ta position est introuvable pour l'instant. Réessaie dans un moment.",
+        "explanation": {
+            "title": "Les dates autour de toi",
+            "text": "Ton téléphone va te demander ta position. Elle sert seulement à trier les dates par distance : elle reste sur ton téléphone, jamais envoyée ni gardée.",
+            "continue": "Continuer",
+            "later": "Pas maintenant"
+        }
+    },
     "memories": {
         "count_one": "{{count}} souvenir ensemble",
         "count_other": "{{count}} souvenirs ensemble",
