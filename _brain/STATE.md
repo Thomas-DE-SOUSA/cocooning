@@ -1,6 +1,6 @@
 # État du projet
 
-> Mis à jour : 2026-12-08 (**release #101 en production** : thème Auto/Clair/Sombre (#96), changement du mot de passe serveur #97, client #99, écran #100, carte des souvenirs #98 ; aucune migration, API saine, 0 erreur, 2 Go d'images retirés, disque à 27 % ; à essayer sur les deux téléphones : thème, mot de passe (autre téléphone déconnecté), carte des souvenirs).
+> Mis à jour : 2026-12-08 (**tâches de l'agenda** : maquette `Agenda-taches` validée, décisions 0075 (produit) et 0076 (technique), R15 à R21 en PR #106 (branche `docs/agenda-tasks`, avec la mémoire) ; ensuite lots serveur tâches, serveur rappel (`CALENDAR_TASK_REMINDER_SCHEDULER_ENABLED`, à poser sur la VM à la release), client, écran ; release #105 (souvenir rien que pour moi, décision 0074) et #101 (thème, mot de passe, carte des souvenirs) en production, à essayer sur les téléphones).
 > Ce fichier est réécrit, jamais allongé (60 lignes au plus). L'historique est dans `journal/`.
 
 ## Où on en est
