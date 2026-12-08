@@ -3,6 +3,7 @@ import { cn } from '@cocooning/design-system';
 import { Marker } from 'maplibre-gl';
 import { NEUTRAL_DOT, TINT_DOT } from '../ui/components/label-tint-classes';
 import type { OutingMapPin } from '../view-models/outings-map.view-model';
+import { pinMark } from './outing-pin-mark';
 
 const PIN_ATTRIBUTE = 'data-outing-pin';
 
@@ -10,7 +11,7 @@ const PIN_ATTRIBUTE = 'data-outing-pin';
 const PIN_BUTTON =
     'flex size-11 cursor-pointer items-end justify-center pb-1.5 focus-visible:outline-2 focus-visible:outline-ring';
 const PIN_DROP =
-    'relative size-7 -rotate-45 rounded-full rounded-bl-none border-2 border-card shadow-md after:absolute after:inset-[7px] after:rounded-full after:bg-card';
+    'relative flex size-7 -rotate-45 items-center justify-center rounded-full rounded-bl-none border-2 border-card shadow-md';
 
 // No blue in the theme: my position takes the slate of the labels, a dot and its halo, never a drop.
 const MY_POSITION_HALO =
@@ -43,6 +44,7 @@ export function outingPinMarker(
         PIN_DROP,
         pin.color === null ? NEUTRAL_DOT : TINT_DOT[pin.color],
     );
+    drop.append(pinMark(pin.kind));
     button.append(drop);
     button.addEventListener('click', () => onSelect(pin.outingId));
     return new Marker({ element: button, anchor: 'bottom' }).setLngLat(
