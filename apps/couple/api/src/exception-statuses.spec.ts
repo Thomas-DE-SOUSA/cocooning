@@ -33,6 +33,7 @@ const INTERNAL_CODES: readonly string[] = [
     NoteExceptionCodeEnum.NOTE_CARD_DATA_CORRUPTED,
     AgendaExceptionCodeEnum.CALENDAR_EVENT_DATA_CORRUPTED,
     AgendaExceptionCodeEnum.CALENDAR_LABEL_DATA_CORRUPTED,
+    AgendaExceptionCodeEnum.CALENDAR_TASK_DATA_CORRUPTED,
     MessagingExceptionCodeEnum.INSTANT_PHOTO_DATA_CORRUPTED,
     WishlistExceptionCodeEnum.WISH_DATA_CORRUPTED,
     WishlistExceptionCodeEnum.WISH_LABEL_DATA_CORRUPTED,
