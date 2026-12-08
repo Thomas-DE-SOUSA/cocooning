@@ -112,6 +112,62 @@ Je supprime l'étiquette « Sport » : les événements qui la portaient restent
 - Dans le code : `DeleteCalendarLabelUseCase` retire l'étiquette des événements du couple dans la même transaction, par `CalendarEventRepository.clearLabel`.
 - Source : décision 0056. Validée par : Thomas De Sousa, 2026-11-25.
 
+## Tâches
+
+### R15. Une tâche se répète tous les N jours
+
+Une tâche a un titre, qui la fait (« Moi », « Toi » ou « Nous deux »), un écart de 1 à 365 jours, un jour de départ (« À partir du ») et, si je veux, un dernier jour (« Jusqu'au »). Elle tombe le jour de départ puis tous les N jours.
+
+- Source : [décision 0075](../../decisions/agenda/0075-taches-qui-se-repetent.md) ; propriétaire, 2026-12-08 (maquette `Agenda-taches`, « ca me va »). Validée par : Thomas De Sousa, 2026-12-08.
+
+### R16. Une tâche se voit le jour où elle tombe
+
+Sous les événements du jour, « À faire » montre les tâches du jour et combien sont cochées (« 1 sur 2 »). Dans le calendrier du mois, un petit rond vide marque les jours où tombe une tâche, à côté des points des événements.
+
+- Source : [décision 0075](../../decisions/agenda/0075-taches-qui-se-repetent.md) ; propriétaire, 2026-12-08 (maquette `Agenda-taches`, « ca me va »). Validée par : Thomas De Sousa, 2026-12-08.
+
+### R17. Cocher une tâche
+
+Chacun de nous deux coche ou décoche une tâche qu'il voit, quelle que soit la personne qui doit la faire ; la tâche dit qui l'a cochée et à quelle heure (« Fait par toi à 8:12 »).
+
+- Source : [décision 0075](../../decisions/agenda/0075-taches-qui-se-repetent.md) ; propriétaire, 2026-12-08 (maquette `Agenda-taches`, « ca me va »). Validée par : Thomas De Sousa, 2026-12-08.
+
+### R18. Une tâche pas cochée attend la fois suivante
+
+Une fois passée sans coche reste dans « À faire » avec « Prévue hier » (ou « Prévue lundi ») jusqu'à la fois suivante, puis laisse la place : les oublis ne s'empilent pas. La cocher demande « faite quand ? » :
+
+- **le jour prévu** : on avait juste oublié de cocher, les fois suivantes ne bougent pas ;
+- **aujourd'hui** : on avait vraiment oublié, les fois suivantes repartent d'aujourd'hui, à N jours d'écart.
+
+Exemple, une tâche tous les 3 jours prévue le lundi 7 :
+
+| Ce qu'on répond | Les fois suivantes |
+|---|---|
+| Cochée le lundi 7 | jeudi 10, dimanche 13, mercredi 16 |
+| « Le jour prévu », le mardi 8 | jeudi 10, dimanche 13, mercredi 16 |
+| « Aujourd'hui », le mardi 8 | vendredi 11, lundi 14, jeudi 17 |
+| « Aujourd'hui », le mercredi 9 | samedi 12, mardi 15, vendredi 18 |
+
+- Source : [décision 0075](../../decisions/agenda/0075-taches-qui-se-repetent.md) ; propriétaire, 2026-12-08 (maquette `Agenda-taches`, « ca me va »). Validée par : Thomas De Sousa, 2026-12-08.
+
+### R19. Modifier une tâche change toutes les fois suivantes
+
+Changer le titre, qui la fait, l'écart, le jour de départ ou le dernier jour vaut pour toutes les fois à venir ; changer le jour de départ décale tout le reste. Les fois déjà cochées restent. Les deux modifient et suppriment une tâche commune.
+
+- Source : [décision 0075](../../decisions/agenda/0075-taches-qui-se-repetent.md) ; propriétaire, 2026-12-08 (maquette `Agenda-taches`, « ca me va »). Validée par : Thomas De Sousa, 2026-12-08.
+
+### R20. Une tâche peut être rien que pour moi
+
+Avec « Moi », une tâche peut être « rien que pour moi » : mon âme sœur ne la voit pas, ni dans « À faire », ni dans le calendrier, et ne reçoit pas son rappel.
+
+- Source : [décision 0075](../../decisions/agenda/0075-taches-qui-se-repetent.md) ; propriétaire, 2026-12-08 (maquette `Agenda-taches`, « ca me va »). Validée par : Thomas De Sousa, 2026-12-08.
+
+### R21. Le rappel prévient qui doit la faire
+
+Avec une heure de rappel, à cette heure (heure de Paris), si la fois du jour n'est pas cochée, une notification avec le titre prévient la personne qui doit la faire, les deux pour « Nous deux ». Un rappel au plus par jour ; rien pour une fois passée. Créer ou modifier une tâche ne notifie personne.
+
+- Source : [décision 0075](../../decisions/agenda/0075-taches-qui-se-repetent.md) ; propriétaire, 2026-12-08 (maquette `Agenda-taches`, « ca me va »). Validée par : Thomas De Sousa, 2026-12-08.
+
 ## Cas et exceptions
 
 | Situation | Ce qui s'applique |
@@ -120,6 +176,9 @@ Je supprime l'étiquette « Sport » : les événements qui la portaient restent
 | Changer la visibilité de l'événement partagé de l'autre | Refusé, `403` `CALENDAR_EVENT_RESERVED_TO_OWNER` (R8) |
 | Toute action sur l'agenda sans couple formé | Refusée, `404` `CALENDAR_EVENT_COUPLE_NOT_PAIRED` (R4, décision 0041) |
 | Événement inconnu ou supprimé | Refusé, `404` `CALENDAR_EVENT_NOT_FOUND` (R7) |
+| Lire, modifier, cocher ou supprimer la tâche « rien que pour moi » de l'autre | Refusé, `404`, comme une tâche inexistante (R20) |
+| Cocher un jour où la tâche ne tombe pas | Refusé, `422` (R15) |
+| Une tâche « rien que pour moi » avec « Toi » ou « Nous deux » | Refusée, `422` (R20) |
 | Deux écritures du même événement en même temps | Refusée, `409` `CALENDAR_EVENT_VERSION_CONFLICT` |
 | Titre vide ou trop long, description trop longue | Refusé, `422` `CALENDAR_EVENT_TITLE_INVALID` ou `CALENDAR_EVENT_DESCRIPTION_INVALID` (R2, R6) |
 | Événement « rien que pour moi » qui n'est pas pour son auteur | Refusé, `422` `CALENDAR_EVENT_AUDIENCE_INVALID` (R11) |
