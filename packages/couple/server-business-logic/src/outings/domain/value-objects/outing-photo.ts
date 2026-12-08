@@ -29,6 +29,16 @@ export const outingPhotoFileKey = (
     photo: OutingPhoto,
 ): string => `${coupleId}/outing-photos/${photo.photoId}`;
 
+export const outingPhotoReplacement = (
+    coupleId: string,
+    photo: OutingPhoto,
+    previous: OutingPhoto | null,
+): OutingPhotoReplacement => ({
+    key: outingPhotoFileKey(coupleId, photo),
+    previousKey:
+        previous === null ? null : outingPhotoFileKey(coupleId, previous),
+});
+
 export const outingPhotoFileKeys = (
     coupleId: string,
     photos: ReadonlyArray<OutingPhoto | null>,

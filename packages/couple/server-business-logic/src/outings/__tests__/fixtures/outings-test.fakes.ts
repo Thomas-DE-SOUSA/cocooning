@@ -13,6 +13,7 @@ import {
     FakeUuidV7GeneratorProvider,
     InMemoryFileStorage,
 } from '@cocooning/shared-kernel/testing';
+import { OutingPositionLookupService } from '../../application/services/outing-position-lookup.service';
 import { OutingLabel } from '../../domain/models/outing-label.aggregate';
 import { Outing } from '../../domain/models/outing.aggregate';
 import { OutingLabelPreconditionService } from '../../domain/services/outing-label-precondition.service';
@@ -55,6 +56,10 @@ export class OutingsTestFakes {
     readonly logger = new FakeLoggerAdapter();
     protected readonly eventPublishingService = new EventPublishingService(
         this.eventPublisher,
+        this.logger,
+    );
+    protected readonly positionLookup = new OutingPositionLookupService(
+        this.placeSearch,
         this.logger,
     );
     protected readonly preconditions = new OutingPreconditionService(

@@ -4,6 +4,7 @@ import {
     OutingLabelRepository,
     OutingLinkReader,
     OutingPhotoFileService,
+    OutingPositionLookupService,
     OutingPreconditionService,
     OutingRepository,
     StarterOutingLabelsService,
@@ -21,6 +22,7 @@ export type OutingsDependencies = {
     readonly preconditions: OutingPreconditionService;
     readonly labelRepository: OutingLabelRepository;
     readonly labelPreconditions: OutingLabelPreconditionService;
+    readonly positionLookup: OutingPositionLookupService;
     readonly starterLabels: StarterOutingLabelsService;
     readonly photoFiles: OutingPhotoFileService;
     readonly linkReader: OutingLinkReader;
@@ -33,6 +35,7 @@ const DEPENDENCIES = [
     OutingLabelRepository,
     FileStorage,
     OutingLinkReader,
+    OutingPositionLookupService,
     DateTimeProvider,
     EventPublisher,
     Logger,
@@ -44,6 +47,7 @@ const collect = (
     labelRepository: OutingLabelRepository,
     fileStorage: FileStorage,
     linkReader: OutingLinkReader,
+    positionLookup: OutingPositionLookupService,
     clock: DateTimeProvider,
     publisher: EventPublisher,
     logger: Logger,
@@ -57,6 +61,7 @@ const collect = (
             labelRepository,
             repository,
         ),
+        positionLookup,
         starterLabels: new StarterOutingLabelsService(labelRepository),
         photoFiles: new OutingPhotoFileService(fileStorage),
         linkReader,

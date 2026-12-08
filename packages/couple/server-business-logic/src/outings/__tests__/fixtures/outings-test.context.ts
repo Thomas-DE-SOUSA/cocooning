@@ -48,6 +48,7 @@ export class OutingsTestContext extends OutingsTestFakes {
         return new CreateOutingUseCase(
             this.outingRepository,
             this.labelPreconditions,
+            this.positionLookup,
             this.dateTimeProvider,
             this.eventPublishingService,
         );
@@ -58,6 +59,7 @@ export class OutingsTestContext extends OutingsTestFakes {
             this.outingRepository,
             this.preconditions,
             this.labelPreconditions,
+            this.positionLookup,
             this.dateTimeProvider,
             this.eventPublishingService,
         );

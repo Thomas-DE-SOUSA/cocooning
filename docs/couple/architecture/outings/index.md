@@ -6,7 +6,7 @@ Cette page décrit comment le contexte `outings` est construit : ses couches, se
 
 `outings` porte nos idées de sorties à deux, les « dates » ([décision 0068](../../decisions/outings/0068-dates-du-couple.md)) : la liste commune « Nos dates », les dates privés « Mes dates », leurs étiquettes communes et les souvenirs de « On l'a fait », avec deux agrégats ([décision 0069](../../decisions/outings/0069-modele-des-dates.md)). Le contexte reçoit le `coupleId` par un port étroit ([décision 0041](../../decisions/0041-couple-de-la-requete.md)) ; il n'envoie aucune notification : son outbox `outing_event` n'est lue par aucun relais.
 
-Construit aujourd'hui (serveur, lots A et B) : domaine et application, tables `outing`, `outing_memory`, `outing_label` et `outing_event` (voir [les tables](tables.md)), adaptateurs Prisma, contrat HTTP et vingt-cinq routes de l'API ; le lot B ajoute la recherche de lieux par Photon (R9), « Remplir » (R6), les photos des dates et des souvenirs et la position d'un lieu trouvé. Côté PWA, le client des deux lots (ports, use cases, formulaires, recherche et filtres sur le téléphone, lieux trouvés, « Remplir » et photos, voir [le front de la PWA](../frontend/index.md)). Viennent ensuite l'écran et la release.
+Construit aujourd'hui (serveur, lots A et B) : domaine et application, tables `outing`, `outing_memory`, `outing_label` et `outing_event` (voir [les tables](tables.md)), adaptateurs Prisma, contrat HTTP et vingt-cinq routes de l'API ; le lot B ajoute la recherche de lieux par Photon (R9), « Remplir » (R6), les photos des dates et des souvenirs et la position d'un lieu trouvé. Le lot 2, côté serveur ([décision 0071](../../decisions/outings/0071-carte-des-dates.md)), cherche la position d'un date tapé à la main à son enregistrement (R15). Côté PWA, le client des deux lots (ports, use cases, formulaires, recherche et filtres sur le téléphone, lieux trouvés, « Remplir » et photos, voir [le front de la PWA](../frontend/index.md)). Viennent ensuite l'écran et la release.
 
 ## Comment c'est construit
 
@@ -24,7 +24,9 @@ Construit aujourd'hui (serveur, lots A et B) : domaine et application, tables `o
 | `OutingsException` | Exception du contexte, codes de `OutingsExceptionCodeEnum` | `domain/exceptions/`, `packages/couple/contract/src/outings/exceptions/exception-codes.ts` |
 | `OutingRepository` | Port : `save`, `findVisibleById`, `findVisibleByStatus` (à faire, la plus récente d'abord ; faits, le souvenir le plus récent d'abord), `countVisibleWithLabel` ; chaque lecture filtre `SHARED` ou l'auteur qui lit (R1) | `domain/ports/outing.repository.ts` |
 | `OutingLabelRepository` | Port : `save`, `saveAll` (les étiquettes de départ), `findById`, `findAll`, `countLive` | `domain/ports/outing-label.repository.ts` |
-| `PlaceSearch` | Port : `search(query)`, les lieux d'OpenStreetMap ; `OUTING_PLACE_SEARCH_UNAVAILABLE` en panne (R9) | `domain/ports/place-search.ts` |
+| `PlaceSearch` | Port : `search(query)`, les lieux d'OpenStreetMap (R9) ; `locate(address)`, la position et le pays du premier résultat pour une adresse, nommé ou non, ou `null` (R15) ; `OUTING_PLACE_SEARCH_UNAVAILABLE` en panne | `domain/ports/place-search.ts`, `domain/value-objects/place-location.ts` |
+| `OutingPositionLookupService` | Avant l'enregistrement d'un date créé ou modifié qui a une adresse sans position, un appel à `PlaceSearch.locate`, hors de toute transaction ; rend `OutingLocationOutcomeEnum` (`LOCATED`, `NOT_FOUND`, `FAILED`, `NOT_NEEDED`). Un échec de Photon est journalisé en `warn` avec le seul `outingId` et n'empêche pas l'enregistrement ; une autre erreur remonte (R15) | `application/services/outing-position-lookup.service.ts`, `domain/enums/` |
+| `keptOutingPlace`, `locatedOutingDetails` | À la modification, la même adresse garde sa position ; une nouvelle adresse renvoyée avec l'ancienne position la perd, avec l'ancien pays, pour la redemander. La position trouvée, et le pays trouvé si le date n'en a pas, la zone recalculée (R10, R15) | `domain/services/outing-place.resolver.ts` |
 | `OutingLinkReader` | Port : `preview(url)` (« Remplir », R6) et `readImage(url)` (l'image gardée) ; `OUTING_LINK_FORBIDDEN`, `OUTING_LINK_UNREADABLE` | `domain/ports/outing-link-reader.ts` |
 | `OutingPhotoFileService` | Range, lit et supprime les fichiers des photos par le port `FileStorage` (décision 0027) ; un fichier manquant répond `OUTING_DATA_CORRUPTED` | `domain/services/outing-photo-file.service.ts` |
 | `OutingPreconditionService`, `OutingLabelPreconditionService`, `StarterOutingLabelsService` | Le date que voit le lecteur (`OUTING_NOT_FOUND`) ; l'étiquette du couple (`OUTING_LABEL_NOT_FOUND`), la place pour une de plus, l'étiquette portée par des dates que voit le lecteur (`OUTING_LABEL_IN_USE` et leur nombre, R8) ; les étiquettes de départ d'un couple qui n'en a aucune | `domain/services/` |
@@ -33,10 +35,14 @@ Construit aujourd'hui (serveur, lots A et B) : domaine et application, tables `o
 | Vingt-cinq use cases | `ListPlannedOutings`, `ListOutingMemories`, `GetOuting`, `CreateOuting`, `EditOuting`, `DeleteOuting` (supprime aussi les fichiers des photos), `ShareOuting`, `MakeOutingPrivate`, `MarkOutingDone`, `RevisitOuting`, `EditOutingMemory`, `SetOutingPhoto`, `RemoveOutingPhoto`, `GetOutingPhotoFile`, `SetOutingPhotoFromLink`, `SetOutingMemoryPhoto`, `RemoveOutingMemoryPhoto`, `GetOutingMemoryPhotoFile`, `PreviewOutingLink`, `SearchPlaces`, `ListOutingLabels`, `CreateOutingLabel`, `EditOutingLabel`, `DeleteOutingLabel`, `CreateStarterOutingLabels` | `application/use-cases/` |
 | `toOutingView`, `toOutingLabelView`, `toOutingPhotoFileView`, `toPlaceSuggestionViews`, `toOutingLinkPreviewView` | Vues : un date, le même pour les deux partenaires, avec `isOwner`, `area`, sa position, son `photoId` et ses souvenirs ; une étiquette avec son `kind` ; les octets d'une photo ; les lieux trouvés ; ce que « Remplir » a lu | `application/mappers/` |
 | `OutingPrismaRepository`, `OutingLabelPrismaRepository`, `PairedCouplePrismaProvider` | Adaptateurs Prisma ; les colonnes d'une photo par `toOutingPhoto` et `toOutingPhotoColumns` | `apps/couple/api/src/modules/outings/secondary/` |
-| `PhotonPlaceSearch`, `photonPlaceSearchProvider` | Adaptateur `fetch` de `PlaceSearch` : `GET <PLACE_SEARCH_PHOTON_URL>/api/?q&limit&lang=fr&lat&lon`, le `User-Agent` de la configuration, un seul délai ; le GeoJSON lu par `placesOf`, un lieu sans nom écarté ; ne journalise que le statut ou le type d'erreur | `apps/couple/api/src/modules/outings/secondary/providers/` |
+| `PhotonPlaceSearch`, `photonPlaceSearchProvider` | Adaptateur `fetch` de `PlaceSearch` : `GET <PLACE_SEARCH_PHOTON_URL>/api/?q&limit&lang=fr&lat&lon` (`photonSearchUrl`, `photon-request.ts`), le `User-Agent` de la configuration, un seul délai ; le GeoJSON lu par `placesOf`, un lieu sans nom écarté ; `locate` demande `limit=1` et lit le premier résultat par `locationOf` ; ne journalise que le statut ou le type d'erreur | `apps/couple/api/src/modules/outings/secondary/providers/` |
 | `FetchOutingLinkReader`, `fetchOutingLinkReaderProvider` | Adaptateur de `OutingLinkReader` sur la lecture gardée commune avec les envies (`GuardedFetch`, `PublicAddressGuard` de `apps/couple/api/src/web-reading/`, refus `OUTING_LINK_FAILURES`, voir [la lecture d'un lien](../wishlist/link-reading.md)) ; page lue par `readOutingLinkPage` (lieu schema.org par `pagePlace`, Open Graph, `<title>`) | idem |
 
 Les chemins sans préfixe partent de `packages/couple/server-business-logic/src/outings/`.
+
+## La position d'un date tapé à la main
+
+`CreateOutingUseCase` et `EditOutingUseCase` appellent `OutingPositionLookupService.locate` après le domaine et avant `OutingRepository.save` : l'appel à Photon a lieu hors de la transaction de l'enregistrement, une fois par enregistrement. Aucun appel quand le date a déjà une position ou n'a pas d'adresse, ni quand une modification garde l'adresse d'un date qui a une position. Photon en panne, trop lent (`PLACE_SEARCH_TIMEOUT_MS`) ou sans résultat laisse le date sans position et la route répond comme d'habitude (`201`, `200`). Le serveur ne reçoit jamais la position d'un partenaire (R17).
 
 ## Le secret de « Mes dates »
 
@@ -54,9 +60,9 @@ Toutes les routes demandent une session puis un couple formé : le garde `Outing
 |---|---|---|---|
 | `GET /outings` | `OUTING_LIST` | `200`, les dates à faire que voit le lecteur, communs et les siens privés, le plus récent d'abord | aucun propre |
 | `GET /outing-memories` | `OUTING_MEMORY_LIST` | `200`, « Souvenirs » : les dates faits, le souvenir le plus récent d'abord | aucun propre |
-| `POST /outings`, corps `CreateOutingRequestSchema` | `OUTING_CREATE` | `201` | `404` `OUTING_LABEL_NOT_FOUND` ; `422` détail invalide, `OUTING_CUISINE_NOT_ALLOWED`, `OUTING_POSITION_INVALID` |
+| `POST /outings`, corps `CreateOutingRequestSchema` | `OUTING_CREATE` | `201`, avec la position trouvée pour une adresse sans position (R15) | `404` `OUTING_LABEL_NOT_FOUND` ; `422` détail invalide, `OUTING_CUISINE_NOT_ALLOWED`, `OUTING_POSITION_INVALID` |
 | `GET /outings/:outingId` | `OUTING_GET` | `200` | `404` `OUTING_NOT_FOUND` |
-| `PATCH /outings/:outingId`, corps `EditOutingRequestSchema` | `OUTING_EDIT` | `200`, la zone recalculée | `404` ; `409` `OUTING_VERSION_CONFLICT` ; `422` |
+| `PATCH /outings/:outingId`, corps `EditOutingRequestSchema` | `OUTING_EDIT` | `200`, la zone recalculée, la position gardée ou recherchée (R15) | `404` ; `409` `OUTING_VERSION_CONFLICT` ; `422` |
 | `DELETE /outings/:outingId` | `OUTING_DELETE` | `204` | `404` |
 | `POST /outings/:outingId/share` | `OUTING_SHARE` | `200` | `404` |
 | `POST /outings/:outingId/make-private` | `OUTING_MAKE_PRIVATE` | `200` | `403` `OUTING_RESERVED_TO_OWNER` ; `404` ; `409` `OUTING_STATUS_INVALID` (date fait) |
@@ -78,4 +84,4 @@ Toutes les routes demandent une session puis un couple formé : le garde `Outing
 
 - [Agrégats](aggregate.md), [tables](tables.md)
 - [Règles des dates](../../business-rules/outings/rules.md), [glossaire des dates](../../business-rules/outings/glossary.md)
-- [Décisions 0068](../../decisions/outings/0068-dates-du-couple.md) et [0069](../../decisions/outings/0069-modele-des-dates.md)
+- [Décisions 0068](../../decisions/outings/0068-dates-du-couple.md), [0069](../../decisions/outings/0069-modele-des-dates.md) et [0071](../../decisions/outings/0071-carte-des-dates.md)

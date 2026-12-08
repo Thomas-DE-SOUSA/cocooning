@@ -17,7 +17,7 @@ Les termes propres à l'onglet Dates, avec leur nom dans le code. Les termes com
 | **Prix fixe** | `OutingFixedPrice` | Un montant en euros par personne, facultatif, à côté de la fourchette |
 | **Cuisine** | `cuisine` | La cuisine d'un restaurant, texte libre et facultatif |
 | **Photo** | `OutingPhoto`, `OutingPhotoContent` | La photo d'un date ou d'un souvenir, prise sur le téléphone ou trouvée par « Remplir » |
-| **Position** | `OutingPosition` | La latitude et la longitude d'un lieu trouvé, pour la carte d'un lot suivant |
+| **Position** | `OutingPosition`, `PlaceLocation` | La latitude et la longitude d'un date, d'un lieu trouvé ou cherchée par l'app depuis son adresse ; elle place le date sur la carte et sert « Autour de moi » (décision 0071) |
 | **Remplir** | `OutingLinkPreview` | Lire nom, photo, adresse et fourchette sur la page du lien |
 | **Lieu trouvé** | `PlaceSuggestion`, port `PlaceSearch` | Un lieu proposé par la recherche (Photon, sur les données d'OpenStreetMap, décision 0069), pour remplir un nouveau date |
 | **Y aller** | lien de plans | Ouvrir l'adresse dans les plans du téléphone |

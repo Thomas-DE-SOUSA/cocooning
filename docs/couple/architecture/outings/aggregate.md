@@ -12,6 +12,7 @@ Cette page décrit les deux agrégats du contexte `outings` : leur état, leurs 
 |---|---|---|
 | `Outing.create(input, now)` | L'auteur devient propriétaire, visibilité choisie, statut `PLANNED`, sans souvenir ; `OutingCreatedEvent` (`ownerId`, `visibility`) (R1, R3) | `domain/models/outing.aggregate.ts` |
 | `Outing.edit(userId, details, now)` | Qui voit le date le modifie ; `OutingEditedEvent` (R1) | idem |
+| `Outing.locate(location)` | La position trouvée pour l'adresse, et le pays trouvé si le date n'en a pas, la zone recalculée ; ni événement ni date de modification : ce n'est pas un geste d'un partenaire (R15, décision 0071) | idem, `domain/services/outing-place.resolver.ts` |
 | `Outing.share(userId, now)` | Passe à `SHARED` ; `OutingSharedEvent` (R2) | idem |
 | `Outing.makePrivate(userId, now)` | Auteur seul, date à faire seul ; `OutingMadePrivateEvent` (R2, R13) | idem |
 | `Outing.markDone(userId, memory, now)` | Date à faire seul ; ajoute un souvenir, passe à `DONE` et à `SHARED` ; `OutingMarkedDoneEvent` (`outingMemoryId`) (R12, R13) | idem |
@@ -38,4 +39,5 @@ Cette page décrit les deux agrégats du contexte `outings` : leur état, leurs 
 | INV-009 | Vingt étiquettes vivantes au plus par couple, `OUTING_LABEL_LIMIT_REACHED` (R7) ; une seule Restaurant vivante | `ensureLabelRoomLeft`, index `outing_label_couple_id_restaurant_key` |
 | INV-011 | Une photo de date ou de souvenir a un identifiant neuf à chaque changement et un type d'image détecté sur ses octets ; sa clé commence par le `coupleId` (décision 0027) | `newOutingPhoto`, `OutingPhotoContent`, `outingPhotoFileKey` |
 | INV-012 | Une position a sa latitude (au plus `OUTING_LATITUDE_MAX_DEGREES`) et sa longitude (au plus `OUTING_LONGITUDE_MAX_DEGREES`), ou aucune, `OUTING_POSITION_INVALID` | `OutingPosition.create` |
+| INV-013 | Un date qui a une adresse sans position demande sa position une fois avant d'être enregistré ; la même adresse garde sa position, une nouvelle adresse renvoyée avec l'ancienne position la perd et la redemande ; un échec de Photon n'empêche jamais l'enregistrement (R15) | `OutingPositionLookupService`, `keptOutingPlace`, `locatedOutingDetails` |
 | INV-010 | Un événement ne porte jamais le contenu d'un date, d'un souvenir, d'une photo ou le nom d'une étiquette (`core.md` règle 33) | événements de `domain/events/` |

@@ -3,6 +3,7 @@ import { OutingVisibilityEnum } from '@cocooning/couple-shared-kernel/enums';
 import type { ExecutionContext } from '@cocooning/shared-kernel/domain';
 import { OutingEditedEvent } from '../../domain/events/outing-edited.event';
 import type { OutingLabel } from '../../domain/models/outing-label.aggregate';
+import { OutingsException } from '../../domain/exceptions/outings.exception';
 import type { Outing } from '../../domain/models/outing.aggregate';
 import { OutingId } from '../../domain/value-objects/outing-id.vo';
 import { OutingsTestContext } from '../../__tests__/fixtures/outings-test.context';
@@ -17,6 +18,8 @@ import {
     NOW,
     PARTNER_A,
     JPEG_PHOTO,
+    MAGENTA_PLACE,
+    TYPED_ADDRESS,
     idOf,
 } from '../../__tests__/fixtures/outings-test.data';
 
@@ -96,7 +99,7 @@ describe('Feature: edit a date (R1, R3 to R5, R10)', () => {
             expect(ctx.eventPublisher.published).toEqual([expected]);
         });
 
-        it('writes the position sent again, clears it when sent empty, and keeps the photo (decision 0069)', async () => {
+        it('writes the position sent again, keeps it when the same address comes without one, and keeps the photo (decisions 0069, 0071)', async () => {
             await ctx.setOutingPhotoUseCase().execute(AS_A, {
                 outingId: outing.id.getValue(),
                 content: JPEG_PHOTO,
@@ -107,12 +110,17 @@ describe('Feature: edit a date (R1, R3 to R5, R10)', () => {
                 photoId: idOf(13),
             });
             await expect(
-                edit(AS_B, { latitude: null, longitude: null }),
+                edit(AS_B, {
+                    ...FULL_DA_MIMMO,
+                    latitude: null,
+                    longitude: null,
+                }),
             ).resolves.toMatchObject({
-                latitude: null,
-                longitude: null,
+                latitude: 48.8724276,
+                longitude: 2.3592417,
                 photoId: idOf(13),
             });
+            expect(ctx.placeSearch.locatedAddresses).toEqual([]);
         });
 
         it('clears the area with the address', async () => {
@@ -187,6 +195,97 @@ describe('Feature: edit a date (R1, R3 to R5, R10)', () => {
                 code: OutingsExceptionCodeEnum.OUTING_VERSION_CONFLICT,
             });
             expect(ctx.eventPublisher.published).toEqual([]);
+        });
+    });
+    describe('Scenario: R15, the position follows the address', () => {
+        const PLACED = {
+            address: TYPED_ADDRESS,
+            countryCode: 'FR',
+            latitude: 1,
+            longitude: 2,
+        };
+        const NEW_ADDRESS = '1 Rue de Rivoli, 75004 Paris';
+        let placed: Outing;
+
+        beforeEach(() => {
+            placed = ctx.givenOutingOf(AS_A, bar, PLACED);
+        });
+
+        const editPlaced = (details: Partial<typeof FULL_DA_MIMMO>) =>
+            ctx.editOutingUseCase().execute(AS_A, {
+                ...DA_MIMMO,
+                ...details,
+                labelId: bar.id.getValue(),
+                outingId: placed.id.getValue(),
+            });
+
+        it('keeps the position of the same address without asking Photon', async () => {
+            await expect(
+                editPlaced({ ...PLACED, latitude: null, longitude: null }),
+            ).resolves.toMatchObject({ latitude: 1, longitude: 2 });
+            await expect(editPlaced(PLACED)).resolves.toMatchObject({
+                latitude: 1,
+            });
+            expect(ctx.placeSearch.locatedAddresses).toEqual([]);
+        });
+
+        it('looks a new address up again when the form sends back the previous place', async () => {
+            ctx.placeSearch.willFind([{ ...MAGENTA_PLACE, countryCode: 'BE' }]);
+            await expect(
+                editPlaced({ ...PLACED, address: NEW_ADDRESS }),
+            ).resolves.toMatchObject({
+                address: NEW_ADDRESS,
+                countryCode: 'BE',
+                area: { kind: 'WORLD', district: null },
+                latitude: 48.8724,
+                longitude: 2.3592,
+            });
+            expect(ctx.placeSearch.locatedAddresses).toEqual([NEW_ADDRESS]);
+        });
+
+        it('keeps a new country sent with the previous position, and clears the position when Photon fails', async () => {
+            ctx.placeSearch.willFail(
+                new OutingsException({
+                    code: OutingsExceptionCodeEnum.OUTING_PLACE_SEARCH_UNAVAILABLE,
+                    message: 'Place search unavailable',
+                }),
+            );
+            await expect(
+                editPlaced({
+                    ...PLACED,
+                    address: NEW_ADDRESS,
+                    countryCode: 'IT',
+                }),
+            ).resolves.toMatchObject({
+                countryCode: 'IT',
+                latitude: null,
+                longitude: null,
+            });
+            expect(ctx.outingRepository.storedSnapshots[1]).toMatchObject({
+                latitude: null,
+                version: 2,
+            });
+        });
+
+        it('keeps a new place chosen with the new address', async () => {
+            await expect(
+                editPlaced({ address: NEW_ADDRESS, latitude: 3, longitude: 4 }),
+            ).resolves.toMatchObject({ latitude: 3, longitude: 4 });
+            expect(ctx.placeSearch.locatedAddresses).toEqual([]);
+        });
+
+        it('looks up an address typed on a date that never had a position', async () => {
+            ctx.placeSearch.willFind([MAGENTA_PLACE]);
+            await expect(
+                edit(AS_A, { address: TYPED_ADDRESS }),
+            ).resolves.toMatchObject({ latitude: 48.8724, longitude: 2.3592 });
+        });
+
+        it('asks nothing when the address goes away', async () => {
+            await expect(
+                editPlaced({ ...PLACED, address: null }),
+            ).resolves.toMatchObject({ address: null, latitude: 1 });
+            expect(ctx.placeSearch.locatedAddresses).toEqual([]);
         });
     });
 });

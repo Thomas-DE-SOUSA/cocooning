@@ -15,6 +15,7 @@ import {
 } from '@cocooning/couple-server-business-logic/outings';
 import { OutingsSecondaryModule } from './outings-secondary.module';
 import { LABEL_USE_CASES } from './outings-label-use-cases';
+import { outingPositionLookupProvider } from './outings-location-use-cases';
 import { PHOTO_USE_CASES } from './outings-photo-use-cases';
 import { PLACE_USE_CASES } from './outings-place-use-cases';
 import { outingsUseCase } from './outings-use-case.factory';
@@ -46,6 +47,7 @@ const useCases = [
             new CreateOutingUseCase(
                 d.repository,
                 d.labelPreconditions,
+                d.positionLookup,
                 d.clock,
                 d.publishing,
             ),
@@ -57,6 +59,7 @@ const useCases = [
                 d.repository,
                 d.preconditions,
                 d.labelPreconditions,
+                d.positionLookup,
                 d.clock,
                 d.publishing,
             ),
@@ -81,7 +84,11 @@ const outingsCoupleGuardService = {
 
 @Module({
     imports: [OutingsSecondaryModule],
-    providers: [...useCases, outingsCoupleGuardService],
+    providers: [
+        ...useCases,
+        outingsCoupleGuardService,
+        outingPositionLookupProvider,
+    ],
     exports: [
         OutingsSecondaryModule,
         ...useCases.map(({ provide }) => provide),

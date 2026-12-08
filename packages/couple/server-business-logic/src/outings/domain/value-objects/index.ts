@@ -16,4 +16,5 @@ export * from './outing-photo';
 export * from './outing-photo-content.vo';
 export * from './outing-photo-id.vo';
 export * from './outing-position.vo';
+export * from './place-location';
 export * from './place-suggestion';
