@@ -1,6 +1,8 @@
 'use client';
 
+import type { OutingListMode } from '@cocooning/couple-client-business-logic/outings';
 import { useOutingsRefresh } from '../../hooks/use-outings-refresh';
+import type { OutingsMapStyles } from '../../view-models/outings-map.view-model';
 import {
     type OutingsScreenViewModel,
     OutingsStepEnum,
@@ -10,13 +12,23 @@ import { OutingMemoriesView } from '../views/outing-memories.view';
 import { OutingsUnavailableContainer } from './outings-unavailable.container';
 import { PlannedOutingsContainer } from './planned-outings.container';
 
-type Props = { readonly viewModel: OutingsScreenViewModel };
+type Props = {
+    readonly viewModel: OutingsScreenViewModel;
+    // R15: list or map, read from the address by the page; the styles of the map from the configuration.
+    readonly initialMode: OutingListMode;
+    readonly mapStyles: OutingsMapStyles;
+};
 
 // The Dates tab (decisions 0068, 0070): read again when the PWA comes back to the foreground.
-export function OutingsContainer({ viewModel }: Props) {
+export function OutingsContainer({ viewModel, ...map }: Props) {
     const refresh = useOutingsRefresh();
     if (viewModel.step === OutingsStepEnum.PLANNED) {
-        return <PlannedOutingsContainer viewModel={viewModel} />;
+        return (
+            <PlannedOutingsContainer
+                viewModel={viewModel}
+                {...map}
+            />
+        );
     }
     return (
         <>
