@@ -5,7 +5,7 @@ import {
 import { WebRouterEnum } from '@cocooning/couple-shared-kernel/routers';
 import { MODE_PARAM } from '../data/outings-mode-param';
 import { VIEW_PARAM } from '../data/outings-view-param';
-import type { PlannedOutingsView } from '../view-models/outings-screen.view-model';
+import type { OutingsView } from '../view-models/outings-screen.view-model';
 
 type SearchParams = Readonly<Record<string, string | string[] | undefined>>;
 
@@ -20,7 +20,7 @@ export function presentOutingListMode(
 
 // The address of the view in a mode, so that reloading the page keeps the map.
 export const outingListModeHref = (
-    view: PlannedOutingsView,
+    view: OutingsView,
     mode: OutingListMode,
 ): string => {
     const params = new URLSearchParams({ [VIEW_PARAM]: view });

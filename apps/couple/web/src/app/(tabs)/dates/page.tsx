@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = 'force-dynamic';
 
 // The Dates tab (decisions 0068, 0070, 0071): « Nos dates », « Mes dates » or « Souvenirs », picked by `?view=`; the
-// first two as a list or, with `&mode=MAP`, as a map.
+// three as a list or, with `&mode=MAP`, as a map.
 export default async function OutingsPage({ searchParams }: Props) {
     const params = await searchParams;
     const view = presentOutingsView(params);
