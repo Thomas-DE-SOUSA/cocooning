@@ -1,12 +1,14 @@
-# Agrégats CalendarEvent et CalendarLabel
+# Agrégats CalendarEvent, CalendarLabel et CalendarTask
 
-Cette page décrit les agrégats `CalendarEvent` et `CalendarLabel` du contexte `agenda` : leur état, leurs transitions et les invariants qu'ils garantissent. À lire avant de toucher à `calendar-event.aggregate.ts` ou `calendar-label.aggregate.ts`.
+Cette page décrit les agrégats `CalendarEvent`, `CalendarLabel` et `CalendarTask` du contexte `agenda` : leur état, leurs transitions et les invariants qu'ils garantissent. À lire avant de toucher à `calendar-event.aggregate.ts`, `calendar-label.aggregate.ts` ou `calendar-task.aggregate.ts`.
 
 ## Rôle et limites
 
 `CalendarEvent` porte un événement d'agenda : son couple, son auteur, ses détails (titre, description, moment, pour qui) et sa visibilité. L'agrégat ne sait pas qui le regarde : la visibilité se filtre dans la requête du repository, si bien que modifier et supprimer n'ont pas à vérifier l'auteur (R9).
 
 `CalendarLabel` porte une étiquette commune au couple : un nom, une couleur parmi huit, le partenaire qui l'a créée (R12). Les deux partenaires la modifient et la suppriment ; aucune visibilité ne la cache.
+
+`CalendarTask` porte une tâche qui se répète tous les N jours ([décision 0076](../../decisions/agenda/0076-modele-des-taches.md)) : son couple, son auteur, son titre, qui la fait (`audience`), sa visibilité, sa répétition (`CalendarTaskRecurrence` : écart, `anchorOn`, `endsOn`), l'heure de son rappel et ses coches, des entités `CalendarTaskCompletion` réécrites avec elle. Ses fois ne sont jamais stockées : `isOccurrence` les calcule (R15). Comme un événement, elle ne sait pas qui la regarde : la visibilité se filtre dans la requête (R20).
 
 ## Comment c'est construit
 
@@ -24,6 +26,15 @@ Cette page décrit les agrégats `CalendarEvent` et `CalendarLabel` du contexte 
 | `CalendarLabel.delete(userId, now)` | Suppression douce ; enregistre `CalendarLabelDeletedEvent` (R14) | idem |
 | `CalendarLabelPreconditionService` | `loadCalendarLabel` (sinon `CALENDAR_LABEL_NOT_FOUND`, R13), `ensureLabelRoomLeft` (au plus `CALENDAR_LABEL_MAX_COUNT` étiquettes vivantes, sinon `CALENDAR_LABEL_LIMIT_REACHED`, R12) | `domain/services/calendar-label-precondition.service.ts` |
 | `CalendarEventAudienceValidator.ensureFits` | Refuse `CALENDAR_EVENT_AUDIENCE_INVALID` pour un événement privé qui n'est pas `OWNER` | `domain/services/calendar-event-audience.validator.ts` |
+| `CalendarTask.create(input, now)` | L'auteur devient propriétaire ; une tâche privée est `OWNER` ; sans coche ni rappel fait ; enregistre `CalendarTaskCreatedEvent` (R15, R20) | `domain/models/calendar-task.aggregate.ts` |
+| `CalendarTask.edit(userId, details, visibility, now)` | Remplace titre, qui la fait, répétition et rappel pour les fois à venir, garde les coches ; seul l'auteur change la visibilité ; enregistre `CalendarTaskEditedEvent` (R19, R20) | idem |
+| `CalendarTask.check(userId, { scheduledOn, doneOn }, now)` | Une fois déjà cochée ne change pas (sans événement) ; sinon `CalendarTaskCompletionValidator.ensureCheckable`, puis la coche ; fait aujourd'hui (à Paris) après le jour prévu : `anchorOn` passe à aujourd'hui, sauf pour une série finie ; enregistre `CalendarTaskCheckedEvent` (R17, R18) | idem, `domain/models/calendar-task-completions.ts` |
+| `CalendarTask.uncheck(userId, scheduledOn, now)` | Retire la coche, sans ramener `anchorOn` ; une fois pas cochée ne change pas ; enregistre `CalendarTaskUncheckedEvent` (R17) | idem |
+| `CalendarTask.delete(userId, now)` | Suppression douce ; enregistre `CalendarTaskDeletedEvent` (R19) | idem |
+| `CalendarTaskRecurrence.create`, `restartOn` | Écart entier de `CALENDAR_TASK_INTERVAL_MIN_DAYS` à `CALENDAR_TASK_INTERVAL_MAX_DAYS`, `anchorOn` vrai jour, `endsOn` vrai jour au plus tôt `anchorOn` ; un rattrapage repart d'un jour (R15, R18) | `domain/value-objects/calendar-task-recurrence.vo.ts` |
+| `isOccurrence`, `followingDayOf` | Fonctions pures : un jour où tombe la tâche (`anchorOn` plus un multiple de l'écart, jusqu'à `endsOn`), le jour où une fois laisse la place à la suivante (R15, R18) | `domain/services/calendar-task-occurrences.ts` |
+| `CalendarTaskCompletionValidator.ensureCheckable` | `CALENDAR_TASK_OCCURRENCE_INVALID` (pas une fois), `CALENDAR_TASK_NOT_DUE` (à venir), `CALENDAR_TASK_OCCURRENCE_PASSED` (la fois suivante est arrivée), `CALENDAR_TASK_DONE_DAY_INVALID` (ni le jour prévu ni aujourd'hui) | `domain/services/calendar-task-completion.validator.ts` |
+| `CalendarTaskAccessValidator` | `ensureAudienceFits` (`CALENDAR_TASK_AUDIENCE_INVALID`), `ensureVisibilityChangeAllowed` (`CALENDAR_TASK_RESERVED_TO_OWNER`) | `domain/services/calendar-task-access.validator.ts` |
 
 ## Événements
 
@@ -37,8 +48,11 @@ Cette page décrit les agrégats `CalendarEvent` et `CalendarLabel` du contexte 
 | `CalendarLabelCreatedEvent` | `agenda.calendar-label.created` | `ownerId`, `color` |
 | `CalendarLabelEditedEvent` | `agenda.calendar-label.edited` | `color` |
 | `CalendarLabelDeletedEvent` | `agenda.calendar-label.deleted` | aucune (`null`) |
+| `CalendarTaskCreatedEvent` | `agenda.calendar-task.created` | `ownerId`, `visibility` |
+| `CalendarTaskEditedEvent`, `CalendarTaskDeletedEvent` | `agenda.calendar-task.edited`, `agenda.calendar-task.deleted` | aucune (`null`) |
+| `CalendarTaskCheckedEvent`, `CalendarTaskUncheckedEvent` | `agenda.calendar-task.checked`, `agenda.calendar-task.unchecked` | aucune (`null`) : les jours appartiennent au couple |
 
-Chaque événement porte l'`ExecutionContext` complet ; aucun ne porte le titre, la description, les jours ni le nom d'une étiquette.
+Chaque événement porte l'`ExecutionContext` complet ; aucun ne porte le titre, la description, les jours ni le nom d'une étiquette. Le relais de `messaging` ignore les événements d'une tâche : créer ou modifier une tâche ne notifie personne (R21).
 
 ## Invariants
 
@@ -55,9 +69,14 @@ Chaque événement porte l'`ExecutionContext` complet ; aucun ne porte le titre,
 | INV-009 | Un couple a au plus `CALENDAR_LABEL_MAX_COUNT` étiquettes vivantes (`CALENDAR_LABEL_LIMIT_REACHED`, R12) ; deux créations au même instant peuvent dépasser la borne, sans verrou : limite connue, acceptée | `CalendarLabelPreconditionService.ensureLabelRoomLeft` |
 | INV-010 | L'étiquette d'un événement est `null` ou une étiquette vivante de son couple (`CALENDAR_LABEL_NOT_FOUND`, R13) | `CalendarLabelPreconditionService.ensureLabelUsable`, à la création et à la modification |
 | INV-011 | Une étiquette supprimée ne colore plus aucun événement : ses événements la perdent dans la même transaction (R14) | `DeleteCalendarLabelUseCase`, `CalendarEventRepository.clearLabel` |
+| INV-012 | Une tâche a un titre de 1 à `CALENDAR_EVENT_TITLE_MAX_LENGTH` signes (`CALENDAR_TASK_TITLE_INVALID`), un écart de 1 à 365 jours (`CALENDAR_TASK_INTERVAL_INVALID`), un `endsOn` au plus tôt `anchorOn` (`CALENDAR_TASK_DAYS_INVALID`) et un rappel `HH:MM` ou aucun (`CALENDAR_TASK_REMINDER_INVALID`) (R15) | `createCalendarTaskDetails` |
+| INV-013 | Une tâche privée est faite par son auteur (`CALENDAR_TASK_AUDIENCE_INVALID`) ; seul l'auteur change sa visibilité (`CALENDAR_TASK_RESERVED_TO_OWNER`) (R20) | agrégat (`CalendarTaskAccessValidator`) |
+| INV-014 | Une coche par fois : cocher une fois déjà cochée ne change rien | agrégat (`hasCompletionOn`), contrainte unique de `agenda_task_completion` |
+| INV-015 | Seule se coche une fois venue, pas encore remplacée par la suivante, faite le jour prévu ou aujourd'hui à Paris (R17, R18) | agrégat (`CalendarTaskCompletionValidator.ensureCheckable`) |
 
 ## Décisions liées
 
 - [Décision 0046](../../decisions/agenda/0046-regles-de-l-agenda.md) : règles de l'agenda
 - [Décision 0056](../../decisions/agenda/0056-pour-qui-et-etiquettes.md) : pour qui est un événement, et des étiquettes de couleur
 - [Décision 0047](../../decisions/agenda/0047-moments-de-l-agenda-en-heure-de-paris.md) : jours et heures de Paris, sans instant
+- [Décision 0075](../../decisions/agenda/0075-taches-qui-se-repetent.md) et [décision 0076](../../decisions/agenda/0076-modele-des-taches.md) : les tâches qui se répètent

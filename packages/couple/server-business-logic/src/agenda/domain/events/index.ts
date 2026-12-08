@@ -6,3 +6,8 @@ export * from './calendar-event-shared.event';
 export * from './calendar-label-created.event';
 export * from './calendar-label-deleted.event';
 export * from './calendar-label-edited.event';
+export * from './calendar-task-checked.event';
+export * from './calendar-task-created.event';
+export * from './calendar-task-deleted.event';
+export * from './calendar-task-edited.event';
+export * from './calendar-task-unchecked.event';

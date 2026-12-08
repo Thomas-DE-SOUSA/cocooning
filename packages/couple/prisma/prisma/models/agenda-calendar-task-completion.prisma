@@ -1,0 +1,18 @@
+/// An occurrence of a task done (R17): a child of the aggregate `CalendarTask`, rewritten with it. No deletedAt: it lives and dies with its task.
+model CalendarTaskCompletion {
+  coupleId    String   @map("couple_id") @db.Uuid
+  taskId      String   @map("task_id") @db.Uuid
+  /// The day the occurrence fell, its identity within the task.
+  scheduledOn DateTime @map("scheduled_on") @db.Date
+  /// The day it was done: scheduled_on, or the Paris day it was checked (R18).
+  doneOn      DateTime @map("done_on") @db.Date
+  /// The partner who checked it (R17).
+  doneBy      String   @map("done_by") @db.Uuid
+  recordedAt  DateTime @map("recorded_at")
+
+  task CalendarTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  // One completion per occurrence (core.md rule 27: coupleId leads); it also indexes the foreign key.
+  @@id([coupleId, taskId, scheduledOn])
+  @@map("agenda_task_completion")
+}

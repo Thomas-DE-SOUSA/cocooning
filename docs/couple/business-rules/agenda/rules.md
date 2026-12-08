@@ -118,18 +118,21 @@ Je supprime l'étiquette « Sport » : les événements qui la portaient restent
 
 Une tâche a un titre, qui la fait (« Moi », « Toi » ou « Nous deux »), un écart de 1 à 365 jours, un jour de départ (« À partir du ») et, si je veux, un dernier jour (« Jusqu'au »). Elle tombe le jour de départ puis tous les N jours.
 
+- Dans le code : agrégat `CalendarTask`, `createCalendarTaskDetails` (`CalendarTaskTitle`, `CalendarTaskRecurrence`), `CreateCalendarTaskUseCase` ; les fois sont calculées par `isOccurrence` (`domain/services/calendar-task-occurrences.ts`), jamais stockées ; refus `CALENDAR_TASK_TITLE_INVALID`, `CALENDAR_TASK_INTERVAL_INVALID` (hors de `CALENDAR_TASK_INTERVAL_MIN_DAYS` à `CALENDAR_TASK_INTERVAL_MAX_DAYS`), `CALENDAR_TASK_DAYS_INVALID`, `CALENDAR_TASK_REMINDER_INVALID`.
 - Source : [décision 0075](../../decisions/agenda/0075-taches-qui-se-repetent.md) ; propriétaire, 2026-12-08 (maquette `Agenda-taches`, « ca me va »). Validée par : Thomas De Sousa, 2026-12-08.
 
 ### R16. Une tâche se voit le jour où elle tombe
 
 Sous les événements du jour, « À faire » montre les tâches du jour et combien sont cochées (« 1 sur 2 »). Dans le calendrier du mois, un petit rond vide marque les jours où tombe une tâche, à côté des points des événements.
 
+- Dans le code : `ListCalendarTasksUseCase` rend les tâches visibles et leurs coches des `CALENDAR_TASK_COMPLETION_WINDOW_DAYS` derniers jours (`toCalendarTaskView`) ; « À faire » et les ronds du mois viendront avec l'écran.
 - Source : [décision 0075](../../decisions/agenda/0075-taches-qui-se-repetent.md) ; propriétaire, 2026-12-08 (maquette `Agenda-taches`, « ca me va »). Validée par : Thomas De Sousa, 2026-12-08.
 
 ### R17. Cocher une tâche
 
 Chacun de nous deux coche ou décoche une tâche qu'il voit, quelle que soit la personne qui doit la faire ; la tâche dit qui l'a cochée et à quelle heure (« Fait par toi à 8:12 »).
 
+- Dans le code : `CheckCalendarTaskUseCase`, `UncheckCalendarTaskUseCase`, `CalendarTask.check` et `uncheck`, entité `CalendarTaskCompletion` (`doneBy`, `recordedAt`) ; cocher une fois déjà cochée ou décocher une fois pas cochée ne change rien.
 - Source : [décision 0075](../../decisions/agenda/0075-taches-qui-se-repetent.md) ; propriétaire, 2026-12-08 (maquette `Agenda-taches`, « ca me va »). Validée par : Thomas De Sousa, 2026-12-08.
 
 ### R18. Une tâche pas cochée attend la fois suivante
@@ -148,18 +151,21 @@ Exemple, une tâche tous les 3 jours prévue le lundi 7 :
 | « Aujourd'hui », le mardi 8 | vendredi 11, lundi 14, jeudi 17 |
 | « Aujourd'hui », le mercredi 9 | samedi 12, mardi 15, vendredi 18 |
 
+- Dans le code : `CalendarTaskCompletionValidator.ensureCheckable` (`CALENDAR_TASK_OCCURRENCE_INVALID`, `CALENDAR_TASK_NOT_DUE`, `CALENDAR_TASK_OCCURRENCE_PASSED` une fois la fois suivante venue, `CALENDAR_TASK_DONE_DAY_INVALID`) ; « aujourd'hui » (jour de Paris, `parisDayOf`) après le jour prévu pose `anchorOn` sur aujourd'hui (`recordCompletion`, `CalendarTaskRecurrence.restartOn`), sauf pour une série déjà finie ; décocher ne ramène pas `anchorOn`.
 - Source : [décision 0075](../../decisions/agenda/0075-taches-qui-se-repetent.md) ; propriétaire, 2026-12-08 (maquette `Agenda-taches`, « ca me va »). Validée par : Thomas De Sousa, 2026-12-08.
 
 ### R19. Modifier une tâche change toutes les fois suivantes
 
 Changer le titre, qui la fait, l'écart, le jour de départ ou le dernier jour vaut pour toutes les fois à venir ; changer le jour de départ décale tout le reste. Les fois déjà cochées restent. Les deux modifient et suppriment une tâche commune.
 
+- Dans le code : `EditCalendarTaskUseCase` et `CalendarTask.edit` remplacent tout, coches gardées ; `DeleteCalendarTaskUseCase` (suppression douce) ; une tâche partagée se charge pour les deux partenaires.
 - Source : [décision 0075](../../decisions/agenda/0075-taches-qui-se-repetent.md) ; propriétaire, 2026-12-08 (maquette `Agenda-taches`, « ca me va »). Validée par : Thomas De Sousa, 2026-12-08.
 
 ### R20. Une tâche peut être rien que pour moi
 
 Avec « Moi », une tâche peut être « rien que pour moi » : mon âme sœur ne la voit pas, ni dans « À faire », ni dans le calendrier, et ne reçoit pas son rappel.
 
+- Dans le code : `CalendarTaskRepository.findVisibleById` et `findVisible` filtrent par la requête, `CALENDAR_TASK_NOT_FOUND` pour la tâche privée de l'autre ; `CalendarTaskAccessValidator` refuse `CALENDAR_TASK_AUDIENCE_INVALID` (privée sans « Moi ») et `CALENDAR_TASK_RESERVED_TO_OWNER` (l'autre qui change la visibilité).
 - Source : [décision 0075](../../decisions/agenda/0075-taches-qui-se-repetent.md) ; propriétaire, 2026-12-08 (maquette `Agenda-taches`, « ca me va »). Validée par : Thomas De Sousa, 2026-12-08.
 
 ### R21. Le rappel prévient qui doit la faire
@@ -176,9 +182,16 @@ Avec une heure de rappel, à cette heure (heure de Paris), si la fois du jour n'
 | Changer la visibilité de l'événement partagé de l'autre | Refusé, `403` `CALENDAR_EVENT_RESERVED_TO_OWNER` (R8) |
 | Toute action sur l'agenda sans couple formé | Refusée, `404` `CALENDAR_EVENT_COUPLE_NOT_PAIRED` (R4, décision 0041) |
 | Événement inconnu ou supprimé | Refusé, `404` `CALENDAR_EVENT_NOT_FOUND` (R7) |
-| Lire, modifier, cocher ou supprimer la tâche « rien que pour moi » de l'autre | Refusé, `404`, comme une tâche inexistante (R20) |
-| Cocher un jour où la tâche ne tombe pas | Refusé, `422` (R15) |
-| Une tâche « rien que pour moi » avec « Toi » ou « Nous deux » | Refusée, `422` (R20) |
+| Lire, modifier, cocher ou supprimer la tâche « rien que pour moi » de l'autre, une tâche inconnue ou supprimée | Refusé, `404` `CALENDAR_TASK_NOT_FOUND`, comme une tâche inexistante (R20) |
+| Cocher un jour où la tâche ne tombe pas | Refusé, `422` `CALENDAR_TASK_OCCURRENCE_INVALID` (R15) |
+| Cocher une fois à venir | Refusé, `422` `CALENDAR_TASK_NOT_DUE` (R18) |
+| Cocher une fois passée quand la suivante est arrivée | Refusé, `422` `CALENDAR_TASK_OCCURRENCE_PASSED` (R18) |
+| Dire faite un autre jour que le jour prévu ou aujourd'hui | Refusé, `422` `CALENDAR_TASK_DONE_DAY_INVALID` (R18) |
+| Cocher une fois déjà cochée, décocher une fois pas cochée | Accepté, rien ne change (R17) |
+| Une tâche « rien que pour moi » avec « Toi » ou « Nous deux » | Refusée, `422` `CALENDAR_TASK_AUDIENCE_INVALID` (R20) |
+| Changer la visibilité de la tâche partagée de l'autre | Refusé, `403` `CALENDAR_TASK_RESERVED_TO_OWNER` (R20) |
+| Titre vide ou trop long, écart hors de 1 à 365, dernier jour avant le premier, heure de rappel invalide | Refusé, `422` `CALENDAR_TASK_TITLE_INVALID`, `CALENDAR_TASK_INTERVAL_INVALID`, `CALENDAR_TASK_DAYS_INVALID` ou `CALENDAR_TASK_REMINDER_INVALID` (R15) |
+| Deux écritures de la même tâche en même temps | Refusée, `409` `CALENDAR_TASK_VERSION_CONFLICT` |
 | Deux écritures du même événement en même temps | Refusée, `409` `CALENDAR_EVENT_VERSION_CONFLICT` |
 | Titre vide ou trop long, description trop longue | Refusé, `422` `CALENDAR_EVENT_TITLE_INVALID` ou `CALENDAR_EVENT_DESCRIPTION_INVALID` (R2, R6) |
 | Événement « rien que pour moi » qui n'est pas pour son auteur | Refusé, `422` `CALENDAR_EVENT_AUDIENCE_INVALID` (R11) |

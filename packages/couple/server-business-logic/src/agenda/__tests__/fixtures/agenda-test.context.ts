@@ -10,6 +10,12 @@ import { ListCalendarEventsUseCase } from '../../application/use-cases/list-cale
 import { ListCalendarLabelsUseCase } from '../../application/use-cases/list-calendar-labels.use-case';
 import { MakeCalendarEventPrivateUseCase } from '../../application/use-cases/make-calendar-event-private.use-case';
 import { ShareCalendarEventUseCase } from '../../application/use-cases/share-calendar-event.use-case';
+import { CheckCalendarTaskUseCase } from '../../application/use-cases/check-calendar-task.use-case';
+import { CreateCalendarTaskUseCase } from '../../application/use-cases/create-calendar-task.use-case';
+import { DeleteCalendarTaskUseCase } from '../../application/use-cases/delete-calendar-task.use-case';
+import { EditCalendarTaskUseCase } from '../../application/use-cases/edit-calendar-task.use-case';
+import { ListCalendarTasksUseCase } from '../../application/use-cases/list-calendar-tasks.use-case';
+import { UncheckCalendarTaskUseCase } from '../../application/use-cases/uncheck-calendar-task.use-case';
 import { AgendaTestFakes } from './agenda-test.fakes';
 
 // Wires the use cases as the API does; configures the process-wide UUID generator: call `CalendarEventId.resetForTests()` in afterEach.
@@ -80,6 +86,46 @@ export class AgendaTestContext extends AgendaTestFakes {
             this.dateTimeProvider,
             this.eventPublishingService,
         );
+    }
+
+    listCalendarTasksUseCase(): ListCalendarTasksUseCase {
+        return new ListCalendarTasksUseCase(
+            this.calendarTaskRepository,
+            this.dateTimeProvider,
+        );
+    }
+
+    createCalendarTaskUseCase(): CreateCalendarTaskUseCase {
+        return new CreateCalendarTaskUseCase(
+            this.calendarTaskRepository,
+            this.dateTimeProvider,
+            this.eventPublishingService,
+        );
+    }
+
+    editCalendarTaskUseCase(): EditCalendarTaskUseCase {
+        return new EditCalendarTaskUseCase(...this.taskDependencies());
+    }
+
+    deleteCalendarTaskUseCase(): DeleteCalendarTaskUseCase {
+        return new DeleteCalendarTaskUseCase(...this.taskDependencies());
+    }
+
+    checkCalendarTaskUseCase(): CheckCalendarTaskUseCase {
+        return new CheckCalendarTaskUseCase(...this.taskDependencies());
+    }
+
+    uncheckCalendarTaskUseCase(): UncheckCalendarTaskUseCase {
+        return new UncheckCalendarTaskUseCase(...this.taskDependencies());
+    }
+
+    private taskDependencies() {
+        return [
+            this.calendarTaskRepository,
+            this.taskPreconditions,
+            this.dateTimeProvider,
+            this.eventPublishingService,
+        ] as const;
     }
 
     private labelDependencies() {

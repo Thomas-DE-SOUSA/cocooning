@@ -24,10 +24,22 @@ import {
 } from '../../domain/value-objects/calendar-event-details';
 import { CalendarEventId } from '../../domain/value-objects/calendar-event-id.vo';
 import { CalendarLabelName } from '../../domain/value-objects/calendar-label-name.vo';
+import { CalendarTask } from '../../domain/models/calendar-task.aggregate';
+import { CalendarTaskPreconditionService } from '../../domain/services/calendar-task-precondition.service';
+import {
+    type CalendarTaskDetailsInput,
+    createCalendarTaskDetails,
+} from '../../domain/value-objects/calendar-task-details';
 import { CalendarEventInMemoryRepository } from '../secondary/adapters/calendar-event-in-memory.repository';
 import { CalendarLabelInMemoryRepository } from '../secondary/adapters/calendar-label-in-memory.repository';
+import { CalendarTaskInMemoryRepository } from '../secondary/adapters/calendar-task-in-memory.repository';
 import { FakePairedCoupleProvider } from '../secondary/adapters/fake-paired-couple.provider';
-import { DINNER, MILLISECONDS_PER_HOUR, NOW } from './agenda-test.data';
+import {
+    DINNER,
+    MEDICINE,
+    MILLISECONDS_PER_HOUR,
+    NOW,
+} from './agenda-test.data';
 
 // The fakes of the agenda and the given steps; AgendaTestContext adds the use cases.
 export class AgendaTestFakes {
@@ -47,6 +59,10 @@ export class AgendaTestFakes {
     );
     protected readonly labelPreconditions =
         new CalendarLabelPreconditionService(this.calendarLabelRepository);
+    readonly calendarTaskRepository = new CalendarTaskInMemoryRepository();
+    protected readonly taskPreconditions = new CalendarTaskPreconditionService(
+        this.calendarTaskRepository,
+    );
 
     constructor() {
         CalendarEventId.configure(new FakeUuidV7GeneratorProvider());
@@ -105,6 +121,34 @@ export class AgendaTestFakes {
         label.clearDomainEvents();
         this.calendarLabelRepository.seed(label);
         return label;
+    }
+
+    // A task of the couple, created at the clock's instant, as if already in the database, without events.
+    givenTaskOf(
+        context: ExecutionContext,
+        details: Partial<CalendarTaskDetailsInput> = {},
+        visibility: CalendarEventVisibility = CalendarEventVisibilityEnum.SHARED,
+    ): CalendarTask {
+        const calendarTask = CalendarTask.create(
+            {
+                coupleId: context.coupleId,
+                ownerId: context.userId,
+                details: createCalendarTaskDetails({ ...MEDICINE, ...details }),
+                visibility,
+            },
+            this.dateTimeProvider.now(),
+        );
+        calendarTask.clearDomainEvents();
+        this.calendarTaskRepository.seed(calendarTask);
+        return calendarTask;
+    }
+
+    givenPrivateTaskOf(context: ExecutionContext): CalendarTask {
+        return this.givenTaskOf(
+            context,
+            { title: 'Crème', audience: CalendarEventAudienceEnum.OWNER },
+            CalendarEventVisibilityEnum.PRIVATE,
+        );
     }
 
     advanceHours(hours: number): void {

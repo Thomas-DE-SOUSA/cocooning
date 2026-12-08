@@ -1,6 +1,7 @@
 import { CalendarEventAudienceEnum } from '@cocooning/couple-shared-kernel/enums';
 import type { ExecutionContext } from '@cocooning/shared-kernel/domain';
 import type { CalendarEventDetailsInput } from '../../domain/value-objects/calendar-event-details';
+import type { CalendarTaskDetailsInput } from '../../domain/value-objects/calendar-task-details';
 
 export const NOW = new Date('2026-11-24T10:00:00.000Z');
 export const MILLISECONDS_PER_HOUR = 3_600_000;
@@ -34,6 +35,20 @@ export const DINNER: CalendarEventDetailsInput = {
     audience: CalendarEventAudienceEnum.BOTH,
     labelId: null,
 };
+
+// R18 example: every 3 days from Monday 7 December 2026, reminded at 8:00 in Paris.
+export const MEDICINE: CalendarTaskDetailsInput = {
+    title: 'Médicament du chat',
+    audience: CalendarEventAudienceEnum.BOTH,
+    intervalDays: 3,
+    anchorOn: '2026-12-07',
+    endsOn: null,
+    reminderAt: '08:00',
+};
+
+// 9:00 in Paris on a day YYYY-MM-DD of December (UTC+1).
+export const morningOf = (day: string): Date =>
+    new Date(`${day}T08:00:00.000Z`);
 
 // A weekend: two days, no hour, so all day long.
 export const WEEKEND: CalendarEventDetailsInput = {
