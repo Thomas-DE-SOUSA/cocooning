@@ -12,6 +12,7 @@ import {
 } from '@cocooning/couple-server-business-logic/agenda';
 import { AgendaSecondaryModule } from './agenda-secondary.module';
 import { LABEL_USE_CASES } from './agenda-label-use-cases';
+import { TASK_USE_CASES } from './agenda-task-use-cases';
 import { agendaUseCase } from './agenda-use-case.factory';
 
 const mutation = <T>(
@@ -58,6 +59,7 @@ const useCases = [
     mutation(MakeCalendarEventPrivateUseCase),
     mutation(DeleteCalendarEventUseCase),
     ...LABEL_USE_CASES,
+    ...TASK_USE_CASES,
 ];
 
 // Decision 0006: the guard service reading pairing is a provider, injected where the couple of a request is needed.

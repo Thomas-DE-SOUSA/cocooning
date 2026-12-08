@@ -18,6 +18,10 @@ export class AgendaTestApp extends AgendaRequests {
     private app: INestApplication | null = null;
     private client: TestClient | null = null;
 
+    get nestApp(): INestApplication {
+        return this.started().app;
+    }
+
     get prisma(): PrismaService {
         return this.started().app.get(PrismaService);
     }

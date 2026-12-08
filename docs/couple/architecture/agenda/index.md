@@ -4,9 +4,9 @@ Cette page décrit comment le contexte `agenda` est construit : ses couches, ses
 
 ## Rôle et limites
 
-`agenda` porte les événements d'agenda du couple et ses étiquettes de couleur : leur titre, leur description, leur moment, leur auteur, leur visibilité, pour qui ils sont et leur cycle de vie ([décision 0046](../../decisions/agenda/0046-regles-de-l-agenda.md), [décision 0056](../../decisions/agenda/0056-pour-qui-et-etiquettes.md)). Les jours et les heures sont des heures de Paris, gardées telles quelles ([décision 0047](../../decisions/agenda/0047-moments-de-l-agenda-en-heure-de-paris.md)). Le contexte ne connaît ni les sessions (`authentication`) ni le créateur du couple (`pairing`) : il reçoit le `coupleId` par un port étroit ([décision 0041](../../decisions/0041-couple-de-la-requete.md)), et la PWA colore un événement par son étiquette, neutre sans étiquette (R13).
+`agenda` porte les événements d'agenda du couple, ses étiquettes de couleur et ses tâches qui se répètent tous les N jours ([décision 0076](../../decisions/agenda/0076-modele-des-taches.md)) : leur titre, leur description, leur moment, leur auteur, leur visibilité, pour qui ils sont et leur cycle de vie ([décision 0046](../../decisions/agenda/0046-regles-de-l-agenda.md), [décision 0056](../../decisions/agenda/0056-pour-qui-et-etiquettes.md)). Les jours et les heures sont des heures de Paris, gardées telles quelles ([décision 0047](../../decisions/agenda/0047-moments-de-l-agenda-en-heure-de-paris.md)). Le contexte ne connaît ni les sessions (`authentication`) ni le créateur du couple (`pairing`) : il reçoit le `coupleId` par un port étroit ([décision 0041](../../decisions/0041-couple-de-la-requete.md)), et la PWA colore un événement par son étiquette, neutre sans étiquette (R13).
 
-Construit aujourd'hui : domaine et application, tables `calendar_event`, `calendar_label` et `agenda_event` (voir [les tables](tables.md)), adaptateurs Prisma de `CalendarEventRepository`, de `CalendarLabelRepository` et de `PairedCoupleProvider`, contrat HTTP et onze routes de l'API, lecture de l'agenda dans la PWA (grille du mois et jour choisi, [décision 0048](../../decisions/frontend/0048-calendrier-react-day-picker.md)), et ses écritures dans une feuille qui monte du bas : ajouter, modifier, partager, rendre privé, supprimer (voir [l'architecture front](../frontend/index.md)).
+Construit aujourd'hui : domaine et application, tables `calendar_event`, `calendar_label`, `agenda_task`, `agenda_task_completion` et `agenda_event` (voir [les tables](tables.md)), adaptateurs Prisma de `CalendarEventRepository`, de `CalendarLabelRepository`, de `CalendarTaskRepository` et de `PairedCoupleProvider`, contrat HTTP et dix-sept routes de l'API (les tâches n'ont encore ni rappel ni écran), lecture de l'agenda dans la PWA (grille du mois et jour choisi, [décision 0048](../../decisions/frontend/0048-calendrier-react-day-picker.md)), et ses écritures dans une feuille qui monte du bas : ajouter, modifier, partager, rendre privé, supprimer (voir [l'architecture front](../frontend/index.md)).
 
 ## Comment c'est construit
 
@@ -34,6 +34,13 @@ Construit aujourd'hui : domaine et application, tables `calendar_event`, `calend
 | `AgendaCoupleGuardService` | Guard service : construit l'`ExecutionContext` depuis le `PartnerContext`, sinon `CALENDAR_EVENT_COUPLE_NOT_PAIRED` (R4, décision 0006) | `application/services/agenda-couple-guard.service.ts` |
 | `CreateCalendarEventUseCase`, `ListCalendarEventsUseCase`, `GetCalendarEventUseCase`, `EditCalendarEventUseCase`, `ShareCalendarEventUseCase`, `MakeCalendarEventPrivateUseCase`, `DeleteCalendarEventUseCase` | Use cases, `execute(context, command)` | `application/use-cases/` |
 | `CalendarEventPrismaRepository`, `CalendarLabelPrismaRepository`, `PairedCouplePrismaProvider` | Adaptateurs : événement et outbox dans une transaction, verrou optimiste, visibilité et plage de jours dans le `where` ; lecture seule du couple formé dans les tables de `pairing` | `apps/couple/api/src/modules/agenda/secondary/` |
+| `CalendarTask`, `CalendarTaskCompletion` | Agrégat d'une tâche et ses coches (R15 à R20, voir [les agrégats](aggregate.md)) | `domain/models/calendar-task.aggregate.ts`, `calendar-task-completion.entity.ts` |
+| `CalendarTaskId`, `CalendarTaskTitle`, `CalendarTaskRecurrence`, `createCalendarTaskDetails` | Identité, titre (bornes de `CALENDAR_EVENT_TITLE_MAX_LENGTH`), répétition (écart, `anchorOn`, `endsOn`), formulaire validé d'un coup avec le rappel `HH:MM` | `domain/value-objects/` |
+| `isOccurrence`, `followingDayOf`, `parisDayOf` | Les fois d'une tâche, calculées en jours UTC ; aujourd'hui à Paris | `domain/services/calendar-task-occurrences.ts`, `domain/value-objects/calendar-day.ts` |
+| `CalendarTaskRepository` | Port : `save`, `findVisibleById`, `findVisible` (ordre de création) ; une tâche se lit avec toutes ses coches, la visibilité dans la requête (R20) | `domain/ports/calendar-task.repository.ts` |
+| `CalendarTaskPreconditionService` | La tâche visible pour le partenaire, sinon `CALENDAR_TASK_NOT_FOUND` | `domain/services/calendar-task-precondition.service.ts` |
+| `ListCalendarTasksUseCase`, `CreateCalendarTaskUseCase`, `EditCalendarTaskUseCase`, `DeleteCalendarTaskUseCase`, `CheckCalendarTaskUseCase`, `UncheckCalendarTaskUseCase` | Use cases des tâches | `application/use-cases/` |
+| `toCalendarTaskView` | Vue d'une tâche pour qui lit : `isOwner`, titre, qui la fait, visibilité, répétition, rappel, coches des `CALENDAR_TASK_COMPLETION_WINDOW_DAYS` derniers jours à Paris | `application/mappers/calendar-task-view.mapper.ts` |
 | `toCalendarEventView` | Vue rendue pour le partenaire qui lit : identifiant, auteur (`ownerId`), `isOwner` (pour les actions de R8), titre, description, moment, visibilité, pour qui (`audience`, relatif à l'auteur : la PWA le tourne pour qui lit), dernière modification | `application/mappers/calendar-event-view.mapper.ts` |
 
 Les chemins sans préfixe partent de `packages/couple/server-business-logic/src/agenda/`.
@@ -58,6 +65,17 @@ Toutes les routes demandent une session (cookie `cocooning_session`, [décision 
 
 Une étiquette répond `CalendarLabelResponseSchema` : `calendarLabelId`, `name`, `color`, `updatedAt` (instant ISO).
 
+| Route | Clé de `ApiRouterEnum` | Use case | Succès | Refus |
+|---|---|---|---|---|
+| `GET /calendar-tasks` | `CALENDAR_TASK_LIST` | `ListCalendarTasksUseCase` | `200`, `CalendarTaskListResponseSchema` (`items`, ordre de création) | aucun |
+| `POST /calendar-tasks`, corps `CreateCalendarTaskRequestSchema` | `CALENDAR_TASK_CREATE` | `CreateCalendarTaskUseCase` | `201` | `422` formulaire invalide (R15), `CALENDAR_TASK_AUDIENCE_INVALID` (R20) |
+| `PUT /calendar-tasks/:calendarTaskId`, corps `EditCalendarTaskRequestSchema` | `CALENDAR_TASK_EDIT` | `EditCalendarTaskUseCase` | `200` | `404` `CALENDAR_TASK_NOT_FOUND` ; `403` `CALENDAR_TASK_RESERVED_TO_OWNER` ; `409` `CALENDAR_TASK_VERSION_CONFLICT` ; `422` |
+| `DELETE /calendar-tasks/:calendarTaskId` | `CALENDAR_TASK_DELETE` | `DeleteCalendarTaskUseCase` | `204` | `404` |
+| `PUT /calendar-tasks/:calendarTaskId/completions/:scheduledOn`, corps `CheckCalendarTaskRequestSchema` (`doneOn`) | `CALENDAR_TASK_CHECK` | `CheckCalendarTaskUseCase` | `200`, la tâche ; une fois déjà cochée répond `200` sans rien changer | `404` ; `409` ; `422` `CALENDAR_TASK_OCCURRENCE_INVALID`, `CALENDAR_TASK_NOT_DUE`, `CALENDAR_TASK_OCCURRENCE_PASSED`, `CALENDAR_TASK_DONE_DAY_INVALID` (R15, R18) |
+| `DELETE /calendar-tasks/:calendarTaskId/completions/:scheduledOn` | `CALENDAR_TASK_UNCHECK` | `UncheckCalendarTaskUseCase` | `204`, aussi pour une fois pas cochée | `404` ; `409` |
+
+Une tâche répond `CalendarTaskResponseSchema` : `calendarTaskId`, `ownerId`, `isOwner`, `title`, `audience`, `visibility`, `intervalDays`, `anchorOn`, `endsOn`, `reminderAt`, `completions` (`scheduledOn`, `doneOn`, `doneBy`, `recordedAt`), `updatedAt`.
+
 ## Points d'attention
 
 - **Couple de la requête.** Les use cases reçoivent un `ExecutionContext` complet. L'API le construit par `AgendaCoupleGuardService` avant d'appeler un use case ; sans couple formé, `CALENDAR_EVENT_COUPLE_NOT_PAIRED`.
@@ -67,6 +85,9 @@ Une étiquette répond `CalendarLabelResponseSchema` : `calendarLabelId`, `name`
 - **Pour qui, relatif à l'auteur.** `audience` dit `OWNER` (l'auteur), `PARTNER` (l'autre) ou `BOTH` ; la PWA l'affiche « Moi », « Toi » ou « Nous deux » selon qui lit. Partager garde l'`audience` ; rendre privé un événement qui n'est pas `OWNER` est refusé (R11). Les événements d'avant la décision 0056 sont devenus `BOTH` s'ils étaient partagés, `OWNER` s'ils étaient privés (migration `20261125230000_agenda_calendar_event_audience`).
 - **Étiquettes communes.** Les étiquettes n'ont pas de visibilité : les deux partenaires les lisent, les modifient et les suppriment ; un autre couple reçoit `CALENDAR_LABEL_NOT_FOUND`. Au plus `CALENDAR_LABEL_MAX_COUNT` (20) étiquettes vivantes par couple : le compte précède la création sans verrou, si bien que deux créations au même instant peuvent en faire 21, limite connue et acceptée (deux utilisateurs).
 - **Supprimer une étiquette garde ses événements.** `DeleteCalendarLabelUseCase` enregistre la suppression douce puis `CalendarEventRepository.clearLabel` dans une même unité de travail : un seul `updateMany` met `label_id` à `null` sur les événements du couple qui la portaient, privés compris, sans changer leur `version` ni écrire d'événement de domaine (R14).
+- **Les fois d'une tâche ne sont pas stockées.** `isOccurrence` les calcule depuis `anchorOn` et l'écart, jusqu'à `endsOn`. Une fois passée sans coche se coche jusqu'à la fois suivante (exclue) ; faite « aujourd'hui » après le jour prévu, elle pose `anchorOn` sur aujourd'hui à Paris et la série repart (R18), sauf si la série est finie. Décocher ne ramène pas `anchorOn` : la tâche garde les fois d'après le rattrapage.
+- **Coches d'une tâche.** Toutes les coches sont lues et réécrites avec la tâche (`deleteMany` puis `createMany`, une par fois sous la clé `couple_id`, `task_id`, `scheduled_on`) ; la vue n'en rend que les `CALENDAR_TASK_COMPLETION_WINDOW_DAYS` (60) derniers jours. Une tâche quotidienne garde ainsi quelques centaines de lignes par an, acceptable pour deux.
+- **Une tâche ne notifie pas.** Ses événements (`agenda.calendar-task.*`) vont dans `agenda_event`, mais le relais de `messaging` ne les lit pas (R21) ; le rappel viendra avec le lot suivant de la décision 0076.
 - **Le contenu appartient au couple.** Aucun événement de domaine ne porte le titre, la description, les jours ni le nom d'une étiquette (`core.md` règle 33).
 
 ## Décisions liées
@@ -74,5 +95,6 @@ Une étiquette répond `CalendarLabelResponseSchema` : `calendarLabelId`, `name`
 - [Décision 0046](../../decisions/agenda/0046-regles-de-l-agenda.md) : règles de l'agenda
 - [Décision 0056](../../decisions/agenda/0056-pour-qui-et-etiquettes.md) : pour qui est un événement, et des étiquettes de couleur
 - [Décision 0047](../../decisions/agenda/0047-moments-de-l-agenda-en-heure-de-paris.md) : jours et heures de Paris, sans instant
+- [Décision 0075](../../decisions/agenda/0075-taches-qui-se-repetent.md), [décision 0076](../../decisions/agenda/0076-modele-des-taches.md) : les tâches qui se répètent
 - [Décision 0041](../../decisions/0041-couple-de-la-requete.md) : le couple de la requête vient de `pairing`
 - [Décision 0018](../../decisions/0018-portee-par-couple-et-proprietaire.md) : portée par couple et propriétaire
