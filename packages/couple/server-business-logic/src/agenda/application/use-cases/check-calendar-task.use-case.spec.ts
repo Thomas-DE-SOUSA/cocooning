@@ -4,7 +4,7 @@ import { CalendarTaskCheckedEvent } from '../../domain/events/calendar-task-chec
 import type { CalendarTask } from '../../domain/models/calendar-task.aggregate';
 import type { CalendarTaskSnapshot } from '../../domain/models/calendar-task.aggregate.type';
 import { isOccurrence } from '../../domain/services/calendar-task-occurrences';
-import { addDays } from '../../domain/value-objects/calendar-day';
+import { addDays } from '@cocooning/shared-kernel/utils';
 import { CalendarTaskId } from '../../domain/value-objects/calendar-task-id.vo';
 import { AgendaTestContext } from '../../__tests__/fixtures/agenda-test.context';
 import {
