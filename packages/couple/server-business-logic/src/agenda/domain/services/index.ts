@@ -3,3 +3,7 @@ export * from './calendar-event-audience.validator';
 export * from './calendar-event-precondition.service';
 export * from './calendar-event-range.validator';
 export * from './calendar-label-precondition.service';
+export * from './calendar-task-access.validator';
+export * from './calendar-task-completion.validator';
+export * from './calendar-task-occurrences';
+export * from './calendar-task-precondition.service';

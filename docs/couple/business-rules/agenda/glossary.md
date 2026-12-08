@@ -19,6 +19,7 @@ Les termes propres à l'agenda, avec leur nom dans le code. Les termes communs (
 | **Tâche** | `CalendarTask` | Ce qu'un partenaire ou les deux doivent faire tous les N jours, cochée chaque fois (décision 0075) ; à ne pas confondre avec une ligne d'une liste de tâches de l'onglet Listes |
 | **Qui la fait** | `CalendarEventAudienceEnum` sur la tâche | « Moi », « Toi » ou « Nous deux », comme le « Pour qui » d'un événement |
 | **Écart** | `intervalDays` | Le nombre de jours entre deux fois d'une tâche (« tous les 3 jours ») |
+| **Répétition** | `CalendarTaskRecurrence` | L'écart, le jour « À partir du » et le jour « Jusqu'au » d'une tâche, d'où se calculent ses fois |
 | **À partir du** | `anchorOn` | Le jour d'où partent les fois ; devient le jour d'un rattrapage |
 | **Fois** | calculée, jamais stockée | Un jour où tombe la tâche : `anchorOn` plus un multiple de l'écart, jusqu'à `endsOn` |
 | **Coche** | `CalendarTaskCompletion` | Une fois faite : le jour prévu, le jour où elle a été faite, qui l'a cochée |

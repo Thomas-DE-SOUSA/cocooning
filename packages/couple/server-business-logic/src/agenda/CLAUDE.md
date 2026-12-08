@@ -1,6 +1,6 @@
 # Agenda
 
-L'agenda partage du couple : des evenements d'agenda (`CalendarEvent`) avec un titre, une description facultative, un moment (jour, dernier jour, heures de Paris), un auteur, une visibilite (partage ou rien que pour moi) et pour qui il est (`audience`, relatif a l'auteur, R11) ; les etiquettes communes au couple (`CalendarLabel`, nom et couleur, R12).
+L'agenda partage du couple : des evenements d'agenda (`CalendarEvent`) avec un titre, une description facultative, un moment (jour, dernier jour, heures de Paris), un auteur, une visibilite (partage ou rien que pour moi) et pour qui il est (`audience`, relatif a l'auteur, R11) ; les etiquettes communes au couple (`CalendarLabel`, nom et couleur, R12) ; les taches qui se repetent tous les N jours (`CalendarTask`, R15 a R21, decision 0076), avec leurs coches (`CalendarTaskCompletion`).
 
 ## A lire avant de commencer
 
@@ -21,9 +21,14 @@ Architecture :
 - `audience` et `labelId` voyagent dans les details (`createCalendarEventDetails`) ; le use case verifie l'etiquette par `ensureLabelUsable` (R13), sans `if` : `null` passe ; l'agregat verifie seul qu'un evenement prive est `OWNER` (`CalendarEventAudienceValidator`), a la creation, a la modification et pour rendre prive.
 - Supprimer une etiquette passe par une unite de travail : `save` puis `CalendarEventRepository.clearLabel`, qui ne change pas la version des evenements (R14).
 - Une etiquette n'a pas de visibilite : elle se lit par `coupleId` seul (`CalendarLabelRepository`), et `CalendarLabelPreconditionService` repond `CALENDAR_LABEL_NOT_FOUND` a un autre couple ou pour une etiquette supprimee (R13).
+- Les fois d'une tache ne sont jamais stockees : `isOccurrence` et `followingDayOf` (`domain/services/calendar-task-occurrences.ts`) les calculent en jours UTC (`calendar-day.ts`, `addDays`, `daysBetween`) ; "aujourd'hui" est le jour de Paris de l'instant passe (`parisDayOf`), jamais `new Date()`.
+- Une tache se lit entiere, toutes ses coches comprises (`CalendarTaskRepository`) ; la vue (`toCalendarTaskView(task, readerId, now)`) ne rend que celles des `CALENDAR_TASK_COMPLETION_WINDOW_DAYS` derniers jours. Cocher une fois deja cochee ou decocher une fois pas cochee ne change rien et n'ecrit aucun evenement (la version monte quand meme a l'enregistrement).
+- Un rattrapage (fait aujourd'hui apres le jour prevu) pose `anchorOn` sur aujourd'hui, sauf pour une serie finie (`CalendarTaskRecurrence.restartOn`) ; decocher ne le ramene pas (R18).
+- `reminderAt` et `lastRemindedOn` sont gardes pour le rappel du lot B ; aucun code ne les lit encore.
 - Le titre, la description, les jours et le nom d'une etiquette appartiennent au couple : jamais dans un evenement ni dans un log (`core.md` regle 33).
 
 ## Tests
 
 - `givenEventOf(context, details)` et `givenPrivateEventOf(context, details)` (`__tests__/fixtures/agenda-test.fakes.ts`) posent un evenement sans evenement de domaine, `DINNER` par defaut (`audience` `BOTH`, `OWNER` pour l'evenement prive) ; `WEEKEND` (`agenda-test.data.ts`) couvre un evenement de plusieurs jours sans heure. `givenLabelOf(context, name, color)` pose une etiquette (`Sport`, `SAGE` par defaut). `AS_A`, `AS_B` (le couple) et `AS_STRANGER` (un autre couple) sont les contextes des specs.
+- `givenTaskOf(context, details, visibility)` et `givenPrivateTaskOf(context)` posent une tache, `MEDICINE` par defaut (tous les 3 jours depuis le lundi 2026-12-07, l'exemple de R18) ; `morningOf(day)` donne 9 h a Paris ce jour-la. Le tableau de R18 est dans `check-calendar-task.use-case.spec.ts`, les fois dans `domain/services/calendar-task-occurrences.spec.ts`.
 - Les cas de R5 (ordre des jours et des heures) sont dans `domain/value-objects/calendar-event-moment.vo.spec.ts` ; le chevauchement d'une plage de jours dans `list-calendar-events.use-case.spec.ts`.
