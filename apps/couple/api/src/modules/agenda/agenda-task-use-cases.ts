@@ -1,9 +1,11 @@
 import {
+    CalendarTaskReminderService,
     CheckCalendarTaskUseCase,
     CreateCalendarTaskUseCase,
     DeleteCalendarTaskUseCase,
     EditCalendarTaskUseCase,
     ListCalendarTasksUseCase,
+    RemindCalendarTasksUseCase,
     UncheckCalendarTaskUseCase,
 } from '@cocooning/couple-server-business-logic/agenda';
 import { agendaUseCase } from './agenda-use-case.factory';
@@ -24,7 +26,7 @@ const taskMutation = <T>(
             ),
     );
 
-// The tasks that fall every N days (R15 to R20, decision 0076).
+// The tasks that fall every N days and their reminder (R15 to R21, decision 0076).
 export const TASK_USE_CASES = [
     agendaUseCase(
         ListCalendarTasksUseCase,
@@ -43,4 +45,14 @@ export const TASK_USE_CASES = [
     taskMutation(DeleteCalendarTaskUseCase),
     taskMutation(CheckCalendarTaskUseCase),
     taskMutation(UncheckCalendarTaskUseCase),
+    agendaUseCase(
+        RemindCalendarTasksUseCase,
+        (d) =>
+            new RemindCalendarTasksUseCase(
+                d.taskRepository,
+                new CalendarTaskReminderService(d.taskRepository),
+                d.clock,
+                d.publishing,
+            ),
+    ),
 ];

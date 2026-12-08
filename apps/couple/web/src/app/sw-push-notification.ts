@@ -24,6 +24,7 @@ const SCREEN_OF_KIND: Readonly<Record<PushNotificationKind, string>> = {
     WISH_SET_ASIDE: WebRouterEnum.WISHLIST,
     WISH_AVAILABLE_AGAIN: WebRouterEnum.WISHLIST,
     WISH_WITHDRAWN: WebRouterEnum.WISHLIST,
+    CALENDAR_TASK_REMINDER: WebRouterEnum.AGENDA,
 };
 
 const GENERIC_TAG = 'GENERIC';
@@ -33,30 +34,51 @@ const KINDS: readonly string[] = Object.values(PushNotificationKindEnum);
 const isKind = (value: unknown): value is PushNotificationKind =>
     typeof value === 'string' && KINDS.includes(value);
 
-function kindOf(payload: string | null): PushNotificationKind | null {
+type PushPayload = {
+    readonly kind: PushNotificationKind;
+    readonly title: string | null;
+};
+
+const titleOf = (parsed: object): string | null =>
+    'title' in parsed && typeof parsed.title === 'string' ? parsed.title : null;
+
+function payloadOf(payload: string | null): PushPayload | null {
     if (payload === null) return null;
     try {
         const parsed: unknown = JSON.parse(payload);
         if (typeof parsed !== 'object' || parsed === null) return null;
-        return 'kind' in parsed && isKind(parsed.kind) ? parsed.kind : null;
+        if (!('kind' in parsed) || !isKind(parsed.kind)) return null;
+        return { kind: parsed.kind, title: titleOf(parsed) };
     } catch {
         // Unreadable JSON: the push still shows the generic notification, as userVisibleOnly requires.
         return null;
     }
 }
 
-// Decision 0051: the payload is { kind } alone, the French sentence and the screen to open are the PWA's (R10).
+// R21 of agenda: a task reminder shows the title of the task (decision 0075), one notification per task.
+const reminderOf = (title: string): PushNotificationDisplay => ({
+    title,
+    body: push.notification.CALENDAR_TASK_REMINDER,
+    tag: `${PushNotificationKindEnum.CALENDAR_TASK_REMINDER}:${title}`,
+    url: SCREEN_OF_KIND.CALENDAR_TASK_REMINDER,
+});
+
+// Decision 0051: the payload is { kind }, the French sentence and the screen to open are the PWA's (R10).
 export function pushNotificationOf(
     payload: string | null,
 ): PushNotificationDisplay {
-    const kind = kindOf(payload);
-    if (kind === null) {
+    const read = payloadOf(payload);
+    if (read === null) {
         return {
             title: generic.app.name,
             body: push.notification.generic,
             tag: GENERIC_TAG,
             url: WebRouterEnum.HOME,
         };
+    }
+    const { kind, title } = read;
+    if (kind === PushNotificationKindEnum.CALENDAR_TASK_REMINDER && title) {
+        return reminderOf(title);
     }
     return {
         title: generic.app.name,

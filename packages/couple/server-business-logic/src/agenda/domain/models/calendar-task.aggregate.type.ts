@@ -19,8 +19,8 @@ export type CalendarTaskProps = {
     readonly ownerId: string;
     details: CalendarTaskDetails;
     visibility: CalendarEventVisibility;
-    // R21: the Paris day of the last reminder, written by the reminder of lot B (decision 0076).
-    readonly lastRemindedOn: string | null;
+    // R21: the Paris day of the last reminder sent, at most one a day.
+    lastRemindedOn: string | null;
     // By day, the oldest first.
     completions: ReadonlyArray<CalendarTaskCompletion>;
     readonly version: number;

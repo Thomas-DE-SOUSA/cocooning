@@ -14,8 +14,10 @@ import {
     STRANGER,
 } from './agenda-test-data';
 import {
+    MEDICINE,
     MONDAY,
     PRIVATE_CREAM,
+    TUESDAY,
     UNKNOWN_CALENDAR_TASK_ID,
 } from './calendar-task-test-data';
 
@@ -80,6 +82,64 @@ describe('Feature: the Prisma adapter of CalendarTaskRepository', () => {
         await repository.save(first);
         await expect(repository.save(second)).rejects.toMatchObject({
             code: AgendaExceptionCodeEnum.CALENDAR_TASK_VERSION_CONFLICT,
+        });
+    });
+
+    describe('Scenario: R21, the reminder across couples', () => {
+        const DUE_TODAY = {
+            ...MEDICINE,
+            anchorOn: TUESDAY,
+            reminderAt: '11:00',
+        };
+        const idsDue = async (day: string, time: string) =>
+            (await repository.findWithReminderDue(day, time)).map((task) =>
+                task.id.getValue(),
+            );
+
+        it('reads the live tasks of every couple whose hour has come and not yet reminded that day', async () => {
+            const ours = await agenda.createdTaskId(PARTNER_A, DUE_TODAY);
+            const theirs = await agenda.createdTaskId(STRANGER, DUE_TODAY);
+            await agenda.createdTaskId(PARTNER_A, {
+                ...DUE_TODAY,
+                reminderAt: '11:01',
+            });
+            await agenda.createdTaskId(PARTNER_A, {
+                ...DUE_TODAY,
+                reminderAt: null,
+            });
+            const deleted = await agenda.createdTaskId(PARTNER_B, DUE_TODAY);
+            await agenda.deleteTask(PARTNER_B, deleted);
+            expect(await idsDue(TUESDAY, '11:00')).toEqual([ours, theirs]);
+            const tasks = await repository.findWithReminderDue(
+                TUESDAY,
+                '11:00',
+            );
+            tasks.forEach((task) => task.remind(NOW));
+            await repository.saveReminders(tasks);
+            expect(await idsDue(TUESDAY, '11:00')).toEqual([]);
+            expect(await idsDue('2026-11-25', '11:00')).toEqual([ours, theirs]);
+        });
+
+        it('refuses a stale batch with CALENDAR_TASK_VERSION_CONFLICT and writes nothing', async () => {
+            const id = await agenda.createdTaskId(PARTNER_A, DUE_TODAY);
+            const stale = await repository.findWithReminderDue(
+                TUESDAY,
+                '11:00',
+            );
+            await agenda.editTask(PARTNER_A, id, {
+                ...DUE_TODAY,
+                title: 'Autre',
+            });
+            stale.forEach((task) => task.remind(NOW));
+            await expect(repository.saveReminders(stale)).rejects.toMatchObject(
+                {
+                    code: AgendaExceptionCodeEnum.CALENDAR_TASK_VERSION_CONFLICT,
+                },
+            );
+            expect((await found(PARTNER_A, id)).toSnapshot()).toMatchObject({
+                lastRemindedOn: null,
+                version: 2,
+            });
         });
     });
 

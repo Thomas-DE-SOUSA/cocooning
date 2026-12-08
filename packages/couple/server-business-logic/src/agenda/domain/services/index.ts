@@ -7,3 +7,5 @@ export * from './calendar-task-access.validator';
 export * from './calendar-task-completion.validator';
 export * from './calendar-task-occurrences';
 export * from './calendar-task-precondition.service';
+export * from './calendar-task-reminder';
+export * from './calendar-task-reminder.service';

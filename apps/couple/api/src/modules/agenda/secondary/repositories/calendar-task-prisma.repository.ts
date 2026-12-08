@@ -1,12 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import type { Prisma } from '@cocooning/couple-prisma/client';
 import { PrismaService } from '@cocooning/couple-prisma/nest';
 import {
     AgendaException,
     CalendarTask,
     CalendarTaskRepository,
 } from '@cocooning/couple-server-business-logic/agenda';
-import { CalendarEventVisibilityEnum } from '@cocooning/couple-shared-kernel/enums';
 import { Logger, UnitOfWork } from '@cocooning/shared-kernel/ports';
 import {
     CALENDAR_TASK_INCLUDE,
@@ -14,25 +12,20 @@ import {
     toCalendarTaskSnapshot,
 } from '../mappers';
 import { appendAgendaEvents } from './agenda-event-prisma.writer';
+import {
+    CREATION_ORDER,
+    visibleTo,
+    withReminderDue,
+} from './calendar-task-prisma.filters';
 import { writeCalendarTask } from './calendar-task-prisma.writer';
+import { writeCalendarTaskReminders } from './calendar-task-reminder-prisma.writer';
 import { toCalendarTaskVersionConflict } from './calendar-task-version-conflict';
 
-type CalendarTasks = PrismaService['current']['calendarTask'];
+type Transaction = PrismaService['current'];
+type CalendarTasks = Transaction['calendarTask'];
 
 const toCalendarTask = (row: CalendarTaskRow): CalendarTask =>
     CalendarTask.fromSnapshot(toCalendarTaskSnapshot(row));
-
-// R20: the shared tasks of the couple and the partner's own private tasks, in the query (core-backend.md rule 12).
-const visibleTo = (
-    coupleId: string,
-    userId: string,
-): Prisma.CalendarTaskWhereInput => ({
-    coupleId,
-    OR: [
-        { visibility: CalendarEventVisibilityEnum.SHARED },
-        { ownerId: userId },
-    ],
-});
 
 // The soft-delete extension hides deleted tasks from every read.
 @Injectable()
@@ -46,26 +39,24 @@ export class CalendarTaskPrismaRepository extends CalendarTaskRepository {
         this.logger.setContext(CalendarTaskPrismaRepository.name);
     }
 
-    // State, completions and events in one transaction, joined by an open unit of work (concurrency.md rule 2).
-    override async save(calendarTask: CalendarTask): Promise<void> {
+    // State, completions and events in one transaction.
+    override save(calendarTask: CalendarTask): Promise<void> {
         const snapshot = calendarTask.toSnapshot();
         const events = calendarTask.getDomainEvents();
-        try {
-            await this.unitOfWork.run(async () => {
-                const tx = this.prismaService.current;
-                await writeCalendarTask(tx, snapshot);
-                await appendAgendaEvents(tx, snapshot.id, events);
-            });
-        } catch (error) {
-            if (error instanceof AgendaException) throw error;
-            const conflict = toCalendarTaskVersionConflict(error);
-            if (conflict !== null) throw conflict;
-            this.logger.error('Failed to save calendar task', {
-                calendarTaskId: snapshot.id,
-                error,
-            });
-            throw error;
-        }
+        return this.write([snapshot.id], async (tx) => {
+            await writeCalendarTask(tx, snapshot);
+            await appendAgendaEvents(tx, snapshot.id, events);
+        });
+    }
+
+    override async saveReminders(
+        calendarTasks: ReadonlyArray<CalendarTask>,
+    ): Promise<void> {
+        if (calendarTasks.length === 0) return;
+        await this.write(
+            calendarTasks.map((task) => task.id.getValue()),
+            (tx) => writeCalendarTaskReminders(tx, calendarTasks),
+        );
     }
 
     override findVisibleById(
@@ -90,10 +81,43 @@ export class CalendarTaskPrismaRepository extends CalendarTaskRepository {
             const rows = await calendarTasks.findMany({
                 where: visibleTo(coupleId, userId),
                 include: CALENDAR_TASK_INCLUDE,
-                orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+                orderBy: CREATION_ORDER,
             });
             return rows.map(toCalendarTask);
         });
+    }
+
+    override findWithReminderDue(
+        day: string,
+        time: string,
+    ): Promise<ReadonlyArray<CalendarTask>> {
+        return this.load({ reminderDay: day }, async (calendarTasks) => {
+            const rows = await calendarTasks.findMany({
+                where: withReminderDue(day, time),
+                include: CALENDAR_TASK_INCLUDE,
+                orderBy: CREATION_ORDER,
+            });
+            return rows.map(toCalendarTask);
+        });
+    }
+
+    // State and events in one transaction, joined by an open unit of work (concurrency.md rule 2).
+    private async write(
+        calendarTaskIds: ReadonlyArray<string>,
+        work: (tx: Transaction) => Promise<void>,
+    ): Promise<void> {
+        try {
+            await this.unitOfWork.run(() => work(this.prismaService.current));
+        } catch (error) {
+            if (error instanceof AgendaException) throw error;
+            const conflict = toCalendarTaskVersionConflict(error);
+            if (conflict !== null) throw conflict;
+            this.logger.error('Failed to save calendar tasks', {
+                calendarTaskIds,
+                error,
+            });
+            throw error;
+        }
     }
 
     // Logged by identifiers only: titles and days belong to the couple (core.md rule 33).

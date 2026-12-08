@@ -18,6 +18,6 @@ Les termes propres aux messages, avec leur nom dans le code. Les termes communs 
 | **Photo cachée** | `isHidden` | La photo du jour de l'autre, que je ne vois pas tant que je n'ai pas envoyé la mienne |
 | **Retirer** | `withdraw` | L'auteur enlève un mot ou une photo du fil, pour les deux |
 | **Abonnement aux notifications** | `PushSubscription` | L'autorisation d'un téléphone à recevoir les notifications Web Push d'un partenaire |
-| **Genre de notification** | `PushNotificationKind` (`MESSAGE_RECEIVED`, `PHOTO_PROMPT_ISSUED`, `CALENDAR_EVENT_ADDED`, `NOTE_SHARED`, `WISH_SET_ASIDE`, `WISH_AVAILABLE_AGAIN`, `WISH_WITHDRAWN`) | Ce que dit une notification, et rien d'autre : la PWA en fait sa phrase (« Ton âme sœur t'a envoyé quelque chose ») |
+| **Genre de notification** | `PushNotificationKind` (`MESSAGE_RECEIVED`, `PHOTO_PROMPT_ISSUED`, `CALENDAR_EVENT_ADDED`, `NOTE_SHARED`, `WISH_SET_ASIDE`, `WISH_AVAILABLE_AGAIN`, `WISH_WITHDRAWN`, `CALENDAR_TASK_REMINDER`) | Ce que dit une notification, et rien d'autre : la PWA en fait sa phrase (« Ton âme sœur t'a envoyé quelque chose ») ; seul le rappel d'une tâche porte aussi son titre (R21 de l'agenda) |
 | **Adresse du téléphone** | `PushEndpoint` | L'adresse du service de notification d'un téléphone abonné ; secrète, jamais journalisée |
-| **Relais de l'outbox** | `OutboxRelayScheduler`, `RelayOutboxEventsUseCase` | La tâche de l'API qui lit les événements nouveaux des notes, de l'agenda, des messages et des envies et envoie leurs notifications |
+| **Relais de l'outbox** | `OutboxRelayScheduler`, `RelayOutboxEventsUseCase` | La tâche de l'API qui lit les événements nouveaux des notes, de l'agenda (dont le rappel des tâches), des messages et des envies et envoie leurs notifications |

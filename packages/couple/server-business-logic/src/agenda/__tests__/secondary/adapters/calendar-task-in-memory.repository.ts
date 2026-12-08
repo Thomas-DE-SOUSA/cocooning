@@ -16,6 +16,14 @@ const isVisibleTo =
         (snapshot.visibility === CalendarEventVisibilityEnum.SHARED ||
             snapshot.ownerId === userId);
 
+const isReminderCandidate =
+    (day: string, time: string) =>
+    ({ metadata, reminderAt, lastRemindedOn }: CalendarTaskSnapshot): boolean =>
+        metadata.deletedAt === null &&
+        reminderAt !== null &&
+        reminderAt <= time &&
+        (lastRemindedOn === null || lastRemindedOn < day);
+
 const byCreation = (
     left: CalendarTaskSnapshot,
     right: CalendarTaskSnapshot,
@@ -72,6 +80,27 @@ export class CalendarTaskInMemoryRepository extends CalendarTaskRepository {
                 .sort(byCreation)
                 .map((snapshot) => this.rebuild(snapshot)),
         );
+    }
+
+    // Every couple, as the query reads them: live, reminder hour reached, not yet sent that day.
+    override findWithReminderDue(
+        day: string,
+        time: string,
+    ): Promise<ReadonlyArray<CalendarTask>> {
+        return Promise.resolve(
+            this.storedSnapshots
+                .filter(isReminderCandidate(day, time))
+                .sort(byCreation)
+                .map((snapshot) => this.rebuild(snapshot)),
+        );
+    }
+
+    override saveReminders(
+        calendarTasks: ReadonlyArray<CalendarTask>,
+    ): Promise<void> {
+        return Promise.resolve().then(() => {
+            calendarTasks.forEach((calendarTask) => this.write(calendarTask));
+        });
     }
 
     private write(calendarTask: CalendarTask): void {

@@ -15,7 +15,9 @@ import { CreateCalendarTaskUseCase } from '../../application/use-cases/create-ca
 import { DeleteCalendarTaskUseCase } from '../../application/use-cases/delete-calendar-task.use-case';
 import { EditCalendarTaskUseCase } from '../../application/use-cases/edit-calendar-task.use-case';
 import { ListCalendarTasksUseCase } from '../../application/use-cases/list-calendar-tasks.use-case';
+import { RemindCalendarTasksUseCase } from '../../application/use-cases/remind-calendar-tasks.use-case';
 import { UncheckCalendarTaskUseCase } from '../../application/use-cases/uncheck-calendar-task.use-case';
+import { CalendarTaskReminderService } from '../../domain/services/calendar-task-reminder.service';
 import { AgendaTestFakes } from './agenda-test.fakes';
 
 // Wires the use cases as the API does; configures the process-wide UUID generator: call `CalendarEventId.resetForTests()` in afterEach.
@@ -117,6 +119,15 @@ export class AgendaTestContext extends AgendaTestFakes {
 
     uncheckCalendarTaskUseCase(): UncheckCalendarTaskUseCase {
         return new UncheckCalendarTaskUseCase(...this.taskDependencies());
+    }
+
+    remindCalendarTasksUseCase(): RemindCalendarTasksUseCase {
+        return new RemindCalendarTasksUseCase(
+            this.calendarTaskRepository,
+            new CalendarTaskReminderService(this.calendarTaskRepository),
+            this.dateTimeProvider,
+            this.eventPublishingService,
+        );
     }
 
     private taskDependencies() {

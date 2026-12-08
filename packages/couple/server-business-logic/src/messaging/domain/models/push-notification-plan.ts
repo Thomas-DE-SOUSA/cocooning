@@ -7,6 +7,7 @@ import {
 import {
     CalendarEventCreatedEvent,
     CalendarEventSharedEvent,
+    CalendarTaskReminderDueEvent,
 } from '../../../agenda/domain/events';
 import {
     NoteCreatedEvent,
@@ -27,19 +28,37 @@ import {
     createdWith,
 } from './push-notification-conditions';
 import type { PushNotification } from './push-notification';
+import { calendarTaskReminderOf } from './push-notification-reminder';
 
-type NotificationRule = {
-    readonly kind: PushNotificationKind;
-    readonly toBoth: boolean;
-    readonly notifies: (data: unknown) => boolean;
-};
+type NotificationRule = (event: OutboxEvent) => PushNotification | null;
 
-const toPartner = (
+const ofCouple = (
+    event: OutboxEvent,
     kind: PushNotificationKind,
-    notifies: (data: unknown) => boolean = always,
-): NotificationRule => ({ kind, toBoth: false, notifies });
+    excludedPartnerId: string | null,
+): PushNotification => ({
+    coupleId: event.coupleId,
+    kind,
+    excludedPartnerId,
+    recipientId: null,
+    title: null,
+});
 
-// The explicit table of EVENT_NAME to notification (decision 0004): R10 of messaging, R10 of agenda, R9 of notes, R10 to R12 of wishlist.
+// To the other partner than the one who acted, when the data says so.
+const toPartner =
+    (
+        kind: PushNotificationKind,
+        notifies: (data: unknown) => boolean = always,
+    ): NotificationRule =>
+    (event) =>
+        notifies(event.data) ? ofCouple(event, kind, event.userId) : null;
+
+const toBoth =
+    (kind: PushNotificationKind): NotificationRule =>
+    (event) =>
+        ofCouple(event, kind, null);
+
+// The explicit table of EVENT_NAME to notification (decision 0004): R10 of messaging, R10 and R21 of agenda, R9 of notes, R10 to R12 of wishlist.
 const RULES: ReadonlyMap<string, NotificationRule> = new Map([
     [
         FlashMessageSentEvent.EVENT_NAME,
@@ -51,12 +70,9 @@ const RULES: ReadonlyMap<string, NotificationRule> = new Map([
     ],
     [
         PhotoPromptIssuedEvent.EVENT_NAME,
-        {
-            kind: PushNotificationKindEnum.PHOTO_PROMPT_ISSUED,
-            toBoth: true,
-            notifies: always,
-        },
+        toBoth(PushNotificationKindEnum.PHOTO_PROMPT_ISSUED),
     ],
+    [CalendarTaskReminderDueEvent.EVENT_NAME, calendarTaskReminderOf],
     [
         CalendarEventCreatedEvent.EVENT_NAME,
         toPartner(
@@ -98,16 +114,17 @@ const RULES: ReadonlyMap<string, NotificationRule> = new Map([
 
 const notificationOf = (event: OutboxEvent): PushNotification | null => {
     const rule = RULES.get(event.eventName) ?? null;
-    if (rule === null || !rule.notifies(event.data)) return null;
-    return {
-        coupleId: event.coupleId,
-        kind: rule.kind,
-        excludedPartnerId: rule.toBoth ? null : event.userId,
-    };
+    return rule === null ? null : rule(event);
 };
 
-const keyOf = ({ coupleId, kind, excludedPartnerId }: PushNotification) =>
-    `${coupleId}:${kind}:${excludedPartnerId ?? ''}`;
+const keyOf = (notification: PushNotification): string =>
+    JSON.stringify([
+        notification.coupleId,
+        notification.kind,
+        notification.excludedPartnerId,
+        notification.recipientId,
+        notification.title,
+    ]);
 
 // The notifications of a batch of events, each once: five words sent in a row ring the other's phone once.
 export function pushNotificationsOf(

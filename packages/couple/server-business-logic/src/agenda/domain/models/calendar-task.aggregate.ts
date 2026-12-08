@@ -15,6 +15,11 @@ import {
 import { CalendarTaskUncheckedEvent } from '../events/calendar-task-unchecked.event';
 import { CalendarTaskAccessValidator } from '../services/calendar-task-access.validator';
 import type { CalendarTaskCheck } from '../services/calendar-task-completion.validator';
+import {
+    isReminderDue,
+    parisMomentOf,
+    reminderDueEventOf,
+} from '../services/calendar-task-reminder';
 import type { CalendarTaskDetails } from '../value-objects/calendar-task-details';
 import { CalendarTaskId } from '../value-objects/calendar-task-id.vo';
 import {
@@ -121,6 +126,16 @@ export class CalendarTask extends AggregateRoot {
             scheduledOn,
         );
         this.touch(CalendarTaskUncheckedEvent, userId, now);
+    }
+
+    // R21: at most one reminder a day; the reminder is the app's, not a change of the couple: updatedAt stays.
+    remind(now: Date): void {
+        const { completions, details, lastRemindedOn } = this.props;
+        const moment = parisMomentOf(now);
+        const state = { ...details, lastRemindedOn, completions };
+        if (!isReminderDue(state, moment)) return;
+        this.props.lastRemindedOn = moment.day;
+        this.addDomainEvent(reminderDueEventOf(this.props, now));
     }
 
     get id(): CalendarTaskId {
