@@ -57,6 +57,15 @@ Je me déconnecte : toutes mes sessions se ferment, sur tous mes appareils. Cell
 - Dans le code : `SignOutUseCase`, `Account.revokeSessions` (version de session + 1), `Account.acceptsSession`, vérifié par `ResolveSessionUseCase` à chaque requête.
 - Source : décision 0032, [décision 0034](../../decisions/0034-session-revocable.md). Validée par : Thomas De Sousa, 2026-11-23.
 
+## Au changement de mot de passe
+
+### R8. Je change mon mot de passe en donnant l'actuel
+
+Depuis « Nous », je change mon mot de passe en tapant l'actuel puis le nouveau, qui suit R2 et diffère de l'actuel. Mes autres téléphones sont déconnectés ; celui-ci reste connecté. Un mot de passe actuel faux est refusé comme une connexion (R3) et compte dans mes cinq essais (R7).
+
+- Dans le code : pas encore construit (lots de la [décision 0073](../../decisions/authentication/0073-changer-son-mot-de-passe.md)).
+- Source : décision 0073 ; propriétaire, 2026-12-08 (« je valide », maquette `Nous-reglages`). Validée par : Thomas De Sousa, 2026-12-08.
+
 ## Cas et exceptions
 
 | Situation | Ce qui s'applique |
@@ -67,7 +76,8 @@ Je me déconnecte : toutes mes sessions se ferment, sur tous mes appareils. Cell
 | Créer un compte avec une adresse mal formée | Refusée, `AUTHENTICATION_EMAIL_ADDRESS_INVALID` (R1) |
 | Créer un compte avec un mot de passe trop court ou trop long | Refusée, `AUTHENTICATION_PASSWORD_TOO_WEAK` (R2) |
 | Créer un compte avec une adresse déjà prise | Refusée, `AUTHENTICATION_ACCOUNT_ALREADY_EXISTS` (R1) |
-| Changer ou réinitialiser son mot de passe | Pas encore possible, au plus tard en phase 7 (décision 0019) ; le propriétaire recrée le compte en attendant |
+| Changer son mot de passe sans le bon mot de passe actuel | Refusé comme une connexion refusée, compté dans les cinq essais (R8, R3, R7) |
+| Réinitialiser un mot de passe oublié | Pas possible dans l'app : le propriétaire change le hachage sur la VM (décision 0073) |
 | Trop d'essais de connexion | Refusée, `429` `AUTHENTICATION_TOO_MANY_ATTEMPTS`, quinze minutes au plus (R7) |
 
 ## Voir aussi

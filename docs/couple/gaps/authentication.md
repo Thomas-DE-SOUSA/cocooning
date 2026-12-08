@@ -20,12 +20,12 @@
 - Règle concernée : [décision 0032](../decisions/authentication/0032-regles-du-compte-et-de-la-session.md)
 - Statut : clos, tranché par la [décision 0043](../decisions/authentication/0043-le-tailnet-borne-les-essais-de-connexion.md) : aucune limite, le tailnet borne les essais ; puis corrigé le 2026-12-04 (branche `feat/sign-in-attempt-limit`) : cinq essais par adresse en quinze minutes ([décision 0064](../decisions/authentication/0064-cinq-essais-par-adresse.md))
 
-### 003. Le mot de passe ne se change ni ne se réinitialise
+### 003. Le mot de passe oublié ne se réinitialise pas
 
 - Type : règle validée non construite
 - Constaté le : 2026-11-23, création du contexte (branche `feat/authentication-domain`)
 - Où : `packages/couple/server-business-logic/src/authentication/application/use-cases/`
-- Constat : aucun use case ne change le hachage d'un compte. Un mot de passe oublié oblige le propriétaire à recréer le compte, ce qui change son `userId`.
+- Constat : un partenaire change son mot de passe en donnant l'actuel (R8, [décision 0073](../decisions/authentication/0073-changer-son-mot-de-passe.md)), mais un mot de passe oublié ne se réinitialise pas dans l'app : le propriétaire change le hachage sur la VM, sans recréer le compte.
 - Règle concernée : [décision 0019](../decisions/0019-authentification-locale.md) (contexte complet au plus tard en phase 7)
 - Statut : ouvert
 

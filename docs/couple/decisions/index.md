@@ -81,3 +81,5 @@ Le registre unique des décisions du domaine `couple`, dans l'ordre chronologiqu
 | 0069 | outings | [Les dates, un contexte `outings` et la recherche de lieux par Photon](outings/0069-modele-des-dates.md) | technique | acceptée | 2026-12-07 | Thomas De Sousa |
 | 0070 | frontend | [L'écran des dates, un module web `outings` et un quatrième onglet](frontend/0070-ecran-des-dates.md) | technique | acceptée | 2026-12-07 | Thomas De Sousa |
 | 0071 | outings | [La carte des dates et « Autour de moi », la position reste sur le téléphone](outings/0071-carte-des-dates.md) | technique | acceptée | 2026-12-07 | Thomas De Sousa |
+| 0072 | frontend | [Le thème clair ou sombre se choisit sur chaque téléphone](frontend/0072-theme-choisi-sur-le-telephone.md) | produit | acceptée | 2026-12-08 | Thomas De Sousa |
+| 0073 | authentication | [Changer son mot de passe depuis « Nous »](authentication/0073-changer-son-mot-de-passe.md) | produit | acceptée | 2026-12-08 | Thomas De Sousa |
