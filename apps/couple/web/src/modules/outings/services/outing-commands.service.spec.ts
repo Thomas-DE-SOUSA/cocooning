@@ -51,7 +51,11 @@ describe('Feature: the commands of the page of a date sent by the server actions
         expect(outings.calls).toEqual([
             expect.objectContaining({
                 operation: 'markDone',
-                request: { day: '2026-12-06', note: 'Super' },
+                request: {
+                    day: '2026-12-06',
+                    note: 'Super',
+                    visibility: 'SHARED',
+                },
             }),
         ]);
         expect(result).toEqual(ok(MEMORY?.outingMemoryId));

@@ -1,4 +1,5 @@
 import { OutingsExceptionCodeEnum } from '@cocooning/couple-contract/outings';
+import { OutingVisibilityEnum } from '@cocooning/couple-shared-kernel/enums';
 import { OutingMemoryEditedEvent } from '../../domain/events/outing-memory-edited.event';
 import type { OutingLabel } from '../../domain/models/outing-label.aggregate';
 import type { Outing } from '../../domain/models/outing.aggregate';
@@ -68,6 +69,7 @@ describe('Feature: correct a memory (R12)', () => {
             outingId: outing.id.getValue(),
             day: '2026-12-01',
             note: null,
+            visibility: OutingVisibilityEnum.SHARED,
         });
         const edited = await edit(AS_A, memoryId, '2026-11-01');
         expect(edited.memories.map(({ day }) => day)).toEqual([

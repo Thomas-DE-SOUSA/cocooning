@@ -125,7 +125,11 @@ describe('Feature: the dates of the couple from the PWA', () => {
         );
         await new RevisitOutingUseCase(gateway).execute(OUTING_ID);
         expect(gateway.calls).toEqual([
-            { operation: 'markDone', outingId: OUTING_ID, request: MEMORY },
+            {
+                operation: 'markDone',
+                outingId: OUTING_ID,
+                request: { ...MEMORY, visibility: 'SHARED' },
+            },
             {
                 operation: 'editMemory',
                 outingId: OUTING_ID,

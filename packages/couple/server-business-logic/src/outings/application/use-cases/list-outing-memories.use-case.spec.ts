@@ -1,3 +1,4 @@
+import { OutingVisibilityEnum } from '@cocooning/couple-shared-kernel/enums';
 import type { OutingLabel } from '../../domain/models/outing-label.aggregate';
 import { OutingId } from '../../domain/value-objects/outing-id.vo';
 import { OutingsTestContext } from '../../__tests__/fixtures/outings-test.context';
@@ -18,9 +19,12 @@ describe('Feature: « Souvenirs », the done dates (R12)', () => {
     afterEach(() => OutingId.resetForTests());
 
     const markDone = (outingId: string, day: string) =>
-        ctx
-            .markOutingDoneUseCase()
-            .execute(AS_A, { outingId, day, note: null });
+        ctx.markOutingDoneUseCase().execute(AS_A, {
+            outingId,
+            day,
+            note: null,
+            visibility: OutingVisibilityEnum.SHARED,
+        });
 
     it('gives both partners the done dates, the most recent memory first', async () => {
         const first = ctx.givenOutingOf(AS_A, bar, { name: 'Expo' });

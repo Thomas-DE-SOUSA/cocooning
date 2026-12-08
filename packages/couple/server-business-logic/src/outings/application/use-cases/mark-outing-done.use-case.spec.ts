@@ -1,5 +1,8 @@
 import { OutingsExceptionCodeEnum } from '@cocooning/couple-contract/outings';
-import { OutingVisibilityEnum } from '@cocooning/couple-shared-kernel/enums';
+import {
+    type OutingVisibility,
+    OutingVisibilityEnum,
+} from '@cocooning/couple-shared-kernel/enums';
 import { OutingMarkedDoneEvent } from '../../domain/events/outing-marked-done.event';
 import type { OutingLabel } from '../../domain/models/outing-label.aggregate';
 import type { Outing } from '../../domain/models/outing.aggregate';
@@ -33,10 +36,14 @@ describe('Feature: « On l’a fait » (R12, R13)', () => {
         context: typeof AS_A,
         day: string | null = null,
         note: string | null = null,
+        visibility: OutingVisibility = OutingVisibilityEnum.SHARED,
     ) =>
-        ctx
-            .markOutingDoneUseCase()
-            .execute(context, { outingId: outing.id.getValue(), day, note });
+        ctx.markOutingDoneUseCase().execute(context, {
+            outingId: outing.id.getValue(),
+            day,
+            note,
+            visibility,
+        });
 
     describe('Scenario: the partner marks a shared date done, without a day', () => {
         it('adds a memory of today, moves the date to « Souvenirs », with one event', async () => {
@@ -84,19 +91,58 @@ describe('Feature: « On l’a fait » (R12, R13)', () => {
         });
     });
 
-    it('R13: shares a private date of the author once done', async () => {
-        outing = ctx.givenOutingOf(
-            AS_A,
-            bar,
-            {},
-            {
-                visibility: OutingVisibilityEnum.PRIVATE,
-            },
-        );
-        await expect(markDone(AS_A, '2026-12-01')).resolves.toMatchObject({
-            visibility: 'SHARED',
-            memories: [{ day: '2026-12-01', note: null }],
+    describe('Scenario: R13, the author marks one of their private dates done', () => {
+        beforeEach(() => {
+            outing = ctx.givenOutingOf(
+                AS_A,
+                bar,
+                {},
+                { visibility: OutingVisibilityEnum.PRIVATE },
+            );
         });
+
+        it('keeps it private when asked « Rien que pour moi », out of the partner’s « Souvenirs »', async () => {
+            await expect(
+                markDone(
+                    AS_A,
+                    '2026-12-01',
+                    null,
+                    OutingVisibilityEnum.PRIVATE,
+                ),
+            ).resolves.toMatchObject({
+                visibility: 'PRIVATE',
+                status: 'DONE',
+                memories: [{ day: '2026-12-01', note: null }],
+            });
+            expect(ctx.outingRepository.storedSnapshots[1]).toMatchObject({
+                visibility: 'PRIVATE',
+                status: 'DONE',
+            });
+            await expect(
+                ctx.listOutingMemoriesUseCase().execute(AS_B),
+            ).resolves.toEqual([]);
+        });
+
+        it('shares it when asked « Pour nous deux »', async () => {
+            await expect(
+                markDone(AS_A, '2026-12-01', null, OutingVisibilityEnum.SHARED),
+            ).resolves.toMatchObject({
+                visibility: 'SHARED',
+                memories: [{ day: '2026-12-01', note: null }],
+            });
+        });
+    });
+
+    it('R13: refuses to make a shared date private by marking it done, and changes nothing', async () => {
+        const before = ctx.outingRepository.storedSnapshots[0];
+        await expect(
+            markDone(AS_B, null, null, OutingVisibilityEnum.PRIVATE),
+        ).rejects.toMatchObject({
+            code: OutingsExceptionCodeEnum.OUTING_DONE_PRIVATE_NOT_ALLOWED,
+        });
+        expect(ctx.outingRepository.storedSnapshots[0]).toEqual(before);
+        expect(ctx.outingRepository.persistedEvents).toEqual([]);
+        expect(ctx.eventPublisher.published).toEqual([]);
     });
 
     it.each([
