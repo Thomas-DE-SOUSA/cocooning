@@ -45,6 +45,40 @@ describe('Feature: the service worker shows a discreet notification (R10, decisi
         });
     });
 
+    describe('Scenario: R21 of agenda, the reminder of a task', () => {
+        it('shows the title of the task and opens the agenda', () => {
+            const payload = {
+                kind: 'CALENDAR_TASK_REMINDER',
+                title: 'Arroser',
+            };
+            expect(pushNotificationOf(JSON.stringify(payload))).toEqual({
+                title: 'Arroser',
+                body: "À faire aujourd'hui.",
+                tag: 'CALENDAR_TASK_REMINDER:Arroser',
+                url: '/agenda',
+            });
+        });
+
+        it.each([
+            ['without title', { kind: 'CALENDAR_TASK_REMINDER' }],
+            [
+                'with an empty title',
+                { kind: 'CALENDAR_TASK_REMINDER', title: '' },
+            ],
+            [
+                'with a title that is not text',
+                { kind: 'CALENDAR_TASK_REMINDER', title: 7 },
+            ],
+        ])('says « Cocooning » for a reminder %s', (_label, payload) => {
+            expect(pushNotificationOf(JSON.stringify(payload))).toEqual({
+                title: 'Cocooning',
+                body: "À faire aujourd'hui.",
+                tag: 'CALENDAR_TASK_REMINDER',
+                url: '/agenda',
+            });
+        });
+    });
+
     it.each([
         ['no payload', null],
         ['an unreadable payload', '{kind'],

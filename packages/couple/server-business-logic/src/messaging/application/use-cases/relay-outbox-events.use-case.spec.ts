@@ -1,4 +1,5 @@
 import { PushNotificationKindEnum } from '@cocooning/couple-shared-kernel/enums';
+import { CalendarTaskReminderDueEvent } from '../../../agenda/domain/events';
 import { FlashMessageSentEvent } from '../../domain/events/flash-message-sent.event';
 import { FlashMessageWithdrawnEvent } from '../../domain/events/flash-message-withdrawn.event';
 import { InstantPhotoSentEvent } from '../../domain/events/instant-photo-sent.event';
@@ -25,11 +26,12 @@ import {
 
 const BY_THE_APP = { ...AS_A, userId: '00000000-0000-0000-0000-000000000000' };
 const MESSAGE = PushNotificationKindEnum.MESSAGE_RECEIVED;
-const push = (endpoint: string, ownerId: string, kind: string) => ({
-    endpoint,
-    ownerId,
-    kind,
-});
+const push = (
+    endpoint: string,
+    ownerId: string,
+    kind: string,
+    title: string | null = null,
+) => ({ endpoint, ownerId, kind, title });
 
 describe('Feature: the outbox relay notifies the phones (R10, R11)', () => {
     let ctx: MessagingTestContext;
@@ -107,6 +109,45 @@ describe('Feature: the outbox relay notifies the phones (R10, R11)', () => {
                     STRANGER,
                     PushNotificationKindEnum.PHOTO_PROMPT_ISSUED,
                 ),
+            ]);
+        });
+    });
+
+    describe('Scenario: R21 of agenda, the reminder of a task', () => {
+        const REMINDER = PushNotificationKindEnum.CALENDAR_TASK_REMINDER;
+        const reminderOf = (audience: string, visibility: string) =>
+            outboxEventOf(
+                1,
+                CalendarTaskReminderDueEvent.EVENT_NAME,
+                BY_THE_APP,
+                {
+                    ownerId: PARTNER_B,
+                    audience,
+                    visibility,
+                    title: 'Arroser',
+                },
+            );
+
+        it('rings every phone of the author only for a task of their own, with its title', async () => {
+            ctx.outboxEventRepository.givenPending([
+                reminderOf('OWNER', 'SHARED'),
+            ]);
+            await relay();
+            expect(ctx.pushNotificationSender.sent).toEqual([
+                push(PHONE_OF_B, PARTNER_B, REMINDER, 'Arroser'),
+                push(TABLET_OF_B, PARTNER_B, REMINDER, 'Arroser'),
+            ]);
+        });
+
+        it('rings the phones of both partners for « Nous deux »', async () => {
+            ctx.outboxEventRepository.givenPending([
+                reminderOf('BOTH', 'SHARED'),
+            ]);
+            await relay();
+            expect(ctx.pushNotificationSender.sent).toEqual([
+                push(PHONE_OF_A, PARTNER_A, REMINDER, 'Arroser'),
+                push(PHONE_OF_B, PARTNER_B, REMINDER, 'Arroser'),
+                push(TABLET_OF_B, PARTNER_B, REMINDER, 'Arroser'),
             ]);
         });
     });

@@ -7,6 +7,9 @@ import {
     CalendarEventCreatedEvent,
     CalendarEventEditedEvent,
     CalendarEventSharedEvent,
+    CalendarTaskCheckedEvent,
+    CalendarTaskCreatedEvent,
+    CalendarTaskReminderDueEvent,
 } from '../../../agenda/domain/events';
 import {
     NoteCreatedEvent,
@@ -17,6 +20,7 @@ import {
     AS_A,
     COUPLE_ID,
     PARTNER_A,
+    PARTNER_B,
 } from '../../__tests__/fixtures/messaging-test.data';
 import {
     WishCreatedEvent,
@@ -28,7 +32,13 @@ import { outboxEventOf } from '../../__tests__/fixtures/messaging-test.push-data
 import { pushNotificationsOf } from './push-notification-plan';
 
 const toPartnerOfA = (kind: string) => [
-    { coupleId: COUPLE_ID, kind, excludedPartnerId: PARTNER_A },
+    {
+        coupleId: COUPLE_ID,
+        kind,
+        excludedPartnerId: PARTNER_A,
+        recipientId: null,
+        title: null,
+    },
 ];
 const created = (visibility: string) => ({ ownerId: PARTNER_A, visibility });
 const notificationsOf = (eventName: string, data: unknown) =>
@@ -162,6 +172,127 @@ describe('Feature: what the wishes notify (R10 to R12 of wishlist)', () => {
             'true',
         ],
         ['a created wish', WishCreatedEvent.EVENT_NAME, { ownerId: PARTNER_A }],
+    ])('notifies nobody for %s', (_label, eventName, data) => {
+        expect(notificationsOf(eventName, data)).toEqual([]);
+    });
+});
+
+describe('Feature: what the reminder of a task notifies (R21 of agenda)', () => {
+    const REMINDER = PushNotificationKindEnum.CALENDAR_TASK_REMINDER;
+    const BY_THE_APP = {
+        coupleId: COUPLE_ID,
+        userId: '00000000-0000-0000-0000-000000000000',
+    };
+    const reminderOf = (audience: string, visibility: string) =>
+        pushNotificationsOf([
+            outboxEventOf(
+                1,
+                CalendarTaskReminderDueEvent.EVENT_NAME,
+                BY_THE_APP,
+                {
+                    ownerId: PARTNER_A,
+                    audience,
+                    visibility,
+                    title: 'Arroser',
+                },
+            ),
+        ]);
+    const notification = (
+        excludedPartnerId: string | null,
+        recipientId: string | null,
+    ) => [
+        {
+            coupleId: COUPLE_ID,
+            kind: REMINDER,
+            excludedPartnerId,
+            recipientId,
+            title: 'Arroser',
+        },
+    ];
+
+    it.each([
+        [
+            '« Moi », its author',
+            'OWNER',
+            'SHARED',
+            notification(null, PARTNER_A),
+        ],
+        [
+            '« Toi », the other partner',
+            'PARTNER',
+            'SHARED',
+            notification(PARTNER_A, null),
+        ],
+        [
+            '« Nous deux », both partners',
+            'BOTH',
+            'SHARED',
+            notification(null, null),
+        ],
+        [
+            '« rien que pour moi », its author only',
+            'OWNER',
+            'PRIVATE',
+            notification(null, PARTNER_A),
+        ],
+    ])('rings %s, with the title', (_label, audience, visibility, expected) => {
+        expect(reminderOf(audience, visibility)).toEqual(expected);
+    });
+
+    it('rings each task once, two tasks of the same minute both', () => {
+        const event = (eventNumber: number, title: string) =>
+            outboxEventOf(
+                eventNumber,
+                CalendarTaskReminderDueEvent.EVENT_NAME,
+                BY_THE_APP,
+                {
+                    ownerId: PARTNER_B,
+                    audience: 'BOTH',
+                    visibility: 'SHARED',
+                    title,
+                },
+            );
+        expect(
+            pushNotificationsOf([
+                event(1, 'Arroser'),
+                event(2, 'Arroser'),
+                event(3, 'Chat'),
+            ]).map(({ title }) => title),
+        ).toEqual(['Arroser', 'Chat']);
+    });
+
+    it.each([
+        [
+            'a reminder without data',
+            CalendarTaskReminderDueEvent.EVENT_NAME,
+            null,
+        ],
+        [
+            'a reminder with text data',
+            CalendarTaskReminderDueEvent.EVENT_NAME,
+            'Arroser',
+        ],
+        [
+            'a reminder without title',
+            CalendarTaskReminderDueEvent.EVENT_NAME,
+            { ownerId: PARTNER_A, audience: 'BOTH', visibility: 'SHARED' },
+        ],
+        [
+            'a reminder of an unknown audience',
+            CalendarTaskReminderDueEvent.EVENT_NAME,
+            {
+                ownerId: PARTNER_A,
+                audience: 'NOBODY',
+                visibility: 'SHARED',
+                title: 'Arroser',
+            },
+        ],
+        [
+            'a created task',
+            CalendarTaskCreatedEvent.EVENT_NAME,
+            { ownerId: PARTNER_A, visibility: 'SHARED' },
+        ],
+        ['a checked task', CalendarTaskCheckedEvent.EVENT_NAME, null],
     ])('notifies nobody for %s', (_label, eventName, data) => {
         expect(notificationsOf(eventName, data)).toEqual([]);
     });

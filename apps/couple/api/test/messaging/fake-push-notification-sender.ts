@@ -11,6 +11,7 @@ export type SentPush = {
     readonly endpoint: string;
     readonly ownerId: string;
     readonly kind: PushNotificationKind;
+    readonly title: string | null;
 };
 
 // The E2E tests never call a real push service: every push is recorded, a phone answers as told by its endpoint.
@@ -36,10 +37,11 @@ export class FakePushNotificationSender extends PushNotificationSender {
     ): Promise<ReadonlyArray<PushDeliveryReport>> {
         this.pushes = [
             ...this.pushes,
-            ...deliveries.map(({ subscription, kind }) => ({
+            ...deliveries.map(({ subscription, kind, title }) => ({
                 endpoint: subscription.endpoint.value,
                 ownerId: subscription.ownerId,
                 kind,
+                title,
             })),
         ];
         return Promise.resolve(

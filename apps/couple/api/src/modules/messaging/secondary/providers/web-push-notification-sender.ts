@@ -31,7 +31,11 @@ const toWebPushSubscription = (subscription: PushSubscription) => ({
     keys: { p256dh: subscription.keys.p256dh, auth: subscription.keys.auth },
 });
 
-// Web Push (RFC 8030, 8291, 8292) with the web-push package; the payload is the kind alone (core.md rule 33).
+// The kind alone (core.md rule 33); a task reminder adds its title, which the phone shows (decision 0075).
+const payloadOf = ({ kind, title }: PushDelivery): string =>
+    JSON.stringify(title === null ? { kind } : { kind, title });
+
+// Web Push (RFC 8030, 8291, 8292) with the web-push package; the title is never logged.
 @Injectable()
 export class WebPushNotificationSender extends PushNotificationSender {
     private readonly options: RequestOptions;
@@ -57,14 +61,13 @@ export class WebPushNotificationSender extends PushNotificationSender {
         return Promise.all(deliveries.map((delivery) => this.send(delivery)));
     }
 
-    // The topic lets the push service replace a waiting notification of the same kind with the newer one.
     private async send(delivery: PushDelivery): Promise<PushDeliveryReport> {
         const { subscription, kind } = delivery;
         try {
             await sendNotification(
                 toWebPushSubscription(subscription),
-                JSON.stringify({ kind }),
-                { ...this.options, topic: kind },
+                payloadOf(delivery),
+                this.optionsOf(delivery),
             );
             return { delivery, outcome: PushDeliveryOutcomeEnum.DELIVERED };
         } catch (error) {
@@ -78,5 +81,11 @@ export class WebPushNotificationSender extends PushNotificationSender {
             });
             return { delivery, outcome };
         }
+    }
+
+    // The topic lets the push service replace a waiting notification of the same kind with the newer one;
+    // two task reminders are two notifications, so a reminder has no topic (R21 of agenda).
+    private optionsOf({ kind, title }: PushDelivery): RequestOptions {
+        return title === null ? { ...this.options, topic: kind } : this.options;
     }
 }
