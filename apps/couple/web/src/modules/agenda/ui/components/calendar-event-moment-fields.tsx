@@ -9,6 +9,7 @@ import { X } from 'lucide-react';
 import type { UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { AGENDA_NAMESPACE } from '../../data/agenda-i18n-namespaces';
+import { NATIVE_INPUT } from './native-input-classes';
 import { SettingsRow } from './settings-row';
 
 type Props = {
@@ -25,10 +26,6 @@ const MOMENT_FIELDS = ['startsOn', 'startsAt', 'endsAt', 'endsOn'] as const;
 type MomentField = (typeof MOMENT_FIELDS)[number];
 
 const errorIdOf = (field: MomentField) => `calendar-event-${field}-error`;
-
-// Native inputs open the pickers of the phone; text-base keeps Safari from zooming (decision 0047: YYYY-MM-DD, HH:MM).
-const NATIVE_INPUT =
-    'h-10 w-auto min-w-0 border-0 bg-transparent px-0 text-right aria-invalid:text-destructive';
 
 // R5: a day, then optional hours and an optional last day, grouped like the phone settings.
 export function CalendarEventMomentFields({

@@ -1,3 +1,4 @@
+import type { CalendarTaskForm } from '@cocooning/couple-client-business-logic/agenda';
 import {
     type ApiError,
     ApiErrorCodeEnum,
@@ -14,6 +15,16 @@ const PASSED: ApiError = {
     backendCode: 'CALENDAR_TASK_OCCURRENCE_PASSED',
 };
 
+const PLANTS: CalendarTaskForm = {
+    title: 'Arroser les plantes',
+    audience: 'BOTH',
+    isPrivate: false,
+    intervalDays: 2,
+    startsOn: '2026-12-08',
+    endsOn: null,
+    reminderAt: '20:00',
+};
+
 function renderCommands(gateway: FakeCalendarTaskCommandGateway) {
     const events: string[] = [];
     const { result } = renderHook(() =>
@@ -27,7 +38,34 @@ function renderCommands(gateway: FakeCalendarTaskCommandGateway) {
     return { result, events };
 }
 
-describe('Feature: the commands of the task rows', () => {
+describe('Feature: the commands of the task rows and sheet', () => {
+    it('R15, R19, adds, saves the whole task for who fills it, and deletes', async () => {
+        const gateway = new FakeCalendarTaskCommandGateway();
+        const { result, events } = renderCommands(gateway);
+
+        await act(async () => result.current.createCalendarTask(PLANTS));
+        await act(async () =>
+            result.current.saveCalendarTask(TASK_ID, PLANTS, false),
+        );
+        await act(async () => result.current.deleteCalendarTask(TASK_ID));
+
+        expect(gateway.calls).toEqual([
+            { operation: 'createCalendarTask', form: PLANTS },
+            {
+                operation: 'editCalendarTask',
+                calendarTaskId: TASK_ID,
+                form: PLANTS,
+                isOwner: false,
+            },
+            { operation: 'deleteCalendarTask', calendarTaskId: TASK_ID },
+        ]);
+        expect(events).toEqual([
+            'CREATE_CALENDAR_TASK:done',
+            'SAVE_CALENDAR_TASK:done',
+            'DELETE_CALENDAR_TASK:done',
+        ]);
+    });
+
     it('R18, checks an occurrence done on a given day and reports it done', async () => {
         const gateway = new FakeCalendarTaskCommandGateway();
         const { result, events } = renderCommands(gateway);

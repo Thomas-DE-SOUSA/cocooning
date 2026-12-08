@@ -19,10 +19,18 @@ type Props = {
     readonly tasks: readonly CalendarTaskResponse[];
     readonly today: string;
     readonly onOpenEvent: (item: AgendaDayItem) => void;
+    readonly onOpenTask: (calendarTaskId: string) => void;
 };
 
-// The chosen day: its events, swiped away (decision 0049), and « À faire », checked from here (R17, R18).
-export function AgendaDayContainer({ day, tasks, today, onOpenEvent }: Props) {
+// The chosen day: its events, swiped away (decision 0049), and « À faire », checked from here (R17, R18); a touch on
+// an event or a task opens it in the sheet.
+export function AgendaDayContainer({
+    day,
+    tasks,
+    today,
+    onOpenEvent,
+    onOpenTask,
+}: Props) {
     const deletion = useCalendarEventQuickDeletion(calendarEventCommandGateway);
     const checks = useCalendarTaskChecks({
         gateway: calendarTaskCommandGateway,
@@ -41,6 +49,7 @@ export function AgendaDayContainer({ day, tasks, today, onOpenEvent }: Props) {
                 }
                 isTaskBusy={checks.isBusy}
                 onToggleTask={checks.toggle}
+                onOpenTask={(item) => onOpenTask(item.calendarTaskId)}
             />
             <CalendarTaskCatchUpDrawerContainer
                 catchUp={checks.catchUp}

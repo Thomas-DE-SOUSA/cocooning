@@ -3,14 +3,14 @@
 import { useTranslation } from 'react-i18next';
 import { AGENDA_NAMESPACE } from '../../data/agenda-i18n-namespaces';
 import { useAgendaScreen } from '../../hooks/use-agenda-screen';
-import { useCalendarEventDrawer } from '../../hooks/use-calendar-event-drawer';
+import { useAgendaSheet } from '../../hooks/use-agenda-sheet';
 import { presentShortDay } from '../../presenters/day-label.presenter';
 import type { AgendaCalendarScreen } from '../../view-models/agenda-screen.view-model';
 import { NewCalendarEventButton } from '../components/new-calendar-event-button';
 import { AgendaCalendarView } from '../views/agenda-calendar.view';
 import { AgendaHeaderView } from '../views/agenda-header.view';
 import { AgendaDayContainer } from './agenda-day.container';
-import { CalendarEventDrawerContainer } from './calendar-event-drawer.container';
+import { AgendaSheetDrawerContainer } from './agenda-sheet-drawer.container';
 
 // The page keys this container by the day and month it read: a new reading starts from its own chosen day.
 export function AgendaCalendarContainer({
@@ -20,7 +20,7 @@ export function AgendaCalendarContainer({
 }) {
     const { t } = useTranslation(AGENDA_NAMESPACE);
     const screen = useAgendaScreen(viewModel);
-    const drawer = useCalendarEventDrawer();
+    const drawer = useAgendaSheet(viewModel.tasks);
     // Only days the view model holds are ever chosen: the initial one and the tapped ones of the grid.
     const day = viewModel.days[screen.selectedDay];
     return (
@@ -37,7 +37,8 @@ export function AgendaCalendarContainer({
                     day={day}
                     tasks={viewModel.tasks}
                     today={viewModel.calendar.today}
-                    onOpenEvent={drawer.openEdition}
+                    onOpenEvent={drawer.openEventEdition}
+                    onOpenTask={drawer.openTaskEdition}
                 />
             )}
             <NewCalendarEventButton
@@ -49,11 +50,13 @@ export function AgendaCalendarContainer({
                 })}
                 onClick={() => drawer.openCreation(screen.selectedDay)}
             />
-            <CalendarEventDrawerContainer
+            <AgendaSheetDrawerContainer
                 target={drawer.target}
                 isOpen={drawer.isOpen}
                 opening={drawer.opening}
                 labels={viewModel.labels}
+                today={viewModel.calendar.today}
+                onChooseKind={drawer.chooseKind}
                 onClose={drawer.close}
             />
         </>

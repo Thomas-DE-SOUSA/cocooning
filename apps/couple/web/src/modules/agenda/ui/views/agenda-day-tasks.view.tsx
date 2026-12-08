@@ -12,10 +12,16 @@ type Props = {
     readonly tasks: AgendaDayTasks;
     readonly isBusy: boolean;
     readonly onToggleTask: (item: AgendaTaskItem) => void;
+    readonly onOpenTask: (item: AgendaTaskItem) => void;
 };
 
 // R16: « À faire » and « 1 sur 2 » under the events of the day, one card per task; nothing on a day without a task.
-export function AgendaDayTasksView({ tasks, isBusy, onToggleTask }: Props) {
+export function AgendaDayTasksView({
+    tasks,
+    isBusy,
+    onToggleTask,
+    onOpenTask,
+}: Props) {
     const { t } = useTranslation(CALENDAR_TASKS_NAMESPACE);
     if (tasks.totalCount === 0) return null;
     return (
@@ -44,6 +50,7 @@ export function AgendaDayTasksView({ tasks, isBusy, onToggleTask }: Props) {
                         item={item}
                         isBusy={isBusy}
                         onToggle={() => onToggleTask(item)}
+                        onOpen={() => onOpenTask(item)}
                     />
                 ))}
             </ul>

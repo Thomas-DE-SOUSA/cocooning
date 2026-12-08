@@ -12,10 +12,12 @@ type Props = {
     readonly item: AgendaTaskItem;
     readonly isBusy: boolean;
     readonly onToggle: () => void;
+    readonly onOpen: () => void;
 };
 
-// A round box of 28 px in a touch target of 44 px checks the task (R17). A checked task is struck through and faded.
-export function CalendarTaskItem({ item, isBusy, onToggle }: Props) {
+// A round box of 28 px in a touch target of 44 px checks the task (R17); the text, a button stretched over it, opens the
+// task sheet (R19). A checked task is struck through and faded.
+export function CalendarTaskItem({ item, isBusy, onToggle, onOpen }: Props) {
     const { t } = useTranslation(CALENDAR_TASKS_NAMESPACE);
     const isDone = item.completion !== null;
     return (
@@ -57,7 +59,13 @@ export function CalendarTaskItem({ item, isBusy, onToggle }: Props) {
                             isDone ? 'line-through opacity-75' : null,
                         )}
                     >
-                        {item.title}
+                        <button
+                            type="button"
+                            onClick={onOpen}
+                            className="text-left after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-ring"
+                        >
+                            {item.title}
+                        </button>
                     </p>
                     <div className="flex flex-wrap items-center gap-1.5">
                         <AudiencePill pill={item.pill} />

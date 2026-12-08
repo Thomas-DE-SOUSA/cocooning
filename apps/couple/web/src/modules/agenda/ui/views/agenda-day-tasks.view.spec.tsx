@@ -23,6 +23,9 @@ function renderTasks(items: readonly AgendaTaskItem[], isBusy = false) {
                 tasks={dayTasksOf(items)}
                 isBusy={isBusy}
                 onToggleTask={(item) => toggled.push(item.calendarTaskId)}
+                onOpenTask={(item) =>
+                    toggled.push(`open:${item.calendarTaskId}`)
+                }
             />
         </WithI18n>,
     );
@@ -66,9 +69,9 @@ describe('Feature: « À faire » of the chosen day (R16 to R18)', () => {
         const medicine = rowOf('Médicament du chat');
         expect(medicine.getByText('Fait par toi à 8:12')).toBeTruthy();
         expect(medicine.getByText('Moi').getAttribute('data-pill')).toBe('ME');
-        expect(screen.getByText('Médicament du chat').className).toContain(
-            'line-through',
-        );
+        expect(
+            screen.getByText('Médicament du chat').closest('p')!.className,
+        ).toContain('line-through');
         expect(boxOf('Médicament du chat').getAttribute('aria-checked')).toBe(
             'true',
         );
@@ -98,6 +101,14 @@ describe('Feature: « À faire » of the chosen day (R16 to R18)', () => {
         const { toggled } = renderTasks([PLANTS]);
         fireEvent.click(boxOf('Arroser les plantes'));
         expect(toggled).toEqual(['task-plants']);
+    });
+
+    it('R19, opens the task whose text is touched', () => {
+        const { toggled } = renderTasks([PLANTS]);
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Arroser les plantes' }),
+        );
+        expect(toggled).toEqual(['open:task-plants']);
     });
 
     it('keeps the box of an occurrence to come untouchable', () => {

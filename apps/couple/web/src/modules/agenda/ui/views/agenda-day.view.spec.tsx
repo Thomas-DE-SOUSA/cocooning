@@ -76,6 +76,9 @@ function renderDay(
                 onToggleTask={(item) =>
                     opened.push(`toggle:${item.calendarTaskId}`)
                 }
+                onOpenTask={(item) =>
+                    opened.push(`open:${item.calendarTaskId}`)
+                }
             />
         </WithI18n>,
     );

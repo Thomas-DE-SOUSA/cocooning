@@ -7,6 +7,9 @@ import { agendaCalendarLabelCreateAction } from '../actions/agenda-calendar-labe
 import { agendaCalendarLabelDeleteAction } from '../actions/agenda-calendar-label-delete.action';
 import { agendaCalendarLabelEditAction } from '../actions/agenda-calendar-label-edit.action';
 import { agendaCalendarTaskCheckAction } from '../actions/agenda-calendar-task-check.action';
+import { agendaCalendarTaskCreateAction } from '../actions/agenda-calendar-task-create.action';
+import { agendaCalendarTaskDeleteAction } from '../actions/agenda-calendar-task-delete.action';
+import { agendaCalendarTaskEditAction } from '../actions/agenda-calendar-task-edit.action';
 import { agendaCalendarTaskUncheckAction } from '../actions/agenda-calendar-task-uncheck.action';
 import type { CalendarEventCommandGateway } from './ports/calendar-event-command.gateway';
 import type { CalendarLabelCommandGateway } from './ports/calendar-label-command.gateway';
@@ -33,6 +36,9 @@ export const calendarLabelCommandGateway: CalendarLabelCommandGateway =
 
 export const calendarTaskCommandGateway: CalendarTaskCommandGateway =
     new ServerActionCalendarTaskCommandGateway({
+        createCalendarTask: agendaCalendarTaskCreateAction,
+        editCalendarTask: agendaCalendarTaskEditAction,
+        deleteCalendarTask: agendaCalendarTaskDeleteAction,
         checkCalendarTask: agendaCalendarTaskCheckAction,
         uncheckCalendarTask: agendaCalendarTaskUncheckAction,
     });

@@ -1,4 +1,7 @@
-import type { CheckCalendarTaskCommand } from '@cocooning/couple-client-business-logic/agenda';
+import type {
+    CalendarTaskForm,
+    CheckCalendarTaskCommand,
+} from '@cocooning/couple-client-business-logic/agenda';
 import type { ApiError } from '@cocooning/couple-client-business-logic/shared';
 import { ok, type Result } from '@cocooning/shared-kernel/utils';
 import { CalendarTaskCommandGateway } from '../ports/calendar-task-command.gateway';
@@ -33,6 +36,27 @@ export class FakeCalendarTaskCommandGateway extends CalendarTaskCommandGateway {
             release = resolve;
         });
         return release;
+    }
+
+    override createCalendarTask(form: CalendarTaskForm): Promise<Outcome> {
+        return this.answer({ operation: 'createCalendarTask', form });
+    }
+
+    override editCalendarTask(
+        calendarTaskId: string,
+        form: CalendarTaskForm,
+        isOwner: boolean,
+    ): Promise<Outcome> {
+        return this.answer({
+            operation: 'editCalendarTask',
+            calendarTaskId,
+            form,
+            isOwner,
+        });
+    }
+
+    override deleteCalendarTask(calendarTaskId: string): Promise<Outcome> {
+        return this.answer({ operation: 'deleteCalendarTask', calendarTaskId });
     }
 
     override checkCalendarTask(

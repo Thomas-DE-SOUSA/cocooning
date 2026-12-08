@@ -1,4 +1,7 @@
-import type { CheckCalendarTaskCommand } from '@cocooning/couple-client-business-logic/agenda';
+import type {
+    CalendarTaskForm,
+    CheckCalendarTaskCommand,
+} from '@cocooning/couple-client-business-logic/agenda';
 import type { ApiError } from '@cocooning/couple-client-business-logic/shared';
 import type { Result } from '@cocooning/shared-kernel/utils';
 import { useCallback, useState, useTransition } from 'react';
@@ -41,6 +44,22 @@ export function useCalendarTaskCommands({
         [onDone, onFailed],
     );
     return {
+        createCalendarTask: (form: CalendarTaskForm) =>
+            run(CalendarTaskCommandEnum.CREATE_CALENDAR_TASK, () =>
+                gateway.createCalendarTask(form),
+            ),
+        saveCalendarTask: (
+            calendarTaskId: string,
+            form: CalendarTaskForm,
+            isOwner: boolean,
+        ) =>
+            run(CalendarTaskCommandEnum.SAVE_CALENDAR_TASK, () =>
+                gateway.editCalendarTask(calendarTaskId, form, isOwner),
+            ),
+        deleteCalendarTask: (calendarTaskId: string) =>
+            run(CalendarTaskCommandEnum.DELETE_CALENDAR_TASK, () =>
+                gateway.deleteCalendarTask(calendarTaskId),
+            ),
         checkCalendarTask: (command: CheckCalendarTaskCommand) =>
             run(CalendarTaskCommandEnum.CHECK_CALENDAR_TASK, () =>
                 gateway.checkCalendarTask(command),

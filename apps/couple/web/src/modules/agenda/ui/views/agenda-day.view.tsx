@@ -18,6 +18,7 @@ type Props = {
     readonly onDeleteEvent: (item: AgendaDayItem) => void;
     readonly isTaskBusy: boolean;
     readonly onToggleTask: (item: AgendaTaskItem) => void;
+    readonly onOpenTask: (item: AgendaTaskItem) => void;
 };
 
 // The events of the chosen day, under the grid, then its tasks (R16); the bottom padding keeps the last one clear of
@@ -64,6 +65,7 @@ export function AgendaDayView({
                 tasks={day.tasks}
                 isBusy={tasks.isTaskBusy}
                 onToggleTask={tasks.onToggleTask}
+                onOpenTask={tasks.onOpenTask}
             />
         </section>
     );
