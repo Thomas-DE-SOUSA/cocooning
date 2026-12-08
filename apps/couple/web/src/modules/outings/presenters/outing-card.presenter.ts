@@ -32,6 +32,8 @@ export const toOutingCard = (
     priceRange: outing.priceRange,
     area: outing.area,
     isOwner: outing.isOwner,
+    latitude: outing.latitude,
+    longitude: outing.longitude,
     areaText: presentOutingArea(outing.area),
     price: formatOutingPrice(outing, I18N_CONFIG.defaultLocale),
     label: labels.get(outing.labelId) ?? null,

@@ -15,6 +15,8 @@ const aCard = (district: number, cuisine: string | null): OutingCard => ({
     priceRange: null,
     area: { kind: 'PARIS_DISTRICT', district },
     isOwner: true,
+    latitude: null,
+    longitude: null,
     href: '/dates/x',
     areaText: null,
     price: null,

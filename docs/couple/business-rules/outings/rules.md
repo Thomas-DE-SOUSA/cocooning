@@ -111,6 +111,33 @@ Depuis sa page, un date fait revient dans la liste ; ses souvenirs restent, et u
 - Source : décision 0068 (choix proposé). Validée par : Thomas De Sousa, 2026-12-07 (« go »).
 - Dans le code : `Outing.revisit` (date fait seul, `OUTING_STATUS_INVALID` sinon) repasse à `PLANNED` et garde les souvenirs ; un nouveau `markDone` en ajoute un. Écran : « On y retourne » remplace « On l'a fait » sur la page d'un date fait (`OutingActions`, `useOutingCommands`).
 
+## Carte et autour de moi
+
+### R15. Nos dates se voient aussi sur une carte
+
+Chaque vue de la liste se montre aussi en carte, avec les mêmes filtres : un point par date qui a une position, de la couleur de son étiquette. Un date tapé à la main reçoit sa position depuis son adresse quand l'app la trouve.
+
+- Source : [décision 0071](../../decisions/outings/0071-carte-des-dates.md) ; propriétaire, 2026-12-07 (« J'adore », maquette `Dates-carte`). Validée par : Thomas De Sousa, 2026-12-07.
+- Dans le code : à la création et à la modification, `OutingPositionLookupService.locate` demande à Photon la position d'un date qui a une adresse sans position (`PlaceSearch.locate`, premier résultat, nommé ou non), avant l'enregistrement et hors de toute transaction ; `Outing.locate` garde la position et, si le date n'a pas de pays, celui trouvé (zone recalculée, R10). Photon en panne, trop lent ou sans résultat n'empêche jamais l'enregistrement : le date reste sans position, l'échec est journalisé par l'identifiant du date seul. À la modification, `keptOutingPlace` garde la position d'une adresse inchangée et retire la position (et le pays) renvoyés avec une nouvelle adresse, pour la redemander ; une position choisie avec la nouvelle adresse est gardée. Les dates d'avant sont cherchés une fois par la commande d'exploitation `locate-outings` (`LocateOutingsUseCase`, `UnlocatedOutingRepository`, un date à la fois avec une pause, `PlaceSearchPacer`) : [runbook](../../infrastructure/runbooks/outings/outing-positions.md).
+- Côté PWA : `toMapPoints(outings)` fait un point (`OutingMapPoint` : identifiant, nom, étiquette, latitude, longitude) de chaque date de la vue, déjà cherchée et filtrée (`searchOutings`, `filterOutings`), qui a ses deux coordonnées (`outingPositionOf`) ; `mapBounds(points)` donne le cadre qui les montre tous, aucun sans point, un petit cadre autour d'un lieu seul (`OUTING_MAP_SINGLE_POINT_PADDING_DEGREES`) ; `OutingListModeEnum` (`LIST`, `MAP`) dit si la vue se montre en liste ou en carte (`packages/couple/client-business-logic/src/outings/domain/models/`).
+- Écran : dans « Nos dates » et « Mes dates », un bouton à deux icônes à côté de la recherche montre la liste ou la carte (`OutingListModeSwitch`, `useOutingListMode`), gardée dans l'adresse (`/dates?view=OURS&mode=MAP`, `presentOutingListMode`, `outingListModeHref`). La carte MapLibre GL JS (`OutingsMapContainer`, `LazyOutingsMap` chargée par `next/dynamic` à son ouverture seulement, `useOutingsMap`) prend le style clair ou sombre d'OpenFreeMap selon le thème du téléphone (`OUTINGS_MAP_STYLE_LIGHT_URL`, `OUTINGS_MAP_STYLE_DARK_URL`), garde l'attribution OpenStreetMap visible, se cadre sur `mapBounds` (Paris sans point) et pose un point de 44 px de la couleur de l'étiquette par date de `presentOutingsMap` ; toucher un point ouvre en bas sa fiche (étiquette, zone, prix, distance si ma position est connue, « Y aller » vers la page du date, `OutingMapCardView`).
+
+### R16. Autour de moi trie du plus proche au plus loin
+
+Avec ma position, la liste se trie par distance à vol d'oiseau, affichée sur chaque date ; les dates sans position viennent à la fin.
+
+- Source : décision 0071. Validée par : Thomas De Sousa, 2026-12-07.
+- Côté PWA : `sortOutingsAroundMe(outings, position)` rend les dates qui ont une position, du plus proche au plus loin, chacune avec sa distance (`distanceInMeters`, formule de haversine sur une Terre de rayon `EARTH_RADIUS_METERS`), puis à part les dates sans position dans l'ordre de la liste, pour « Sans adresse précise » ; à distance égale, l'ordre de la liste est gardé. `formatDistance(meters)` rend une unité et un nombre, que le web écrit dans sa langue : mètres arrondis à 50 sous un kilomètre (« à 450 m »), kilomètres à une décimale (« à 1,2 km »), kilomètres entiers à partir de 10.
+- Écran : une fois ma position donnée, la puce « Autour de moi ✕ » de la barre des filtres trie la liste (`presentOutingsAroundMe`, `OutingNearbyList`) : « Du plus proche au plus loin de toi », chaque date avec sa distance (`DistanceBadge`, le plus proche en accent, écrite par `presentOutingDistance` en français), puis « Sans adresse précise » ; la carte montre ma position (un point et son halo) et la distance dans la fiche d'un point ; retirer la puce rend l'ordre habituel et oublie la position.
+
+### R17. Ma position reste sur mon téléphone
+
+L'app explique pourquoi avant de demander ma position. Elle ne l'envoie jamais, ne la garde pas et ne la montre pas à mon âme sœur.
+
+- Source : décision 0071. Validée par : Thomas De Sousa, 2026-12-07.
+- Côté PWA : le web lit la position par le navigateur et la donne à `toAroundMeState(latitude, longitude)`, qui ne la garde que si ses deux nombres sont finis et dans les bornes `OUTING_LATITUDE_MAX_DEGREES` et `OUTING_LONGITUDE_MAX_DEGREES` (`toGeoPoint`), sinon « position illisible » ; la demande se suit par `AroundMeState` (`AroundMeStatusEnum` : `NOT_ASKED`, `ASKING`, `GRANTED` avec la position, `REFUSED`, `UNAVAILABLE`), et `aroundMePositionOf` ne rend une position qu'une fois donnée. `client-business-logic` n'appelle aucune API du navigateur, et aucun port, use case ni mapper n'y met la position dans une requête.
+- Écran : le bouton « Autour de moi » de la carte (`LocateButton`, `useAroundMe`) ouvre la première fois la feuille « Les dates autour de toi » (`AroundMeExplanationSheetView`, « Continuer » ou « Pas maintenant ») avant que le téléphone ne demande la position ; seul le fait que l'explication a été lue est gardé (`localStorage`, `BrowserAroundMeExplanationGateway`). La position est lue par `navigator.geolocation.getCurrentPosition` (`BrowserPhonePositionGateway`) et ne vit que dans l'état de l'écran : aucune server action, aucune adresse, aucun journal, aucun stockage ne la reçoit. Un refus dit comment l'autoriser dans les réglages du téléphone, une position introuvable le dit aussi (`AroundMeNotice`) ; la liste et la carte restent utilisables.
+
 ## Cas et exceptions
 
 | Situation | Ce qui s'applique |
@@ -130,8 +157,10 @@ Depuis sa page, un date fait revient dans la liste ; ses souvenirs restent, et u
 | « Remplir » sur une adresse locale, ou une page illisible | Refusé, `422` `OUTING_LINK_FORBIDDEN` ou `OUTING_LINK_UNREADABLE` (R6) |
 | Une latitude sans longitude, ou hors des bornes | Refusée, `422` `OUTING_POSITION_INVALID` |
 | Photon en panne ou trop lent | `503` `OUTING_PLACE_SEARCH_UNAVAILABLE`, « Remplir à la main » (R9) |
+| Photon en panne, trop lent ou sans résultat à l'enregistrement d'un date tapé à la main | Enregistré sans position, `201` ou `200` ; `locate-outings` le cherche plus tard (R15) |
 
 ## Voir aussi
 
 - [Glossaire des dates](glossary.md)
 - [Décision 0068](../../decisions/outings/0068-dates-du-couple.md)
+- [Décision 0071](../../decisions/outings/0071-carte-des-dates.md)

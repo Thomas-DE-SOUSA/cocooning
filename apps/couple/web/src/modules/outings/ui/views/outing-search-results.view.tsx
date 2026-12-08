@@ -45,6 +45,7 @@ export function OutingSearchResultsView(props: Props) {
                             <OutingCardItem
                                 key={card.outingId}
                                 card={card}
+                                nearby={null}
                             />
                         ))}
                     </ul>

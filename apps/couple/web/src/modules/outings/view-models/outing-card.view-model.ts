@@ -4,7 +4,8 @@ import type {
     OutingResponse,
 } from '@cocooning/couple-contract/outings';
 
-// A date of « Nos dates » or « Mes dates »: what the search and the filters read (R9, R11), and what the card shows.
+// A date of « Nos dates » or « Mes dates »: what the search, the filters, the map and « Autour de moi » read (R9, R11,
+// R15, R16), and what the card shows.
 export type OutingCard = Pick<
     OutingResponse,
     | 'outingId'
@@ -15,6 +16,8 @@ export type OutingCard = Pick<
     | 'priceRange'
     | 'area'
     | 'isOwner'
+    | 'latitude'
+    | 'longitude'
 > & {
     readonly href: string;
     readonly areaText: OutingAreaPresentation | null;

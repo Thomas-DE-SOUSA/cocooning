@@ -4,7 +4,7 @@ import type { OutingFilterChoice } from '@cocooning/couple-client-business-logic
 import { OutingFilterGroupEnum } from '@cocooning/couple-client-business-logic/outings';
 import type { OutingLabelResponse } from '@cocooning/couple-contract/outings';
 import { cn } from '@cocooning/design-system';
-import { ListFilter, X } from 'lucide-react';
+import { ListFilter, LocateFixed, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { OUTINGS_NAMESPACE } from '../../data/outings-i18n-namespace';
 import { filterChoiceKey, filterChoiceWords } from './filter-choice-words';
@@ -15,6 +15,9 @@ type Props = {
     readonly labels: readonly OutingLabelResponse[];
     readonly onOpenFilters: () => void;
     readonly onRemove: (choice: OutingFilterChoice) => void;
+    // R16: « Autour de moi » sorts the list while its chip shows; removing it gives the usual order back.
+    readonly isAroundMe: boolean;
+    readonly onStopAroundMe: () => void;
 };
 
 // The 32 px chips reach a 44 px touch target through after: and the py-1.5 of their row (decision 0063).
@@ -31,12 +34,19 @@ const labelOf = (
           ) ?? null)
         : null;
 
-// R11: one « Filtres » button, then each chosen filter in a chip removed with one touch.
+const REMOVABLE_CHIP = cn(
+    CHIP,
+    'border border-input bg-card pr-2.5 pl-3 text-foreground',
+);
+
+// R11, R16: one « Filtres » button, « Autour de moi », then each chosen filter in a chip removed with one touch.
 export function OutingFilterBar({
     chips,
     labels,
     onOpenFilters,
     onRemove,
+    isAroundMe,
+    onStopAroundMe,
 }: Props) {
     const { t } = useTranslation(OUTINGS_NAMESPACE);
     const isFiltered = chips.length > 0;
@@ -61,6 +71,24 @@ export function OutingFilterBar({
                     ? t('filters.buttonCount', { count: chips.length })
                     : t('filters.button')}
             </button>
+            {isAroundMe ? (
+                <button
+                    type="button"
+                    aria-label={t('aroundMe.remove')}
+                    onClick={onStopAroundMe}
+                    className={REMOVABLE_CHIP}
+                >
+                    <LocateFixed
+                        aria-hidden
+                        className="size-3.5"
+                    />
+                    {t('aroundMe.chip')}
+                    <X
+                        aria-hidden
+                        className="size-3.5"
+                    />
+                </button>
+            ) : null}
             {chips.map((choice) => {
                 const name = filterChoiceWords(t, choice, labels);
                 const label = labelOf(choice, labels);
@@ -70,10 +98,7 @@ export function OutingFilterBar({
                         type="button"
                         aria-label={t('filters.remove', { name })}
                         onClick={() => onRemove(choice)}
-                        className={cn(
-                            CHIP,
-                            'border border-input bg-card pr-2.5 pl-3 text-foreground',
-                        )}
+                        className={REMOVABLE_CHIP}
                     >
                         {label === null ? null : <LabelDot label={label} />}
                         {name}

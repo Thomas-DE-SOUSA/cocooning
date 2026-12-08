@@ -1,4 +1,7 @@
-import type { PlaceSuggestion } from '@cocooning/couple-server-business-logic/outings';
+import type {
+    PlaceLocation,
+    PlaceSuggestion,
+} from '@cocooning/couple-server-business-logic/outings';
 import { z } from 'zod';
 
 const PhotonFeatureSchema = z.object({
@@ -21,7 +24,7 @@ export const PhotonAnswerSchema = z.object({
     features: z.array(PhotonFeatureSchema),
 });
 
-type PhotonFeature = z.infer<typeof PhotonFeatureSchema>;
+export type PhotonFeature = z.infer<typeof PhotonFeatureSchema>;
 
 const joined = (parts: ReadonlyArray<string | undefined>, separator: string) =>
     parts.filter((part) => part !== undefined && part !== '').join(separator);
@@ -63,3 +66,14 @@ export const placesOf = (
             },
         ];
     });
+
+// R15, decision 0071: the first feature places an address, named or not (a house number is a good answer).
+export const locationOf = (
+    features: ReadonlyArray<PhotonFeature>,
+): PlaceLocation | null => {
+    const [first] = features;
+    if (first === undefined) return null;
+    const [longitude, latitude] = first.geometry.coordinates;
+    const countryCode = orNull(first.properties.countrycode);
+    return { latitude, longitude, countryCode };
+};

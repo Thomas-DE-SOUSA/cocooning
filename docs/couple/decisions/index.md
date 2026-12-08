@@ -80,3 +80,4 @@ Le registre unique des décisions du domaine `couple`, dans l'ordre chronologiqu
 | 0068 | outings | [Les dates, nos idées de sorties à deux](outings/0068-dates-du-couple.md) | produit | acceptée | 2026-12-07 | Thomas De Sousa |
 | 0069 | outings | [Les dates, un contexte `outings` et la recherche de lieux par Photon](outings/0069-modele-des-dates.md) | technique | acceptée | 2026-12-07 | Thomas De Sousa |
 | 0070 | frontend | [L'écran des dates, un module web `outings` et un quatrième onglet](frontend/0070-ecran-des-dates.md) | technique | acceptée | 2026-12-07 | Thomas De Sousa |
+| 0071 | outings | [La carte des dates et « Autour de moi », la position reste sur le téléphone](outings/0071-carte-des-dates.md) | technique | acceptée | 2026-12-07 | Thomas De Sousa |

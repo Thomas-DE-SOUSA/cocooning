@@ -12,6 +12,7 @@ export * from './get-outing.use-case';
 export * from './list-outing-labels.use-case';
 export * from './list-outing-memories.use-case';
 export * from './list-planned-outings.use-case';
+export * from './locate-outings.use-case';
 export * from './make-outing-private.use-case';
 export * from './mark-outing-done.use-case';
 export * from './preview-outing-link.use-case';

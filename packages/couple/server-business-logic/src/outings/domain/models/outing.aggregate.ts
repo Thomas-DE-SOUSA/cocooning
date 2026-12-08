@@ -22,6 +22,7 @@ import {
     outingsEventParamsOf,
 } from '../events/outings-event-params';
 import { OutingAccessValidator } from '../services/outing-access.validator';
+import { locatedOutingDetails } from '../services/outing-place.resolver';
 import type { OutingDetails } from '../value-objects/outing-details';
 import { OutingId } from '../value-objects/outing-id.vo';
 import {
@@ -31,7 +32,9 @@ import {
     newOutingPhoto,
     outingPhotoFileKey,
     outingPhotoFileKeys,
+    outingPhotoReplacement,
 } from '../value-objects/outing-photo';
+import type { PlaceLocation } from '../value-objects/place-location';
 import {
     findMemory,
     rewriteMemory,
@@ -85,6 +88,11 @@ export class Outing extends AggregateRoot {
     edit(userId: string, details: OutingDetails, now: Date): void {
         this.props.details = details;
         this.touch(OutingEditedEvent, userId, now, null);
+    }
+
+    // R15, decision 0071: the position found for the address; the place search is no partner's act, so no event.
+    locate(location: PlaceLocation): void {
+        this.props.details = locatedOutingDetails(this.props.details, location);
     }
 
     // R2: only a private date can be shared, and only its author sees it.
@@ -147,9 +155,10 @@ export class Outing extends AggregateRoot {
         now: Date,
     ): OutingPhotoReplacement {
         const previous = this.props.photo;
-        this.props.photo = newOutingPhoto(contentType);
+        const photo = newOutingPhoto(contentType);
+        this.props.photo = photo;
         this.touch(OutingEditedEvent, userId, now, null);
-        return this.replacementOf(this.props.photo, previous);
+        return outingPhotoReplacement(this.props.coupleId, photo, previous);
     }
 
     // The key returned is the file to delete once the date is saved.
@@ -170,7 +179,7 @@ export class Outing extends AggregateRoot {
         const previous = this.memoryPhoto(outingMemoryId);
         const photo = newOutingPhoto(contentType);
         this.writeMemoryPhoto(userId, outingMemoryId, photo, now);
-        return this.replacementOf(photo, previous);
+        return outingPhotoReplacement(this.props.coupleId, photo, previous);
     }
 
     removeMemoryPhoto(
@@ -232,16 +241,6 @@ export class Outing extends AggregateRoot {
 
     private fileKeyOf(photo: OutingPhoto): string {
         return outingPhotoFileKey(this.props.coupleId, photo);
-    }
-
-    private replacementOf(
-        photo: OutingPhoto,
-        previous: OutingPhoto | null,
-    ): OutingPhotoReplacement {
-        return {
-            key: this.fileKeyOf(photo),
-            previousKey: previous === null ? null : this.fileKeyOf(previous),
-        };
     }
 
     private ensureStatus(expected: OutingStatus): void {
