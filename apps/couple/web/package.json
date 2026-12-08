@@ -31,6 +31,7 @@
         "@tiptap/y-tiptap": "catalog:collaboration",
         "i18next": "catalog:i18n",
         "lucide-react": "catalog:icons",
+        "maplibre-gl": "catalog:map",
         "next": "catalog:next",
         "react": "catalog:react",
         "react-day-picker": "catalog:calendar",
