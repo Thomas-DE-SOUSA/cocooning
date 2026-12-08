@@ -7,11 +7,13 @@ import {
     CREDENTIALS_INVALID,
     EMAIL_ADDRESS_A,
     PARTNER_A,
+    PASSWORD,
     sessionOf,
     TOO_MANY_ATTEMPTS,
 } from './authentication-test-data';
 
 const WRONG_PASSWORD = 'not the password';
+const NEW_PASSWORD = 'a brand new passphrase';
 
 // One after the other: attempts sent together would all be counted before any answer.
 const inSequence = (
@@ -62,6 +64,21 @@ describe('Feature: R7, five sign-in attempts per address in fifteen minutes', ()
             await auth.signIn('nobody@cocooning.test');
         });
         await expect(auth.signIn('Nobody@cocooning.test ')).resolves.toEqual(
+            TOO_MANY_ATTEMPTS,
+        );
+    });
+
+    it('counts a wrong current password given to change it (R8)', async () => {
+        const { sessionToken } = sessionOf(await auth.signIn(EMAIL_ADDRESS_A));
+        await inSequence(SIGN_IN_ATTEMPT_LIMIT, async () => {
+            await expect(
+                auth.changePassword(sessionToken, WRONG_PASSWORD, NEW_PASSWORD),
+            ).resolves.toEqual(CREDENTIALS_INVALID);
+        });
+        await expect(
+            auth.changePassword(sessionToken, PASSWORD, NEW_PASSWORD),
+        ).resolves.toEqual(TOO_MANY_ATTEMPTS);
+        await expect(auth.signIn(EMAIL_ADDRESS_A)).resolves.toEqual(
             TOO_MANY_ATTEMPTS,
         );
     });

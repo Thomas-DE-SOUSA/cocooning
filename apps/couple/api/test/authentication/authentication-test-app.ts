@@ -94,6 +94,17 @@ export class AuthenticationTestApp {
         );
     }
 
+    changePassword(
+        token: string,
+        currentPassword: string,
+        newPassword: string,
+    ): Promise<TestResponse> {
+        return this.withSessionToken(token).put(
+            ApiRouterEnum.ACCOUNT_PASSWORD_CHANGE,
+            { currentPassword, newPassword },
+        );
+    }
+
     probe(token: string): Promise<TestResponse> {
         return this.withSessionToken(token).get(PROBE_ROUTE);
     }
