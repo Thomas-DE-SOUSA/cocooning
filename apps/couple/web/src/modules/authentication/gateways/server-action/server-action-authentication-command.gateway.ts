@@ -1,4 +1,7 @@
-import type { SignInForm } from '@cocooning/couple-client-business-logic/authentication';
+import type {
+    ChangePasswordForm,
+    SignInForm,
+} from '@cocooning/couple-client-business-logic/authentication';
 import {
     type ApiError,
     ApiErrorCodeEnum,
@@ -10,6 +13,9 @@ import { AuthenticationCommandGateway } from '../ports/authentication-command.ga
 export type AuthenticationCommandActions = {
     readonly signIn: (form: SignInForm) => Promise<Result<null, ApiError>>;
     readonly signOut: () => Promise<Result<null, ApiError>>;
+    readonly changePassword: (
+        form: ChangePasswordForm,
+    ) => Promise<Result<null, ApiError>>;
 };
 
 const UNREACHABLE: ApiError = {
@@ -29,5 +35,14 @@ export class ServerActionAuthenticationCommandGateway extends AuthenticationComm
 
     override signOut(): Promise<Result<null, ApiError>> {
         return runServerAction(this.actions.signOut, UNREACHABLE);
+    }
+
+    override changePassword(
+        form: ChangePasswordForm,
+    ): Promise<Result<null, ApiError>> {
+        return runServerAction(
+            () => this.actions.changePassword(form),
+            UNREACHABLE,
+        );
     }
 }
