@@ -8,7 +8,7 @@ import {
     toggleOutingFilterChoice,
 } from '@cocooning/couple-client-business-logic/outings';
 import type { OutingLabelResponse } from '@cocooning/couple-contract/outings';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { presentOutingFilterGroups } from '../presenters/outing-filter-groups.presenter';
 import type { OutingCard } from '../view-models/outing-card.view-model';
 
@@ -18,8 +18,13 @@ export function useOutingFilters(
     labels: readonly OutingLabelResponse[],
 ) {
     const [filters, setFilters] = useState<OutingFilters>(NO_OUTING_FILTERS);
+    // The same list until the cards or the filters change: the map redraws its pins only then (R15).
+    const filtered = useMemo(
+        () => filterOutings(cards, filters),
+        [cards, filters],
+    );
     return {
-        cards: filterOutings(cards, filters),
+        cards: filtered,
         chips: listOutingFilterChoices(filters),
         groups: presentOutingFilterGroups(cards, labels, filters),
         isFiltered: listOutingFilterChoices(filters).length > 0,
