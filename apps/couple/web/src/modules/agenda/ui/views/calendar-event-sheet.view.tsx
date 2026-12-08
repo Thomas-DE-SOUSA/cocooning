@@ -4,7 +4,6 @@ import type {
     CalendarEventForm,
     CalendarEventFormInput,
 } from '@cocooning/couple-client-business-logic/agenda';
-import { DrawerContent } from '@cocooning/design-system';
 import type { UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { AGENDA_NAMESPACE } from '../../data/agenda-i18n-namespaces';
@@ -69,7 +68,7 @@ export function CalendarEventSheetView(props: Props) {
         props.pending !== null &&
         props.pending !== CalendarEventCommandEnum.DELETE_CALENDAR_EVENT;
     return (
-        <DrawerContent>
+        <>
             <SheetTopBar
                 formId={FORM_ID}
                 title={t(keys.title)}
@@ -119,6 +118,6 @@ export function CalendarEventSheetView(props: Props) {
                     />
                 ) : null}
             </div>
-        </DrawerContent>
+        </>
     );
 }

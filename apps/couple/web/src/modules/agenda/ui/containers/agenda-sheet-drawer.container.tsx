@@ -1,6 +1,6 @@
 'use client';
 
-import { Drawer } from '@cocooning/design-system';
+import { Drawer, DrawerContent } from '@cocooning/design-system';
 import { creationDayOf } from '../../presenters/agenda-sheet.presenter';
 import {
     type AgendaSheetKind,
@@ -22,7 +22,8 @@ type Props = {
 };
 
 // The sheet keeps its target while it slides down; keyed by the opening, a new opening starts from a fresh form. A new
-// sheet offers « Événement » | « Tâche », an edited one stays what it is.
+// sheet offers « Événement » | « Tâche », an edited one stays what it is. One content for both forms: switching from
+// one to the other swaps what the sheet holds, without sliding it down and up again.
 export function AgendaSheetDrawerContainer({
     target,
     isOpen,
@@ -41,24 +42,26 @@ export function AgendaSheetDrawerContainer({
                 if (!open) onClose();
             }}
         >
-            {target?.kind === AgendaSheetKindEnum.EVENT ? (
-                <CalendarEventSheetContainer
-                    key={opening}
-                    target={target.event}
-                    labels={labels}
-                    onChooseKind={chooseKind}
-                    onClose={onClose}
-                />
-            ) : null}
-            {target?.kind === AgendaSheetKindEnum.TASK ? (
-                <CalendarTaskSheetContainer
-                    key={opening}
-                    target={target.task}
-                    today={today}
-                    onChooseKind={chooseKind}
-                    onClose={onClose}
-                />
-            ) : null}
+            <DrawerContent>
+                {target?.kind === AgendaSheetKindEnum.EVENT ? (
+                    <CalendarEventSheetContainer
+                        key={opening}
+                        target={target.event}
+                        labels={labels}
+                        onChooseKind={chooseKind}
+                        onClose={onClose}
+                    />
+                ) : null}
+                {target?.kind === AgendaSheetKindEnum.TASK ? (
+                    <CalendarTaskSheetContainer
+                        key={opening}
+                        target={target.task}
+                        today={today}
+                        onChooseKind={chooseKind}
+                        onClose={onClose}
+                    />
+                ) : null}
+            </DrawerContent>
         </Drawer>
     );
 }
