@@ -119,18 +119,21 @@ Chaque vue de la liste se montre aussi en carte, avec les mêmes filtres : un po
 
 - Source : [décision 0071](../../decisions/outings/0071-carte-des-dates.md) ; propriétaire, 2026-12-07 (« J'adore », maquette `Dates-carte`). Validée par : Thomas De Sousa, 2026-12-07.
 - Dans le code : à la création et à la modification, `OutingPositionLookupService.locate` demande à Photon la position d'un date qui a une adresse sans position (`PlaceSearch.locate`, premier résultat, nommé ou non), avant l'enregistrement et hors de toute transaction ; `Outing.locate` garde la position et, si le date n'a pas de pays, celui trouvé (zone recalculée, R10). Photon en panne, trop lent ou sans résultat n'empêche jamais l'enregistrement : le date reste sans position, l'échec est journalisé par l'identifiant du date seul. À la modification, `keptOutingPlace` garde la position d'une adresse inchangée et retire la position (et le pays) renvoyés avec une nouvelle adresse, pour la redemander ; une position choisie avec la nouvelle adresse est gardée. Les dates d'avant sont cherchés une fois par la commande d'exploitation `locate-outings` (`LocateOutingsUseCase`, `UnlocatedOutingRepository`, un date à la fois avec une pause, `PlaceSearchPacer`) : [runbook](../../infrastructure/runbooks/outings/outing-positions.md).
+- Côté PWA : `toMapPoints(outings)` fait un point (`OutingMapPoint` : identifiant, nom, étiquette, latitude, longitude) de chaque date de la vue, déjà cherchée et filtrée (`searchOutings`, `filterOutings`), qui a ses deux coordonnées (`outingPositionOf`) ; `mapBounds(points)` donne le cadre qui les montre tous, aucun sans point, un petit cadre autour d'un lieu seul (`OUTING_MAP_SINGLE_POINT_PADDING_DEGREES`) ; `OutingListModeEnum` (`LIST`, `MAP`) dit si la vue se montre en liste ou en carte (`packages/couple/client-business-logic/src/outings/domain/models/`).
 
 ### R16. Autour de moi trie du plus proche au plus loin
 
 Avec ma position, la liste se trie par distance à vol d'oiseau, affichée sur chaque date ; les dates sans position viennent à la fin.
 
 - Source : décision 0071. Validée par : Thomas De Sousa, 2026-12-07.
+- Côté PWA : `sortOutingsAroundMe(outings, position)` rend les dates qui ont une position, du plus proche au plus loin, chacune avec sa distance (`distanceInMeters`, formule de haversine sur une Terre de rayon `EARTH_RADIUS_METERS`), puis à part les dates sans position dans l'ordre de la liste, pour « Sans adresse précise » ; à distance égale, l'ordre de la liste est gardé. `formatDistance(meters)` rend une unité et un nombre, que le web écrit dans sa langue : mètres arrondis à 50 sous un kilomètre (« à 450 m »), kilomètres à une décimale (« à 1,2 km »), kilomètres entiers à partir de 10.
 
 ### R17. Ma position reste sur mon téléphone
 
 L'app explique pourquoi avant de demander ma position. Elle ne l'envoie jamais, ne la garde pas et ne la montre pas à mon âme sœur.
 
 - Source : décision 0071. Validée par : Thomas De Sousa, 2026-12-07.
+- Côté PWA : le web lit la position par le navigateur et la donne à `toAroundMeState(latitude, longitude)`, qui ne la garde que si ses deux nombres sont finis et dans les bornes `OUTING_LATITUDE_MAX_DEGREES` et `OUTING_LONGITUDE_MAX_DEGREES` (`toGeoPoint`), sinon « position illisible » ; la demande se suit par `AroundMeState` (`AroundMeStatusEnum` : `NOT_ASKED`, `ASKING`, `GRANTED` avec la position, `REFUSED`, `UNAVAILABLE`), et `aroundMePositionOf` ne rend une position qu'une fois donnée. `client-business-logic` n'appelle aucune API du navigateur, et aucun port, use case ni mapper n'y met la position dans une requête.
 
 ## Cas et exceptions
 
