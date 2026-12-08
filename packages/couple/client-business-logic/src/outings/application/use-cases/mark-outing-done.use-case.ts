@@ -1,4 +1,5 @@
 import type { OutingResponse } from '@cocooning/couple-contract/outings';
+import { OutingVisibilityEnum } from '@cocooning/couple-shared-kernel/enums';
 import type { Result } from '@cocooning/shared-kernel/utils';
 import type { ApiError } from '../../../shared/api-error';
 import type { OutingsGateway } from '../../domain/ports/outings.gateway';
@@ -12,6 +13,10 @@ export class MarkOutingDoneUseCase {
         outingId: string,
         form: OutingMemoryForm,
     ): Promise<Result<OutingResponse, ApiError>> {
-        return this.outingsGateway.markDone(outingId, form);
+        return this.outingsGateway.markDone(outingId, {
+            ...form,
+            // Decision 0074: the choice arrives with the screen lot
+            visibility: OutingVisibilityEnum.SHARED,
+        });
     }
 }

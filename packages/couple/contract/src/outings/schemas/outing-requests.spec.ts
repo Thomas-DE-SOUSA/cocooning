@@ -38,20 +38,25 @@ describe.each([
     });
 });
 
-describe('Feature: the memory of « On l’a fait » (R12)', () => {
+describe('Feature: the memory of « On l’a fait » (R12, R13)', () => {
     it('accepts no day, for today, and no word', () => {
         expect(
-            MarkOutingDoneRequestSchema.parse({ day: null, note: null }),
-        ).toEqual({ day: null, note: null });
+            MarkOutingDoneRequestSchema.parse({
+                day: null,
+                note: null,
+                visibility: 'SHARED',
+            }),
+        ).toEqual({ day: null, note: null, visibility: 'SHARED' });
     });
 
-    it('accepts a day and a word without its surrounding spaces', () => {
+    it('accepts a day, a word without its surrounding spaces, a memory mine alone', () => {
         expect(
             MarkOutingDoneRequestSchema.parse({
                 day: '2026-12-05',
                 note: ' Génial ',
+                visibility: 'PRIVATE',
             }),
-        ).toEqual({ day: '2026-12-05', note: 'Génial' });
+        ).toEqual({ day: '2026-12-05', note: 'Génial', visibility: 'PRIVATE' });
     });
 
     it.each([
@@ -60,11 +65,14 @@ describe('Feature: the memory of « On l’a fait » (R12)', () => {
             'a word too long',
             { note: 'a'.repeat(OUTING_MEMORY_NOTE_MAX_LENGTH + 1) },
         ],
+        ['a memory without its visibility', { visibility: undefined }],
+        ['an unknown visibility', { visibility: 'PUBLIC' }],
     ])('rejects %s', (_label, change) => {
         expect(
             MarkOutingDoneRequestSchema.safeParse({
                 day: null,
                 note: null,
+                visibility: 'SHARED',
                 ...change,
             }).success,
         ).toBe(false);

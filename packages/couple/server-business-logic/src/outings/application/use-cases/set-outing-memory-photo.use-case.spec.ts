@@ -1,5 +1,8 @@
 import { OutingsExceptionCodeEnum } from '@cocooning/couple-contract/outings';
-import { InstantPhotoContentTypeEnum } from '@cocooning/couple-shared-kernel/enums';
+import {
+    InstantPhotoContentTypeEnum,
+    OutingVisibilityEnum,
+} from '@cocooning/couple-shared-kernel/enums';
 import type { ExecutionContext } from '@cocooning/shared-kernel/domain';
 import { OutingMemoryEditedEvent } from '../../domain/events/outing-memory-edited.event';
 import type { OutingLabel } from '../../domain/models/outing-label.aggregate';
@@ -111,9 +114,12 @@ describe('Feature: a photo of the phone for a memory (R12, decision 0069)', () =
     it('leaves the other memories of the date as they were (R14)', async () => {
         const outingId = outing.id.getValue();
         await ctx.revisitOutingUseCase().execute(AS_A, { outingId });
-        const again = await ctx
-            .markOutingDoneUseCase()
-            .execute(AS_A, { outingId, day: '2026-12-08', note: null });
+        const again = await ctx.markOutingDoneUseCase().execute(AS_A, {
+            outingId,
+            day: '2026-12-08',
+            note: null,
+            visibility: OutingVisibilityEnum.SHARED,
+        });
         const view = await setPhoto();
         expect(view.memories.map(({ photoId }) => photoId)).toEqual([
             null,

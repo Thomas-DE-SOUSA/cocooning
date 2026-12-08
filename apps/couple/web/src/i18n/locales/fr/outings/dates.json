@@ -320,6 +320,7 @@
         "OUTING_NOTE_INVALID": "Cette note est trop longue : 2 000 signes au plus.",
         "OUTING_POSITION_INVALID": "La position du lieu n'est pas valable.",
         "OUTING_STATUS_INVALID": "Le date vient de changer. La liste est mise à jour.",
+        "OUTING_DONE_PRIVATE_NOT_ALLOWED": "Un date commun reste commun une fois fait.",
         "OUTING_VERSION_CONFLICT": "Le date vient de changer. Réessayez.",
         "OUTING_DATA_CORRUPTED": "Les données du date sont illisibles.",
         "OUTING_MEMORY_NOT_FOUND": "Ce souvenir n'existe plus.",
