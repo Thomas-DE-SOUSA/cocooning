@@ -24,7 +24,7 @@ No root export: import from a subpath. `@cocooning/shared-kernel/<domain|ports|e
 
 `parseEnum(raw, Enum, label)` (`@cocooning/shared-kernel/utils`) turns a raw string read from the database into an `as const` enum value, or throws.
 
-`isCalendarDay(value)` (`@cocooning/shared-kernel/utils`) tells a real day of the calendar written `YYYY-MM-DD` (`2021-02-29` is refused); `pairing` and `agenda` validate their days with it.
+`isCalendarDay(value)` (`@cocooning/shared-kernel/utils`) tells a real day of the calendar written `YYYY-MM-DD` (`2021-02-29` is refused); `pairing` and `agenda` validate their days with it. `addDays(day, count)` and `daysBetween(from, to)` count days at midnight UTC, where a day always lasts 24 hours: the occurrences of an agenda task, on the API and on the phone (R15 of agenda), are computed with them.
 
 `Result<TValue, TError>` with `ok(value)` and `fail(error)` (`@cocooning/shared-kernel/utils`) carries an outcome without throwing. The frontend packages return it from every gateway and use case; it lives here once so that `client-infrastructure`, which may not import a domain package, shares the same type as `couple/client-business-logic`.
 

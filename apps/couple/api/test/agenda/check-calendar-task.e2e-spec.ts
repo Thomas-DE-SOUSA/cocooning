@@ -40,7 +40,7 @@ describe('Feature: the partners check and uncheck a task (R17, R18)', () => {
         ).items[0];
 
     describe('Scenario: R18, the other partner catches up on Tuesday the occurrence of Monday', () => {
-        it('answers 200 with the completion, the series restarted today', async () => {
+        it('answers 200 with today done, the series restarted today', async () => {
             const calendarTaskId = await agenda.createdTaskId(PARTNER_A);
             const response = await agenda.checkTask(
                 PARTNER_B,
@@ -54,7 +54,7 @@ describe('Feature: the partners check and uncheck a task (R17, R18)', () => {
                     anchorOn: TUESDAY,
                     completions: [
                         {
-                            scheduledOn: MONDAY,
+                            scheduledOn: TUESDAY,
                             doneOn: TUESDAY,
                             doneBy: PARTNER_B,
                             recordedAt: NOW.toISOString(),
@@ -65,14 +65,14 @@ describe('Feature: the partners check and uncheck a task (R17, R18)', () => {
             expect(await taskOf(PARTNER_B)).toEqual(calendarTaskOf(response));
         });
 
-        it('writes one checked row, without the days, and nothing more when checked again', async () => {
+        it('writes one checked row, without the days, and nothing more when today is checked again', async () => {
             const calendarTaskId = await agenda.createdTaskId(PARTNER_A);
             await agenda.checkTask(PARTNER_B, calendarTaskId, MONDAY, TUESDAY);
             const again = await agenda.checkTask(
                 PARTNER_A,
                 calendarTaskId,
-                MONDAY,
-                MONDAY,
+                TUESDAY,
+                TUESDAY,
             );
             expect(again).toMatchObject({
                 status: 200,
@@ -116,7 +116,7 @@ describe('Feature: the partners check and uncheck a task (R17, R18)', () => {
             const calendarTaskId = await agenda.createdTaskId(PARTNER_A);
             await agenda.checkTask(PARTNER_A, calendarTaskId, MONDAY, TUESDAY);
             expect(
-                await agenda.uncheckTask(PARTNER_B, calendarTaskId, MONDAY),
+                await agenda.uncheckTask(PARTNER_B, calendarTaskId, TUESDAY),
             ).toEqual({ status: 204, body: null });
             expect(await taskOf(PARTNER_A)).toMatchObject({
                 anchorOn: TUESDAY,

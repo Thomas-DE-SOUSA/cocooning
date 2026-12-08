@@ -1,4 +1,4 @@
-import { addDays } from '../value-objects/calendar-day';
+import { addDays } from '@cocooning/shared-kernel/utils';
 import type { CalendarTaskRecurrenceProps } from '../value-objects/calendar-task-recurrence.vo';
 import { followingDayOf, isOccurrence } from './calendar-task-occurrences';
 

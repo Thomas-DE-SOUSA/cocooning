@@ -5,7 +5,8 @@ import type {
 import { CALENDAR_TASK_COMPLETION_WINDOW_DAYS } from '@cocooning/couple-shared-kernel/limits';
 import type { CalendarTaskCompletionSnapshot } from '../../domain/models/calendar-task-completion.entity';
 import type { CalendarTask } from '../../domain/models/calendar-task.aggregate';
-import { addDays, parisDayOf } from '../../domain/value-objects/calendar-day';
+import { addDays } from '@cocooning/shared-kernel/utils';
+import { parisDayOf } from '../../domain/value-objects/calendar-day';
 
 export type CalendarTaskCompletionView = {
     readonly scheduledOn: string;

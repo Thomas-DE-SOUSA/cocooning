@@ -22,7 +22,19 @@ const byDay = (
     right: CalendarTaskCompletion,
 ): number => left.scheduledOn.localeCompare(right.scheduledOn);
 
-// R17, R18: one completion more, by day; a real catch-up (done today, after the day it fell) restarts the series today.
+const recurrenceAfter = (
+    details: CalendarTaskDetails,
+    { scheduledOn, doneOn }: CalendarTaskCheck,
+    today: string,
+): CalendarTaskDetails => {
+    const isCatchUp = doneOn === today && scheduledOn < today;
+    if (!isCatchUp) return details;
+    return { ...details, recurrence: details.recurrence.restartOn(today) };
+};
+
+// R17, R18: one completion more, by day. A real catch-up (done today, after the day it fell) restarts the series today
+// and completes today's occurrence: the late one now falls before the start and no longer exists.
+// A series already over does not restart, so its catch-up stays on the day it fell.
 export const recordCompletion = (
     { details, completions }: CompletedState,
     userId: string,
@@ -35,18 +47,16 @@ export const recordCompletion = (
         check,
         today,
     );
-    const { scheduledOn, doneOn } = check;
+    const next = recurrenceAfter(details, check, today);
+    const restarted = next.recurrence.anchorOn !== details.recurrence.anchorOn;
     const added = CalendarTaskCompletion.record(
-        scheduledOn,
-        doneOn,
+        restarted ? today : check.scheduledOn,
+        check.doneOn,
         userId,
         now,
     );
-    const isCatchUp = doneOn === today && scheduledOn < today;
     return {
-        details: isCatchUp
-            ? { ...details, recurrence: details.recurrence.restartOn(today) }
-            : details,
+        details: next,
         completions: [...completions, added].sort(byDay),
     };
 };

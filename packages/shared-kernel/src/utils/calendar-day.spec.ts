@@ -1,4 +1,23 @@
-import { isCalendarDay } from './calendar-day';
+import { addDays, daysBetween, isCalendarDay } from './calendar-day';
+
+describe('Feature: counting days of the calendar', () => {
+    it.each([
+        ['2026-12-07', 3, '2026-12-10'],
+        ['2026-12-30', 3, '2027-01-02'],
+        ['2027-03-27', 2, '2027-03-29'],
+        ['2026-12-01', -1, '2026-11-30'],
+    ])('adds to %s %i days: %s', (day, count, expected) => {
+        expect(addDays(day, count)).toBe(expected);
+    });
+
+    it.each([
+        ['2026-12-07', '2026-12-10', 3],
+        ['2027-03-27', '2027-03-29', 2],
+        ['2026-12-10', '2026-12-07', -3],
+    ])('counts from %s to %s %i days', (from, to, expected) => {
+        expect(daysBetween(from, to)).toBe(expected);
+    });
+});
 
 describe('Feature: a day of the calendar', () => {
     describe('Scenario: a real day written YYYY-MM-DD', () => {

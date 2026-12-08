@@ -1,4 +1,4 @@
-import { addDays, daysBetween } from '../value-objects/calendar-day';
+import { addDays, daysBetween } from '@cocooning/shared-kernel/utils';
 import type { CalendarTaskRecurrenceProps } from '../value-objects/calendar-task-recurrence.vo';
 
 // R15, decision 0076: the days a task falls are computed, never stored: anchorOn + k × intervalDays, k ≥ 0, up to endsOn.
