@@ -1,5 +1,6 @@
 import type { OutingMemoryForm } from '@cocooning/couple-client-business-logic/outings';
 import type { ApiError } from '@cocooning/couple-client-business-logic/shared';
+import type { OutingVisibility } from '@cocooning/couple-shared-kernel/enums';
 import { ok, type Result } from '@cocooning/shared-kernel/utils';
 import { useTransition } from 'react';
 import type { OutingCommandGateway } from '../gateways/ports/outing-command.gateway';
@@ -19,7 +20,7 @@ type Options = {
 
 const NO_PHOTO: Result<null, ApiError> = ok(null);
 
-// R12, R13: the memory first, sent as its fields hold it (the action validates it again), then its photo; a refused
+// R12, R13: the memory first, mine alone or ours, sent as its fields hold it (the action validates it again), then its photo; a refused
 // photo leaves the date done.
 export function useMarkDone({
     gateway,
@@ -29,11 +30,16 @@ export function useMarkDone({
     onFailed,
 }: Options) {
     const [isSaving, startTransition] = useTransition();
-    const save = (form: OutingMemoryForm, choice: OutingPhotoChoice) =>
+    const save = (
+        form: OutingMemoryForm,
+        visibility: OutingVisibility,
+        choice: OutingPhotoChoice,
+    ) =>
         startTransition(async () => {
             const done = await gateway.markDone(
                 outingId,
                 { day: form.day, note: form.note ?? '' },
+                visibility,
                 knownMemoryIds,
             );
             if (!done.success) {

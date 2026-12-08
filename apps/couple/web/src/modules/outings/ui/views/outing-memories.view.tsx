@@ -5,10 +5,11 @@ import { useTranslation } from 'react-i18next';
 import { OUTINGS_NAMESPACE } from '../../data/outings-i18n-namespace';
 import type { OutingMemoryCard } from '../../view-models/outing-memory-card.view-model';
 import { LabelTile } from '../components/label-tile';
+import { PrivateMemoryBadge } from '../components/private-memory-badge';
 
 type Props = { readonly memories: readonly OutingMemoryCard[] };
 
-// R12: « Souvenirs », each date done by its most recent memory.
+// R12, R13: « Souvenirs », each date done by its most recent memory; those I kept for me carry a badge.
 export function OutingMemoriesView({ memories }: Props) {
     const { t } = useTranslation(OUTINGS_NAMESPACE);
     if (memories.length === 0) {
@@ -36,8 +37,13 @@ export function OutingMemoriesView({ memories }: Props) {
                             iconClassName="size-7"
                         />
                         <span className="flex flex-col gap-1 px-3.5 py-3">
-                            <span className="text-xs font-bold tracking-wide text-primary uppercase">
-                                {memory.latest.day}
+                            <span className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-bold tracking-wide text-primary uppercase">
+                                    {memory.latest.day}
+                                </span>
+                                {memory.isPrivate ? (
+                                    <PrivateMemoryBadge />
+                                ) : null}
                             </span>
                             <span className="font-semibold">{memory.name}</span>
                             {memory.latest.note === null ? null : (

@@ -10,8 +10,10 @@ import {
 } from '@cocooning/design-system';
 import { useTranslation } from 'react-i18next';
 import { OUTINGS_NAMESPACE } from '../../data/outings-i18n-namespace';
+import type { MemoryVisibilityChoice } from '../../view-models/memory-visibility.view-model';
 import type { OutingMemoryFormState } from '../../view-models/outing-form-state.view-model';
 import type { OutingPhotoField as PhotoField } from '../../view-models/outing-photo-field.view-model';
+import { MemoryVisibilityField } from '../components/memory-visibility-field';
 import { OutingPhotoField } from '../components/outing-photo-field';
 import { OutingTextField } from '../components/outing-text-field';
 import { SheetFooterButton } from '../components/sheet-footer-button';
@@ -20,6 +22,8 @@ import { SheetHeader } from '../components/sheet-header';
 type Props = {
     readonly form: OutingMemoryFormState;
     readonly photo: PhotoField;
+    // R13: null on a shared date, which stays shared.
+    readonly visibility: MemoryVisibilityChoice | null;
     readonly isSaving: boolean;
     readonly onCancel: () => void;
     readonly onSubmit: (form: OutingMemoryForm) => void;
@@ -28,7 +32,8 @@ type Props = {
 const NOTE_ID = 'memory-note';
 const NOTE_ERROR_ID = 'memory-note-error';
 
-// R12: « On l'a fait », the day (today to start with), a word and a photo, then the date goes into « Souvenirs ».
+// R12, R13: « On l'a fait », the day (today to start with), a word, a photo and, on one of my dates, who sees the
+// memory; then the date goes into « Souvenirs ».
 export function MarkDoneSheetView({ form, ...props }: Props) {
     const { t } = useTranslation(OUTINGS_NAMESPACE);
     const { errors } = form.formState;
@@ -77,6 +82,9 @@ export function MarkDoneSheetView({ form, ...props }: Props) {
                         addLabel={t('doneSheet.photo')}
                         hint={null}
                     />
+                    {props.visibility === null ? null : (
+                        <MemoryVisibilityField choice={props.visibility} />
+                    )}
                 </div>
                 <SheetFooterButton
                     label={t('doneSheet.save')}

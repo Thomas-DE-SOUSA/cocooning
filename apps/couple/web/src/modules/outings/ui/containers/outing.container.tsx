@@ -65,6 +65,7 @@ export function OutingContainer({ outing }: Props) {
                     ({ outingMemoryId }) => outingMemoryId,
                 )}
                 today={outing.today}
+                isPrivate={!card.isShared}
                 onClose={done.close}
             />
         </>

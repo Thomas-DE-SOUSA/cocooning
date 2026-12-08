@@ -40,7 +40,8 @@ export function OutingsContainer({ viewModel, ...map }: Props) {
                 />
             ) : (
                 <OutingMemoriesContainer
-                    memoryCount={viewModel.memoryCount}
+                    sharedMemoryCount={viewModel.sharedMemoryCount}
+                    privateMemoryCount={viewModel.privateMemoryCount}
                     memories={viewModel.memories}
                     {...map}
                 />
