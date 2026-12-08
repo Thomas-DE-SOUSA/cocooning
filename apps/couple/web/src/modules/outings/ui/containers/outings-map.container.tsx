@@ -9,7 +9,10 @@ import type { useAroundMe } from '../../hooks/use-around-me';
 import { presentDistanceFromMe } from '../../presenters/outing-distance.presenter';
 import { presentOutingsMap } from '../../presenters/outings-map.presenter';
 import type { OutingCard } from '../../view-models/outing-card.view-model';
-import type { OutingsMapStyles } from '../../view-models/outings-map.view-model';
+import {
+    OutingMapPinKindEnum,
+    type OutingsMapStyles,
+} from '../../view-models/outings-map.view-model';
 import { LazyOutingsMap } from '../components/lazy-outings-map';
 import { LocateButton } from '../components/locate-button';
 import { OutingMapCardView } from '../views/outing-map-card.view';
@@ -25,7 +28,10 @@ type Props = {
 export function OutingsMapContainer({ styles, cards, aroundMe }: Props) {
     const { t } = useTranslation(OUTINGS_NAMESPACE);
     const [selectedId, setSelectedId] = useState<string | null>(null);
-    const presentation = useMemo(() => presentOutingsMap(cards), [cards]);
+    const presentation = useMemo(
+        () => presentOutingsMap(cards, OutingMapPinKindEnum.PLANNED),
+        [cards],
+    );
     const position = aroundMePositionOf(aroundMe.state);
     const selected = cards.find(({ outingId }) => outingId === selectedId);
     return (

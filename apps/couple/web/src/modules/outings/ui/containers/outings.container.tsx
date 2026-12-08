@@ -8,7 +8,7 @@ import {
     OutingsStepEnum,
 } from '../../view-models/outings-screen.view-model';
 import { OutingsViewTabs } from '../components/outings-view-tabs';
-import { OutingMemoriesView } from '../views/outing-memories.view';
+import { OutingMemoriesContainer } from './outing-memories.container';
 import { OutingsUnavailableContainer } from './outings-unavailable.container';
 import { PlannedOutingsContainer } from './planned-outings.container';
 
@@ -39,9 +39,10 @@ export function OutingsContainer({ viewModel, ...map }: Props) {
                     onRetry={refresh}
                 />
             ) : (
-                <OutingMemoriesView
+                <OutingMemoriesContainer
                     memoryCount={viewModel.memoryCount}
                     memories={viewModel.memories}
+                    {...map}
                 />
             )}
         </>
