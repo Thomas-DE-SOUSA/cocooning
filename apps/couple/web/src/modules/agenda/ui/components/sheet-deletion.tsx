@@ -1,11 +1,17 @@
 'use client';
 
 import { Button } from '@cocooning/design-system';
-import { useTranslation } from 'react-i18next';
 import { CommandButton } from '@/shared/ui/command-button';
-import { AGENDA_NAMESPACE } from '../../data/agenda-i18n-namespaces';
+
+export type SheetDeletionLabels = {
+    readonly ask: string;
+    readonly confirm: string;
+    readonly deleting: string;
+    readonly keep: string;
+};
 
 type Props = {
+    readonly labels: SheetDeletionLabels;
     readonly isPending: boolean;
     readonly isBusy: boolean;
     readonly isDeletionAsked: boolean;
@@ -14,9 +20,8 @@ type Props = {
     readonly onKeep: () => void;
 };
 
-// R9: either partner deletes a shared event; it asks once more, since the event disappears for both.
-export function CalendarEventDeletion(props: Props) {
-    const { t } = useTranslation(AGENDA_NAMESPACE);
+// R9, R19: either partner deletes what they share; it asks once more, since it disappears for both.
+export function SheetDeletion({ labels, ...props }: Props) {
     if (!props.isDeletionAsked) {
         return (
             <Button
@@ -25,7 +30,7 @@ export function CalendarEventDeletion(props: Props) {
                 disabled={props.isBusy}
                 onClick={props.onAskDeletion}
             >
-                {t('drawer.delete')}
+                {labels.ask}
             </Button>
         );
     }
@@ -33,16 +38,16 @@ export function CalendarEventDeletion(props: Props) {
         <div className="flex flex-wrap gap-2">
             <CommandButton
                 variant="destructive"
-                label={t('drawer.confirmDelete')}
-                pendingLabel={t('drawer.deleting')}
+                label={labels.confirm}
+                pendingLabel={labels.deleting}
                 isPending={props.isPending}
                 isBusy={props.isBusy}
                 onClick={props.onConfirmDeletion}
             />
             <CommandButton
                 variant="ghost"
-                label={t('drawer.keep')}
-                pendingLabel={t('drawer.keep')}
+                label={labels.keep}
+                pendingLabel={labels.keep}
                 isPending={false}
                 isBusy={props.isBusy}
                 onClick={props.onKeep}

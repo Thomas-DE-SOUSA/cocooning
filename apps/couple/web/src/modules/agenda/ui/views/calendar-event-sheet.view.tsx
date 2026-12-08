@@ -13,7 +13,7 @@ import {
     CalendarEventCommandEnum,
 } from '../../view-models/calendar-event-command.view-model';
 import type { CalendarLabelItem } from '../../view-models/calendar-label.view-model';
-import { CalendarEventDeletion } from '../components/calendar-event-deletion';
+import { SheetDeletion } from '../components/sheet-deletion';
 import { SheetTopBar } from '../components/sheet-top-bar';
 import { CalendarEventFormView } from './calendar-event-form.view';
 
@@ -87,7 +87,13 @@ export function CalendarEventSheetView(props: Props) {
                     onSubmit={props.onSubmit}
                 />
                 {props.isEdition ? (
-                    <CalendarEventDeletion
+                    <SheetDeletion
+                        labels={{
+                            ask: t('drawer.delete'),
+                            confirm: t('drawer.confirmDelete'),
+                            deleting: t('drawer.deleting'),
+                            keep: t('drawer.keep'),
+                        }}
                         isPending={
                             props.pending ===
                             CalendarEventCommandEnum.DELETE_CALENDAR_EVENT
