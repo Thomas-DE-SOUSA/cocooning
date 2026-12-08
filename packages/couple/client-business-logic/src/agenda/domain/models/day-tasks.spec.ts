@@ -100,7 +100,6 @@ describe('Feature: « À faire » under the events of a day (R16, R17)', () => {
                     MONDAY,
                     null,
                     {
-                        scheduledOn: MONDAY,
                         doneOn: MONDAY,
                         doneBy: 'YOU',
                         doneAt: '08:12',
@@ -203,7 +202,6 @@ describe('Feature: R18, a task not checked waits for the next occurrence', () =>
                     MONDAY,
                     { isYesterday: true },
                     {
-                        scheduledOn: MONDAY,
                         doneOn: MONDAY,
                         doneBy: 'YOU',
                         doneAt: '10:00',
@@ -216,7 +214,7 @@ describe('Feature: R18, a task not checked waits for the next occurrence', () =>
     it('shows « aujourd’hui » as today’s occurrence done, the series restarted today', () => {
         const caughtUp = checked(
             { ...A_CALENDAR_TASK, anchorOn: TUESDAY },
-            MONDAY,
+            TUESDAY,
             TUESDAY,
             '2026-12-08T09:00:00.000Z',
         );
@@ -229,7 +227,6 @@ describe('Feature: R18, a task not checked waits for the next occurrence', () =>
                     TUESDAY,
                     null,
                     {
-                        scheduledOn: MONDAY,
                         doneOn: TUESDAY,
                         doneBy: 'YOU',
                         doneAt: '10:00',
@@ -237,6 +234,23 @@ describe('Feature: R18, a task not checked waits for the next occurrence', () =>
                 ],
             ],
         });
+    });
+
+    it('keeps the last occurrence of a finished series, caught up today, done on the day it fell', () => {
+        const lastTime = checked(
+            { ...A_CALENDAR_TASK, endsOn: MONDAY },
+            MONDAY,
+            TUESDAY,
+            '2026-12-08T09:00:00.000Z',
+        );
+        expect(summaryOf([lastTime], TUESDAY, TUESDAY).rows).toEqual([
+            [
+                MEDICINE_ID,
+                MONDAY,
+                { isYesterday: true },
+                { doneOn: TUESDAY, doneBy: 'YOU', doneAt: '10:00' },
+            ],
+        ]);
     });
 
     it('shows nothing late before a task starts', () => {

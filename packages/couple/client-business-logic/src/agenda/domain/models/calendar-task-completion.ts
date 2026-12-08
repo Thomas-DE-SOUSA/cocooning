@@ -6,9 +6,8 @@ import { ViewerAudienceEnum } from '../enums/viewer-audience.enum';
 export type CalendarTaskChecker =
     typeof ViewerAudienceEnum.ME | typeof ViewerAudienceEnum.YOU;
 
-// scheduledOn is the occurrence to uncheck: a catch-up done today was scheduled on an earlier day (R18).
+// The check of a row of « À faire »; the row's scheduledOn is the occurrence to uncheck.
 export type DayTaskCompletion = {
-    readonly scheduledOn: string;
     readonly doneOn: string;
     readonly doneBy: CalendarTaskChecker;
     readonly doneAt: string;
@@ -23,7 +22,6 @@ export const toDayTaskCompletion = (
     completion: CalendarTaskCompletionResponse,
     viewerId: string,
 ): DayTaskCompletion => ({
-    scheduledOn: completion.scheduledOn,
     doneOn: completion.doneOn,
     doneBy:
         completion.doneBy === viewerId
@@ -32,14 +30,9 @@ export const toDayTaskCompletion = (
     doneAt: toParisMoment(new Date(completion.recordedAt)).time,
 });
 
-// The check of the occurrence of day: its own, or a catch-up done that day for an earlier one, which restarted the series (R18).
+// The check of the occurrence of day; a catch-up « aujourd'hui » is stored under today, the day it restarts (R18).
 export const completionOfDay = (
     completions: ReadonlyArray<CalendarTaskCompletionResponse>,
     day: string,
 ): CalendarTaskCompletionResponse | null =>
-    completions.find((completion) => completion.scheduledOn === day) ??
-    completions.find(
-        (completion) =>
-            completion.doneOn === day && completion.scheduledOn < day,
-    ) ??
-    null;
+    completions.find((completion) => completion.scheduledOn === day) ?? null;

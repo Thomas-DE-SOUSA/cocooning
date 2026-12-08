@@ -19,7 +19,8 @@ export const isCheckable = (
     scheduledOn <= today &&
     followingDayOf(recurrence, scheduledOn) > today;
 
-// R18, as recordCompletion of the API: done today after the day it fell restarts the series today, unless it is over.
+// R18, as recordCompletion of the API: done today after the day it fell restarts the series today, unless it is over;
+// the API then stores the completion under today, the first occurrence of the restarted series.
 export const recurrenceAfterCheck = (
     recurrence: CalendarTaskRecurrence,
     { scheduledOn, doneOn }: CalendarTaskCheck,
