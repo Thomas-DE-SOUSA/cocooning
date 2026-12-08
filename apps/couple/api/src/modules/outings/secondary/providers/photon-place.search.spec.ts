@@ -124,6 +124,48 @@ describe('Feature: the places of OpenStreetMap through Photon (R9, decision 0069
         ]);
     });
 
+    describe('Scenario: R15, an address typed by hand is placed (decision 0071)', () => {
+        const house = {
+            properties: {
+                housenumber: '39',
+                street: 'Boulevard de Magenta',
+                countrycode: 'FR',
+            },
+            geometry: { coordinates: [2.3592, 48.8724] },
+        };
+
+        it('asks one result and places the address at the first feature, named or not', async () => {
+            await expect(
+                searchAnswering(json(collection(house, DA_MIMMO))).locate(
+                    '39 bd de magenta',
+                ),
+            ).resolves.toEqual({
+                latitude: 48.8724,
+                longitude: 2.3592,
+                countryCode: 'FR',
+            });
+            expect(asked[0]?.url).toBe(
+                'https://photon.test/api/?q=39+bd+de+magenta&limit=1&lang=fr&lat=48.8566&lon=2.3522',
+            );
+        });
+
+        it('answers null when Photon finds nothing, and a null country when it gives none', async () => {
+            await expect(
+                searchAnswering(json(collection())).locate('nowhere'),
+            ).resolves.toBeNull();
+            const bare = { ...house, properties: {} };
+            await expect(
+                searchAnswering(json(collection(bare))).locate('39'),
+            ).resolves.toMatchObject({ countryCode: null });
+        });
+
+        it('answers OUTING_PLACE_SEARCH_UNAVAILABLE when Photon fails', async () => {
+            await expect(
+                searchAnswering(json({}, 503)).locate('39'),
+            ).rejects.toMatchObject(unavailable);
+        });
+    });
+
     describe('Scenario: Photon fails, the screen offers « Remplir à la main »', () => {
         it('answers OUTING_PLACE_SEARCH_UNAVAILABLE for a refused request, logged by its status only', async () => {
             await expect(

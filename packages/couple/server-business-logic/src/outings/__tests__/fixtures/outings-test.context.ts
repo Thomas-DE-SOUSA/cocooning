@@ -11,6 +11,7 @@ import { GetOutingUseCase } from '../../application/use-cases/get-outing.use-cas
 import { ListOutingLabelsUseCase } from '../../application/use-cases/list-outing-labels.use-case';
 import { ListOutingMemoriesUseCase } from '../../application/use-cases/list-outing-memories.use-case';
 import { ListPlannedOutingsUseCase } from '../../application/use-cases/list-planned-outings.use-case';
+import { LocateOutingsUseCase } from '../../application/use-cases/locate-outings.use-case';
 import { MakeOutingPrivateUseCase } from '../../application/use-cases/make-outing-private.use-case';
 import { MarkOutingDoneUseCase } from '../../application/use-cases/mark-outing-done.use-case';
 import { SearchPlacesUseCase } from '../../application/use-cases/search-places.use-case';
@@ -48,6 +49,7 @@ export class OutingsTestContext extends OutingsTestFakes {
         return new CreateOutingUseCase(
             this.outingRepository,
             this.labelPreconditions,
+            this.positionLookup,
             this.dateTimeProvider,
             this.eventPublishingService,
         );
@@ -58,6 +60,7 @@ export class OutingsTestContext extends OutingsTestFakes {
             this.outingRepository,
             this.preconditions,
             this.labelPreconditions,
+            this.positionLookup,
             this.dateTimeProvider,
             this.eventPublishingService,
         );
@@ -109,6 +112,13 @@ export class OutingsTestContext extends OutingsTestFakes {
             this.starterLabels,
             this.dateTimeProvider,
             this.eventPublishingService,
+        );
+    }
+
+    locateOutingsUseCase(): LocateOutingsUseCase {
+        return new LocateOutingsUseCase(
+            this.unlocatedOutingRepository,
+            this.unlocatedOutings,
         );
     }
 

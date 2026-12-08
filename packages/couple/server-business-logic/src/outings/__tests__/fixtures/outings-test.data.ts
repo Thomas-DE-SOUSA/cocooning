@@ -1,5 +1,6 @@
 import type { ExecutionContext } from '@cocooning/shared-kernel/domain';
 import type { OutingDetailsInput } from '../../domain/value-objects/outing-details';
+import type { PlaceSuggestion } from '../../domain/value-objects/place-suggestion';
 
 // 11:00 in Paris, the same day there as in UTC.
 export const NOW = new Date('2026-12-07T10:00:00.000Z');
@@ -65,3 +66,16 @@ export const photoFileKeyOf = (photoId: string | null): string =>
     `${COUPLE_ID}/outing-photos/${photoId}`;
 export const PLACE_PAGE = 'https://damimmo.example/';
 export const PLACE_IMAGE = 'https://damimmo.example/salle.jpg';
+
+// What Photon finds for an address typed by hand (R15, decision 0071).
+export const TYPED_ADDRESS = '39 Boulevard de Magenta, 75010 Paris';
+export const MAGENTA_PLACE: PlaceSuggestion = {
+    name: '39',
+    address: TYPED_ADDRESS,
+    postcode: '75010',
+    city: 'Paris',
+    countryCode: 'fr',
+    latitude: 48.8724,
+    longitude: 2.3592,
+    kind: null,
+};

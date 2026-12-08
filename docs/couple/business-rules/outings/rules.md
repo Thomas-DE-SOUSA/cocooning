@@ -118,6 +118,7 @@ Depuis sa page, un date fait revient dans la liste ; ses souvenirs restent, et u
 Chaque vue de la liste se montre aussi en carte, avec les mêmes filtres : un point par date qui a une position, de la couleur de son étiquette. Un date tapé à la main reçoit sa position depuis son adresse quand l'app la trouve.
 
 - Source : [décision 0071](../../decisions/outings/0071-carte-des-dates.md) ; propriétaire, 2026-12-07 (« J'adore », maquette `Dates-carte`). Validée par : Thomas De Sousa, 2026-12-07.
+- Dans le code : à la création et à la modification, `OutingPositionLookupService.locate` demande à Photon la position d'un date qui a une adresse sans position (`PlaceSearch.locate`, premier résultat, nommé ou non), avant l'enregistrement et hors de toute transaction ; `Outing.locate` garde la position et, si le date n'a pas de pays, celui trouvé (zone recalculée, R10). Photon en panne, trop lent ou sans résultat n'empêche jamais l'enregistrement : le date reste sans position, l'échec est journalisé par l'identifiant du date seul. À la modification, `keptOutingPlace` garde la position d'une adresse inchangée et retire la position (et le pays) renvoyés avec une nouvelle adresse, pour la redemander ; une position choisie avec la nouvelle adresse est gardée. Les dates d'avant sont cherchés une fois par la commande d'exploitation `locate-outings` (`LocateOutingsUseCase`, `UnlocatedOutingRepository`, un date à la fois avec une pause, `PlaceSearchPacer`) : [runbook](../../infrastructure/runbooks/outings/outing-positions.md).
 
 ### R16. Autour de moi trie du plus proche au plus loin
 
@@ -150,6 +151,7 @@ L'app explique pourquoi avant de demander ma position. Elle ne l'envoie jamais, 
 | « Remplir » sur une adresse locale, ou une page illisible | Refusé, `422` `OUTING_LINK_FORBIDDEN` ou `OUTING_LINK_UNREADABLE` (R6) |
 | Une latitude sans longitude, ou hors des bornes | Refusée, `422` `OUTING_POSITION_INVALID` |
 | Photon en panne ou trop lent | `503` `OUTING_PLACE_SEARCH_UNAVAILABLE`, « Remplir à la main » (R9) |
+| Photon en panne, trop lent ou sans résultat à l'enregistrement d'un date tapé à la main | Enregistré sans position, `201` ou `200` ; `locate-outings` le cherche plus tard (R15) |
 
 ## Voir aussi
 
