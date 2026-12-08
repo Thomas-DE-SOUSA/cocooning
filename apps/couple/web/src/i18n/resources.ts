@@ -1,6 +1,7 @@
 import type { Locale } from './config';
 import frAgendaCalendar from './locales/fr/agenda/calendar.json';
 import frAgendaLabels from './locales/fr/agenda/labels.json';
+import frPassword from './locales/fr/authentication/password.json';
 import frSignIn from './locales/fr/authentication/sign-in.json';
 import frSignOut from './locales/fr/authentication/sign-out.json';
 import frGeneric from './locales/fr/generic.json';
@@ -21,6 +22,7 @@ export const RESOURCES = {
         'generic': frGeneric,
         'authentication/sign-in': frSignIn,
         'authentication/sign-out': frSignOut,
+        'authentication/password': frPassword,
         'pairing/couple': frPairingCouple,
         'notes/list': frNotesList,
         'notes/note': frNotesNote,
