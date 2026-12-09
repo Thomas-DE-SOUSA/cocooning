@@ -1,0 +1,24 @@
+/// « Il manque » (decision 0078): a product to buy in one list; « on l'a » is the absence of the row (R2). No version
+/// and no soft delete: the last gesture wins. One row per couple, list, partner and product: the unique key
+/// grocery_missing_product_key is NULLS NOT DISTINCT in the migration, so the HOME rows (partner NULL) collide too;
+/// the check of the partner is written there as well, Prisma models neither.
+model GroceryMissingProduct {
+  /// A technical id: the row is known by its unique key.
+  id        String   @id @default(uuid(7)) @db.Uuid
+  coupleId  String   @map("couple_id") @db.Uuid
+  /// GroceryListKindEnum: HOME, the couple's, or MINE, one partner's (R1).
+  listKind  String   @map("list_kind") @db.VarChar(20)
+  /// The partner of a MINE row, NULL for HOME (R1).
+  partnerId String?  @map("partner_id") @db.Uuid
+  productId String   @map("product_id") @db.Uuid
+  /// Who marked it missing, and when (R10).
+  markedBy  String   @map("marked_by") @db.Uuid
+  markedAt  DateTime @map("marked_at")
+
+  product GroceryProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  // The rows of one product; those of one list are served by the unique key (core.md rule 27: coupleId leads).
+  @@unique([coupleId, listKind, partnerId, productId], map: "grocery_missing_product_key")
+  @@index([coupleId, productId])
+  @@map("grocery_missing_product")
+}

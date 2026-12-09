@@ -38,6 +38,10 @@
         "./outings": {
             "types": "./src/outings/index.ts",
             "default": "./dist/outings/index.js"
+        },
+        "./groceries": {
+            "types": "./src/groceries/index.ts",
+            "default": "./dist/groceries/index.js"
         }
     },
     "dependencies": {
