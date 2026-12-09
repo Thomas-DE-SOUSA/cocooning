@@ -30,6 +30,7 @@ import { AgendaModule } from './modules/agenda';
 import { AuthenticationModule, SessionGuard } from './modules/authentication';
 // Aliased: MessagingModule of server-infrastructure already provides the EventPublisher port.
 import { MessagingModule as MessagingContextModule } from './modules/messaging';
+import { GroceriesModule } from './modules/groceries';
 import { NotesModule } from './modules/notes';
 import { OutingsModule } from './modules/outings';
 import { PairingModule } from './modules/pairing';
@@ -56,6 +57,7 @@ const EVERY_ROUTE = '{*path}';
         MessagingContextModule,
         WishlistModule,
         OutingsModule,
+        GroceriesModule,
     ],
     providers: [
         { provide: APP_GUARD, useClass: SessionGuard },

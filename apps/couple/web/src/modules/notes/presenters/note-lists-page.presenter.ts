@@ -1,25 +1,17 @@
-import {
-    type ApiError,
-    ApiErrorCodeEnum,
-} from '@cocooning/couple-client-business-logic/shared';
+import { ApiErrorCodeEnum } from '@cocooning/couple-client-business-logic/shared';
 import {
     NoteExceptionCodeEnum,
     type NoteListResponse,
 } from '@cocooning/couple-contract/notes';
-import {
-    type NoteListKind,
-    NoteVisibilityEnum,
-} from '@cocooning/couple-shared-kernel/enums';
+import { NoteVisibilityEnum } from '@cocooning/couple-shared-kernel/enums';
 import { WebRouterEnum } from '@cocooning/couple-shared-kernel/routers';
 import {
     type NoteListCard,
     type NoteListsPage,
     type NoteListsReading,
-    type NoteListsSectionTab,
     NoteListsStepEnum,
 } from '../view-models/note-lists-screen.view-model';
 import { noteListHref } from './note-list-href.presenter';
-import { presentNoteListsTabs } from './note-lists-query.presenter';
 
 const redirectTo = (route: string): NoteListsPage => ({
     redirectTo: route,
@@ -32,38 +24,22 @@ const toCard = (list: NoteListResponse): NoteListCard => ({
     title: list.title,
     emoji: list.emoji,
     openItemCount: list.openItemCount,
+    isPrivate: list.visibility === NoteVisibilityEnum.PRIVATE,
 });
 
-const isShared = (list: NoteListResponse): boolean =>
-    list.visibility === NoteVisibilityEnum.SHARED;
-
-// R28: « Communes », then « Rien que pour moi », each in the order of the API (the most recently changed first).
-// Decision 0036: a refused session goes back to sign-in; without a formed couple there are no lists (R3).
-export function presentNoteListsPage(
-    kind: NoteListKind,
-    reading: NoteListsReading,
-): NoteListsPage {
-    const tabs = presentNoteListsTabs(kind);
+// R28, decision 0077: « Nos listes », common ones and mine together, in the order of the API (the most recently
+// changed first). Decision 0036: a refused session goes back to sign-in; without a formed couple there are no lists.
+export function presentNoteListsPage(reading: NoteListsReading): NoteListsPage {
     if (reading.success) {
-        const { items } = reading.value;
         return {
             redirectTo: null,
             viewModel: {
                 step: NoteListsStepEnum.LISTS,
-                tabs,
-                kind,
-                shared: items.filter(isShared).map(toCard),
-                mine: items.filter((list) => !isShared(list)).map(toCard),
+                lists: reading.value.items.map(toCard),
             },
         };
     }
-    return presentRefusal(reading.error, tabs);
-}
-
-function presentRefusal(
-    error: ApiError,
-    tabs: readonly NoteListsSectionTab[],
-): NoteListsPage {
+    const { error } = reading;
     if (error.code === ApiErrorCodeEnum.UNAUTHORIZED) {
         return redirectTo(WebRouterEnum.ACCOUNT_SIGN_IN);
     }
@@ -72,6 +48,6 @@ function presentRefusal(
     }
     return {
         redirectTo: null,
-        viewModel: { step: NoteListsStepEnum.UNAVAILABLE, tabs, error },
+        viewModel: { step: NoteListsStepEnum.UNAVAILABLE, error },
     };
 }

@@ -1,0 +1,19 @@
+// Codes prefixed by their aggregate: the aisle (`GroceryAisle`) and the product (`GroceryProduct`) of the couple, and the
+// rows « il manque » of a list. The « Chez moi » of the other partner has no route: nothing tells it exists (R1).
+export const GroceriesExceptionCodeEnum = {
+    GROCERY_COUPLE_NOT_PAIRED: 'GROCERY_COUPLE_NOT_PAIRED',
+    GROCERY_AISLE_NOT_FOUND: 'GROCERY_AISLE_NOT_FOUND',
+    GROCERY_AISLE_NAME_INVALID: 'GROCERY_AISLE_NAME_INVALID',
+    GROCERY_AISLE_LIMIT_REACHED: 'GROCERY_AISLE_LIMIT_REACHED',
+    GROCERY_AISLE_NOT_EMPTY: 'GROCERY_AISLE_NOT_EMPTY',
+    GROCERY_AISLE_ORDER_INVALID: 'GROCERY_AISLE_ORDER_INVALID',
+    GROCERY_AISLE_VERSION_CONFLICT: 'GROCERY_AISLE_VERSION_CONFLICT',
+    GROCERY_PRODUCT_NOT_FOUND: 'GROCERY_PRODUCT_NOT_FOUND',
+    GROCERY_PRODUCT_NAME_INVALID: 'GROCERY_PRODUCT_NAME_INVALID',
+    GROCERY_PRODUCT_NAME_TAKEN: 'GROCERY_PRODUCT_NAME_TAKEN',
+    GROCERY_PRODUCT_LIMIT_REACHED: 'GROCERY_PRODUCT_LIMIT_REACHED',
+    GROCERY_PRODUCT_VERSION_CONFLICT: 'GROCERY_PRODUCT_VERSION_CONFLICT',
+} as const;
+
+export type GroceriesExceptionCode =
+    (typeof GroceriesExceptionCodeEnum)[keyof typeof GroceriesExceptionCodeEnum];

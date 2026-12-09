@@ -68,7 +68,7 @@ Le registre unique des décisions du domaine `couple`, dans l'ordre chronologiqu
 | 0056 | agenda | [Pour qui est un événement, et des étiquettes de couleur](agenda/0056-pour-qui-et-etiquettes.md) | produit | acceptée | 2026-11-25 | Thomas De Sousa |
 | 0057 | frontend | [Couleurs des étiquettes et feuille imbriquée de l'agenda](frontend/0057-ecran-pour-qui-et-etiquettes.md) | technique | acceptée | 2026-11-26 | Thomas De Sousa |
 | 0058 | notes | [L'onglet Listes, des notes à cocher](notes/0058-listes-sur-les-notes.md) | produit | acceptée | 2026-11-26 | Thomas De Sousa |
-| 0059 | frontend | [L'écran des listes coche les lignes dans le document Yjs de la note](frontend/0059-ecran-des-listes.md) | technique | acceptée | 2026-11-26 | Thomas De Sousa |
+| 0059 | frontend | [L'écran des listes coche les lignes dans le document Yjs de la note](frontend/0059-ecran-des-listes.md) | technique | remplacée | 2026-11-26 | Thomas De Sousa |
 | 0060 | wishlist | [Les envies, des fiches que l'autre peut offrir en secret](wishlist/0060-envies-du-couple.md) | produit | acceptée | 2026-12-02 | Thomas De Sousa |
 | 0061 | wishlist | [Les envies, un contexte `wishlist` où « Je m'en occupe » est un agrégat à part](wishlist/0061-modele-des-envies.md) | technique | acceptée | 2026-12-02 | Thomas De Sousa |
 | 0062 | frontend | [L'écran des envies, un module web `wishlist` monté par la route de l'onglet Listes](frontend/0062-ecran-des-envies.md) | technique | acceptée | 2026-12-02 | Thomas De Sousa |
@@ -86,3 +86,6 @@ Le registre unique des décisions du domaine `couple`, dans l'ordre chronologiqu
 | 0074 | outings | [Un date privé fait reste à moi, sauf si je le partage](outings/0074-souvenir-rien-que-pour-moi.md) | produit | acceptée | 2026-12-08 | Thomas De Sousa |
 | 0075 | agenda | [Des tâches qui se répètent tous les N jours dans l'agenda](agenda/0075-taches-qui-se-repetent.md) | produit | acceptée | 2026-12-08 | Thomas De Sousa |
 | 0076 | agenda | [Les tâches, un agrégat `CalendarTask` de l'agenda et un rappel planifié dans l'API](agenda/0076-modele-des-taches.md) | technique | acceptée | 2026-12-08 | Thomas De Sousa |
+| 0077 | couple | [L'onglet Listes revient, avec des courses rangées par rayon](0077-onglet-listes-courses-par-rayon.md) | produit | acceptée | 2026-12-09 | Thomas De Sousa |
+| 0078 | groceries | [Les courses, un contexte `groceries` en tables et un signal en direct par SSE](groceries/0078-modele-des-courses.md) | technique | acceptée | 2026-12-09 | Thomas De Sousa |
+| 0079 | frontend | [L'écran des courses, un module web `groceries` et l'onglet Listes à cinq onglets](frontend/0079-ecran-des-courses.md) | technique | acceptée | 2026-12-09 | Thomas De Sousa |

@@ -4,7 +4,6 @@ export { NOTE_SPACE_NAMESPACE } from './data/note-space-i18n-namespaces';
 export { NOTES_NAMESPACE } from './data/notes-i18n-namespaces';
 export * from './presenters/note-list-page.presenter';
 export * from './presenters/note-lists-page.presenter';
-export * from './presenters/note-lists-query.presenter';
 export * from './presenters/note-page.presenter';
 export * from './presenters/note-space-page.presenter';
 export * from './presenters/note-space-query.presenter';

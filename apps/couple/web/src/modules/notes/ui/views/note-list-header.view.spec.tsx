@@ -6,15 +6,14 @@ const CARREFOUR = {
     noteId: '01936b2e-7c4a-7000-8000-0000000000e1',
     title: 'Carrefour',
     emoji: '🛒',
-    kind: 'GROCERIES' as const,
     isShared: true,
     isOwner: true,
-    backHref: '/lists?section=GROCERIES',
+    backHref: '/lists',
     viewerId: 'me',
 };
 
 describe('Feature: the head of a list (R26)', () => {
-    it('goes back to its section, says for whom it is and who is in it (R32)', () => {
+    it('goes back to the Lists tab, says for whom it is and who is in it (R32)', () => {
         render(
             <WithI18n>
                 <NoteListHeaderView
@@ -26,8 +25,8 @@ describe('Feature: the head of a list (R26)', () => {
         );
 
         expect(
-            screen.getByRole('link', { name: 'Courses' }).getAttribute('href'),
-        ).toBe('/lists?section=GROCERIES');
+            screen.getByRole('link', { name: 'Listes' }).getAttribute('href'),
+        ).toBe('/lists');
         expect(
             screen.getByRole('heading', { level: 1, name: '🛒 Carrefour' }),
         ).toBeTruthy();

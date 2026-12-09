@@ -1,0 +1,25 @@
+/// A product of the couple (decision 0078): the aggregate `GroceryProduct`, in one aisle, offered in the three lists
+/// (R5). Deleted for good with its rows of grocery_missing_product (R7).
+model GroceryProduct {
+  id             String   @id @db.Uuid
+  coupleId       String   @map("couple_id") @db.Uuid
+  /// The partner who created it; both partners rename, move and delete it (R7).
+  ownerId        String   @map("owner_id") @db.Uuid
+  /// GROCERY_PRODUCT_NAME_MAX_LENGTH of the couple shared kernel (R6).
+  name           String   @db.VarChar(40)
+  /// The name without capitals nor accents (normalizeGroceryName), unique in the couple (R6); lowercasing may lengthen it.
+  normalizedName String   @map("normalized_name") @db.VarChar(80)
+  /// RESTRICT: an aisle that still has products is never deleted (R8).
+  aisleId        String   @map("aisle_id") @db.Uuid
+  version        Int      @map("version")
+  createdAt      DateTime @map("created_at")
+  updatedAt      DateTime @map("updated_at")
+
+  aisle   GroceryAisle            @relation(fields: [aisleId], references: [id], onDelete: Restrict)
+  missing GroceryMissingProduct[]
+
+  // R6: two products of a couple never share their reduced name (core.md rule 27: coupleId leads).
+  @@unique([coupleId, normalizedName])
+  @@index([coupleId, aisleId])
+  @@map("grocery_product")
+}

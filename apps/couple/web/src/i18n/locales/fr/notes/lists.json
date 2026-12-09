@@ -1,37 +1,19 @@
 {
     "title": "Listes",
-    "sections": {
-        "label": "Sections des listes",
-        "GROCERIES": "Courses",
-        "TASKS": "Tâches",
-        "WISHES": "Envies"
-    },
-    "groups": {
-        "SHARED": "Communes",
-        "PRIVATE": "Rien que pour moi"
-    },
     "home": {
-        "remaining": {
-            "GROCERIES_one": "{{count}} à prendre",
-            "GROCERIES_other": "{{count}} à prendre",
-            "TASKS_one": "{{count}} à faire",
-            "TASKS_other": "{{count}} à faire"
-        },
-        "allDone": {
-            "GROCERIES": "Tout est pris",
-            "TASKS": "Tout est fait"
-        },
-        "empty": {
-            "GROCERIES": "Pas encore de liste de courses. Touche « + » pour en créer une, par exemple « Carrefour ».",
-            "TASKS": "Pas encore de liste de tâches. Touche « + » pour en créer une, par exemple « Noël »."
-        }
+        "title": "Nos listes",
+        "remaining_one": "{{count}} à faire",
+        "remaining_other": "{{count}} à faire",
+        "allDone": "Tout est fait",
+        "empty": "Pas encore de liste. Touche « + » pour en créer une, par exemple « Noël ».",
+        "private": "À moi"
     },
     "add": {
         "label": "Nouvelle liste"
     },
     "newList": {
         "title": "Nouvelle liste",
-        "in": "Dans « {{section}} »",
+        "description": "Du texte et des cases à cocher, comme une note.",
         "submit": "Créer la liste",
         "creating": "Création en cours"
     },
@@ -74,37 +56,6 @@
         "title": "Impossible d'afficher vos listes",
         "refresh": "Réessayer"
     },
-    "page": {
-        "add": {
-            "GROCERIES": "Ajouter un article",
-            "TASKS": "Ajouter une tâche",
-            "submit": "Ajouter"
-        },
-        "empty": {
-            "GROCERIES": "Rien à prendre pour l'instant : ajoute le premier article.",
-            "TASKS": "Rien à faire pour l'instant : ajoute la première tâche."
-        },
-        "line": {
-            "edit": "Modifier « {{text}} »",
-            "editLabel": "Texte de la ligne",
-            "delete": "Supprimer",
-            "checker": {
-                "ME": "Moi",
-                "YOU": "Toi"
-            }
-        },
-        "done": {
-            "title": "Fait · {{count}}",
-            "clear": "Vider les faits"
-        }
-    },
-    "clearDone": {
-        "title": "Vider les faits ?",
-        "description_one": "La ligne cochée disparaît pour vous deux.",
-        "description_other": "Les {{count}} lignes cochées disparaissent pour vous deux.",
-        "confirm": "Vider pour nous deux",
-        "keep": "Garder"
-    },
     "presence": "Ton âme sœur est dans la liste",
     "actions": "Actions de la liste",
     "listSheet": {
@@ -124,6 +75,9 @@
         "confirm": "Supprimer la liste",
         "deleting": "Suppression en cours",
         "keep": "Garder"
+    },
+    "editor": {
+        "label": "Contenu de la liste"
     },
     "apiErrors": {
         "NOTE_NOT_FOUND": "Cette note n'existe plus. La liste est mise à jour.",

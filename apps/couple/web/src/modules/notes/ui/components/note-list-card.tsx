@@ -1,24 +1,20 @@
 'use client';
 
-import type { NoteListKind } from '@cocooning/couple-shared-kernel/enums';
-import { ChevronRight, ListChecks } from 'lucide-react';
+import { ChevronRight, ListChecks, Lock } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { NOTE_LISTS_NAMESPACE } from '../../data/note-lists-i18n-namespaces';
 import type { NoteListCard } from '../../view-models/note-lists-screen.view-model';
 
-type Props = {
-    readonly card: NoteListCard;
-    readonly kind: NoteListKind;
-};
+type Props = { readonly card: NoteListCard };
 
-// R28: a list of the home, with what is left to take (Courses) or to do (Tâches).
-export function NoteListCardRow({ card, kind }: Props) {
+// R28: a list of « Nos listes », with what is left to do, and a padlock when it is rien que pour moi.
+export function NoteListCardRow({ card }: Props) {
     const { t } = useTranslation(NOTE_LISTS_NAMESPACE);
     const remaining =
         card.openItemCount === 0
-            ? t(`home.allDone.${kind}`)
-            : t(`home.remaining.${kind}`, { count: card.openItemCount });
+            ? t('home.allDone')
+            : t('home.remaining', { count: card.openItemCount });
     return (
         <li>
             <Link
@@ -41,6 +37,15 @@ export function NoteListCardRow({ card, kind }: Props) {
                         {remaining}
                     </span>
                 </span>
+                {card.isPrivate ? (
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">
+                        <Lock
+                            aria-hidden="true"
+                            className="size-3"
+                        />
+                        {t('home.private')}
+                    </span>
+                ) : null}
                 <ChevronRight
                     aria-hidden="true"
                     className="size-5 shrink-0 text-muted-foreground"

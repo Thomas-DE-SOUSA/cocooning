@@ -1,0 +1,21 @@
+/// An aisle of the couple (decision 0078): the aggregate `GroceryAisle`, the same in the three lists (R5), at its place
+/// in the order of the shop (R8). Deleted for good, never softly: the products hold it with a RESTRICT foreign key.
+model GroceryAisle {
+  id        String   @id @db.Uuid
+  coupleId  String   @map("couple_id") @db.Uuid
+  /// The partner who created it; both partners rename, order and delete it (R8).
+  ownerId   String   @map("owner_id") @db.Uuid
+  /// GROCERY_AISLE_NAME_MAX_LENGTH of the couple shared kernel (R8).
+  name      String   @db.VarChar(40)
+  /// The place in the order of the shop, from 0; ties are broken by creation (R8).
+  position  Int
+  version   Int      @map("version")
+  createdAt DateTime @map("created_at")
+  updatedAt DateTime @map("updated_at")
+
+  products GroceryProduct[]
+
+  // The aisles of a couple in the order of the shop (core.md rule 27: coupleId leads).
+  @@index([coupleId, position])
+  @@map("grocery_aisle")
+}

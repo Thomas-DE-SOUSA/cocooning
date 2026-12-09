@@ -1,6 +1,7 @@
 export * from './agenda';
 export * from './authentication';
 export * from './couple-http-config';
+export * from './groceries';
 export * from './messaging';
 export * from './notes';
 export * from './outings';

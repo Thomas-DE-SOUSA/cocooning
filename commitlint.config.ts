@@ -46,6 +46,7 @@ export default {
                 'messaging',
                 'wishlist',
                 'outings',
+                'groceries',
                 // Apps
                 'api',
                 'web',

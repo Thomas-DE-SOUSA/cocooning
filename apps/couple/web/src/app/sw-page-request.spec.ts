@@ -47,6 +47,12 @@ describe('Feature: the service worker never caches a photo of the couple', () =>
             false,
             false,
         ],
+        [
+            'the live stream of a grocery list',
+            '/api/grocery-lists/HOME/live',
+            true,
+            true,
+        ],
         ['a static image of the PWA', '/icons/icon-192.png', true, false],
         ['the messages page', '/messages', true, false],
     ])(

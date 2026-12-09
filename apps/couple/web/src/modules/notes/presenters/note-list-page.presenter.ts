@@ -14,7 +14,6 @@ import {
     type NoteListPage,
     NoteListPageStepEnum,
 } from '../view-models/note-list-page.view-model';
-import { noteListsSectionHref } from './note-list-href.presenter';
 import { toNoteListItem } from './note-list-item.presenter';
 
 const BACK_TO_LISTS: readonly ApiError['code'][] = [
@@ -58,10 +57,9 @@ export function presentNoteListPage(
                 noteId: note.noteId,
                 title: note.title,
                 emoji: note.emoji,
-                kind: note.listKind,
                 isShared: note.visibility === NoteVisibilityEnum.SHARED,
                 isOwner: note.isOwner,
-                backHref: noteListsSectionHref(note.listKind),
+                backHref: WebRouterEnum.NOTE_LISTS,
                 viewerId,
             },
         },

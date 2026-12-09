@@ -1,46 +1,38 @@
 'use client';
 
-import type { NoteListKind } from '@cocooning/couple-shared-kernel/enums';
-import { NoteSpaceEnum } from '@cocooning/couple-shared-kernel/enums';
 import { useTranslation } from 'react-i18next';
 import { NOTE_LISTS_NAMESPACE } from '../../data/note-lists-i18n-namespaces';
-import type {
-    NoteListCard,
-    NoteListsSectionTab,
-} from '../../view-models/note-lists-screen.view-model';
-import { ListSectionTabs } from '../components/list-section-tabs';
-import { NoteListsGroup } from '../components/note-lists-group';
+import type { NoteListCard } from '../../view-models/note-lists-screen.view-model';
+import { NoteListCardRow } from '../components/note-list-card';
 
-type Props = {
-    readonly tabs: readonly NoteListsSectionTab[];
-    readonly lists: {
-        readonly kind: NoteListKind;
-        readonly shared: readonly NoteListCard[];
-        readonly mine: readonly NoteListCard[];
-    };
-};
+type Props = { readonly lists: readonly NoteListCard[] };
 
-// R28: the sections of the tab, then the lists of the one shown, « Communes » first.
-export function NoteListsHomeView({ tabs, lists }: Props) {
+// R28, decision 0077: « Nos listes » of the Lists tab, common ones and mine together, under the groceries.
+export function NoteListsHomeView({ lists }: Props) {
     const { t } = useTranslation(NOTE_LISTS_NAMESPACE);
     return (
-        <>
-            <ListSectionTabs tabs={tabs} />
-            {lists.shared.length + lists.mine.length === 0 ? (
-                <p className="mx-1 text-muted-foreground">
-                    {t(`home.empty.${lists.kind}`)}
-                </p>
-            ) : null}
-            <NoteListsGroup
-                title={t(`groups.${NoteSpaceEnum.SHARED}`)}
-                cards={lists.shared}
-                kind={lists.kind}
-            />
-            <NoteListsGroup
-                title={t(`groups.${NoteSpaceEnum.PRIVATE}`)}
-                cards={lists.mine}
-                kind={lists.kind}
-            />
-        </>
+        <section
+            aria-labelledby="note-lists-title"
+            className="flex flex-col gap-2"
+        >
+            <h2
+                id="note-lists-title"
+                className="mx-1 text-xs font-bold tracking-wider text-muted-foreground uppercase"
+            >
+                {t('home.title')}
+            </h2>
+            {lists.length === 0 ? (
+                <p className="mx-1 text-muted-foreground">{t('home.empty')}</p>
+            ) : (
+                <ul className="flex flex-col gap-2">
+                    {lists.map((card) => (
+                        <NoteListCardRow
+                            key={card.noteId}
+                            card={card}
+                        />
+                    ))}
+                </ul>
+            )}
+        </section>
     );
 }

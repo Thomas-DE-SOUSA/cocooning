@@ -19,19 +19,16 @@ type Props = {
     readonly onCreate: (form: NoteListForm) => void;
 };
 
-// R26: a list of the section shown, by its title, an optional emoji, and for whom.
+// R26: a list of « Nos listes », by its title, an optional emoji, and for whom.
 export function NewListSheetView({ form, isPending, isBusy, onCreate }: Props) {
     const { t } = useTranslation(NOTE_LISTS_NAMESPACE);
-    const kind = form.getValues('kind');
     const space = form.watch('space');
     const { errors } = form.formState;
     return (
         <>
             <SheetHeading
                 title={t('newList.title')}
-                description={t('newList.in', {
-                    section: t(`sections.${kind}`),
-                })}
+                description={t('newList.description')}
             />
             <form
                 method="post"

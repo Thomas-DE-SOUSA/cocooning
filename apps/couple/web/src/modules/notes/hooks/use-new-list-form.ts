@@ -4,7 +4,7 @@ import {
     type NoteListFormInput,
 } from '@cocooning/couple-client-business-logic/notes';
 import {
-    type NoteListKind,
+    NoteListKindEnum,
     NoteSpaceEnum,
 } from '@cocooning/couple-shared-kernel/enums';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -13,14 +13,15 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { NOTE_LISTS_NAMESPACE } from '../data/note-lists-i18n-namespaces';
 
-// R26: a new list of the section shown, shared by default; the emoji stays optional (decision 0031).
-export function useNewListForm(kind: NoteListKind) {
+// R26: a new list, shared by default; the emoji stays optional (decision 0031). Decision 0077: every list of the tab
+// has the kind TASKS, the API keeps the field.
+export function useNewListForm() {
     const { t } = useTranslation(NOTE_LISTS_NAMESPACE);
     const schema = useMemo(() => createNoteListFormSchema(t), [t]);
     return useForm<NoteListFormInput, unknown, NoteListForm>({
         resolver: zodResolver(schema),
         defaultValues: {
-            kind,
+            kind: NoteListKindEnum.TASKS,
             space: NoteSpaceEnum.SHARED,
             title: '',
             emoji: '',

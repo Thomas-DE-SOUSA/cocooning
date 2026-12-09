@@ -1,5 +1,6 @@
 import { AgendaExceptionCodeEnum } from '@cocooning/couple-contract/agenda';
 import { AuthenticationExceptionCodeEnum } from '@cocooning/couple-contract/authentication';
+import { GroceriesExceptionCodeEnum } from '@cocooning/couple-contract/groceries';
 import { NoteExceptionCodeEnum } from '@cocooning/couple-contract/notes';
 import { MessagingExceptionCodeEnum } from '@cocooning/couple-contract/messaging';
 import { OutingsExceptionCodeEnum } from '@cocooning/couple-contract/outings';
@@ -19,6 +20,7 @@ const EVERY_CODE_ENUM = [
     MessagingExceptionCodeEnum,
     WishlistExceptionCodeEnum,
     OutingsExceptionCodeEnum,
+    GroceriesExceptionCodeEnum,
     PersistenceExceptionCodeEnum,
     CoupleSharedKernelExceptionCodeEnum,
     SharedKernelExceptionCodeEnum,

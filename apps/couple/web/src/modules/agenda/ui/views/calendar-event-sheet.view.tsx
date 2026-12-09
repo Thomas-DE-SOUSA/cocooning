@@ -16,9 +16,9 @@ import {
     CalendarEventCommandEnum,
 } from '../../view-models/calendar-event-command.view-model';
 import type { CalendarLabelItem } from '../../view-models/calendar-label.view-model';
-import { SheetDeletion } from '../components/sheet-deletion';
+import { SheetDeletion } from '@/shared/ui/sheet-deletion';
 import { SheetKindSwitch } from '../components/sheet-kind-switch';
-import { SheetTopBar } from '../components/sheet-top-bar';
+import { SheetTopBar } from '@/shared/ui/sheet-top-bar';
 import { CalendarEventFormView } from './calendar-event-form.view';
 
 type Props = {
