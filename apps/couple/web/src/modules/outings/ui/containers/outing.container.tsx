@@ -3,7 +3,7 @@
 import { outingCommandGateway } from '../../gateways';
 import { useDeletionQuestion } from '../../hooks/use-deletion-question';
 import { useDrawerOpen } from '../../hooks/use-drawer-open';
-import { useDrawerTarget } from '../../hooks/use-drawer-target';
+import { useDrawerTarget } from '@/shared/application/drawer-target/use-drawer-target';
 import { useMapsHref } from '../../hooks/use-maps-href';
 import { useOutingCommands } from '../../hooks/use-outing-commands';
 import type { OutingDetail } from '../../view-models/outing-page.view-model';

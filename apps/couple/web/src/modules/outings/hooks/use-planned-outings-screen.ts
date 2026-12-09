@@ -14,7 +14,7 @@ import {
     OutingsViewEnum,
 } from '../view-models/outings-screen.view-model';
 import { useDrawerOpen } from './use-drawer-open';
-import { useDrawerTarget } from './use-drawer-target';
+import { useDrawerTarget } from '@/shared/application/drawer-target/use-drawer-target';
 import { useOutingFilters } from './use-outing-filters';
 import { usePlaceSearch } from './use-place-search';
 
