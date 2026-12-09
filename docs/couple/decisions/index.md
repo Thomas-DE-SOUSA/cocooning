@@ -86,3 +86,4 @@ Le registre unique des décisions du domaine `couple`, dans l'ordre chronologiqu
 | 0074 | outings | [Un date privé fait reste à moi, sauf si je le partage](outings/0074-souvenir-rien-que-pour-moi.md) | produit | acceptée | 2026-12-08 | Thomas De Sousa |
 | 0075 | agenda | [Des tâches qui se répètent tous les N jours dans l'agenda](agenda/0075-taches-qui-se-repetent.md) | produit | acceptée | 2026-12-08 | Thomas De Sousa |
 | 0076 | agenda | [Les tâches, un agrégat `CalendarTask` de l'agenda et un rappel planifié dans l'API](agenda/0076-modele-des-taches.md) | technique | acceptée | 2026-12-08 | Thomas De Sousa |
+| 0077 | couple | [L'onglet Listes revient, avec des courses rangées par rayon](0077-onglet-listes-courses-par-rayon.md) | produit | acceptée | 2026-12-09 | Thomas De Sousa |

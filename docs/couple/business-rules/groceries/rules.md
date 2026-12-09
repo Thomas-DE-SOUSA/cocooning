@@ -1,0 +1,96 @@
+# Règles des courses
+
+Ce que le couple veut que les courses de l'onglet Listes imposent : les listes « Chez nous » et « Chez moi », les rayons, les produits, « il manque » et « on l'a ». À lire avant de toucher au contexte des courses. Les listes comme « Noël » sont des notes : [règles des listes](../notes/rules/lists.md). Les lignes « Dans le code » arrivent avec chaque lot.
+
+## Les listes
+
+### R1. Chez nous est à nous deux, Chez moi à moi seul
+
+Le couple a une liste « Chez nous », que nous voyons et changeons tous les deux. Chaque partenaire a sa liste « Chez moi », que l'autre ne voit jamais, nulle part. Ces trois listes existent dès que le couple est formé ; on ne les crée ni ne les supprime.
+
+- Source : [décision 0077](../../decisions/0077-onglet-listes-courses-par-rayon.md). Validée par : Thomas De Sousa, 2026-12-09 (« go »).
+
+### R2. Un produit est « il manque » ou « on l'a »
+
+Dans une liste, chaque produit du couple est soit barré (on l'a), soit décoché (il manque). Je coche un produit, il se barre ; je le décoche, il manque. Il ne quitte jamais la liste. Un produit qui manque chez nous ne dit rien de « Chez moi », et l'inverse.
+
+- Source : décision 0077 (« on barre tout, ça veut dire qu'on a tout »). Validée par : Thomas De Sousa, 2026-12-09 (« go »).
+
+### R3. La liste est rangée par rayon
+
+La liste montre les rayons dans l'ordre du couple, puis leurs produits par ordre alphabétique. Elle dit combien de produits sont à acheter, en tout et par rayon ; un rayon où rien ne manque dit « tout est là ». « À acheter » ne garde que les produits qui manquent.
+
+- Source : décision 0077. Validée par : Thomas De Sousa, 2026-12-09 (« go »).
+
+### R4. Un rayon se replie en touchant son titre
+
+Je touche le titre d'un rayon : il se replie en une ligne qui dit combien il y a à acheter ou « tout est là » ; je le touche encore, il se déplie. Un rayon où tout est là est replié à l'ouverture. Ce que je replie reste replié sur ce téléphone, sans rien changer chez l'autre.
+
+- Source : décision 0077 (retour du propriétaire sur la maquette). Validée par : Thomas De Sousa, 2026-12-09 (« go »).
+
+## Les produits et les rayons
+
+### R5. Rayons et produits sont communs au couple
+
+Les rayons et leurs produits sont les mêmes pour « Chez nous » et pour nos deux « Chez moi ». Un produit appartient à un seul rayon. Un produit que j'ajoute depuis « Chez moi » est proposé aussi à l'autre ; l'autre ne sait jamais s'il me manque.
+
+- Source : décision 0077. Validée par : Thomas De Sousa, 2026-12-09 (« go »).
+
+### R6. Ajouter un produit le fait manquer
+
+Je tape un nom : l'app propose les produits du couple qui le contiennent, sans compter majuscules et accents. Un produit qu'on a passe en « Il manque » ; un produit qui manque déjà le dit. Si aucun ne correspond, je crée un nouveau produit : son nom, son rayon (obligatoire) et « Il manque » allumé par défaut. Deux produits du couple ne portent pas le même nom, sans compter majuscules et accents.
+
+- Source : décision 0077. Validée par : Thomas De Sousa, 2026-12-09 (« go »).
+
+### R7. Un produit se renomme, change de rayon et se supprime
+
+Les deux partenaires renomment un produit ou le changent de rayon. Supprimer un produit le retire des trois listes, après une confirmation.
+
+- Source : décision 0077. Validée par : Thomas De Sousa, 2026-12-09 (« go »).
+
+### R8. Les rayons se rangent dans l'ordre du magasin
+
+Les deux partenaires ajoutent, renomment et glissent les rayons dans l'ordre voulu. Un rayon qui contient encore des produits ne se supprime pas : l'app dit combien il en reste.
+
+- Source : décision 0077. Validée par : Thomas De Sousa, 2026-12-09 (« go »).
+
+### R9. Le couple démarre avec des rayons et des produits de tous les jours
+
+Quand l'onglet arrive, ou quand un couple se forme, le couple a les rayons et les produits du tableau « Rayons et produits de départ », tous « on l'a » dans chaque liste. Il les change ensuite comme les siens.
+
+- Source : décision 0077. Validée par : Thomas De Sousa, 2026-12-09 (« go »).
+
+## Le direct
+
+### R10. Les changements de l'autre arrivent tout de suite
+
+Pendant que nous sommes tous les deux sur « Chez nous », je vois « Ton âme sœur est là », et ce que l'autre coche, décoche ou ajoute arrive tout de suite, surligné un instant (« Toi, à l'instant »). Rayons et produits changés par l'autre arrivent de la même façon.
+
+- Source : décision 0077 (« c'est indispensable, il faut voir en direct »). Validée par : Thomas De Sousa, 2026-12-09 (« go »).
+
+## Rayons et produits de départ
+
+| Rayon | Produits |
+|---|---|
+| Fruits et légumes | Bananes, Pommes, Citrons, Tomates, Salade, Carottes, Courgettes, Oignons, Ail, Pommes de terre, Avocats |
+| Viandes et poissons | Poulet, Steaks hachés, Jambon, Lardons, Saumon, Thon frais, Saucisses |
+| Produits frais | Lait, Œufs, Beurre, Crème fraîche, Yaourts, Fromage râpé, Emmental, Mozzarella, Jus d'orange |
+| Féculents | Pâtes, Riz, Semoule, Lentilles, Pain de mie, Farine |
+| Conserves | Thon en boîte, Tomates pelées, Maïs, Pois chiches, Haricots rouges, Sauce tomate |
+| Épicerie | Huile d'olive, Vinaigre, Sel, Poivre, Sucre, Café, Thé, Céréales, Confiture, Moutarde, Biscuits, Chocolat |
+| Boissons | Eau plate, Eau gazeuse, Jus de fruits, Sirop, Bière, Vin |
+| Surgelés | Légumes surgelés, Frites, Pizza, Poisson pané, Glaces |
+| Hygiène | Déodorant, Gel douche, Shampoing, Dentifrice, Brosses à dents, Papier toilette, Mouchoirs, Coton-tiges, Lingettes |
+| Entretien | Liquide vaisselle, Pastilles lave-vaisselle, Lessive, Adoucissant, Éponges, Essuie-tout, Sacs poubelle, Nettoyant multi-surfaces |
+
+## Cas et exceptions
+
+| Situation | Ce qui s'applique |
+|---|---|
+| Ouvrir ou changer le « Chez moi » de l'autre | Refusé, comme une liste qui n'existe pas (R1) |
+| Créer un produit au nom d'un produit existant | Refusé, l'app propose le produit existant (R6) |
+| Créer un produit sans rayon | Refusé (R6) |
+| Supprimer un rayon qui a des produits | Refusé, l'app dit combien il en reste (R8) |
+| Nom de produit ou de rayon vide ou de plus de 40 signes | Refusé (R6, R8) |
+| Plus de 30 rayons ou de 500 produits | Refusé |
+| Les deux cochent le même produit au même moment | Le dernier geste l'emporte, les deux téléphones montrent le même état (R10) |

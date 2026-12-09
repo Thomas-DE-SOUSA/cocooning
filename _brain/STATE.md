@@ -1,6 +1,6 @@
 # État du projet
 
-> Mis à jour : 2026-12-08 (**release #111 en production : tâches de l'agenda** (0075, 0076, #106 à #110 ; migration `agenda_task` appliquée, rappel activé, 0 erreur) ; retour du propriétaire : la feuille redescend et remonte en passant de « Événement » à « Tâche » → correction en PR #112 (`fix/agenda-sheet-kind-switch` : un seul `DrawerContent` pour les deux formulaires), à merger puis release ; à essayer sur les téléphones : tâches, rappel, « faite quand ? », et les releases #105, #101).
+> Mis à jour : 2026-12-09 (**onglet Listes et courses par rayon** : maquette `Listes-courses` validée (« j'adore »), décision produit 0077 acceptée et règles des courses R1 à R10 mergées (#116, « go » du 2026-12-09) ; ensuite décision technique (contexte des courses, direct), serveur, client, écran, release, puis liste « Noël » commune créée en production ; release #115 validée ; encore à essayer : rappel d'une tâche, « faite quand ? », releases #105 et #101 ; plus tard : lot 3 des Dates, correction d'un souvenir, D26, clé Gemini d'essai).
 > Ce fichier est réécrit, jamais allongé (60 lignes au plus). L'historique est dans `journal/`.
 
 ## Où on en est
