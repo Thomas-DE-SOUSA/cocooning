@@ -1,6 +1,7 @@
 import type { RouteGroup } from '../route-group';
 import { AgendaRouteEnum } from './agenda.route';
 import { AuthenticationRouteEnum } from './authentication.route';
+import { GroceriesRouteEnum } from './groceries.route';
 import { HomeRouteEnum } from './home.route';
 import { MessagingRouteEnum } from './messaging.route';
 import { NotesRouteEnum } from './notes.route';
@@ -12,6 +13,7 @@ import { WishlistRouteEnum } from './wishlist.route';
 export const WEB_ROUTE_GROUPS = [
     AgendaRouteEnum,
     AuthenticationRouteEnum,
+    GroceriesRouteEnum,
     HomeRouteEnum,
     MessagingRouteEnum,
     NotesRouteEnum,
@@ -24,6 +26,7 @@ export const WEB_ROUTE_GROUPS = [
 export const WebRouterEnum = {
     ...AgendaRouteEnum,
     ...AuthenticationRouteEnum,
+    ...GroceriesRouteEnum,
     ...HomeRouteEnum,
     ...MessagingRouteEnum,
     ...NotesRouteEnum,
