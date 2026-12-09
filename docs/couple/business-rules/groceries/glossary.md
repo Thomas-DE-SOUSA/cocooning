@@ -1,0 +1,13 @@
+# Glossaire des courses
+
+Les termes des courses de l'onglet Listes, avec leur nom dans le code. Les termes communs (couple, partenaire, liste) sont dans le [glossaire transverse](../../../architecture/glossary.md). Les noms de code sont une première proposition, confirmée par la décision technique des courses.
+
+| Terme | Nom dans le code | Définition |
+|---|---|---|
+| **Liste de courses** | `GroceryList`, `GroceryListKindEnum` (`HOME`, `MINE`) | « Chez nous », commune au couple, ou « Chez moi », une par partenaire et invisible pour l'autre |
+| **Chez nous** | `GroceryListKindEnum.HOME` | La liste de courses commune |
+| **Chez moi** | `GroceryListKindEnum.MINE` | La liste de courses d'un partenaire, qu'il est seul à voir |
+| **Rayon** | `GroceryAisle` | Une catégorie de produits commune au couple (Conserves, Hygiène…), rangée dans l'ordre du magasin |
+| **Produit** | `GroceryProduct` | Un produit de tous les jours, commun au couple, rangé dans un seul rayon |
+| **Il manque / On l'a** | `missing` | L'état d'un produit dans une liste : décoché, il est à acheter ; barré, on l'a |
+| **Rayons et produits de départ** | `STARTER_GROCERY_AISLES` | Les dix rayons et leurs produits avec lesquels le couple démarre |
