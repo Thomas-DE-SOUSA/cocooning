@@ -1,6 +1,6 @@
 # État du projet
 
-> Mis à jour : 2026-12-09 (**onglet Listes et courses par rayon** : maquette `Listes-courses` validée (« j'adore »), décision produit 0077 acceptée et règles des courses R1 à R10 mergées (#116, « go » du 2026-12-09) ; ensuite décision technique (contexte des courses, direct), serveur, client, écran, release, puis liste « Noël » commune créée en production ; release #115 validée ; encore à essayer : rappel d'une tâche, « faite quand ? », releases #105 et #101 ; plus tard : lot 3 des Dates, correction d'un souvenir, D26, clé Gemini d'essai).
+> Mis à jour : 2026-12-09 (**onglet Listes et courses par rayon** : maquette `Listes-courses` validée (« j'adore »), décision produit 0077 acceptée et règles des courses R1 à R10 mergées (#116, « go » du 2026-12-09) ; décision technique 0078 proposée (PR #117, choix « A » : contexte `groceries` en tables, « il manque » = une ligne, direct par SSE relayé par la PWA), en attente du « go » ; ensuite serveur, client, écran, release, puis liste « Noël » commune créée en production ; release #115 validée ; encore à essayer : rappel d'une tâche, « faite quand ? », releases #105 et #101 ; plus tard : lot 3 des Dates, correction d'un souvenir, D26, clé Gemini d'essai).
 > Ce fichier est réécrit, jamais allongé (60 lignes au plus). L'historique est dans `journal/`.
 
 ## Où on en est
