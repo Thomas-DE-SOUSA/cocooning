@@ -88,3 +88,4 @@ Le registre unique des décisions du domaine `couple`, dans l'ordre chronologiqu
 | 0076 | agenda | [Les tâches, un agrégat `CalendarTask` de l'agenda et un rappel planifié dans l'API](agenda/0076-modele-des-taches.md) | technique | acceptée | 2026-12-08 | Thomas De Sousa |
 | 0077 | couple | [L'onglet Listes revient, avec des courses rangées par rayon](0077-onglet-listes-courses-par-rayon.md) | produit | acceptée | 2026-12-09 | Thomas De Sousa |
 | 0078 | groceries | [Les courses, un contexte `groceries` en tables et un signal en direct par SSE](groceries/0078-modele-des-courses.md) | technique | acceptée | 2026-12-09 | Thomas De Sousa |
+| 0079 | frontend | [L'écran des courses, un module web `groceries` et l'onglet Listes à cinq onglets](frontend/0079-ecran-des-courses.md) | technique | proposée | 2026-12-09 | à compléter |
