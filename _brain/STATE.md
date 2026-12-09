@@ -1,6 +1,6 @@
 # État du projet
 
-> Mis à jour : 2026-12-08 (**release #111 en production : tâches de l'agenda** (0075, 0076, #106 à #110 ; migration `agenda_task` appliquée, rappel activé, 0 erreur) ; retour du propriétaire : la feuille redescend et remonte en passant de « Événement » à « Tâche » → correction en PR #112 (`fix/agenda-sheet-kind-switch` : un seul `DrawerContent` pour les deux formulaires), à merger puis release ; à essayer sur les téléphones : tâches, rappel, « faite quand ? », et les releases #105, #101).
+> Mis à jour : 2026-12-09 (**release #115 validée par le propriétaire** (« C'est good ca fonctionne ») : appui long pour supprimer une tâche, boutons de suppression pleine largeur, titre centré ; tâches de l'agenda en production depuis #111 ; encore à essayer : rappel d'une tâche à l'heure, « faite quand ? », releases #105 (souvenir rien que pour moi) et #101 (thème, mot de passe, carte des souvenirs) ; mémoire du projet à joindre à la prochaine PR ; plus tard : lot 3 des Dates (journée IA), écran de correction d'un souvenir, D26, clé Gemini d'essai à changer).
 > Ce fichier est réécrit, jamais allongé (60 lignes au plus). L'historique est dans `journal/`.
 
 ## Où on en est
