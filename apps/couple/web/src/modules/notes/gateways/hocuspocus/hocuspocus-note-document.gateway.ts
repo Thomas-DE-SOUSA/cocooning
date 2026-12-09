@@ -33,9 +33,6 @@ export class HocuspocusNoteDocumentGateway extends NoteDocumentGateway {
             onClose: ({ event }) => {
                 if (event.code === CLOSED_BY_SERVER) events.onClosedByServer();
             },
-            onSynced: ({ state }) => {
-                if (state) listEvents?.onSynced();
-            },
             onAwarenessChange: ({ states }) => {
                 if (listEvents === null) return;
                 listEvents.onPartnerPresence(

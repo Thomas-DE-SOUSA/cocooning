@@ -1,84 +1,61 @@
 import { render, screen } from '@testing-library/react';
 import { WithI18n } from '@/testing/with-i18n';
-import { presentNoteListsTabs } from '../../presenters/note-lists-query.presenter';
-import type { NoteListsSection } from '../../view-models/note-lists-screen.view-model';
+import type { NoteListCard } from '../../view-models/note-lists-screen.view-model';
 import { NoteListsHomeView } from './note-lists-home.view';
 
-const A_CARD = (title: string, openItemCount: number) => ({
+const A_CARD = (
+    title: string,
+    openItemCount: number,
+    isPrivate = false,
+): NoteListCard => ({
     noteId: title,
     href: `/lists/${title}`,
     title,
     emoji: null,
     openItemCount,
+    isPrivate,
 });
 
-function renderHome(
-    lists: Parameters<typeof NoteListsHomeView>[0]['lists'],
-    section: NoteListsSection = 'GROCERIES',
-) {
+function renderHome(lists: readonly NoteListCard[]) {
     render(
         <WithI18n>
-            <NoteListsHomeView
-                tabs={presentNoteListsTabs(section)}
-                lists={lists}
-            />
+            <NoteListsHomeView lists={lists} />
         </WithI18n>,
     );
 }
 
-describe('Feature: the home of the Lists tab (R28)', () => {
-    it('marks the section shown among Courses, Tâches and Envies', () => {
-        renderHome({ kind: 'GROCERIES', shared: [], mine: [] });
+describe('Feature: « Nos listes » of the Lists tab (R28, decision 0077)', () => {
+    it('shows every list with what is left to do', () => {
+        renderHome([A_CARD('Noël', 4), A_CARD('Valise', 0)]);
 
         expect(
-            screen
-                .getByRole('link', { name: 'Courses' })
-                .getAttribute('aria-current'),
-        ).toBe('page');
-        expect(
-            screen.getByRole('link', { name: 'Tâches' }).getAttribute('href'),
-        ).toBe('/lists?section=TASKS');
-        expect(
-            screen
-                .getByRole('link', { name: 'Envies' })
-                .getAttribute('aria-current'),
-        ).toBe('false');
-    });
-
-    it('groups the lists and says what is left to take', () => {
-        renderHome({
-            kind: 'GROCERIES',
-            shared: [A_CARD('Carrefour', 4), A_CARD('Pharmacie', 1)],
-            mine: [A_CARD('Salle de bain', 0)],
-        });
-
-        expect(screen.getByRole('heading', { name: 'Communes' })).toBeTruthy();
-        expect(
-            screen.getByRole('heading', { name: 'Rien que pour moi' }),
+            screen.getByRole('heading', { name: 'Nos listes' }),
         ).toBeTruthy();
         expect(
-            screen.getByRole('link', { name: /Carrefour/ }).textContent,
-        ).toContain('4 à prendre');
-        expect(
-            screen.getByRole('link', { name: /Salle de bain/ }).textContent,
-        ).toContain('Tout est pris');
-    });
-
-    it('says what is left to do in Tâches, and hides an empty group', () => {
-        renderHome(
-            { kind: 'TASKS', shared: [], mine: [A_CARD('Noël', 2)] },
-            'TASKS',
-        );
-
+            screen.getByRole('link', { name: /Noël/ }).getAttribute('href'),
+        ).toBe('/lists/Noël');
         expect(
             screen.getByRole('link', { name: /Noël/ }).textContent,
-        ).toContain('2 à faire');
-        expect(screen.queryByRole('heading', { name: 'Communes' })).toBeNull();
+        ).toContain('4 à faire');
+        expect(
+            screen.getByRole('link', { name: /Valise/ }).textContent,
+        ).toContain('Tout est fait');
     });
 
-    it('invites to create the first list of a section', () => {
-        renderHome({ kind: 'TASKS', shared: [], mine: [] }, 'TASKS');
+    it('marks a list rien que pour moi with a padlock', () => {
+        renderHome([A_CARD('Cadeaux', 1, true), A_CARD('Noël', 2)]);
 
-        expect(screen.getByText(/Pas encore de liste de tâches/)).toBeTruthy();
+        expect(
+            screen.getByRole('link', { name: /Cadeaux/ }).textContent,
+        ).toContain('À moi');
+        expect(
+            screen.getByRole('link', { name: /Noël/ }).textContent,
+        ).not.toContain('À moi');
+    });
+
+    it('invites to create the first list', () => {
+        renderHome([]);
+
+        expect(screen.getByText(/Pas encore de liste/)).toBeTruthy();
     });
 });

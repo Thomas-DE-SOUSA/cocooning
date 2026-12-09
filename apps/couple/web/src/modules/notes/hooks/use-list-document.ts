@@ -9,8 +9,7 @@ type Options = {
     readonly onLost: () => void;
 };
 
-// The document of a list, kept for the page like the one of a note (R6); its lines are known once first synced, and
-// R32 tells when the other partner has it open.
+// The document of a list, kept for the page like the one of a note (R6); R32 tells when the other partner has it open.
 export function useListDocument({
     gateway,
     noteId,
@@ -19,7 +18,6 @@ export function useListDocument({
 }: Options) {
     const [document] = useState(() => new Doc());
     const [connection, setConnection] = useState(0);
-    const [isSynced, setIsSynced] = useState(false);
     const [isPartnerHere, setIsPartnerHere] = useState(false);
     useEffect(
         () =>
@@ -33,13 +31,9 @@ export function useListDocument({
                         setConnection((count) => count + 1);
                     },
                 },
-                {
-                    viewerId,
-                    onSynced: () => setIsSynced(true),
-                    onPartnerPresence: setIsPartnerHere,
-                },
+                { viewerId, onPartnerPresence: setIsPartnerHere },
             ),
         [gateway, noteId, viewerId, document, onLost, connection],
     );
-    return { document, isSynced, isPartnerHere };
+    return { document, isPartnerHere };
 }

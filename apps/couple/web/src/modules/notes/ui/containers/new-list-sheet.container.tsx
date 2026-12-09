@@ -1,6 +1,5 @@
 'use client';
 
-import type { NoteListKind } from '@cocooning/couple-shared-kernel/enums';
 import { WebRouterEnum } from '@cocooning/couple-shared-kernel/routers';
 import { noteListCommandGateway } from '../../gateways';
 import { useNewListForm } from '../../hooks/use-new-list-form';
@@ -9,14 +8,11 @@ import { useNoteListFeedback } from '../../hooks/use-note-list-feedback';
 import { NoteListCommandEnum } from '../../view-models/note-list-command.view-model';
 import { NewListSheetView } from '../views/new-list-sheet.view';
 
-type Props = {
-    readonly kind: NoteListKind;
-    readonly onClose: () => void;
-};
+type Props = { readonly onClose: () => void };
 
-// R26: the list is created in the section shown, then opened to add its first lines.
-export function NewListSheetContainer({ kind, onClose }: Props) {
-    const form = useNewListForm(kind);
+// R26: a list of « Nos listes », created then opened to write its first lines.
+export function NewListSheetContainer({ onClose }: Props) {
+    const form = useNewListForm();
     const commands = useNoteListCommands({
         gateway: noteListCommandGateway,
         ...useNoteListFeedback(onClose, WebRouterEnum.NOTE_LISTS),
