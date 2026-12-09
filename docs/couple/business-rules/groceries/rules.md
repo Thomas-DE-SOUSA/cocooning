@@ -1,6 +1,6 @@
 # Règles des courses
 
-Ce que le couple veut que les courses de l'onglet Listes imposent : les listes « Chez nous » et « Chez moi », les rayons, les produits, « il manque » et « on l'a ». À lire avant de toucher au contexte `groceries`. Les listes comme « Noël » sont des notes : [règles des listes](../notes/rules/lists.md). Le lot serveur de la [décision 0078](../../decisions/groceries/0078-modele-des-courses.md) construit R1 à R3 et R5 à R10 côté serveur ; R4 vient avec l'écran. Chaque lot ajoute ses lignes « Dans le code ».
+Ce que le couple veut que les courses de l'onglet Listes imposent : les listes « Chez nous » et « Chez moi », les rayons, les produits, « il manque » et « on l'a ». À lire avant de toucher au contexte `groceries`. Les listes comme « Noël » sont des notes : [règles des listes](../notes/rules/lists.md). Le lot serveur de la [décision 0078](../../decisions/groceries/0078-modele-des-courses.md) construit R1 à R3 et R5 à R10 côté serveur ; le lot client ajoute R3, R4, R6 et R10 sur le téléphone ; l'écran les montre. Chaque lot ajoute ses lignes « Dans le code ».
 
 ## Les listes
 
@@ -23,13 +23,14 @@ Dans une liste, chaque produit du couple est soit barré (on l'a), soit décoch�
 La liste montre les rayons dans l'ordre du couple, puis leurs produits par ordre alphabétique. Elle dit combien de produits sont à acheter, en tout et par rayon ; un rayon où rien ne manque dit « tout est là ». « À acheter » ne garde que les produits qui manquent.
 
 - Source : décision 0077. Validée par : Thomas De Sousa, 2026-12-09 (« go »).
-- Dans le code : `GetGroceryListUseCase` et `toGroceryListView` : rayons par `position` puis création, produits par nom (`localeCompare` français, accents ignorés), `missingCount` par rayon et en tout ; `GetGroceryListSummaryUseCase` donne les deux nombres de l'onglet. « Tout est là » et « À acheter » sont à l'écran.
+- Dans le code : `GetGroceryListUseCase` et `toGroceryListView` : rayons par `position` puis création, produits par nom (`localeCompare` français, accents ignorés), `missingCount` par rayon et en tout ; `GetGroceryListSummaryUseCase` donne les deux nombres de l'onglet. Sur le téléphone, `presentGroceryList(list, filter, folds)` garde cet ordre, recompte les nombres depuis les produits (0 est « tout est là ») et, sous `GroceryListFilterEnum.TO_BUY` (« À acheter »), ne garde que les produits qui manquent et cache les rayons où rien ne manque. Les mots sont à l'écran.
 
 ### R4. Un rayon se replie en touchant son titre
 
 Je touche le titre d'un rayon : il se replie en une ligne qui dit combien il y a à acheter ou « tout est là » ; je le touche encore, il se déplie. Un rayon où tout est là est replié à l'ouverture. Ce que je replie reste replié sur ce téléphone, sans rien changer chez l'autre.
 
 - Source : décision 0077 (retour du propriétaire sur la maquette). Validée par : Thomas De Sousa, 2026-12-09 (« go »).
+- Dans le code : sur le téléphone seulement, rien au serveur. `GroceryAisleFolds` garde les seuls rayons repliés (`true`) ou dépliés (`false`) à la main, relue par `GroceryAisleFoldsSchema` ; `isGroceryAisleFolded` replie sans choix un rayon où rien ne manque ; `toggleGroceryAisleFold` rend la nouvelle carte. Le web la garde sur le téléphone, une par liste.
 
 ## Les produits et les rayons
 
@@ -45,7 +46,7 @@ Les rayons et leurs produits sont les mêmes pour « Chez nous » et pour nos de
 Je tape un nom : l'app propose les produits du couple qui le contiennent, sans compter majuscules et accents. Un produit qu'on a passe en « Il manque » ; un produit qui manque déjà le dit. Si aucun ne correspond, je crée un nouveau produit : son nom, son rayon (obligatoire) et « Il manque » allumé par défaut. Deux produits du couple ne portent pas le même nom, sans compter majuscules et accents.
 
 - Source : décision 0077. Validée par : Thomas De Sousa, 2026-12-09 (« go »).
-- Dans le code : `CreateGroceryProductUseCase` (`POST /grocery-products`) : nom `GroceryProductName` (1 à 40 signes, `GROCERY_PRODUCT_NAME_INVALID`), rayon du couple obligatoire (`loadAisle`, `GROCERY_AISLE_NOT_FOUND`), nom réduit libre (`normalizeGroceryName`, `ensureNameFree`, `GROCERY_PRODUCT_NAME_TAKEN` avec le `productId` du produit existant, index unique `grocery_product_couple_id_normalized_name_key`), ligne « il manque » dans `missingIn` dans la même transaction. Proposer les produits en tapant est à l'écran.
+- Dans le code : `CreateGroceryProductUseCase` (`POST /grocery-products`) : nom `GroceryProductName` (1 à 40 signes, `GROCERY_PRODUCT_NAME_INVALID`), rayon du couple obligatoire (`loadAisle`, `GROCERY_AISLE_NOT_FOUND`), nom réduit libre (`normalizeGroceryName`, `ensureNameFree`, `GROCERY_PRODUCT_NAME_TAKEN` avec le `productId` du produit existant, index unique `grocery_product_couple_id_normalized_name_key`), ligne « il manque » dans `missingIn` dans la même transaction. Sur le téléphone, `suggestGroceryProducts(list, text)` propose les produits dont le nom réduit (`normalizeGroceryName`, le même que le serveur) contient le texte, avec leur rayon et leur état (le nom exact d'abord, puis ceux qu'on a, puis ceux qui commencent par le texte, 8 au plus), et `newProductName` quand aucun ne porte ce nom ; `CreateGroceryProductUseCase(form, kind)` envoie `missingIn` = la liste ouverte si « Il manque » est allumé ; `takenGroceryProductIdOf` lit le produit d'un nom pris pour que l'écran le propose.
 
 ### R7. Un produit se renomme, change de rayon et se supprime
 
@@ -75,7 +76,7 @@ Quand l'onglet arrive, ou quand un couple se forme, le couple a les rayons et le
 Pendant que nous sommes tous les deux sur « Chez nous », je vois « Ton âme sœur est là », et ce que l'autre coche, décoche ou ajoute arrive tout de suite, surligné un instant (« Toi, à l'instant »). Rayons et produits changés par l'autre arrivent de la même façon.
 
 - Source : décision 0077 (« c'est indispensable, il faut voir en direct »). Validée par : Thomas De Sousa, 2026-12-09 (« go »).
-- Dans le code : après chaque écriture validée, le use case appelle `GroceryLiveNotifier` ; `GroceryLiveStreams` envoie sur `GET /grocery-lists/:kind/live` (SSE) `CHANGED` (`productId`, `actorId`) et `PRESENCE` (`partnerPresent`), « Chez nous » aux deux, « Chez moi » à son partenaire seul ([le signal en direct](../../architecture/groceries/live.md)). Le surlignage et « Ton âme sœur est là » sont à l'écran.
+- Dans le code : après chaque écriture validée, le use case appelle `GroceryLiveNotifier` ; `GroceryLiveStreams` envoie sur `GET /grocery-lists/:kind/live` (SSE) `CHANGED` (`productId`, `actorId`) et `PRESENCE` (`partnerPresent`), « Chez nous » aux deux, « Chez moi » à son partenaire seul ([le signal en direct](../../architecture/groceries/live.md)). Sur le téléphone, le port `GroceryLiveGateway` (adaptateur `EventSource` du web, messages lus par `parseGroceryLiveEvent`) et `WatchGroceryListUseCase` écoutent une liste ; `groceryHighlightOf(event, viewerId)` donne le produit changé par l'autre à surligner et `groceryPartnerPresenceOf` « Ton âme sœur est là ». La durée du surlignage est à l'écran.
 
 ## Rayons et produits de départ
 

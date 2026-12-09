@@ -6,7 +6,7 @@ Cette page décrit comment le contexte `groceries` est construit : ses couches, 
 
 `groceries` porte les courses de l'onglet Listes ([décision 0077](../../decisions/0077-onglet-listes-courses-par-rayon.md)) : « Chez nous », commune au couple, et un « Chez moi » par partenaire, faites des rayons et des produits communs au couple, chacun « il manque » ou « on l'a » dans chaque liste. Le modèle et le direct sont fixés par la [décision 0078](../../decisions/groceries/0078-modele-des-courses.md). Le contexte reçoit le `coupleId` par un port étroit ([décision 0041](../../decisions/0041-couple-de-la-requete.md)). Il n'a ni événement de domaine ni outbox : rien ne réagit aux courses, et aucune notification ne part au premier lot. « Nos listes », comme « Noël », restent des notes du contexte `notes`.
 
-Construit aujourd'hui : le serveur (domaine, application, [tables](tables.md), adaptateurs Prisma, contrat HTTP, treize routes et le [signal en direct](live.md)). Viennent ensuite le client, l'écran et la release.
+Construit aujourd'hui : le serveur (domaine, application, [tables](tables.md), adaptateurs Prisma, contrat HTTP, treize routes et le [signal en direct](live.md)) et le client de la PWA (voir « Côté PWA » plus bas). Viennent ensuite l'écran et la release.
 
 ## Comment c'est construit
 
@@ -53,3 +53,19 @@ Toutes sous le garde de session et `GroceriesCoupleGuard` (`ApiRouterEnum.GROCER
 | `DELETE /grocery-aisles/:aisleId` | 204 ; rayon avec des produits 409 et `productCount` |
 
 Les statuts viennent de `apps/couple/api/src/groceries-exception-statuses.ts` : comme pour les étiquettes des dates, une borne, un nom pris et un rayon occupé répondent 409, une saisie hors règle 422.
+
+## Côté PWA
+
+Le client suit celui des dates ([le front de la PWA](../frontend/index.md)) : la logique sans framework dans `packages/couple/client-business-logic/src/groceries/`, les gateways dans `packages/couple/client-infrastructure/src/shared/groceries/`.
+
+| Élément | Rôle |
+|---|---|
+| `GroceryListsGateway`, `GroceryProductsGateway`, `GroceryAislesGateway` | Ports des treize routes, au nom du partenaire connecté ; leurs adaptateurs `Api*Gateway` et `createGroceriesModule` rendent douze use cases |
+| `GroceryRefusal`, `createGroceriesHttpConfig` | Un `ApiError` qui garde le `context` du refus : `takenGroceryProductIdOf` (nom pris, R6), `remainingGroceryProductCountOf` (rayon occupé, R8) |
+| `GroceryLiveGateway`, `WatchGroceryListUseCase`, `parseGroceryLiveEvent` | Le signal en direct : le port et son use case ici, l'adaptateur `EventSource` dans le web, qui lit chaque message par `parseGroceryLiveEvent` (R10) |
+| `presentGroceryList`, `GroceryListFilterEnum` | La liste par rayon, ses nombres recomptés, « Tout » ou « À acheter » (R3) |
+| `GroceryAisleFolds`, `isGroceryAisleFolded`, `toggleGroceryAisleFold` | Les rayons repliés, gardés sur le téléphone (R4) |
+| `normalizeGroceryName`, `suggestGroceryProducts` | Les produits proposés en tapant et « Nouveau produit » (R6) |
+| `groceryHighlightOf`, `groceryPartnerPresenceOf` | « Toi, à l'instant » et « Ton âme sœur est là » (R10) |
+| `presentGroceryAisles`, `moveGroceryAisle` | L'écran « Rayons » : nombre de produits, puces, ordre entier à envoyer (R7, R8) |
+| `createGroceryProductFormSchema`, `createNewGroceryProductFormSchema`, `createGroceryAisleFormSchema` | Formulaires d'un produit (nom, rayon, « Il manque ») et d'un rayon |
