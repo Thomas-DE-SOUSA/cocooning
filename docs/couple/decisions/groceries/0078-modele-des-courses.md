@@ -1,10 +1,10 @@
 ---
 nature: technique
-status: proposée
+status: acceptée
 date: 2026-12-09
 deciders: [Thomas De Sousa]
-validated-by: à compléter
-validated-on:
+validated-by: Thomas De Sousa, 2026-12-09
+validated-on: 2026-12-09
 supersedes:
 superseded-by:
 premortem:
@@ -16,7 +16,7 @@ premortem:
 
 La [décision 0077](../0077-onglet-listes-courses-par-rayon.md) fait des courses « Chez nous » et « Chez moi » des listes de produits du couple rangés par rayon, chacun « il manque » ou « on l'a ». Elle demande aussi le direct : les gestes de l'autre arrivent tout de suite, et l'app montre quand l'autre est là ([règles des courses](../../business-rules/groceries/rules.md) R10).
 
-Aujourd'hui, seules les notes sont en direct, par le canal Hocuspocus de l'API ([décision 0040](../notes/0040-edition-a-deux-par-hocuspocus-dans-l-api.md)). Un document Yjs ne laisse presque rien vérifier au serveur. Or les courses ont des règles de serveur : un nom unique au couple, un rayon non vide qu'on ne supprime pas, « Chez moi » invisible pour l'autre, des bornes. Le propriétaire a choisi le 2026-12-09 « A » : des tables, plus un signal « ça a changé ».
+Aujourd'hui, seules les notes sont en direct, par le canal Hocuspocus de l'API ([décision 0040](../notes/0040-edition-a-deux-par-hocuspocus-dans-l-api.md)). Un document Yjs ne laisse presque rien vérifier au serveur. Or les courses ont des règles de serveur : un nom unique au couple, un rayon non vide qu'on ne supprime pas, « Chez moi » invisible pour l'autre, des bornes. Le propriétaire a choisi le 2026-12-09 « A » : des tables, plus un signal « ça a changé ». Réponse à cette décision, le même jour : « goo ».
 
 ## Décision
 
