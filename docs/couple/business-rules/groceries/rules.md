@@ -1,6 +1,6 @@
 # Règles des courses
 
-Ce que le couple veut que les courses de l'onglet Listes imposent : les listes « Chez nous » et « Chez moi », les rayons, les produits, « il manque » et « on l'a ». À lire avant de toucher au contexte des courses. Les listes comme « Noël » sont des notes : [règles des listes](../notes/rules/lists.md). Les lignes « Dans le code » arrivent avec chaque lot.
+Ce que le couple veut que les courses de l'onglet Listes imposent : les listes « Chez nous » et « Chez moi », les rayons, les produits, « il manque » et « on l'a ». À lire avant de toucher au contexte `groceries`. Les listes comme « Noël » sont des notes : [règles des listes](../notes/rules/lists.md). Les lignes « Dans le code » arrivent avec chaque lot.
 
 ## Les listes
 

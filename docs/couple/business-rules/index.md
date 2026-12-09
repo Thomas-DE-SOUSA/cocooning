@@ -9,4 +9,4 @@ Ce que le couple veut que l'app impose, rangé par contexte : règles, cas et gl
 - [Messages](messaging/index.md) : contexte `messaging`
 - [Envies](wishlist/index.md) : contexte `wishlist`
 - [Dates](outings/index.md) : contexte `outings`
-- [Courses](groceries/index.md) : les courses de l'onglet Listes, contexte nommé par sa décision technique
+- [Courses](groceries/index.md) : contexte `groceries`
