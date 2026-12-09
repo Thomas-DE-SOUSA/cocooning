@@ -9,4 +9,5 @@ Ce dossier décrit comment chaque bounded context du domaine `couple` est constr
 - [Messages](messaging/index.md) : contexte `messaging`, le fil des mots flash et des photos instantanées
 - [Envies](wishlist/index.md) : contexte `wishlist`, les envies de chacun et « Je m'en occupe » secret
 - [Dates](outings/index.md) : contexte `outings`, nos idées de sorties, « Mes dates » secrets et nos souvenirs
+- [Courses](groceries/index.md) : contexte `groceries`, « Chez nous » et « Chez moi », rayons et produits du couple, et leur signal en direct
 - [Front](frontend/index.md) : packages de la PWA et chemin d'un appel à l'API

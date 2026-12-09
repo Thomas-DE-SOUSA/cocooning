@@ -1,0 +1,55 @@
+# Courses
+
+Cette page décrit comment le contexte `groceries` est construit : ses couches, ses use cases, la façon dont il garde « Chez moi » secret et ses routes. À lire avant de modifier `packages/couple/server-business-logic/src/groceries/` ou le module `groceries` de l'API.
+
+## Rôle et limites
+
+`groceries` porte les courses de l'onglet Listes ([décision 0077](../../decisions/0077-onglet-listes-courses-par-rayon.md)) : « Chez nous », commune au couple, et un « Chez moi » par partenaire, faites des rayons et des produits communs au couple, chacun « il manque » ou « on l'a » dans chaque liste. Le modèle et le direct sont fixés par la [décision 0078](../../decisions/groceries/0078-modele-des-courses.md). Le contexte reçoit le `coupleId` par un port étroit ([décision 0041](../../decisions/0041-couple-de-la-requete.md)). Il n'a ni événement de domaine ni outbox : rien ne réagit aux courses, et aucune notification ne part au premier lot. « Nos listes », comme « Noël », restent des notes du contexte `notes`.
+
+Construit aujourd'hui : le serveur (domaine, application, [tables](tables.md), adaptateurs Prisma, contrat HTTP, treize routes et le [signal en direct](live.md)). Viennent ensuite le client, l'écran et la release.
+
+## Comment c'est construit
+
+| Élément | Rôle | Chemin |
+|---|---|---|
+| `GroceryAisle`, `GroceryProduct` | Agrégats (voir [les agrégats](aggregate.md)) | `domain/models/` |
+| `GroceryList` | Une des trois listes : `HOME`, ou `MINE` de qui appelle (`GroceryList.of(kind, context)`) ; `listedIn` donne la liste où un produit neuf manque tout de suite, ou aucune (R1, R6) | `domain/value-objects/grocery-list.vo.ts` |
+| `GroceryAisleName`, `GroceryProductName`, `normalizeGroceryName` | Noms coupés de 1 à 40 signes (`GROCERY_*_NAME_INVALID`) ; le nom réduit d'un produit (R6, R8) | `domain/value-objects/` |
+| `GroceryMissingProduct`, `GroceryMissingCounts` | Une ligne « il manque » (produit, qui, quand) ; les deux nombres de l'onglet (R2) | `domain/models/grocery-missing-product.ts` |
+| `GroceryChange`, `changeOfList`, `changeOfEveryList` | Ce que dit le signal en direct après un geste : la liste touchée, ou toutes (R10) | `domain/models/grocery-change.ts` |
+| `STARTER_GROCERY_AISLES` | Les dix rayons et leurs produits de départ, le tableau de R9 ; ici comme `STARTER_OUTING_LABELS`, car le shared kernel ne porte pas de données | `domain/models/starter-grocery-aisles.ts` |
+| `GroceriesException` | Exception du contexte, codes de `GroceriesExceptionCodeEnum` | `domain/exceptions/`, `packages/couple/contract/src/groceries/exceptions/exception-codes.ts` |
+| `GroceryAisleRepository` | Port : `save`, `saveAll` (départ), `delete`, `reorder` (une requête), `findById`, `findAll` (ordre du magasin) | `domain/ports/grocery-aisle.repository.ts` |
+| `GroceryProductRepository` | Port : `save`, `saveAll`, `delete`, `findById`, `findByNormalizedName`, `findAll`, `count`, `countInAisle` | `domain/ports/grocery-product.repository.ts` |
+| `GroceryMissingProductRepository` | Port : `mark` (idempotent), `unmark`, `removeAllOf` (un produit supprimé), `findByList`, `countMissing` | `domain/ports/grocery-missing-product.repository.ts` |
+| `GroceryLiveNotifier` | Port : `notify(changes)`, appelé après chaque écriture validée, ne lève jamais | `domain/ports/grocery-live-notifier.ts` |
+| `GroceryAislePreconditionService`, `GroceryProductPreconditionService`, `StarterGroceryAislesService` | Le rayon ou le produit du couple (`*_NOT_FOUND`), la place après le dernier rayon et la borne de 30, un rayon vide (`GROCERY_AISLE_NOT_EMPTY` et `productCount`), un ordre complet (`GROCERY_AISLE_ORDER_INVALID`), la borne de 500 produits, un nom réduit libre (`GROCERY_PRODUCT_NAME_TAKEN` et `productId`) ; le jeu de départ d'un couple sans rayon | `domain/services/` |
+| `GroceriesCoupleGuardService` | Construit l'`ExecutionContext`, sinon `GROCERY_COUPLE_NOT_PAIRED` | `application/services/` |
+| Douze use cases | `GetGroceryList`, `GetGroceryListSummary`, `MarkGroceryProductMissing`, `UnmarkGroceryProductMissing`, `CreateGroceryProduct` (produit et ligne « il manque » dans une transaction), `EditGroceryProduct`, `DeleteGroceryProduct` (lignes puis produit dans une transaction), `CreateGroceryAisle`, `RenameGroceryAisle`, `ReorderGroceryAisles`, `DeleteGroceryAisle`, `CreateStarterGroceryAisles` | `application/use-cases/` |
+| `toGroceryListView`, `toGroceryListSummaryViews`, `toGroceryAisleView`, `toGroceryProductView` | Vues : une liste par rayon, produits par ordre alphabétique (`localeCompare` français, sans tenir compte des accents), nombres à acheter (R3) ; les deux cartes ; un rayon ; un produit | `application/mappers/` |
+| Adaptateurs Prisma, `PairedCouplePrismaProvider`, `GroceryLiveStreams` | Voir [les tables](tables.md) et [le signal en direct](live.md) | `apps/couple/api/src/modules/groceries/secondary/` |
+
+## Le secret de « Chez moi »
+
+R1 tient à la construction : aucune route ne nomme un partenaire. `GroceryList.of(MINE, context)` donne toujours la liste de qui appelle, et l'adaptateur filtre `partner_id` sur elle à chaque lecture et écriture. Le « Chez moi » de l'autre n'a aucun chemin : rien à refuser, rien à compter. Les produits, eux, sont communs (R5) : l'autre voit le nom d'un produit que j'ajoute, jamais s'il me manque. `groceries-secret.e2e-spec.ts` le prouve de bout en bout.
+
+## Routes
+
+Toutes sous le garde de session et `GroceriesCoupleGuard` (`ApiRouterEnum.GROCERY_*`).
+
+| Route | Réponse |
+|---|---|
+| `GET /grocery-lists` | 200, `{ items: [{ kind, missingCount }] }`, « Chez nous » puis mon « Chez moi » |
+| `GET /grocery-lists/:kind` | 200, la liste par rayon (`GroceryListResponseSchema`) |
+| `GET /grocery-lists/:kind/live` | flux `text/event-stream` ([le signal en direct](live.md)) |
+| `PUT`, `DELETE /grocery-lists/:kind/missing/:productId` | 204, idempotents ; produit inconnu ou d'un autre couple 404 |
+| `POST /grocery-products` | 201, le produit ; nom pris 409, rayon introuvable 404, borne 409 |
+| `PUT /grocery-products/:productId` | 200, le produit renommé ou déplacé |
+| `DELETE /grocery-products/:productId` | 204, sorti des trois listes |
+| `POST /grocery-aisles` | 201, le rayon, en dernier ; borne 409 |
+| `POST /grocery-aisles/starter` | 200, les rayons du couple, idempotent (R9) |
+| `PUT /grocery-aisles/order` | 200, les rayons dans le nouvel ordre ; ordre incomplet 422 |
+| `PUT /grocery-aisles/:aisleId` | 200, le rayon renommé |
+| `DELETE /grocery-aisles/:aisleId` | 204 ; rayon avec des produits 409 et `productCount` |
+
+Les statuts viennent de `apps/couple/api/src/groceries-exception-statuses.ts` : comme pour les étiquettes des dates, une borne, un nom pris et un rayon occupé répondent 409, une saisie hors règle 422.
