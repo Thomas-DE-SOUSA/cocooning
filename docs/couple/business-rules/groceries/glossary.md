@@ -1,6 +1,6 @@
 # Glossaire des courses
 
-Les termes des courses de l'onglet Listes, avec leur nom dans le code. Les termes communs (couple, partenaire, liste) sont dans le [glossaire transverse](../../../architecture/glossary.md). Les noms de code sont une première proposition, confirmée par la décision technique des courses.
+Les termes des courses de l'onglet Listes, avec leur nom dans le code. Les termes communs (couple, partenaire, liste) sont dans le [glossaire transverse](../../../architecture/glossary.md). Les noms de code sont une première proposition, confirmée par la [décision 0078](../../decisions/groceries/0078-modele-des-courses.md).
 
 | Terme | Nom dans le code | Définition |
 |---|---|---|
@@ -9,5 +9,5 @@ Les termes des courses de l'onglet Listes, avec leur nom dans le code. Les terme
 | **Chez moi** | `GroceryListKindEnum.MINE` | La liste de courses d'un partenaire, qu'il est seul à voir |
 | **Rayon** | `GroceryAisle` | Une catégorie de produits commune au couple (Conserves, Hygiène…), rangée dans l'ordre du magasin |
 | **Produit** | `GroceryProduct` | Un produit de tous les jours, commun au couple, rangé dans un seul rayon |
-| **Il manque / On l'a** | `missing` | L'état d'un produit dans une liste : décoché, il est à acheter ; barré, on l'a |
+| **Il manque / On l'a** | `missing`, table `grocery_missing_product` | L'état d'un produit dans une liste : décoché, il est à acheter (une ligne) ; barré, on l'a (pas de ligne) |
 | **Rayons et produits de départ** | `STARTER_GROCERY_AISLES` | Les dix rayons et leurs produits avec lesquels le couple démarre |
