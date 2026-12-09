@@ -12,9 +12,9 @@ import {
     CalendarTaskCommandEnum,
 } from '../../view-models/calendar-task-command.view-model';
 import type { CalendarTaskFormApi } from '../../view-models/calendar-task-form.view-model';
-import { SheetDeletion } from '../components/sheet-deletion';
+import { SheetDeletion } from '@/shared/ui/sheet-deletion';
 import { SheetKindSwitch } from '../components/sheet-kind-switch';
-import { SheetTopBar } from '../components/sheet-top-bar';
+import { SheetTopBar } from '@/shared/ui/sheet-top-bar';
 import { CalendarTaskFormView } from './calendar-task-form.view';
 
 type Props = {

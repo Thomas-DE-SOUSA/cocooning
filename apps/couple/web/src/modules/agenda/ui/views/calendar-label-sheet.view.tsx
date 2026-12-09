@@ -17,7 +17,7 @@ import {
 } from '../../view-models/calendar-label-command.view-model';
 import { CalendarLabelDeletion } from '../components/calendar-label-deletion';
 import { LabelColorPicker } from '../components/label-color-picker';
-import { SheetTopBar } from '../components/sheet-top-bar';
+import { SheetTopBar } from '@/shared/ui/sheet-top-bar';
 
 type Props = {
     readonly isEdition: boolean;

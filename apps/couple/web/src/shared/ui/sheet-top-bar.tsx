@@ -20,7 +20,7 @@ type Props = {
     readonly onCancel: () => void;
 };
 
-// The top row of an agenda sheet: cancel, the title, and the submit button of the form below (linked by formId). Three
+// The top row of a sheet (agenda, groceries): cancel, the title, and the submit button of the form below (linked by formId). Three
 // columns, the outer two of equal width, keep the title centred whatever the width of both buttons.
 export function SheetTopBar(props: Props) {
     return (

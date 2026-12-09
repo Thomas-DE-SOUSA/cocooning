@@ -22,7 +22,7 @@ type Props = {
 
 const FULL_WIDTH = 'h-12 w-full text-base';
 
-// R9, R19: either partner deletes what they share; it asks once more, since it disappears for both. Full-width buttons
+// Deleting from a sheet (R9, R19 of agenda; R7 of groceries): it asks once more, since it disappears for both. Full-width buttons
 // under a rule, stacked: « Supprimer pour nous deux » does not fit half of a 390 px phone.
 export function SheetDeletion({ labels, ...props }: Props) {
     return (
