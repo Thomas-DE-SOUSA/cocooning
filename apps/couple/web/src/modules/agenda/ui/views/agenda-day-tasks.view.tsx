@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
+import type { LongPressHandlers } from '@/shared/application/long-press/long-press-handlers';
 import { CALENDAR_TASKS_NAMESPACE } from '../../data/calendar-tasks-i18n-namespace';
 import type {
     AgendaDayTasks,
@@ -13,6 +14,7 @@ type Props = {
     readonly isBusy: boolean;
     readonly onToggleTask: (item: AgendaTaskItem) => void;
     readonly onOpenTask: (item: AgendaTaskItem) => void;
+    readonly pressHandlersOf: (item: AgendaTaskItem) => LongPressHandlers;
 };
 
 // R16: « À faire » and « 1 sur 2 » under the events of the day, one card per task; nothing on a day without a task.
@@ -21,6 +23,7 @@ export function AgendaDayTasksView({
     isBusy,
     onToggleTask,
     onOpenTask,
+    pressHandlersOf,
 }: Props) {
     const { t } = useTranslation(CALENDAR_TASKS_NAMESPACE);
     if (tasks.totalCount === 0) return null;
@@ -51,6 +54,7 @@ export function AgendaDayTasksView({
                         isBusy={isBusy}
                         onToggle={() => onToggleTask(item)}
                         onOpen={() => onOpenTask(item)}
+                        pressHandlers={pressHandlersOf(item)}
                     />
                 ))}
             </ul>

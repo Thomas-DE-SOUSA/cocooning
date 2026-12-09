@@ -5,7 +5,7 @@ import { Check, Lock } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { WISHLIST_NAMESPACE } from '../../data/wishlist-i18n-namespace';
-import type { LongPressHandlers } from '../../view-models/long-press.view-model';
+import type { LongPressHandlers } from '@/shared/application/long-press/long-press-handlers';
 import type { WishCardFace } from '../../view-models/wish-card.view-model';
 import { WishHearts } from './wish-hearts';
 import { WishLabelChip } from './wish-label-chip';

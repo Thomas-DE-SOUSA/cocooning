@@ -52,6 +52,7 @@ const REQUIRED_KEYS = [
         'deleting',
         'keep',
     ]),
+    ...prefixed('deletion', ['title', 'description', 'descriptionPrivate']),
     ...prefixed('form', [
         'title.label',
         'title.errors.required',

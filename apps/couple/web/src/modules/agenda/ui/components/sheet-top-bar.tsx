@@ -20,23 +20,26 @@ type Props = {
     readonly onCancel: () => void;
 };
 
-// The top row of an agenda sheet: cancel, the title, and the submit button of the form below (linked by formId).
+// The top row of an agenda sheet: cancel, the title, and the submit button of the form below (linked by formId). Three
+// columns, the outer two of equal width, keep the title centred whatever the width of both buttons.
 export function SheetTopBar(props: Props) {
     return (
         <>
-            <DrawerHeader className="justify-between">
+            <DrawerHeader className="grid grid-cols-[1fr_auto_1fr]">
                 <Button
                     variant="ghost"
-                    className="px-3 text-muted-foreground"
+                    className="justify-self-start px-3 text-muted-foreground"
                     onClick={props.onCancel}
                 >
                     {props.cancelLabel}
                 </Button>
-                <DrawerTitle className="text-lg">{props.title}</DrawerTitle>
+                <DrawerTitle className="text-center text-lg">
+                    {props.title}
+                </DrawerTitle>
                 <Button
                     type="submit"
                     form={props.formId}
-                    className="px-3"
+                    className="justify-self-end px-3"
                     disabled={props.isBusy}
                     aria-busy={props.isSubmitting}
                 >
