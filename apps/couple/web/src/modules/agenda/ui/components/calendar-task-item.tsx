@@ -3,6 +3,7 @@
 import { Card, cn } from '@cocooning/design-system';
 import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import type { LongPressHandlers } from '@/shared/application/long-press/long-press-handlers';
 import { CALENDAR_TASKS_NAMESPACE } from '../../data/calendar-tasks-i18n-namespace';
 import type { AgendaTaskItem } from '../../view-models/agenda-task.view-model';
 import { AudiencePill } from './audience-pill';
@@ -13,16 +14,26 @@ type Props = {
     readonly isBusy: boolean;
     readonly onToggle: () => void;
     readonly onOpen: () => void;
+    readonly pressHandlers: LongPressHandlers;
 };
 
 // A round box of 28 px in a touch target of 44 px checks the task (R17); the text, a button stretched over it, opens the
-// task sheet (R19). A checked task is struck through and faded.
-export function CalendarTaskItem({ item, isBusy, onToggle, onOpen }: Props) {
+// task sheet (R19); held down, the whole card asks to delete it (decision 0062). A checked task is struck through and faded.
+export function CalendarTaskItem({
+    item,
+    isBusy,
+    onToggle,
+    onOpen,
+    pressHandlers,
+}: Props) {
     const { t } = useTranslation(CALENDAR_TASKS_NAMESPACE);
     const isDone = item.completion !== null;
     return (
         <li>
-            <Card className="flex items-center gap-2 py-3 pr-4 pl-2">
+            <Card
+                className="flex touch-manipulation items-center gap-2 py-3 pr-4 pl-2 select-none [-webkit-touch-callout:none]"
+                {...pressHandlers}
+            >
                 <button
                     type="button"
                     role="checkbox"

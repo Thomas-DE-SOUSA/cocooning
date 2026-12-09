@@ -6,7 +6,7 @@ import {
     EventSpanKindEnum,
 } from '../../view-models/agenda-screen.view-model';
 import { AgendaDayView } from './agenda-day.view';
-import { aTaskItem, dayTasksOf } from './__tests__/task-items';
+import { NO_LONG_PRESS, aTaskItem, dayTasksOf } from './__tests__/task-items';
 
 const A_DINNER: AgendaDayItem = {
     calendarEventId: 'event-dinner',
@@ -79,6 +79,7 @@ function renderDay(
                 onOpenTask={(item) =>
                     opened.push(`open:${item.calendarTaskId}`)
                 }
+                pressHandlersOf={() => NO_LONG_PRESS}
             />
         </WithI18n>,
     );

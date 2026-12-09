@@ -1,4 +1,9 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import '@/testing/pointer-event-stub';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import {
+    LONG_PRESS_MS,
+    useLongPress,
+} from '@/shared/application/long-press/use-long-press';
 import { WithI18n } from '@/testing/with-i18n';
 import type { AgendaTaskItem } from '../../view-models/agenda-task.view-model';
 import { AgendaDayTasksView } from './agenda-day-tasks.view';
@@ -15,22 +20,47 @@ const MEDICINE = aTaskItem({
     completion: { doneOn: '2026-12-08', doneBy: 'YOU', doneAt: '8:12' },
 });
 
+type HarnessProps = {
+    readonly items: readonly AgendaTaskItem[];
+    readonly isBusy: boolean;
+    readonly toggled: string[];
+};
+
+function Harness({ items, isBusy, toggled }: HarnessProps) {
+    const bind = useLongPress((calendarTaskId) =>
+        toggled.push(`hold:${calendarTaskId}`),
+    );
+    return (
+        <AgendaDayTasksView
+            tasks={dayTasksOf(items)}
+            isBusy={isBusy}
+            onToggleTask={(item) => toggled.push(item.calendarTaskId)}
+            onOpenTask={(item) => toggled.push(`open:${item.calendarTaskId}`)}
+            pressHandlersOf={(item) => bind(item.calendarTaskId)}
+        />
+    );
+}
+
 function renderTasks(items: readonly AgendaTaskItem[], isBusy = false) {
     const toggled: string[] = [];
     render(
         <WithI18n>
-            <AgendaDayTasksView
-                tasks={dayTasksOf(items)}
+            <Harness
+                items={items}
                 isBusy={isBusy}
-                onToggleTask={(item) => toggled.push(item.calendarTaskId)}
-                onOpenTask={(item) =>
-                    toggled.push(`open:${item.calendarTaskId}`)
-                }
+                toggled={toggled}
             />
         </WithI18n>,
     );
     return { toggled };
 }
+
+const holdDown = (element: HTMLElement) => {
+    fireEvent.pointerDown(element, { button: 0, clientX: 10, clientY: 10 });
+    act(() => jest.advanceTimersByTime(LONG_PRESS_MS));
+    fireEvent.pointerUp(element);
+    fireEvent.click(element);
+};
 
 const rowOf = (title: string) => within(screen.getByText(title).closest('li')!);
 const boxOf = (title: string) =>
@@ -109,6 +139,35 @@ describe('Feature: « À faire » of the chosen day (R16 to R18)', () => {
             screen.getByRole('button', { name: 'Arroser les plantes' }),
         );
         expect(toggled).toEqual(['open:task-plants']);
+    });
+
+    describe('R19, a long press on a task (decision 0062)', () => {
+        beforeEach(() => jest.useFakeTimers());
+        afterEach(() => jest.useRealTimers());
+
+        it('asks to delete the task held down by its text, without opening it', () => {
+            const { toggled } = renderTasks([PLANTS, MEDICINE]);
+
+            holdDown(
+                screen.getByRole('button', { name: 'Arroser les plantes' }),
+            );
+
+            expect(toggled).toEqual(['hold:task-plants']);
+        });
+
+        it('asks to delete the task held down by its box, without checking it', () => {
+            const { toggled } = renderTasks([PLANTS, MEDICINE]);
+
+            holdDown(boxOf('Médicament du chat'));
+
+            expect(toggled).toEqual(['hold:task-medicine']);
+        });
+
+        it('keeps the 44 px target of the box', () => {
+            renderTasks([PLANTS]);
+
+            expect(boxOf('Arroser les plantes').className).toContain('size-11');
+        });
     });
 
     it('keeps the box of an occurrence to come untouchable', () => {

@@ -45,6 +45,11 @@
         "deleting": "Suppression en cours",
         "keep": "Garder"
     },
+    "deletion": {
+        "title": "Supprimer « {{title}} » ?",
+        "description": "Elle disparaît pour vous deux, avec ses jours cochés.",
+        "descriptionPrivate": "Elle disparaît, avec ses jours cochés."
+    },
     "form": {
         "title": {
             "label": "Titre",
