@@ -1,3 +1,4 @@
+import type { LongPressHandlers } from '@/shared/application/long-press/long-press-handlers';
 import type {
     AgendaDayTasks,
     AgendaTaskItem,
@@ -30,3 +31,16 @@ export const dayTasksOf = (
     doneCount: items.filter((item) => item.completion !== null).length,
     totalCount: items.length,
 });
+
+const ignore = () => undefined;
+
+// A row that a long press leaves alone, for the scenarios that do not hold a task down.
+export const NO_LONG_PRESS: LongPressHandlers = {
+    onPointerDown: ignore,
+    onPointerMove: ignore,
+    onPointerUp: ignore,
+    onPointerCancel: ignore,
+    onPointerLeave: ignore,
+    onClickCapture: ignore,
+    onContextMenu: ignore,
+};

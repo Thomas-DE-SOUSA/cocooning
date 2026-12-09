@@ -168,7 +168,7 @@ Changer le titre, qui la fait, l'écart, le jour de départ ou le dernier jour v
 
 - Dans le code : `EditCalendarTaskUseCase` et `CalendarTask.edit` remplacent tout, coches gardées ; `DeleteCalendarTaskUseCase` (suppression douce) ; une tâche partagée se charge pour les deux partenaires.
 - Côté PWA : `EditCalendarTaskUseCase(calendarTaskId, form, isOwner)` envoie tout le formulaire, « Qui la fait » relatif à l'auteur ; `toCalendarTaskFormInput(task)` rouvre la feuille avec « À partir du » sur `anchorOn`.
-- Écran : toucher le texte d'une tâche ouvre « Modifier la tâche », le même formulaire sans « Événement » | « Tâche » ; « Enregistrer » envoie toute la tâche, « Supprimer la tâche » demande « Supprimer pour nous deux » (« Supprimer » pour une tâche rien que pour moi).
+- Écran : toucher le texte d'une tâche ouvre « Modifier la tâche », le même formulaire sans « Événement » | « Tâche » ; « Enregistrer » envoie toute la tâche, « Supprimer la tâche » demande « Supprimer pour nous deux » (« Supprimer » pour une tâche rien que pour moi). Un appui long sur une tâche de « À faire » ouvre une petite feuille « Supprimer « {titre} » ? » : « Elle disparaît pour vous deux, avec ses jours cochés. » (« Elle disparaît, avec ses jours cochés. » pour une tâche rien que pour moi), puis « Supprimer pour nous deux » (« Supprimer ») et « Garder » ; l'appui long ne coche pas la case et n'ouvre pas la feuille de la tâche (`useCalendarTaskDeletion`, `CalendarTaskDeletionSheetView`, choix du propriétaire, 2026-12-09).
 - Source : [décision 0075](../../decisions/agenda/0075-taches-qui-se-repetent.md) ; propriétaire, 2026-12-08 (maquette `Agenda-taches`, « ca me va »). Validée par : Thomas De Sousa, 2026-12-08.
 
 ### R20. Une tâche peut être rien que pour moi

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import type { LongPressHandlers } from '../view-models/long-press.view-model';
+import type { LongPressHandlers } from './long-press-handlers';
 
 // Decision 0062: half a second held still opens the actions; a finger that moves more than 10 px scrolls instead.
 export const LONG_PRESS_MS = 500;

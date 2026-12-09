@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
+import type { LongPressHandlers } from '@/shared/application/long-press/long-press-handlers';
 import { AGENDA_NAMESPACE } from '../../data/agenda-i18n-namespaces';
 import type {
     AgendaDayItem,
@@ -19,6 +20,7 @@ type Props = {
     readonly isTaskBusy: boolean;
     readonly onToggleTask: (item: AgendaTaskItem) => void;
     readonly onOpenTask: (item: AgendaTaskItem) => void;
+    readonly pressHandlersOf: (item: AgendaTaskItem) => LongPressHandlers;
 };
 
 // The events of the chosen day, under the grid, then its tasks (R16); the bottom padding keeps the last one clear of
@@ -66,6 +68,7 @@ export function AgendaDayView({
                 isBusy={tasks.isTaskBusy}
                 onToggleTask={tasks.onToggleTask}
                 onOpenTask={tasks.onOpenTask}
+                pressHandlersOf={tasks.pressHandlersOf}
             />
         </section>
     );
