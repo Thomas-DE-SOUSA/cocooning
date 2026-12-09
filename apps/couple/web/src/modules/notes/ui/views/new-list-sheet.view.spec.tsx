@@ -7,7 +7,7 @@ import { useNewListForm } from '../../hooks/use-new-list-form';
 import { NewListSheetView } from './new-list-sheet.view';
 
 function SheetHarness({ created }: { readonly created: NoteListForm[] }) {
-    const form = useNewListForm('TASKS');
+    const form = useNewListForm();
     return (
         <Drawer open>
             <DrawerContent>
@@ -32,11 +32,13 @@ function renderSheet() {
     return { created, user: userEvent.setup() };
 }
 
-describe('Feature: a new list in the section shown (R26)', () => {
-    it('names the section of the new list', () => {
+describe('Feature: a new list of « Nos listes » (R26, decision 0077)', () => {
+    it('says a list is written like a note', () => {
         renderSheet();
 
-        expect(screen.getByText('Dans « Tâches »')).toBeTruthy();
+        expect(
+            screen.getByText('Du texte et des cases à cocher, comme une note.'),
+        ).toBeTruthy();
     });
 
     it('creates a list rien que pour moi with its emoji', async () => {

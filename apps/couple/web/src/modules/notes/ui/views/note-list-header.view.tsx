@@ -24,7 +24,7 @@ export function NoteListHeaderView({ list, isPartnerHere, onActions }: Props) {
             <div className="flex min-h-11 items-center gap-2">
                 <BackLink
                     href={list.backHref}
-                    label={t(`sections.${list.kind}`)}
+                    label={t('title')}
                 />
                 <span className="flex-1" />
                 {isPartnerHere ? (

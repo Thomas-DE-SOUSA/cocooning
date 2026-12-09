@@ -6,7 +6,7 @@ Cette page décrit comment le contexte `groceries` est construit : ses couches, 
 
 `groceries` porte les courses de l'onglet Listes ([décision 0077](../../decisions/0077-onglet-listes-courses-par-rayon.md)) : « Chez nous », commune au couple, et un « Chez moi » par partenaire, faites des rayons et des produits communs au couple, chacun « il manque » ou « on l'a » dans chaque liste. Le modèle et le direct sont fixés par la [décision 0078](../../decisions/groceries/0078-modele-des-courses.md). Le contexte reçoit le `coupleId` par un port étroit ([décision 0041](../../decisions/0041-couple-de-la-requete.md)). Il n'a ni événement de domaine ni outbox : rien ne réagit aux courses, et aucune notification ne part au premier lot. « Nos listes », comme « Noël », restent des notes du contexte `notes`.
 
-Construit aujourd'hui : le serveur (domaine, application, [tables](tables.md), adaptateurs Prisma, contrat HTTP, treize routes et le [signal en direct](live.md)) et le client de la PWA (voir « Côté PWA » plus bas). Viennent ensuite l'écran et la release.
+Construit aujourd'hui : le serveur (domaine, application, [tables](tables.md), adaptateurs Prisma, contrat HTTP, treize routes et le [signal en direct](live.md)), le client de la PWA et l'écran (voir « Côté PWA » plus bas, [décision 0079](../../decisions/frontend/0079-ecran-des-courses.md)). Vient ensuite la release.
 
 ## Comment c'est construit
 
@@ -69,3 +69,15 @@ Le client suit celui des dates ([le front de la PWA](../frontend/index.md)) : la
 | `groceryHighlightOf`, `groceryPartnerPresenceOf` | « Toi, à l'instant » et « Ton âme sœur est là » (R10) |
 | `presentGroceryAisles`, `moveGroceryAisle` | L'écran « Rayons » : nombre de produits, puces, ordre entier à envoyer (R7, R8) |
 | `createGroceryProductFormSchema`, `createNewGroceryProductFormSchema`, `createGroceryAisleFormSchema` | Formulaires d'un produit (nom, rayon, « Il manque ») et d'un rayon |
+
+L'écran est le module web `apps/couple/web/src/modules/groceries/` ([décision 0079](../../decisions/frontend/0079-ecran-des-courses.md)) :
+
+| Élément | Rôle |
+|---|---|
+| `/lists`, `/lists/groceries/:kind`, `/lists/groceries/:kind/aisles` | Les deux cartes en haut de l'onglet Listes, une liste (`HOME` ou `MINE`), « Rayons » ouvert depuis elle ; pages serveur qui lisent par `loadGroceryLists`, `loadGroceryList` (rayons de départ demandés pour un couple sans rayon, `readListWithStarter`) |
+| `/api/grocery-lists/:kind/live` | Route handler qui relaie le flux SSE de l'API avec le cookie de session, sans tampon, fermé avec le téléphone (`relayGroceryLive`) ; réseau seul dans le service worker |
+| `EventSourceGroceryLiveGateway`, `useGroceryLive`, `presentGroceryLiveChange` | Le flux dans le navigateur ; chaque changement et chaque reconnexion relisent la liste par une server action, sans recharger la page ; le téléphone apprend son identifiant par le signal de son propre geste, puis surligne trois secondes ce que l'autre a changé |
+| `useGroceryList`, `applyGroceryToggles` | La liste tenue par l'écran, les coches optimistes au-dessus des relectures jusqu'à leur réponse |
+| `LocalStorageGroceryAisleFoldsStore`, `useGroceryAisleFolds` | Les rayons repliés, une carte par liste dans `localStorage`, en mémoire si le stockage refuse |
+| `GrocerySheetContainer`, `useNewGroceryProduct` | La feuille d'ajout : propositions en tapant, « Il manque » sans fermer, « Nouveau produit » et un rayon créé sur place, un nom pris qui propose le produit existant |
+| `GroceryAislesContainer`, `useAisleDrag` | « Rayons » : glisser un rayon par sa poignée (événements pointer, flèches du clavier), feuilles d'un produit et d'un rayon |

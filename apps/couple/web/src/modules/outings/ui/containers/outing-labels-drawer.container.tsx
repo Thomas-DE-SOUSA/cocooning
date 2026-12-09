@@ -3,7 +3,7 @@
 import type { OutingLabelResponse } from '@cocooning/couple-contract/outings';
 import { Drawer, DrawerNested } from '@cocooning/design-system';
 import { useRouter } from 'next/navigation';
-import { useDrawerTarget } from '../../hooks/use-drawer-target';
+import { useDrawerTarget } from '@/shared/application/drawer-target/use-drawer-target';
 import { OutingLabelSheetModeEnum } from '../../view-models/outing-label-sheet.view-model';
 import { OutingLabelsSheetView } from '../views/outing-labels-sheet.view';
 import { OutingLabelSheetContainer } from './outing-label-sheet.container';

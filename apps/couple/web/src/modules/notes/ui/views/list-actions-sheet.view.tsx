@@ -24,7 +24,9 @@ export function ListActionsSheetView({
         <>
             <SheetHeading
                 title={list.title}
-                description={t(`sections.${list.kind}`)}
+                description={t(
+                    list.isShared ? 'spaces.SHARED' : 'spaces.PRIVATE',
+                )}
             />
             <ul className="flex flex-col px-5 pb-6">
                 <SheetAction

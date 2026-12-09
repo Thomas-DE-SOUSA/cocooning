@@ -1,5 +1,5 @@
 import { TaskItem } from '@tiptap/extension-list';
-import { TaskItemAttributeEnum } from '../data/checklist-document-schema';
+import { TaskItemAttributeEnum } from '../data/task-item-attributes';
 
 const KEPT_IN_DOCUMENT = {
     default: null,
@@ -7,7 +7,8 @@ const KEPT_IN_DOCUMENT = {
     rendered: false,
 } as const;
 
-// R29: who checked a line and its stable id belong to the node, or y-prosemirror would drop them when a note is edited.
+// Who checked a line and its stable id, written by the list page of decision 0059, belong to the node, or
+// y-prosemirror would drop them when the list is edited as a note.
 export const NoteTaskItem = TaskItem.extend({
     addAttributes() {
         return {

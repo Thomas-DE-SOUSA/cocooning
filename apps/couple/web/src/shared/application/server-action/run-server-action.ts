@@ -2,7 +2,9 @@ import type { ApiError } from '@cocooning/couple-client-business-logic/shared';
 import { fail, type Result } from '@cocooning/shared-kernel/utils';
 import { unstable_isUnrecognizedActionError } from 'next/navigation';
 
-export type ServerAction<T> = () => Promise<Result<T, ApiError>>;
+export type ServerAction<T, E extends ApiError = ApiError> = () => Promise<
+    Result<T, E>
+>;
 
 export type StaleDeployment = {
     readonly isStale: (error: unknown) => boolean;
@@ -16,11 +18,12 @@ const BROWSER_PAGE: StaleDeployment = {
 
 // Decision 0035: a rejected action becomes NETWORK_ERROR. A page older than the deployment knows action ids the server no
 // longer has: retrying never helps, so the page reloads on the new version.
-export async function runServerAction<T>(
-    action: ServerAction<T>,
-    unreachable: ApiError,
+// The error type follows the action's: a context that carries more than an ApiError (GroceryRefusal) keeps its shape.
+export async function runServerAction<T, E extends ApiError = ApiError>(
+    action: ServerAction<T, E>,
+    unreachable: E,
     staleDeployment: StaleDeployment = BROWSER_PAGE,
-): Promise<Result<T, ApiError>> {
+): Promise<Result<T, E>> {
     try {
         return await action();
     } catch (error) {

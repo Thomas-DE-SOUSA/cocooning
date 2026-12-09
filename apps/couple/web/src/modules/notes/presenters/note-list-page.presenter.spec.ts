@@ -31,8 +31,8 @@ const CARREFOUR = {
 const aRefusal = (code: ApiError['code'], backendCode: string | null = null) =>
     fail({ code, message: 'Refused', backendCode });
 
-describe('Feature: the page of a list (R26, R29)', () => {
-    it('shows the list to its owner, the way back to its section', () => {
+describe('Feature: the page of a list (R26, R32)', () => {
+    it('shows the list to its owner, the way back to the Lists tab', () => {
         expect(
             presentNoteListPage(ok(CARREFOUR), ok(A_COUPLE)).viewModel,
         ).toEqual({
@@ -41,10 +41,9 @@ describe('Feature: the page of a list (R26, R29)', () => {
                 noteId: CARREFOUR.noteId,
                 title: 'Carrefour',
                 emoji: '🛒',
-                kind: 'GROCERIES',
                 isShared: true,
                 isOwner: true,
-                backHref: '/lists?section=GROCERIES',
+                backHref: '/lists',
                 viewerId: OWNER,
             },
         });
