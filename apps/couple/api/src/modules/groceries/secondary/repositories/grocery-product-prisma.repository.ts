@@ -6,46 +6,19 @@ import {
     GroceryProductRepository,
 } from '@cocooning/couple-server-business-logic/groceries';
 import { Logger, UnitOfWork } from '@cocooning/shared-kernel/ports';
-import {
-    toGroceryProductSnapshot,
-    toGroceryProductState,
-    toNewGroceryProductRow,
-} from '../mappers';
+import { toGroceryProductSnapshot } from '../mappers';
 import {
     GROCERY_PRODUCT_CONFLICTS,
     groceriesConflict,
 } from './groceries-conflicts';
+import { GroceriesPrismaAccess } from './groceries-prisma.access';
 import {
-    GroceriesPrismaAccess,
-    type Transaction,
-} from './groceries-prisma.access';
+    writeProduct,
+    writeNewProducts,
+} from './grocery-product-prisma.writer';
 
 const VERSION_CONFLICT =
     GroceriesExceptionCodeEnum.GROCERY_PRODUCT_VERSION_CONFLICT;
-
-// Create or edit is decided inside the transaction; the database owns the version (concurrency.md rules 4 to 6).
-async function writeProduct(
-    tx: Transaction,
-    product: GroceryProduct,
-): Promise<void> {
-    const snapshot = product.toSnapshot();
-    const where = { coupleId: snapshot.coupleId, id: snapshot.id };
-    const stored = await tx.groceryProduct.findFirst({
-        where,
-        select: { id: true },
-    });
-    if (stored === null) {
-        await tx.groceryProduct.create({
-            data: toNewGroceryProductRow(snapshot),
-        });
-        return;
-    }
-    const { count } = await tx.groceryProduct.updateMany({
-        where: { ...where, version: snapshot.version },
-        data: { ...toGroceryProductState(snapshot), version: { increment: 1 } },
-    });
-    if (count === 0) throw groceriesConflict(VERSION_CONFLICT);
-}
 
 const toProduct = (row: Parameters<typeof toGroceryProductSnapshot>[0]) =>
     GroceryProduct.fromSnapshot(toGroceryProductSnapshot(row));
@@ -79,13 +52,10 @@ export class GroceryProductPrismaRepository extends GroceryProductRepository {
         products: ReadonlyArray<GroceryProduct>,
     ): Promise<void> {
         if (products.length === 0) return;
-        const data = products.map((product) =>
-            toNewGroceryProductRow(product.toSnapshot()),
-        );
         await this.access.write(
             { productCount: products.length },
             GROCERY_PRODUCT_CONFLICTS,
-            (tx) => tx.groceryProduct.createMany({ data }),
+            (tx) => writeNewProducts(tx, products),
         );
     }
 

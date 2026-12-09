@@ -7,47 +7,23 @@ import {
     GroceryAisleRepository,
 } from '@cocooning/couple-server-business-logic/groceries';
 import { Logger, UnitOfWork } from '@cocooning/shared-kernel/ports';
-import {
-    toGroceryAisleSnapshot,
-    toGroceryAisleState,
-    toNewGroceryAisleRow,
-} from '../mappers';
+import { toGroceryAisleSnapshot } from '../mappers';
 import {
     GROCERY_AISLE_CONFLICTS,
     GROCERY_AISLE_DELETE_CONFLICTS,
     groceriesConflict,
 } from './groceries-conflicts';
-import {
-    GroceriesPrismaAccess,
-    type Transaction,
-} from './groceries-prisma.access';
+import { GroceriesPrismaAccess } from './groceries-prisma.access';
+import { writeAisle, writeNewAisles } from './grocery-aisle-prisma.writer';
 
-const VERSION_CONFLICT =
-    GroceriesExceptionCodeEnum.GROCERY_AISLE_VERSION_CONFLICT;
 const IN_SHOP_ORDER = [
     { position: 'asc' },
     { createdAt: 'asc' },
     { id: 'asc' },
 ] as const;
 
-// Create or rename is decided inside the transaction; the database owns the version (concurrency.md rules 4 to 6).
-async function writeAisle(tx: Transaction, aisle: GroceryAisle): Promise<void> {
-    const snapshot = aisle.toSnapshot();
-    const where = { coupleId: snapshot.coupleId, id: snapshot.id };
-    const stored = await tx.groceryAisle.findFirst({
-        where,
-        select: { id: true },
-    });
-    if (stored === null) {
-        await tx.groceryAisle.create({ data: toNewGroceryAisleRow(snapshot) });
-        return;
-    }
-    const { count } = await tx.groceryAisle.updateMany({
-        where: { ...where, version: snapshot.version },
-        data: { ...toGroceryAisleState(snapshot), version: { increment: 1 } },
-    });
-    if (count === 0) throw groceriesConflict(VERSION_CONFLICT);
-}
+const VERSION_CONFLICT =
+    GroceriesExceptionCodeEnum.GROCERY_AISLE_VERSION_CONFLICT;
 
 const toAisle = (row: Parameters<typeof toGroceryAisleSnapshot>[0]) =>
     GroceryAisle.fromSnapshot(toGroceryAisleSnapshot(row));
@@ -79,13 +55,10 @@ export class GroceryAislePrismaRepository extends GroceryAisleRepository {
 
     override async saveAll(aisles: ReadonlyArray<GroceryAisle>): Promise<void> {
         if (aisles.length === 0) return;
-        const data = aisles.map((aisle) =>
-            toNewGroceryAisleRow(aisle.toSnapshot()),
-        );
         await this.access.write(
             { aisleCount: aisles.length },
             GROCERY_AISLE_CONFLICTS,
-            (tx) => tx.groceryAisle.createMany({ data }),
+            (tx) => writeNewAisles(tx, aisles),
         );
     }
 
