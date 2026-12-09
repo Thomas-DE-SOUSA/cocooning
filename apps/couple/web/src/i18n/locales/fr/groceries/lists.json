@@ -1,0 +1,180 @@
+{
+    "summary": {
+        "title": "Courses",
+        "toBuy_one": "{{count}} à acheter",
+        "toBuy_other": "{{count}} à acheter",
+        "nothing": "Rien à acheter",
+        "HOME": {
+            "emoji": "🏠",
+            "name": "Chez nous",
+            "badge": "À nous deux"
+        },
+        "MINE": {
+            "emoji": "🧺",
+            "name": "Chez moi",
+            "badge": "Rien qu'à moi"
+        }
+    },
+    "list": {
+        "back": "Listes",
+        "presence": "Ton âme sœur est là",
+        "aisles": "Rayons",
+        "toBuy_one": "{{count}} à acheter",
+        "toBuy_other": "{{count}} à acheter",
+        "allThere": "tout est là",
+        "nothingToBuy": "Rien à acheter : tout est là.",
+        "justNow": "Toi, à l'instant",
+        "filter": {
+            "label": "Produits montrés",
+            "ALL": "Tout",
+            "TO_BUY": "À acheter"
+        },
+        "product": {
+            "missing": "{{name}}, il manque",
+            "have": "{{name}}, on l'a"
+        },
+        "add": "Ajouter un produit"
+    },
+    "add": {
+        "title": "Ajouter un produit",
+        "description": "Tape un nom : les produits du couple sont proposés.",
+        "search": "Produit",
+        "placeholder": "Déodorant, lait…",
+        "close": "Fermer",
+        "weHaveIt": "{{aisle}} · on l'a",
+        "alreadyMissing": "{{aisle}} · déjà à acheter",
+        "markMissing": "Il manque",
+        "inList": "Dans la liste",
+        "newProduct": "Nouveau produit « {{name}} »",
+        "newProductHint": "Choisis son rayon, il arrive dans la liste."
+    },
+    "newProduct": {
+        "title": "Nouveau produit",
+        "description": "Son nom, son rayon, et s'il manque déjà.",
+        "cancel": "Annuler",
+        "submit": "Ajouter",
+        "adding": "Ajout en cours",
+        "name": "Nom",
+        "aisle": "Rayon",
+        "missing": {
+            "HOME": "Il manque chez nous",
+            "MINE": "Il manque chez moi"
+        },
+        "missingHint": "Allumé, il arrive dans « À acheter ». Éteint, il est barré : on l'a.",
+        "taken": "« {{name}} » existe déjà dans vos produits.",
+        "useTaken": "Le marquer « Il manque »"
+    },
+    "newAisle": {
+        "chip": "Nouveau rayon",
+        "name": "Nom du nouveau rayon",
+        "create": "Créer",
+        "creating": "Création en cours",
+        "cancel": "Annuler"
+    },
+    "aisles": {
+        "title": "Rayons",
+        "back": "Retour",
+        "done": "OK",
+        "hint": "Les mêmes pour chez nous et chez moi. Glisse-les dans l'ordre du magasin.",
+        "productCount_one": "{{count}} produit",
+        "productCount_other": "{{count}} produits",
+        "move": "Déplacer « {{aisle}} » (flèches haut et bas)",
+        "open": "Ouvrir « {{aisle}} »",
+        "rename": "Renommer",
+        "addProduct": "Produit",
+        "empty": "Aucun produit dans ce rayon.",
+        "newAisle": "Nouveau rayon"
+    },
+    "productSheet": {
+        "createTitle": "Nouveau produit",
+        "editTitle": "Produit",
+        "description": "Le nom et le rayon d'un produit, les mêmes dans les trois listes.",
+        "cancel": "Annuler",
+        "create": "Ajouter",
+        "save": "Enregistrer",
+        "saving": "Enregistrement en cours",
+        "deletion": {
+            "ask": "Supprimer le produit",
+            "confirm": "Supprimer des trois listes",
+            "deleting": "Suppression en cours",
+            "keep": "Garder",
+            "warning": "Il disparaît de « Chez nous » et de vos deux « Chez moi »."
+        }
+    },
+    "aisleSheet": {
+        "createTitle": "Nouveau rayon",
+        "renameTitle": "Rayon",
+        "description": "Le nom d'un rayon, le même pour chez nous et chez moi.",
+        "cancel": "Annuler",
+        "create": "Créer",
+        "save": "Enregistrer",
+        "saving": "Enregistrement en cours",
+        "name": "Nom",
+        "deletion": {
+            "ask": "Supprimer le rayon",
+            "confirm": "Supprimer le rayon",
+            "deleting": "Suppression en cours",
+            "keep": "Garder"
+        },
+        "notEmpty_one": "Il reste {{count}} produit dans ce rayon.",
+        "notEmpty_other": "Il reste {{count}} produits dans ce rayon."
+    },
+    "form": {
+        "productName": {
+            "errors": {
+                "required": "Donne un nom au produit.",
+                "tooLong": "Ce nom est trop long : 40 signes au plus."
+            }
+        },
+        "aisle": {
+            "errors": {
+                "required": "Choisis son rayon."
+            }
+        },
+        "aisleName": {
+            "errors": {
+                "required": "Donne un nom au rayon.",
+                "tooLong": "Ce nom est trop long : 40 signes au plus."
+            }
+        }
+    },
+    "toast": {
+        "markFailed": "Impossible de le marquer « Il manque »",
+        "unmarkFailed": "Impossible de le barrer",
+        "createProductFailed": "Ajout du produit impossible",
+        "editProductFailed": "Modification du produit impossible",
+        "deleteProductFailed": "Suppression du produit impossible",
+        "createAisleFailed": "Création du rayon impossible",
+        "renameAisleFailed": "Modification du rayon impossible",
+        "reorderAislesFailed": "Rangement des rayons impossible",
+        "deleteAisleFailed": "Suppression du rayon impossible"
+    },
+    "unavailable": {
+        "title": "Impossible d'afficher vos courses",
+        "refresh": "Réessayer"
+    },
+    "apiErrors": {
+        "GROCERY_COUPLE_NOT_PAIRED": "Votre couple n'est pas encore formé.",
+        "GROCERY_AISLE_NOT_FOUND": "Ce rayon n'existe plus. La liste est mise à jour.",
+        "GROCERY_AISLE_NAME_INVALID": "Ce nom de rayon n'est pas valable : de 1 à 40 signes.",
+        "GROCERY_AISLE_LIMIT_REACHED": "Vous avez déjà 30 rayons : supprimez-en un d'abord.",
+        "GROCERY_AISLE_NOT_EMPTY": "Ce rayon contient encore des produits.",
+        "GROCERY_AISLE_ORDER_INVALID": "Les rayons viennent de changer. Réessayez.",
+        "GROCERY_AISLE_VERSION_CONFLICT": "Le rayon vient de changer. Réessayez.",
+        "GROCERY_PRODUCT_NOT_FOUND": "Ce produit n'existe plus. La liste est mise à jour.",
+        "GROCERY_PRODUCT_NAME_INVALID": "Ce nom de produit n'est pas valable : de 1 à 40 signes.",
+        "GROCERY_PRODUCT_NAME_TAKEN": "Un produit porte déjà ce nom.",
+        "GROCERY_PRODUCT_LIMIT_REACHED": "Vous avez déjà 500 produits : supprimez-en un d'abord.",
+        "GROCERY_PRODUCT_VERSION_CONFLICT": "Le produit vient de changer. Réessayez.",
+        "AUTHENTICATION_SESSION_MISSING": "Votre session a pris fin. Reconnectez-vous.",
+        "AUTHENTICATION_SESSION_INVALID": "Votre session a pris fin. Reconnectez-vous.",
+        "NETWORK_ERROR": "Cocooning ne répond pas pour le moment. Réessayez dans un instant.",
+        "INVALID_RESPONSE": "La réponse du serveur est illisible. Réessayez dans un instant.",
+        "VALIDATION_ERROR": "Les informations envoyées sont invalides.",
+        "UNAUTHORIZED": "Votre session a pris fin. Reconnectez-vous.",
+        "FORBIDDEN": "Cette action ne vous est pas permise.",
+        "NOT_FOUND": "Ce produit ou ce rayon est introuvable. La liste est mise à jour.",
+        "CONFLICT": "La liste vient de changer. Réessayez.",
+        "UNKNOWN": "Une erreur inattendue est survenue. Réessayez dans un instant."
+    }
+}

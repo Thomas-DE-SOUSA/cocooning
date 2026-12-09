@@ -6,6 +6,7 @@ import frPassword from './locales/fr/authentication/password.json';
 import frSignIn from './locales/fr/authentication/sign-in.json';
 import frSignOut from './locales/fr/authentication/sign-out.json';
 import frGeneric from './locales/fr/generic.json';
+import frGroceriesLists from './locales/fr/groceries/lists.json';
 import frMessagingMessages from './locales/fr/messaging/messages.json';
 import frMessagingPush from './locales/fr/messaging/push.json';
 import frNotesCard from './locales/fr/notes/card.json';
@@ -37,6 +38,7 @@ export const RESOURCES = {
         'messaging/push': frMessagingPush,
         'wishlist/wishes': frWishlistWishes,
         'outings/dates': frOutingsDates,
+        'groceries/lists': frGroceriesLists,
         'theme/choice': frThemeChoice,
     },
 } as const satisfies Record<Locale, Record<string, object>>;
