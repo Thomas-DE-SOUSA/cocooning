@@ -80,7 +80,7 @@ export function CalendarEventSheetView(props: Props) {
                 isBusy={props.isBusy}
                 onCancel={props.onCancel}
             />
-            <div className="flex flex-col gap-6 overflow-y-auto px-5 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+            <div className="flex flex-col gap-6 overflow-y-auto px-5 pt-2 pb-6">
                 {props.onChooseKind === null ? null : (
                     <SheetKindSwitch
                         kind={AgendaSheetKindEnum.EVENT}
