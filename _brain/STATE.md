@@ -1,6 +1,6 @@
 # État du projet
 
-> Mis à jour : 2026-12-09 (**release #115 validée par le propriétaire** (« C'est good ca fonctionne ») : appui long pour supprimer une tâche, boutons de suppression pleine largeur, titre centré ; tâches de l'agenda en production depuis #111 ; encore à essayer : rappel d'une tâche à l'heure, « faite quand ? », releases #105 (souvenir rien que pour moi) et #101 (thème, mot de passe, carte des souvenirs) ; mémoire du projet à joindre à la prochaine PR ; plus tard : lot 3 des Dates (journée IA), écran de correction d'un souvenir, D26, clé Gemini d'essai à changer).
+> Mis à jour : 2026-12-09 (**onglet Listes et courses par rayon** : maquette `Listes-courses` validée (« j'adore »), décision produit 0077 proposée, règles des courses R1 à R10 et produits de départ dans la PR #116 (docs seulement, branche `docs/groceries-and-lists`), en attente du « go » ; ensuite décision technique (contexte des courses, direct), serveur, client, écran, release, puis liste « Noël » commune créée en production ; release #115 validée ; encore à essayer : rappel d'une tâche, « faite quand ? », releases #105 et #101 ; plus tard : lot 3 des Dates, correction d'un souvenir, D26, clé Gemini d'essai).
 > Ce fichier est réécrit, jamais allongé (60 lignes au plus). L'historique est dans `journal/`.
 
 ## Où on en est
