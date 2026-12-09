@@ -2,7 +2,7 @@
 
 import { useTranslation } from 'react-i18next';
 import { WISHLIST_NAMESPACE } from '../../data/wishlist-i18n-namespace';
-import { useLongPress } from '../../hooks/use-long-press';
+import { useLongPress } from '@/shared/application/long-press/use-long-press';
 import { useWishActionsDrawer } from '../../hooks/use-wish-actions-drawer';
 import { useSheetDrawer } from '../../hooks/use-sheet-drawer';
 import { useWishLabelFilter } from '../../hooks/use-wish-label-filter';

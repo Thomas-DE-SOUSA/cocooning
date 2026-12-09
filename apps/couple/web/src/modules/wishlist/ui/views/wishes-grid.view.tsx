@@ -2,7 +2,7 @@
 
 import { useTranslation } from 'react-i18next';
 import { WISHLIST_NAMESPACE } from '../../data/wishlist-i18n-namespace';
-import type { LongPressHandlers } from '../../view-models/long-press.view-model';
+import type { LongPressHandlers } from '@/shared/application/long-press/long-press-handlers';
 import type { WishCard } from '../../view-models/wish-card.view-model';
 import type { WishLabelItem } from '../../view-models/wish-label.view-model';
 import type {
