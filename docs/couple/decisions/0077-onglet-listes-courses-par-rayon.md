@@ -1,10 +1,10 @@
 ---
 nature: produit
-status: proposée
+status: acceptée
 date: 2026-12-09
 deciders: [Thomas De Sousa]
-validated-by: à compléter
-validated-on:
+validated-by: Thomas De Sousa, 2026-12-09
+validated-on: 2026-12-09
 supersedes:
 superseded-by:
 premortem:
@@ -50,7 +50,7 @@ La maquette `Listes-courses` de la planche a été validée le même jour (« j'
 - **En direct** : sur « Chez nous » et dans une liste commune, les changements de l'autre arrivent tout de suite et l'app montre quand il est là.
 - **Une liste « Noël » commune** est créée pour le couple du propriétaire à la mise en production. C'est une donnée, pas du code.
 
-Choix proposés par Claude, à valider avec cette décision :
+Choix proposés par Claude et retenus par le « go » du propriétaire sur cette décision, le 2026-12-09 :
 
 - les produits sont communs au couple : un produit ajouté depuis « Chez moi » sera aussi proposé à l'autre (son nom seulement, jamais s'il me manque) ;
 - un rayon où tout est là est replié à l'ouverture, et le choix de replier un rayon reste sur ce téléphone ;

@@ -8,25 +8,25 @@ Ce que le couple veut que les courses de l'onglet Listes imposent : les listes �
 
 Le couple a une liste « Chez nous », que nous voyons et changeons tous les deux. Chaque partenaire a sa liste « Chez moi », que l'autre ne voit jamais, nulle part. Ces trois listes existent dès que le couple est formé ; on ne les crée ni ne les supprime.
 
-- Source : [décision 0077](../../decisions/0077-onglet-listes-courses-par-rayon.md). Validée par : à compléter.
+- Source : [décision 0077](../../decisions/0077-onglet-listes-courses-par-rayon.md). Validée par : Thomas De Sousa, 2026-12-09 (« go »).
 
 ### R2. Un produit est « il manque » ou « on l'a »
 
 Dans une liste, chaque produit du couple est soit barré (on l'a), soit décoché (il manque). Je coche un produit, il se barre ; je le décoche, il manque. Il ne quitte jamais la liste. Un produit qui manque chez nous ne dit rien de « Chez moi », et l'inverse.
 
-- Source : décision 0077 (« on barre tout, ça veut dire qu'on a tout »). Validée par : à compléter.
+- Source : décision 0077 (« on barre tout, ça veut dire qu'on a tout »). Validée par : Thomas De Sousa, 2026-12-09 (« go »).
 
 ### R3. La liste est rangée par rayon
 
 La liste montre les rayons dans l'ordre du couple, puis leurs produits par ordre alphabétique. Elle dit combien de produits sont à acheter, en tout et par rayon ; un rayon où rien ne manque dit « tout est là ». « À acheter » ne garde que les produits qui manquent.
 
-- Source : décision 0077. Validée par : à compléter.
+- Source : décision 0077. Validée par : Thomas De Sousa, 2026-12-09 (« go »).
 
 ### R4. Un rayon se replie en touchant son titre
 
 Je touche le titre d'un rayon : il se replie en une ligne qui dit combien il y a à acheter ou « tout est là » ; je le touche encore, il se déplie. Un rayon où tout est là est replié à l'ouverture. Ce que je replie reste replié sur ce téléphone, sans rien changer chez l'autre.
 
-- Source : décision 0077 (retour du propriétaire sur la maquette). Validée par : à compléter.
+- Source : décision 0077 (retour du propriétaire sur la maquette). Validée par : Thomas De Sousa, 2026-12-09 (« go »).
 
 ## Les produits et les rayons
 
@@ -34,31 +34,31 @@ Je touche le titre d'un rayon : il se replie en une ligne qui dit combien il y a
 
 Les rayons et leurs produits sont les mêmes pour « Chez nous » et pour nos deux « Chez moi ». Un produit appartient à un seul rayon. Un produit que j'ajoute depuis « Chez moi » est proposé aussi à l'autre ; l'autre ne sait jamais s'il me manque.
 
-- Source : décision 0077. Validée par : à compléter.
+- Source : décision 0077. Validée par : Thomas De Sousa, 2026-12-09 (« go »).
 
 ### R6. Ajouter un produit le fait manquer
 
 Je tape un nom : l'app propose les produits du couple qui le contiennent, sans compter majuscules et accents. Un produit qu'on a passe en « Il manque » ; un produit qui manque déjà le dit. Si aucun ne correspond, je crée un nouveau produit : son nom, son rayon (obligatoire) et « Il manque » allumé par défaut. Deux produits du couple ne portent pas le même nom, sans compter majuscules et accents.
 
-- Source : décision 0077. Validée par : à compléter.
+- Source : décision 0077. Validée par : Thomas De Sousa, 2026-12-09 (« go »).
 
 ### R7. Un produit se renomme, change de rayon et se supprime
 
 Les deux partenaires renomment un produit ou le changent de rayon. Supprimer un produit le retire des trois listes, après une confirmation.
 
-- Source : décision 0077. Validée par : à compléter.
+- Source : décision 0077. Validée par : Thomas De Sousa, 2026-12-09 (« go »).
 
 ### R8. Les rayons se rangent dans l'ordre du magasin
 
 Les deux partenaires ajoutent, renomment et glissent les rayons dans l'ordre voulu. Un rayon qui contient encore des produits ne se supprime pas : l'app dit combien il en reste.
 
-- Source : décision 0077. Validée par : à compléter.
+- Source : décision 0077. Validée par : Thomas De Sousa, 2026-12-09 (« go »).
 
 ### R9. Le couple démarre avec des rayons et des produits de tous les jours
 
 Quand l'onglet arrive, ou quand un couple se forme, le couple a les rayons et les produits du tableau « Rayons et produits de départ », tous « on l'a » dans chaque liste. Il les change ensuite comme les siens.
 
-- Source : décision 0077. Validée par : à compléter.
+- Source : décision 0077. Validée par : Thomas De Sousa, 2026-12-09 (« go »).
 
 ## Le direct
 
@@ -66,7 +66,7 @@ Quand l'onglet arrive, ou quand un couple se forme, le couple a les rayons et le
 
 Pendant que nous sommes tous les deux sur « Chez nous », je vois « Ton âme sœur est là », et ce que l'autre coche, décoche ou ajoute arrive tout de suite, surligné un instant (« Toi, à l'instant »). Rayons et produits changés par l'autre arrivent de la même façon.
 
-- Source : décision 0077 (« c'est indispensable, il faut voir en direct »). Validée par : à compléter.
+- Source : décision 0077 (« c'est indispensable, il faut voir en direct »). Validée par : Thomas De Sousa, 2026-12-09 (« go »).
 
 ## Rayons et produits de départ
 
