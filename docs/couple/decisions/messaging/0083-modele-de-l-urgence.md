@@ -1,10 +1,10 @@
 ---
 nature: technique
-status: proposée
+status: acceptée
 date: 2026-12-10
 deciders: [Thomas De Sousa]
-validated-by:
-validated-on:
+validated-by: Thomas De Sousa, 2026-12-10
+validated-on: 2026-12-10
 supersedes:
 superseded-by:
 premortem:
