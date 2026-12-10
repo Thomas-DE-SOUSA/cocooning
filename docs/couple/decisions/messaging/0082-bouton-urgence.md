@@ -30,8 +30,8 @@ Il a validé la maquette `Notifications-urgence` de la planche (« c'est good je
 - **Une seule carte « Notifications » dans « Nous »**, en trois parties :
   - « Sur ce téléphone » : l'interrupteur de R11 ;
   - « Me prévenir quand ton âme sœur… » : les six catégories de R18, sans leur phrase d'aide ;
-  - le bouton « 🚨 Urgence », en bas, avec une phrase qui dit ce qu'il fait.
-- **Le bouton Urgence** envoie tout de suite une notification à tous les téléphones de l'autre : « 🚨 Urgence : Votre âme sœur a besoin de vous. »
+  - le bouton « Urgence », en bas, avec une phrase qui dit ce qu'il fait.
+- **Le bouton Urgence** envoie tout de suite une notification à tous les téléphones de l'autre : « Urgence : Votre âme sœur a besoin de vous. »
   - Il passe même si l'autre a coupé toutes ses catégories : c'est un appel, pas un geste sur le commun.
   - Pas de confirmation : un seul toucher.
   - Celui qui appuie voit « Urgence envoyée, partie vers N téléphones de ton âme sœur », ou qu'aucun téléphone de l'autre n'est abonné. Le bouton sert donc aussi de test.

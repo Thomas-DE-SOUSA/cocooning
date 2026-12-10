@@ -80,7 +80,7 @@ Dans « Nous », la carte « Notifications », partie « Me prévenir quand ton 
 
 ### R19. Le bouton Urgence fait vibrer le téléphone de l'autre
 
-Je touche « 🚨 Urgence » en bas de la carte « Notifications » de « Nous » : tous les téléphones abonnés de mon âme sœur reçoivent aussitôt « 🚨 Urgence : Votre âme sœur a besoin de vous. » Sur Android, le téléphone vibre longuement et la notification reste affichée jusqu'au toucher ; sur iPhone, elle vibre comme une autre notification, et rien ne passe en silencieux ou en mode Concentration. Toucher la notification ouvre l'onglet Messages. Je vois « Urgence envoyée » et le nombre de téléphones atteints, ou qu'aucun téléphone de l'autre n'est abonné. L'urgence n'entre pas dans le fil.
+Je touche « Urgence » en bas de la carte « Notifications » de « Nous » : tous les téléphones abonnés de mon âme sœur reçoivent aussitôt « Urgence : Votre âme sœur a besoin de vous. » Sur Android, le téléphone vibre longuement et la notification reste affichée jusqu'au toucher ; sur iPhone, elle vibre comme une autre notification, et rien ne passe en silencieux ou en mode Concentration. Toucher la notification ouvre l'onglet Messages. Je vois « Urgence envoyée » et le nombre de téléphones atteints, ou qu'aucun téléphone de l'autre n'est abonné. L'urgence n'entre pas dans le fil.
 
 - Source : [décision 0082](../../decisions/messaging/0082-bouton-urgence.md). Validée par : Thomas De Sousa, 2026-12-10 (« c'est good je valide »).
 

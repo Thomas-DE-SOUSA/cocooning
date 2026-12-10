@@ -33,7 +33,7 @@ Le relais de l'outbox ([décision 0051](0051-relais-des-notifications.md)) tourn
 - **Pas d'outbox.** L'urgence n'est pas un fait à garder : rien ne s'écrit en base, et un envoi raté n'est pas rejoué. L'appelant voit le résultat tout de suite.
 - **La limite** : `InMemoryUrgentAlertLimiter` dans l'API, comme le limiteur de la connexion ([décision 0064](../authentication/0064-cinq-essais-par-adresse.md)). Une seule instance tourne ; un redémarrage remet les compteurs à zéro. Le délai, `URGENT_ALERT_MIN_INTERVAL_MS` (10 secondes), est une constante du domaine.
 - **La charge** : `{ kind: 'URGENT_ALERT', title: null, detail: null, path: '/messages' }`, genre ajouté à `PushNotificationKindEnum`, sans catégorie.
-- **Le service worker** compose « 🚨 Urgence » et « Votre âme sœur a besoin de vous. » (`push.json`), avec, pour ce genre seul :
+- **Le service worker** compose « Urgence », précédé d'une alarme, et « Votre âme sœur a besoin de vous. » (`push.json`), avec, pour ce genre seul :
   - `vibrate` : une suite longue (Android ; iOS l'ignore) ;
   - `requireInteraction: true` ;
   - `renotify: true` et un `tag` propre, pour que deux urgences vibrent deux fois.
