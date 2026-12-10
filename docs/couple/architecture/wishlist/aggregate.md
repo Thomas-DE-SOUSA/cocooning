@@ -33,7 +33,7 @@ Cette page décrit les quatre agrégats du contexte `wishlist` : leur état, leu
 | INV-003 | On ne met de côté qu'une envie disponible et ne remet qu'une envie mise de côté, `WISH_STATUS_INVALID` (R9, R11) | `WishAccessValidator.ensureStatus` |
 | INV-004 | On ne prend ni sa propre envie ni une envie mise de côté (R7, R9) | `WishAccessValidator.ensureClaimable` |
 | INV-005 | Un seul claim vivant par envie | index unique partiel, `WISH_CLAIM_ALREADY_TAKEN` |
-| INV-006 | Un événement ne porte jamais le contenu d'une envie ; un claim ne sort que comme `claimedByPartner` | événements de `domain/events/` |
+| INV-006 | Un événement ne porte du contenu d'une envie que son titre, pour la notification (décision 0081) ; un claim ne sort que comme `claimedByPartner` | événements de `domain/events/` |
 | INV-007 | La photo d'une envie est un JPEG, PNG, WebP ou HEIC reconnu à ses octets, d'au plus `INSTANT_PHOTO_MAX_BYTES` (R2) | `WishPhotoContent.create` |
 | INV-008 | Une idée n'est lue et changée que par son auteur : chaque lecture filtre sur `coupleId` et `ownerId`, l'autre reçoit `GIFT_IDEA_NOT_FOUND` comme pour une idée inconnue (R13, R16) | `GiftIdeaRepository`, `GiftIdeaPreconditionService.loadOwnGiftIdea` |
 | INV-009 | Une idée a la fiche d'une envie, mêmes bornes et mêmes codes de refus, sans étiquette (R14) | `createGiftIdeaDetails` |

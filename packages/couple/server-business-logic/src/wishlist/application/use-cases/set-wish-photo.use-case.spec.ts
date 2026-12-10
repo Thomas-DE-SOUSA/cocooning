@@ -78,7 +78,7 @@ describe('Feature: the author gives their wish a photo of the phone (R2, R5)', (
                 eventName: WishEditedEvent.EVENT_NAME,
                 aggregateId: wish.id.getValue(),
                 context: AS_A,
-                data: null,
+                data: { title: 'Écharpe en laine' },
                 occurredAt: CHANGED_AT,
             };
             expect(ctx.wishRepository.persistedEvents).toEqual([expected]);

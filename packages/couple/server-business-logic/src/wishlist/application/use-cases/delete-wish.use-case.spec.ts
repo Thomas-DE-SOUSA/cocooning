@@ -39,7 +39,7 @@ describe('Feature: delete a wish (R5, R12)', () => {
         eventName: WishWithdrawnEvent.EVENT_NAME,
         aggregateId: wish.id.getValue(),
         context: AS_A,
-        data: { claimedByPartner },
+        data: { title: 'Écharpe en laine', claimedByPartner },
         occurredAt: DELETED_AT,
     });
 
