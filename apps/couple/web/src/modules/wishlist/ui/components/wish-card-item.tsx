@@ -23,7 +23,8 @@ type Props = {
 const BADGE =
     'absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold text-foreground';
 
-// R4, R6, R7, R9, R15: a card of a grid; a long press on my own wish opens its actions (decision 0062).
+// R4, R6, R7, R9, R15: a card of a grid; a long press on my own wish opens its actions (decision 0062). Every card of a
+// row has the same height: the title keeps two lines, the price and the label sit at the bottom.
 export function WishCardItem({
     card,
     levelLabel,
@@ -86,17 +87,17 @@ export function WishCardItem({
                         </span>
                     ) : null}
                 </WishPhoto>
-                <span className="flex flex-col gap-1.5 px-3 pt-2.5 pb-3">
+                <span className="flex flex-1 flex-col gap-1.5 px-3 pt-2.5 pb-3">
                     <span
                         className={cn(
-                            'leading-tight font-semibold',
+                            'line-clamp-2 min-h-[2lh] leading-tight font-semibold break-words',
                             card.isSetAside ? 'text-muted-foreground' : null,
                         )}
                     >
                         {card.title}
                     </span>
-                    <span className="flex items-center justify-between gap-1.5">
-                        <span className="text-sm font-semibold text-muted-foreground">
+                    <span className="mt-auto flex min-h-6 min-w-0 items-center justify-between gap-1.5">
+                        <span className="flex-none text-sm font-semibold text-muted-foreground">
                             {card.price}
                         </span>
                         {card.labelName === null || card.isSetAside ? null : (
