@@ -1,4 +1,13 @@
+import type { CalendarEventVisibility } from '@cocooning/couple-shared-kernel/enums';
 import type { DomainEventParams } from '@cocooning/shared-kernel/domain';
+
+// Decision 0081: what the notification of the other partner says (the title, the day it opens on the agenda) and what
+// decides it (the visibility, R13 of messaging). Never logged (core.md rule 33).
+export type CalendarTaskFactData = {
+    readonly visibility: CalendarEventVisibility;
+    readonly title: string;
+    readonly day: string;
+};
 
 export type CalendarTaskEventParams<TData> = {
     readonly coupleId: string;

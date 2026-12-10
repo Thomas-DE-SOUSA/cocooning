@@ -7,13 +7,16 @@ import {
     GroceryMissingProductRepository,
 } from '@cocooning/couple-server-business-logic/groceries';
 import { GroceryListKindEnum } from '@cocooning/couple-shared-kernel/enums';
+import type { DomainEvent } from '@cocooning/shared-kernel/domain';
 import { Logger, UnitOfWork } from '@cocooning/shared-kernel/ports';
 import { toGroceryListColumns, toGroceryMissingProduct } from '../mappers';
 import { GROCERY_MISSING_PRODUCT_CONFLICTS } from './groceries-conflicts';
 import { GroceriesPrismaAccess } from './groceries-prisma.access';
+import { appendGroceryEvents } from './grocery-event-prisma.writer';
 
 // R2: the rows « il manque »; skipDuplicates writes ON CONFLICT DO NOTHING against grocery_missing_product_key
-// (NULLS NOT DISTINCT), so marking twice keeps the first row, without a lock (decision 0078).
+// (NULLS NOT DISTINCT), so marking twice keeps the first row, without a lock (decision 0078). The events go to
+// grocery_event only when a row was written or removed (decision 0081).
 @Injectable()
 export class GroceryMissingProductPrismaRepository extends GroceryMissingProductRepository {
     private readonly access: GroceriesPrismaAccess;
@@ -36,6 +39,7 @@ export class GroceryMissingProductPrismaRepository extends GroceryMissingProduct
         coupleId: string,
         lists: ReadonlyArray<GroceryList>,
         missing: GroceryMissingProduct,
+        events: ReadonlyArray<DomainEvent>,
     ): Promise<void> {
         if (lists.length === 0) return;
         const data = lists.map((list) => ({
@@ -45,11 +49,13 @@ export class GroceryMissingProductPrismaRepository extends GroceryMissingProduct
         await this.access.write(
             { productId: missing.productId },
             GROCERY_MISSING_PRODUCT_CONFLICTS,
-            (tx) =>
-                tx.groceryMissingProduct.createMany({
+            async (tx) => {
+                const { count } = await tx.groceryMissingProduct.createMany({
                     data,
                     skipDuplicates: true,
-                }),
+                });
+                if (count > 0) await appendGroceryEvents(tx, events);
+            },
         );
     }
 
@@ -57,17 +63,20 @@ export class GroceryMissingProductPrismaRepository extends GroceryMissingProduct
         coupleId: string,
         list: GroceryList,
         productId: string,
+        events: ReadonlyArray<DomainEvent>,
     ): Promise<void> {
         await this.access.write(
             { productId },
             GROCERY_MISSING_PRODUCT_CONFLICTS,
-            (tx) =>
-                tx.groceryMissingProduct.deleteMany({
+            async (tx) => {
+                const { count } = await tx.groceryMissingProduct.deleteMany({
                     where: {
                         ...toGroceryListColumns(coupleId, list),
                         productId,
                     },
-                }),
+                });
+                if (count > 0) await appendGroceryEvents(tx, events);
+            },
         );
     }
 

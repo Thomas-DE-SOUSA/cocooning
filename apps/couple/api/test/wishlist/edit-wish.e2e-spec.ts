@@ -37,7 +37,7 @@ describe('Feature: the author edits a wish (R2, R5)', () => {
             userId: PARTNER_A,
             version: 2,
             published: false,
-            eventData: null,
+            eventData: { title: 'Baskets' },
         });
     });
 

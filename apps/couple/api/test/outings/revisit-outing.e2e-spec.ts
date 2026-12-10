@@ -41,7 +41,7 @@ describe('Feature: « On y retourne » (R14)', () => {
             userId: PARTNER_B,
             version: 3,
             published: false,
-            eventData: null,
+            eventData: { visibility: 'SHARED', title: 'Canal Saint-Martin' },
         });
         const again = await outings.markDone(PARTNER_A, outingId, {
             day: '2026-12-24',

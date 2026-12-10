@@ -42,6 +42,7 @@ import { NoteCardQuery } from '../../domain/value-objects/note-card-query.vo';
 import { CardContextService } from '../../domain/services/card-context.service';
 import { FolderPreconditionService } from '../../domain/services/folder-precondition.service';
 import { NoteRevocationService } from '../../domain/services/note-revocation.service';
+import { NoteWritingService } from '../../domain/services/note-writing.service';
 import { FolderName } from '../../domain/value-objects/folder-name.vo';
 import { AuthorizeNoteDocumentUseCase } from '../../application/use-cases/authorize-note-document.use-case';
 import { GetNoteUseCase } from '../../application/use-cases/get-note.use-case';
@@ -347,6 +348,7 @@ export class NotesTestContext {
     saveNoteDocumentUseCase(): SaveNoteDocumentUseCase {
         return new SaveNoteDocumentUseCase(
             this.noteContentRepository,
+            new NoteWritingService(this.noteRepository),
             this.noteChecklistReader,
             this.dateTimeProvider,
         );

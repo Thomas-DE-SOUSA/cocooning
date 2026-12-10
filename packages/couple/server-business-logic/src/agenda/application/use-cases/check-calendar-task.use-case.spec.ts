@@ -119,7 +119,7 @@ describe('Feature: check a task (R17, R18)', () => {
             });
         });
 
-        it('stores the completion at the next version and records one checked event, without its days', async () => {
+        it('stores the completion at the next version and records one checked event, with the day it was done (decision 0081)', async () => {
             await checkOn(TUESDAY, MONDAY, TUESDAY);
             expect(stored()).toMatchObject({
                 anchorOn: TUESDAY,
@@ -138,7 +138,11 @@ describe('Feature: check a task (R17, R18)', () => {
                 eventName: CalendarTaskCheckedEvent.EVENT_NAME,
                 aggregateId: calendarTask.id.getValue(),
                 context: AS_B,
-                data: null,
+                data: {
+                    visibility: 'SHARED',
+                    title: 'Médicament du chat',
+                    day: '2026-12-08',
+                },
                 occurredAt: morningOf(TUESDAY),
             };
             expect(ctx.calendarTaskRepository.persistedEvents).toEqual([

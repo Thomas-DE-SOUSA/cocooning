@@ -4,7 +4,7 @@ Cette page décrit les deux agrégats du contexte `groceries` : leur état, leur
 
 ## Rôle et limites
 
-`GroceryAisle` porte un rayon du couple : son nom et sa place dans l'ordre du magasin. `GroceryProduct` porte un produit du couple : son nom (et son nom réduit) et son rayon. « Il manque » n'est l'état d'aucun des deux : c'est une ligne de `grocery_missing_product`, écrite par `GroceryMissingProductRepository` ([décision 0078](../../decisions/groceries/0078-modele-des-courses.md)). Aucun des deux n'enregistre d'événement de domaine : rien ne réagit aux courses ; le signal en direct part du use case, après l'écriture. Ni l'un ni l'autre n'a de suppression douce : le repository les efface pour de bon, sur la version lue.
+`GroceryAisle` porte un rayon du couple : son nom et sa place dans l'ordre du magasin. `GroceryProduct` porte un produit du couple : son nom (et son nom réduit) et son rayon. « Il manque » n'est l'état d'aucun des deux : c'est une ligne de `grocery_missing_product`, écrite par `GroceryMissingProductRepository` ([décision 0078](../../decisions/groceries/0078-modele-des-courses.md)). Leurs gestes sont dits à l'autre partenaire ([décision 0081](../../decisions/messaging/0081-modele-des-notifications-communes.md)) : `GroceryAisle.add`, `rename`, `delete` et `GroceryProduct.add`, `edit`, `delete`, `markMissingIn`, `unmarkMissingIn` enregistrent un événement avec le nom (`title`), écrit par le repository dans la transaction ; marquer ou retirer dans un « Chez moi » n'enregistre rien (R1), et `create`, le jeu de départ, rien non plus. Le signal en direct part du use case, après l'écriture. Ni l'un ni l'autre n'a de suppression douce : le repository les efface pour de bon, sur la version lue.
 
 ## Comment c'est construit
 

@@ -1,9 +1,11 @@
+import type { DomainEvent } from '@cocooning/shared-kernel/domain';
 import type {
     GroceryMissingCounts,
     GroceryMissingProduct,
 } from '../../../domain/models/grocery-missing-product';
 import { GroceryMissingProductRepository } from '../../../domain/ports/grocery-missing-product.repository';
 import { GroceryList } from '../../../domain/value-objects/grocery-list.vo';
+import type { GroceryOutboxInMemory } from './grocery-outbox-in-memory';
 
 export type StoredMissingProduct = GroceryMissingProduct & {
     readonly coupleId: string;
@@ -15,9 +17,14 @@ const inList =
     (row: StoredMissingProduct): boolean =>
         row.coupleId === coupleId && row.list.equals(list);
 
-// Mimics the adapter: one row per couple, list, partner and product, written once (the unique key), the first kept.
+// Mimics the adapter: one row per couple, list, partner and product, written once (the unique key), the first kept; the
+// events written only when a row changed.
 export class GroceryMissingProductInMemoryRepository extends GroceryMissingProductRepository {
     private rows: ReadonlyArray<StoredMissingProduct> = [];
+
+    constructor(private readonly outbox: GroceryOutboxInMemory) {
+        super();
+    }
 
     get storedRows(): ReadonlyArray<StoredMissingProduct> {
         return this.rows;
@@ -27,11 +34,13 @@ export class GroceryMissingProductInMemoryRepository extends GroceryMissingProdu
         coupleId: string,
         lists: ReadonlyArray<GroceryList>,
         missing: GroceryMissingProduct,
+        events: ReadonlyArray<DomainEvent>,
     ): Promise<void> {
         const added = lists
             .filter((list) => !this.has(coupleId, list, missing.productId))
             .map((list) => ({ ...missing, coupleId, list }));
         this.rows = [...this.rows, ...added];
+        if (added.length > 0) this.outbox.append(events);
         return Promise.resolve();
     }
 
@@ -39,11 +48,14 @@ export class GroceryMissingProductInMemoryRepository extends GroceryMissingProdu
         coupleId: string,
         list: GroceryList,
         productId: string,
+        events: ReadonlyArray<DomainEvent>,
     ): Promise<void> {
+        const removed = this.has(coupleId, list, productId);
         const matches = inList(coupleId, list);
         this.rows = this.rows.filter(
             (row) => !(matches(row) && row.productId === productId),
         );
+        if (removed) this.outbox.append(events);
         return Promise.resolve();
     }
 

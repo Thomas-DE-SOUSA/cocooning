@@ -12,7 +12,7 @@ export type MarkGroceryProductMissingCommand = {
     readonly productId: string;
 };
 
-// R2: « il manque » in one list, idempotent; a product already missing keeps who marked it first.
+// R2: « il manque » in one list, idempotent; a product already missing keeps who marked it first, and tells nobody again.
 export class MarkGroceryProductMissingUseCase {
     constructor(
         private readonly missingProductRepository: GroceryMissingProductRepository,
@@ -30,11 +30,18 @@ export class MarkGroceryProductMissingUseCase {
             command.productId,
         );
         const list = GroceryList.of(command.kind, context);
-        await this.missingProductRepository.mark(context.coupleId, [list], {
-            productId: product.id.getValue(),
-            markedBy: context.userId,
-            markedAt: this.dateTimeProvider.now(),
-        });
+        const now = this.dateTimeProvider.now();
+        product.markMissingIn(context.userId, list, now);
+        await this.missingProductRepository.mark(
+            context.coupleId,
+            [list],
+            {
+                productId: product.id.getValue(),
+                markedBy: context.userId,
+                markedAt: now,
+            },
+            product.getDomainEvents(),
+        );
         this.liveNotifier.notify([
             changeOfList(context, list, product.id.getValue()),
         ]);

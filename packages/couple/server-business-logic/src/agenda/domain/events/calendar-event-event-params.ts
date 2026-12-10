@@ -1,8 +1,17 @@
+import type { CalendarEventVisibility } from '@cocooning/couple-shared-kernel/enums';
 import type {
     DomainEvent,
     DomainEventParams,
     Uuid,
 } from '@cocooning/shared-kernel/domain';
+
+// Decision 0081: what the notification of the other partner says (the title, the first day « du samedi 12 ») and what
+// decides it (the visibility, R13 of messaging). Never logged (core.md rule 33).
+export type CalendarEventFactData = {
+    readonly visibility: CalendarEventVisibility;
+    readonly title: string;
+    readonly day: string;
+};
 
 export type CalendarEventEventParams<TData> = {
     readonly coupleId: string;
@@ -29,9 +38,9 @@ export const toDomainEventParams = <TData>(
     occurredAt,
 });
 
-// A fact about the event with no data of its own: edited, shared, made private, deleted.
+// A fact about the event: edited, shared, made private, deleted.
 export type CalendarEventFactClass = new (
-    params: CalendarEventEventParams<null>,
+    params: CalendarEventEventParams<CalendarEventFactData>,
 ) => DomainEvent;
 
 export const eventParamsOf = <TData>(

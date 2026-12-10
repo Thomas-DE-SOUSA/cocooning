@@ -25,7 +25,7 @@ describe('Feature: the author sets a wish aside (R9, R10)', () => {
         userId: PARTNER_A,
         version: 2,
         published: false,
-        eventData: { claimedByPartner },
+        eventData: { title: 'Baskets', claimedByPartner },
     });
 
     it('answers 200 with the wish set aside, and writes an outbox row that tells nobody', async () => {

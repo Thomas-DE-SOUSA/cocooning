@@ -63,6 +63,16 @@ export const digestedToPartner =
         };
     };
 
+// One event, two rules: the data decides which applies (a wish withdrawn that the partner had claimed, or not).
+export const whether =
+    (
+        condition: (data: unknown) => boolean,
+        then: NotificationRule,
+        otherwise: NotificationRule,
+    ): NotificationRule =>
+    (event) =>
+        condition(event.data) ? then(event) : otherwise(event);
+
 // A notification computed outside the table of notices, such as the reminder of a task.
 export const ringing =
     (

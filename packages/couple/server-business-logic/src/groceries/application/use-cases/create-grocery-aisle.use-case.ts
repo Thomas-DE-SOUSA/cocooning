@@ -30,7 +30,7 @@ export class CreateGroceryAisleUseCase {
     ): Promise<GroceryAisleView> {
         const position =
             await this.aislePreconditionService.nextAislePosition(context);
-        const aisle = GroceryAisle.create(
+        const aisle = GroceryAisle.add(
             {
                 coupleId: context.coupleId,
                 ownerId: context.userId,

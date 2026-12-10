@@ -52,7 +52,7 @@ describe('Feature: the author removes the photo of their wish (R2, R5)', () => {
                     eventName: WishEditedEvent.EVENT_NAME,
                     aggregateId: wish.id.getValue(),
                     context: AS_A,
-                    data: null,
+                    data: { title: 'Écharpe en laine' },
                     occurredAt: REMOVED_AT,
                 },
             ]);

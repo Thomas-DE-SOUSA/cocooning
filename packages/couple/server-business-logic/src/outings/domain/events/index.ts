@@ -7,5 +7,6 @@ export * from './outing-label-edited.event';
 export * from './outing-made-private.event';
 export * from './outing-marked-done.event';
 export * from './outing-memory-edited.event';
+export * from './outing-photo-added.event';
 export * from './outing-revisited.event';
 export * from './outing-shared.event';

@@ -26,8 +26,13 @@ export const toWishlistDomainEventParams = <TData>(
     occurredAt,
 });
 
+// Decision 0081: the title the notification of the other partner shows; never logged (core.md rule 33).
+export type WishFactData = {
+    readonly title: string;
+};
+
 // R10 to R12: whether the partner had claimed the wish, read by the relay of messaging; never sent to the author.
-export type WishClaimNoticeData = {
+export type WishClaimNoticeData = WishFactData & {
     readonly claimedByPartner: boolean;
 };
 

@@ -1,5 +1,6 @@
 import type { GroceryListKind } from '@cocooning/couple-shared-kernel/enums';
 import type { ExecutionContext } from '@cocooning/shared-kernel/domain';
+import type { DateTimeProvider } from '@cocooning/shared-kernel/ports';
 import { changeOfList } from '../../domain/models/grocery-change';
 import type { GroceryLiveNotifier } from '../../domain/ports/grocery-live-notifier';
 import type { GroceryMissingProductRepository } from '../../domain/ports/grocery-missing-product.repository';
@@ -16,6 +17,7 @@ export class UnmarkGroceryProductMissingUseCase {
     constructor(
         private readonly missingProductRepository: GroceryMissingProductRepository,
         private readonly productPreconditionService: GroceryProductPreconditionService,
+        private readonly dateTimeProvider: DateTimeProvider,
         private readonly liveNotifier: GroceryLiveNotifier,
     ) {}
 
@@ -28,10 +30,16 @@ export class UnmarkGroceryProductMissingUseCase {
             command.productId,
         );
         const list = GroceryList.of(command.kind, context);
+        product.unmarkMissingIn(
+            context.userId,
+            list,
+            this.dateTimeProvider.now(),
+        );
         await this.missingProductRepository.unmark(
             context.coupleId,
             list,
             product.id.getValue(),
+            product.getDomainEvents(),
         );
         this.liveNotifier.notify([
             changeOfList(context, list, product.id.getValue()),

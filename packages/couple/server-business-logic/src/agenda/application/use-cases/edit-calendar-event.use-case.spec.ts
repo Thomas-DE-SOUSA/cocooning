@@ -78,14 +78,18 @@ describe('Feature: edit a calendar event', () => {
             ]);
         });
 
-        it('persists then publishes one edited event, without its content', async () => {
+        it('persists then publishes one edited event, with the title and the day for the notification (decision 0081)', async () => {
             await edit(AS_B, calendarEvent);
             const expected = {
                 eventId: '00000000-0000-7000-8000-000000000003',
                 eventName: CalendarEventEditedEvent.EVENT_NAME,
                 aggregateId: calendarEvent.id.getValue(),
                 context: AS_B,
-                data: null,
+                data: {
+                    visibility: 'SHARED',
+                    title: 'Week-end à Lyon',
+                    day: '2026-12-12',
+                },
                 occurredAt: EDITED_AT,
             };
             expect(ctx.calendarEventRepository.persistedEvents).toEqual([

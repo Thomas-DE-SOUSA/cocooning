@@ -73,6 +73,11 @@ describe('Feature: the scheduled task reminds whoever does a task (R21)', () => 
                     .post(ApiRouterEnum.CALENDAR_TASK_CREATE, body)
             ).body,
         ).calendarTaskId;
+    // The gestures on a task tell the other partner (decision 0081): relayed and forgotten before the reminder.
+    const gesturesRelayed = async () => {
+        await messaging.relay();
+        messaging.pushSender.reset();
+    };
     const remindThenRelay = async () => {
         await messaging.get(CalendarTaskReminderScheduler).tick();
         await messaging.relay();
@@ -84,6 +89,7 @@ describe('Feature: the scheduled task reminds whoever does a task (R21)', () => 
 
     it('rings the phones of « Toi » with the title, once, then marks the outbox published', async () => {
         const id = await createdTaskId(PARTNER_A, WATERING);
+        await gesturesRelayed();
         await remindThenRelay();
         await remindThenRelay();
         expect(messaging.pushSender.sent).toEqual([
@@ -122,6 +128,7 @@ describe('Feature: the scheduled task reminds whoever does a task (R21)', () => 
             anchorOn: TUESDAY,
             reminderAt: '10:30',
         });
+        await gesturesRelayed();
         await remindThenRelay();
         expect(messaging.pushSender.sent).toEqual(
             expect.arrayContaining([
@@ -151,6 +158,7 @@ describe('Feature: the scheduled task reminds whoever does a task (R21)', () => 
                 { doneOn: TUESDAY },
             );
         await createdTaskId(PARTNER_A, { ...WATERING, anchorOn: MONDAY });
+        await gesturesRelayed();
         await remindThenRelay();
         expect(messaging.pushSender.sent).toEqual([]);
         await expect(storedTask(later)).resolves.toMatchObject({
@@ -160,6 +168,7 @@ describe('Feature: the scheduled task reminds whoever does a task (R21)', () => 
 
     it('rings again on the next day the task falls', async () => {
         await createdTaskId(PARTNER_A, WATERING);
+        await gesturesRelayed();
         await remindThenRelay();
         messaging.clock.setNow(
             new Date(NOW.getTime() + 3 * MILLISECONDS_PER_DAY),

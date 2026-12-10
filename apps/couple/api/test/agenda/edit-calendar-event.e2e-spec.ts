@@ -42,7 +42,7 @@ describe('Feature: a partner edits a calendar event (R9)', () => {
             });
         });
 
-        it('appends an edited row to the outbox, without the details', async () => {
+        it('appends an edited row to the outbox, with the title and the first day only', async () => {
             const calendarEventId = await agenda.createdId(PARTNER_A, DINNER);
             await agenda.edit(PARTNER_B, calendarEventId, WEEKEND_DETAILS);
             const events = await readAgendaEvents(
@@ -56,7 +56,11 @@ describe('Feature: a partner edits a calendar event (R9)', () => {
                 userId: PARTNER_B,
                 version: 2,
                 published: false,
-                eventData: null,
+                eventData: {
+                    visibility: 'SHARED',
+                    title: WEEKEND_DETAILS.title,
+                    day: WEEKEND_DETAILS.startsOn,
+                },
             });
         });
     });

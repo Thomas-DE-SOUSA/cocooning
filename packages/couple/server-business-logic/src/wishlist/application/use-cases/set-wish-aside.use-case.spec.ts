@@ -38,7 +38,7 @@ describe('Feature: set a wish aside (R9, R10)', () => {
         eventName: WishSetAsideEvent.EVENT_NAME,
         aggregateId: wish.id.getValue(),
         context: AS_A,
-        data: { claimedByPartner },
+        data: { title: 'Écharpe en laine', claimedByPartner },
         occurredAt: SET_ASIDE_AT,
     });
 

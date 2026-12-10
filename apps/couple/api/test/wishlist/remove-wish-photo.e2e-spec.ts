@@ -40,7 +40,7 @@ describe('Feature: the author removes the photo of their wish (R2, R5)', () => {
         expect(events[2]).toMatchObject({
             eventName: WishEditedEvent.EVENT_NAME,
             version: 3,
-            eventData: null,
+            eventData: { title: 'Baskets' },
         });
     });
 

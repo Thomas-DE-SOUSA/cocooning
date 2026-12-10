@@ -52,13 +52,14 @@ export class CreateGroceryProductUseCase {
             command.aisleId,
         );
         const now = this.dateTimeProvider.now();
-        const product = GroceryProduct.create(
+        const product = GroceryProduct.add(
             {
                 coupleId: context.coupleId,
                 ownerId: context.userId,
                 name,
                 aisleId: aisle.id.getValue(),
             },
+            command.missingIn,
             now,
         );
         const missing = {
@@ -73,6 +74,7 @@ export class CreateGroceryProductUseCase {
                 context.coupleId,
                 lists,
                 missing,
+                [],
             );
         });
         this.liveNotifier.notify([

@@ -3,16 +3,22 @@ import { GroceriesException } from '../../../domain/exceptions/groceries.excepti
 import { GroceryProduct } from '../../../domain/models/grocery-product.aggregate';
 import type { GroceryProductSnapshot } from '../../../domain/models/grocery-product.aggregate.type';
 import { GroceryProductRepository } from '../../../domain/ports/grocery-product.repository';
+import type { GroceryOutboxInMemory } from './grocery-outbox-in-memory';
 import { VersionedSnapshots } from './versioned-snapshots';
 
 const rebuild = (snapshot: GroceryProductSnapshot): GroceryProduct =>
     GroceryProduct.fromSnapshot(structuredClone(snapshot));
 
-// Mimics the adapter: optimistic version, couple, deletion for good and the unique reduced name of a couple.
+// Mimics the adapter: optimistic version, couple, deletion for good, the unique reduced name of a couple, and the events
+// with the state (none for the starter set).
 export class GroceryProductInMemoryRepository extends GroceryProductRepository {
     private readonly table = new VersionedSnapshots<GroceryProductSnapshot>(
         GroceriesExceptionCodeEnum.GROCERY_PRODUCT_VERSION_CONFLICT,
     );
+
+    constructor(private readonly outbox: GroceryOutboxInMemory) {
+        super();
+    }
 
     get storedSnapshots(): ReadonlyArray<GroceryProductSnapshot> {
         return this.table.all;
@@ -23,7 +29,10 @@ export class GroceryProductInMemoryRepository extends GroceryProductRepository {
     }
 
     override save(product: GroceryProduct): Promise<void> {
-        return Promise.resolve().then(() => this.store(product));
+        return Promise.resolve().then(() => {
+            this.store(product);
+            this.outbox.append(product.getDomainEvents());
+        });
     }
 
     override saveAll(products: ReadonlyArray<GroceryProduct>): Promise<void> {
@@ -33,9 +42,10 @@ export class GroceryProductInMemoryRepository extends GroceryProductRepository {
     }
 
     override delete(product: GroceryProduct): Promise<void> {
-        return Promise.resolve().then(() =>
-            this.table.remove(product.toSnapshot()),
-        );
+        return Promise.resolve().then(() => {
+            this.table.remove(product.toSnapshot());
+            this.outbox.append(product.getDomainEvents());
+        });
     }
 
     override findById(

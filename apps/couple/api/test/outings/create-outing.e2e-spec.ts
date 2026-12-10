@@ -54,7 +54,11 @@ describe('Feature: a partner creates a date (R1, R3 to R5, R10)', () => {
                 userId: PARTNER_B,
                 version: 1,
                 published: false,
-                eventData: { ownerId: PARTNER_B, visibility: 'SHARED' },
+                eventData: {
+                    ownerId: PARTNER_B,
+                    visibility: 'SHARED',
+                    title: 'Da Mimmo',
+                },
             },
         ]);
     });

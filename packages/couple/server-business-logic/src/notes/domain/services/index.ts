@@ -11,4 +11,5 @@ export * from './note-card-relocation.service';
 export * from './note-card-status.validator';
 export * from './note-precondition.service';
 export * from './note-revocation.service';
+export * from './note-writing.service';
 export * from './smart-folder.validator';

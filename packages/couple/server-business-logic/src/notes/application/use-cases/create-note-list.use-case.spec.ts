@@ -70,7 +70,7 @@ describe('Feature: create a list of the Lists tab (R26)', () => {
             ]);
         });
 
-        it('persists then publishes the created event of a note, which notifies the other (R9), without the title or the emoji', async () => {
+        it('persists then publishes the created event of a note, which notifies the other (R9), with the title but never the emoji', async () => {
             await create();
             const expected = {
                 eventId: '00000000-0000-7000-8000-000000000002',
@@ -80,14 +80,15 @@ describe('Feature: create a list of the Lists tab (R26)', () => {
                 data: {
                     ownerId: PARTNER_A,
                     visibility: NoteVisibilityEnum.SHARED,
+                    title: 'Carrefour',
                 },
                 occurredAt: NOW,
             };
             expect(ctx.noteRepository.persistedEvents).toEqual([expected]);
             expect(ctx.eventPublisher.published).toEqual([expected]);
-            const published = JSON.stringify(ctx.eventPublisher.published);
-            expect(published).not.toContain('Carrefour');
-            expect(published).not.toContain('🛒');
+            expect(JSON.stringify(ctx.eventPublisher.published)).not.toContain(
+                '🛒',
+            );
         });
     });
 

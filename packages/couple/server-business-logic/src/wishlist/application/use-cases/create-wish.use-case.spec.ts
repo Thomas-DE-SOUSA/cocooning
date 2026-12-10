@@ -96,20 +96,19 @@ describe('Feature: add a wish to one’s list (R1, R2)', () => {
             ]);
         });
 
-        it('persists then publishes one created event, without the couple’s content', async () => {
+        it('persists then publishes one created event, with its title but not the rest of the couple’s content', async () => {
             await create();
             const expected = {
                 eventId: SECOND_ID,
                 eventName: WishCreatedEvent.EVENT_NAME,
                 aggregateId: FIRST_ID,
                 context: AS_A,
-                data: { ownerId: PARTNER_A },
+                data: { ownerId: PARTNER_A, title: 'Baskets' },
                 occurredAt: NOW,
             };
             expect(ctx.wishRepository.persistedEvents).toEqual([expected]);
             expect(ctx.eventPublisher.published).toEqual([expected]);
             const published = JSON.stringify(ctx.eventPublisher.published);
-            expect(published).not.toContain('Baskets');
             expect(published).not.toContain('boutique');
         });
     });

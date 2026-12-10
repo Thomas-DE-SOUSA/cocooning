@@ -38,7 +38,7 @@ describe('Feature: a partner creates a list of the Lists tab (R26)', () => {
             });
         });
 
-        it('writes the created event of a note in the outbox, without the title or the emoji (R9)', async () => {
+        it('writes the created event of a note in the outbox, with the title but without the emoji (R9)', async () => {
             const noteId = await lists.createdListId(PARTNER_A, 'Carrefour');
             const events = await readNoteEvents(notes.prisma, noteId);
             expect(events).toEqual([
@@ -49,7 +49,11 @@ describe('Feature: a partner creates a list of the Lists tab (R26)', () => {
                     userId: PARTNER_A,
                     version: 1,
                     published: false,
-                    eventData: { ownerId: PARTNER_A, visibility: 'SHARED' },
+                    eventData: {
+                        ownerId: PARTNER_A,
+                        visibility: 'SHARED',
+                        title: 'Carrefour',
+                    },
                 },
             ]);
         });

@@ -9,7 +9,6 @@ import {
     CalendarEventEditedEvent,
     CalendarEventSharedEvent,
     CalendarTaskCheckedEvent,
-    CalendarTaskCreatedEvent,
     CalendarTaskReminderDueEvent,
 } from '../../../agenda/domain/events';
 import {
@@ -24,7 +23,6 @@ import {
     PARTNER_B,
 } from '../../__tests__/fixtures/messaging-test.data';
 import {
-    WishCreatedEvent,
     WishRestoredEvent,
     WishSetAsideEvent,
     WishWithdrawnEvent,
@@ -179,23 +177,12 @@ describe('Feature: what the wishes notify (R10 to R12 of wishlist)', () => {
             WishRestoredEvent.EVENT_NAME,
             claimed(false),
         ],
-        [
-            'a wish withdrawn already bought or never claimed',
-            WishWithdrawnEvent.EVENT_NAME,
-            claimed(false),
-        ],
         ['a wish set aside without data', WishSetAsideEvent.EVENT_NAME, null],
         [
             'a wish restored with unreadable data',
             WishRestoredEvent.EVENT_NAME,
             { claimedByPartner: 'yes' },
         ],
-        [
-            'a wish withdrawn with text data',
-            WishWithdrawnEvent.EVENT_NAME,
-            'true',
-        ],
-        ['a created wish', WishCreatedEvent.EVENT_NAME, { ownerId: PARTNER_A }],
     ])('notifies nobody for %s', (_label, eventName, data) => {
         expect(notificationsOf(eventName, data)).toEqual([]);
     });
@@ -313,11 +300,6 @@ describe('Feature: what the reminder of a task notifies (R21 of agenda)', () => 
                 visibility: 'SHARED',
                 title: 'Arroser',
             },
-        ],
-        [
-            'a created task',
-            CalendarTaskCreatedEvent.EVENT_NAME,
-            { ownerId: PARTNER_A, visibility: 'SHARED' },
         ],
         ['a checked task', CalendarTaskCheckedEvent.EVENT_NAME, null],
     ])('notifies nobody for %s', (_label, eventName, data) => {

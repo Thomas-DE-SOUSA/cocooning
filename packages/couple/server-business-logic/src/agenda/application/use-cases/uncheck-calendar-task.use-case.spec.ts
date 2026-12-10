@@ -58,7 +58,11 @@ describe('Feature: uncheck a task (R17)', () => {
                 eventName: CalendarTaskUncheckedEvent.EVENT_NAME,
                 aggregateId: calendarTask.id.getValue(),
                 context: AS_B,
-                data: null,
+                data: {
+                    visibility: 'SHARED',
+                    title: 'Médicament du chat',
+                    day: '2026-12-08',
+                },
                 occurredAt: morningOf(TUESDAY),
             });
         });

@@ -73,7 +73,11 @@ describe('Feature: « On l’a fait » (R12, R13)', () => {
                 eventName: OutingMarkedDoneEvent.EVENT_NAME,
                 aggregateId: outing.id.getValue(),
                 context: AS_B,
-                data: { outingMemoryId: idOf(13) },
+                data: {
+                    visibility: 'SHARED',
+                    title: 'Da Mimmo',
+                    outingMemoryId: idOf(13),
+                },
                 occurredAt: NOW,
             };
             expect(ctx.outingRepository.persistedEvents).toEqual([expected]);

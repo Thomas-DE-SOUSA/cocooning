@@ -90,7 +90,11 @@ describe('Feature: the partners list, edit and delete their tasks (R16, R19, R20
                 userId: PARTNER_B,
                 version: 2,
                 published: false,
-                eventData: null,
+                eventData: {
+                    visibility: 'SHARED',
+                    title: 'Soin de la patte',
+                    day: MEDICINE.anchorOn,
+                },
             });
         });
 

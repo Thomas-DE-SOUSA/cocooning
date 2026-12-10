@@ -4,7 +4,7 @@ import {
     OutingVisibilityEnum,
 } from '@cocooning/couple-shared-kernel/enums';
 import type { ExecutionContext } from '@cocooning/shared-kernel/domain';
-import { OutingMemoryEditedEvent } from '../../domain/events/outing-memory-edited.event';
+import { OutingPhotoAddedEvent } from '../../domain/events/outing-photo-added.event';
 import type { OutingLabel } from '../../domain/models/outing-label.aggregate';
 import type { Outing } from '../../domain/models/outing.aggregate';
 import { OutingId } from '../../domain/value-objects/outing-id.vo';
@@ -71,7 +71,7 @@ describe('Feature: a photo of the phone for a memory (R12, decision 0069)', () =
         });
     });
 
-    it('saves the date at the next version with one memory edited event, without the bytes', async () => {
+    it('saves the date at the next version with one photo added event, without the bytes', async () => {
         await setPhoto();
         expect(ctx.outingRepository.storedSnapshots[0]).toMatchObject({
             memories: [
@@ -87,10 +87,14 @@ describe('Feature: a photo of the phone for a memory (R12, decision 0069)', () =
         });
         const expected = {
             eventId: idOf(16),
-            eventName: OutingMemoryEditedEvent.EVENT_NAME,
+            eventName: OutingPhotoAddedEvent.EVENT_NAME,
             aggregateId: outing.id.getValue(),
             context: AS_B,
-            data: { outingMemoryId: memoryId },
+            data: {
+                visibility: 'SHARED',
+                title: 'Da Mimmo',
+                outingMemoryId: memoryId,
+            },
             occurredAt: CHANGED_AT,
         };
         expect(ctx.outingRepository.persistedEvents).toEqual([expected]);

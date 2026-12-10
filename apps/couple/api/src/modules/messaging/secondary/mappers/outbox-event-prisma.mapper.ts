@@ -1,6 +1,7 @@
 import type { OutboxEvent } from '@cocooning/couple-server-business-logic/messaging';
 
-// A row of note_event, agenda_event, messaging_event, wishlist_event or outing_event, read by raw SQL (adapters.md rule 4).
+// A row of note_event, agenda_event, messaging_event, wishlist_event, outing_event or grocery_event, read by raw SQL
+// (adapters.md rule 4).
 export type OutboxEventRow = {
     readonly id: string;
     readonly couple_id: string;

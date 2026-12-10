@@ -1,5 +1,8 @@
 import type { ExecutionContext } from '@cocooning/shared-kernel/domain';
-import type { UnitOfWork } from '@cocooning/shared-kernel/ports';
+import type {
+    DateTimeProvider,
+    UnitOfWork,
+} from '@cocooning/shared-kernel/ports';
 import { changeOfEveryList } from '../../domain/models/grocery-change';
 import type { GroceryLiveNotifier } from '../../domain/ports/grocery-live-notifier';
 import type { GroceryMissingProductRepository } from '../../domain/ports/grocery-missing-product.repository';
@@ -17,6 +20,7 @@ export class DeleteGroceryProductUseCase {
         private readonly missingProductRepository: GroceryMissingProductRepository,
         private readonly productPreconditionService: GroceryProductPreconditionService,
         private readonly unitOfWork: UnitOfWork,
+        private readonly dateTimeProvider: DateTimeProvider,
         private readonly liveNotifier: GroceryLiveNotifier,
     ) {}
 
@@ -28,6 +32,7 @@ export class DeleteGroceryProductUseCase {
             context,
             command.productId,
         );
+        product.delete(context.userId, this.dateTimeProvider.now());
         await this.unitOfWork.run(async () => {
             await this.missingProductRepository.removeAllOf(
                 context.coupleId,

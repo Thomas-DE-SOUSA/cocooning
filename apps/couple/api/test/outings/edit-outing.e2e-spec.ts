@@ -47,7 +47,7 @@ describe('Feature: a partner edits a date (R1, R10)', () => {
             userId: PARTNER_B,
             version: 2,
             published: false,
-            eventData: null,
+            eventData: { visibility: 'SHARED', title: 'Da Mimmo' },
         });
     });
 

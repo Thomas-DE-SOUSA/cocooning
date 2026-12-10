@@ -12,6 +12,7 @@ import {
     groceriesConflict,
 } from './groceries-conflicts';
 import { GroceriesPrismaAccess } from './groceries-prisma.access';
+import { appendGroceryEvents } from './grocery-event-prisma.writer';
 import {
     writeProduct,
     writeNewProducts,
@@ -43,8 +44,13 @@ export class GroceryProductPrismaRepository extends GroceryProductRepository {
 
     override save(product: GroceryProduct): Promise<void> {
         const logContext = { productId: product.id.getValue() };
-        return this.access.write(logContext, GROCERY_PRODUCT_CONFLICTS, (tx) =>
-            writeProduct(tx, product),
+        return this.access.write(
+            logContext,
+            GROCERY_PRODUCT_CONFLICTS,
+            async (tx) => {
+                await writeProduct(tx, product);
+                await appendGroceryEvents(tx, product.getDomainEvents());
+            },
         );
     }
 
@@ -69,6 +75,7 @@ export class GroceryProductPrismaRepository extends GroceryProductRepository {
                     where: { coupleId, id, version },
                 });
                 if (count === 0) throw groceriesConflict(VERSION_CONFLICT);
+                await appendGroceryEvents(tx, product.getDomainEvents());
             },
         );
     }

@@ -38,7 +38,7 @@ describe('Feature: put a wish back in one’s wishes (R11)', () => {
         eventName: WishRestoredEvent.EVENT_NAME,
         aggregateId: wish.id.getValue(),
         context: AS_A,
-        data: { claimedByPartner },
+        data: { title: 'Écharpe en laine', claimedByPartner },
         occurredAt: RESTORED_AT,
     });
 

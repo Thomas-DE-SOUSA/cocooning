@@ -1,3 +1,4 @@
+import type { DomainEvent } from '@cocooning/shared-kernel/domain';
 import type { NoteDocument } from '../../../domain/models/note-document';
 import { NoteContentRepository } from '../../../domain/ports/note-content.repository';
 import type { NoteInMemoryRepository } from './note-in-memory.repository';
@@ -8,6 +9,8 @@ const keyOf = (coupleId: string, noteId: string): string =>
 // Mimics the adapter: the content lives on the note row, so a note of another couple or a deleted one has none.
 export class NoteContentInMemoryRepository extends NoteContentRepository {
     private contents: ReadonlyMap<string, Uint8Array> = new Map();
+    // The events written with the content, as the adapter appends them to note_event.
+    persistedEvents: ReadonlyArray<DomainEvent> = [];
 
     constructor(private readonly noteRepository: NoteInMemoryRepository) {
         super();
@@ -43,6 +46,10 @@ export class NoteContentInMemoryRepository extends NoteContentRepository {
                 noteId,
                 document.openItemCount,
             );
+            this.persistedEvents = [
+                ...this.persistedEvents,
+                ...document.events,
+            ];
         }
         return Promise.resolve();
     }

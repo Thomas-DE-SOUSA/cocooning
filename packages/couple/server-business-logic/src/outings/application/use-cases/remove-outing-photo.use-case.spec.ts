@@ -60,7 +60,7 @@ describe('Feature: remove the photo of a date (R1, R3)', () => {
                 eventName: OutingEditedEvent.EVENT_NAME,
                 aggregateId: outing.id.getValue(),
                 context: AS_B,
-                data: null,
+                data: { visibility: 'SHARED', title: 'Da Mimmo' },
                 occurredAt: REMOVED_AT,
             },
         ]);

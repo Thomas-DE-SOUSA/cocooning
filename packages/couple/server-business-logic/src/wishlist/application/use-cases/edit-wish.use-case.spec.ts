@@ -87,7 +87,7 @@ describe('Feature: edit a wish (R2, R5)', () => {
                 eventName: WishEditedEvent.EVENT_NAME,
                 aggregateId: wish.id.getValue(),
                 context: AS_A,
-                data: null,
+                data: { title: 'Baskets' },
                 occurredAt: EDITED_AT,
             };
             expect(ctx.wishRepository.persistedEvents).toEqual([expected]);

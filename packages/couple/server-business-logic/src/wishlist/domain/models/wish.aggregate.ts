@@ -15,6 +15,7 @@ import { WishSetAsideEvent } from '../events/wish-set-aside.event';
 import { WishWithdrawnEvent } from '../events/wish-withdrawn.event';
 import {
     type WishClaimNoticeData,
+    type WishFactData,
     type WishlistEventParams,
     wishlistEventParamsOf,
 } from '../events/wishlist-event-params';
@@ -59,7 +60,7 @@ export class Wish extends AggregateRoot {
             version: INITIAL_VERSION,
             metadata: EntityMetadata.create(now),
         });
-        const data = { ownerId: input.ownerId };
+        const data = { ownerId: input.ownerId, ...wish.fact() };
         wish.addDomainEvent(
             new WishCreatedEvent(
                 wishlistEventParamsOf(wish.props, input.ownerId, now, data),
@@ -73,8 +74,9 @@ export class Wish extends AggregateRoot {
     }
 
     edit(userId: string, details: WishDetails, now: Date): void {
-        this.recordEdit(userId, now);
+        WishAccessValidator.ensureAuthor(this.props.ownerId, userId);
         this.props.details = details;
+        this.recordEdit(userId, now);
     }
 
     // R2, R5: a new photo under a new key, returned so that its file is stored before the wish is saved.
@@ -157,15 +159,22 @@ export class Wish extends AggregateRoot {
         return wishSnapshotFromProps(this.props);
     }
 
-    // R5; a photo change is an edit too, with the same event and never its content (core.md rule 33).
+    // Decision 0081: the title the notification of the other partner shows.
+    private fact(): WishFactData {
+        return { title: this.props.details.title.value };
+    }
+
+    // R5; a photo change is an edit too, with the same event and never the photo (core.md rule 33).
     private recordEdit(userId: string, now: Date): void {
         WishAccessValidator.ensureAuthor(this.props.ownerId, userId);
         this.props.metadata = this.props.metadata.recordUpdate(now);
-        this.addDomainEvent(
-            new WishEditedEvent(
-                wishlistEventParamsOf(this.props, userId, now, null),
-            ),
+        const params = wishlistEventParamsOf(
+            this.props,
+            userId,
+            now,
+            this.fact(),
         );
+        this.addDomainEvent(new WishEditedEvent(params));
     }
 
     private move(
@@ -187,6 +196,7 @@ export class Wish extends AggregateRoot {
         claimedByPartner: boolean,
     ): void {
         const params = wishlistEventParamsOf(this.props, userId, now, {
+            ...this.fact(),
             claimedByPartner,
         });
         this.addDomainEvent(new Event(params));

@@ -1,7 +1,9 @@
 import { GroceriesExceptionCodeEnum } from '@cocooning/couple-contract/groceries';
 import { GroceryAisle } from '../../../domain/models/grocery-aisle.aggregate';
 import type { GroceryAisleSnapshot } from '../../../domain/models/grocery-aisle.aggregate.type';
+import type { DomainEvent } from '@cocooning/shared-kernel/domain';
 import { GroceryAisleRepository } from '../../../domain/ports/grocery-aisle.repository';
+import type { GroceryOutboxInMemory } from './grocery-outbox-in-memory';
 import { VersionedSnapshots } from './versioned-snapshots';
 
 const rebuild = (snapshot: GroceryAisleSnapshot): GroceryAisle =>
@@ -15,11 +17,15 @@ const inShopOrder = (
     left.metadata.createdAt.localeCompare(right.metadata.createdAt) ||
     left.id.localeCompare(right.id);
 
-// Mimics the adapter: optimistic version, couple, deletion for good, the order of the shop.
+// Mimics the adapter: optimistic version, couple, deletion for good, the order of the shop, the events with the state.
 export class GroceryAisleInMemoryRepository extends GroceryAisleRepository {
     private readonly table = new VersionedSnapshots<GroceryAisleSnapshot>(
         GroceriesExceptionCodeEnum.GROCERY_AISLE_VERSION_CONFLICT,
     );
+
+    constructor(private readonly outbox: GroceryOutboxInMemory) {
+        super();
+    }
 
     get storedSnapshots(): ReadonlyArray<GroceryAisleSnapshot> {
         return this.table.all;
@@ -30,9 +36,10 @@ export class GroceryAisleInMemoryRepository extends GroceryAisleRepository {
     }
 
     override save(aisle: GroceryAisle): Promise<void> {
-        return Promise.resolve().then(() =>
-            this.table.store(aisle.toSnapshot()),
-        );
+        return Promise.resolve().then(() => {
+            this.table.store(aisle.toSnapshot());
+            this.outbox.append(aisle.getDomainEvents());
+        });
     }
 
     override saveAll(aisles: ReadonlyArray<GroceryAisle>): Promise<void> {
@@ -42,16 +49,18 @@ export class GroceryAisleInMemoryRepository extends GroceryAisleRepository {
     }
 
     override delete(aisle: GroceryAisle): Promise<void> {
-        return Promise.resolve().then(() =>
-            this.table.remove(aisle.toSnapshot()),
-        );
+        return Promise.resolve().then(() => {
+            this.table.remove(aisle.toSnapshot());
+            this.outbox.append(aisle.getDomainEvents());
+        });
     }
 
     override reorder(
         coupleId: string,
         aisleIds: ReadonlyArray<string>,
+        events: ReadonlyArray<DomainEvent>,
     ): Promise<void> {
-        return Promise.resolve().then(() =>
+        return Promise.resolve().then(() => {
             this.of(coupleId)
                 .filter(({ id }) => aisleIds.includes(id))
                 .forEach((snapshot) =>
@@ -59,8 +68,9 @@ export class GroceryAisleInMemoryRepository extends GroceryAisleRepository {
                         ...snapshot,
                         position: aisleIds.indexOf(snapshot.id),
                     }),
-                ),
-        );
+                );
+            this.outbox.append(events);
+        });
     }
 
     override findById(

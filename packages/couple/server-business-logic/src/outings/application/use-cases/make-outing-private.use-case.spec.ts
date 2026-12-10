@@ -34,7 +34,7 @@ describe('Feature: make a shared date private (R2, R13)', () => {
             eventName: OutingMadePrivateEvent.EVENT_NAME,
             aggregateId: outing.id.getValue(),
             context: AS_A,
-            data: null,
+            data: { visibility: 'PRIVATE', title: 'Da Mimmo' },
             occurredAt: NOW,
         };
         expect(ctx.outingRepository.persistedEvents).toEqual([expected]);

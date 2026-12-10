@@ -49,7 +49,11 @@ describe('Feature: share a calendar event', () => {
                 eventName: CalendarEventSharedEvent.EVENT_NAME,
                 aggregateId: calendarEvent.id.getValue(),
                 context: AS_A,
-                data: null,
+                data: {
+                    visibility: 'SHARED',
+                    title: 'Surprise',
+                    day: '2026-12-05',
+                },
                 occurredAt: CHANGED_AT,
             };
             expect(ctx.calendarEventRepository.persistedEvents).toEqual([
