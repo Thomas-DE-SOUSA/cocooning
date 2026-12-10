@@ -29,6 +29,7 @@ export const PushNotificationKindEnum = {
     OUTING_PHOTO_ADDED: 'OUTING_PHOTO_ADDED',
     GROCERIES_HOME_CHANGED: 'GROCERIES_HOME_CHANGED',
     GROCERIES_CATALOG_CHANGED: 'GROCERIES_CATALOG_CHANGED',
+    URGENT_ALERT: 'URGENT_ALERT',
 } as const;
 
 export type PushNotificationKind =

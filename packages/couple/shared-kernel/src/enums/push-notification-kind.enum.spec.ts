@@ -2,7 +2,7 @@ import { PushNotificationKindEnum } from './push-notification-kind.enum';
 
 describe('Feature: the kinds of push notification', () => {
     describe('Scenario: listing the kinds', () => {
-        it('has a message, the photo prompt, the reminder of a task and one kind per common gesture or digest (decision 0081), each value equal to its key', () => {
+        it('has a message, the photo prompt, the reminder of a task and one kind per common gesture or digest (decision 0081), the urgent alert (decision 0083), each value equal to its key', () => {
             expect(PushNotificationKindEnum).toEqual({
                 MESSAGE_RECEIVED: 'MESSAGE_RECEIVED',
                 PHOTO_PROMPT_ISSUED: 'PHOTO_PROMPT_ISSUED',
@@ -32,6 +32,7 @@ describe('Feature: the kinds of push notification', () => {
                 OUTING_PHOTO_ADDED: 'OUTING_PHOTO_ADDED',
                 GROCERIES_HOME_CHANGED: 'GROCERIES_HOME_CHANGED',
                 GROCERIES_CATALOG_CHANGED: 'GROCERIES_CATALOG_CHANGED',
+                URGENT_ALERT: 'URGENT_ALERT',
             });
         });
     });

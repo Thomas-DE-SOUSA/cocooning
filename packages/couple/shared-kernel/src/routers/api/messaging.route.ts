@@ -16,4 +16,6 @@ export const MessagingRouteEnum = {
     // R18: the caller's own settings; GET the six categories, PUT one of them.
     NOTIFICATION_PREFERENCE_LIST: '/notification-preferences',
     NOTIFICATION_PREFERENCE_SET: '/notification-preferences/:category',
+    // R19, R20: no body; the partner who calls alerts the other's phones.
+    URGENT_ALERT_SEND: '/urgent-alerts',
 } as const satisfies RouteGroup;
