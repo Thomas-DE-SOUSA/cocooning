@@ -6,7 +6,7 @@ Cette page décrit comment le contexte `messaging` est construit : ses couches, 
 
 `messaging` porte le fil à deux du couple : les mots flash et les photos instantanées, gardés du plus récent au plus ancien, chacun avec son auteur et son heure ([décision 0050](../../decisions/messaging/0050-regles-des-messages.md)). Les deux partenaires voient tout le fil ; seul l'auteur retire ce qu'il a envoyé. Le contexte reçoit le `coupleId` par un port étroit ([décision 0041](../../decisions/0041-couple-de-la-requete.md)). Les octets d'une photo vivent sur le disque de la VM derrière le port `FileStorage` ([décision 0027](../../decisions/0027-stockage-des-photos.md)), jamais en base.
 
-Construit aujourd'hui : domaine et application des mots flash, des photos spontanées et de la photo du jour (R7 à R9), des abonnements aux notifications et du relais de l'outbox (R10, R11, voir [le relais](relay.md)), tables `flash_message`, `instant_photo`, `photo_prompt`, `push_subscription`, `messaging_notification_preference`, `messaging_notification_digest` et `messaging_event` (voir [les tables](tables.md)), adaptateurs Prisma, envoi Web Push, tâches planifiées de l'invitation et du relais, contrat HTTP et treize routes de l'API, dont les réglages des notifications (R18). À venir avec les PR suivantes : le client, le service worker des notifications et l'onglet « Messages ».
+Construit aujourd'hui : domaine et application des mots flash, des photos spontanées et de la photo du jour (R7 à R9), des abonnements aux notifications et du relais de l'outbox (R10, R11, voir [le relais](relay.md)), tables `flash_message`, `instant_photo`, `photo_prompt`, `push_subscription`, `messaging_notification_preference`, `messaging_notification_digest` et `messaging_event` (voir [les tables](tables.md)), adaptateurs Prisma, envoi Web Push, tâches planifiées de l'invitation et du relais, contrat HTTP et quatorze routes de l'API, dont les réglages des notifications (R18) et l'urgence (R19, R20). À venir avec les PR suivantes : le client, le service worker des notifications et l'onglet « Messages ».
 
 ## Comment c'est construit
 
@@ -46,6 +46,7 @@ Construit aujourd'hui : domaine et application des mots flash, des photos sponta
 | `SubscribePushNotificationsUseCase`, `UnsubscribePushNotificationsUseCase` | Use cases des abonnements, `execute(context, command)` | `application/use-cases/` |
 | `GetPushPublicKeyUseCase`, `RelayOutboxEventsUseCase` | `execute()` sans contexte : la clé publique VAPID est la même pour tous ; le relais ne sert aucun partenaire | `application/use-cases/` |
 | `PushSubscriptionPrismaRepository`, `OutboxEventPrismaRepository`, `WebPushNotificationSender`, `OutboxRelayScheduler` | Adaptateurs des abonnements, des outbox, de l'envoi Web Push, et tâche du relais | `apps/couple/api/src/modules/messaging/` |
+| `InMemoryUrgentAlertLimiter` | Adaptateur de `UrgentAlertLimiter` : la dernière urgence admise de chaque partenaire, en mémoire de la seule instance de l'API (décision 0083) | `apps/couple/api/src/modules/messaging/secondary/providers/` |
 | `StorageModule`, `LocalDiskFileStorage` | Fournit `FileStorage` à toute l'API, sous `FILE_STORAGE_DIRECTORY` | `packages/server-infrastructure/src/storage/` |
 
 Les chemins sans préfixe partent de `packages/couple/server-business-logic/src/messaging/`.
@@ -69,6 +70,7 @@ Toutes les routes demandent une session (cookie `cocooning_session`, [décision 
 | `GET /push-subscriptions/public-key` | `PUSH_SUBSCRIPTION_PUBLIC_KEY_GET` | `GetPushPublicKeyUseCase` | `200`, `PushPublicKeyResponseSchema` (`publicKey`, clé publique VAPID) | aucun propre |
 | `GET /notification-preferences` | `NOTIFICATION_PREFERENCE_LIST` | `ListNotificationPreferencesUseCase` | `200`, `NotificationPreferencesResponseSchema` : `items`, les six catégories de qui appelle dans l'ordre de « Nous », `{ category, enabled }`, toutes allumées sans réglage (R18) | aucun propre |
 | `PUT /notification-preferences/:category`, corps `SetNotificationPreferenceRequestSchema` (`enabled`) | `NOTIFICATION_PREFERENCE_SET` | `SetNotificationPreferenceUseCase` | `204` ; idempotent, seulement le réglage de qui appelle (R18) | `422` catégorie inconnue ou `enabled` absent ou pas booléen |
+| `POST /urgent-alerts`, sans corps | `URGENT_ALERT_SEND` | `SendUrgentAlertUseCase` | `200` (rien n'est créé), `UrgentAlertResponseSchema` : `deliveredCount`, les téléphones de l'autre atteints, `0` sans abonnement (R19) | `429` `URGENT_ALERT_TOO_SOON`, avec `context.secondsLeft`, moins de dix secondes après la dernière urgence de qui appelle (R20) |
 
 ## Points d'attention
 

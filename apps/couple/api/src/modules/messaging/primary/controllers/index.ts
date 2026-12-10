@@ -6,6 +6,7 @@ export * from './list-message-feed.controller';
 export * from './list-notification-preferences.controller';
 export * from './send-flash-message.controller';
 export * from './send-instant-photo.controller';
+export * from './send-urgent-alert.controller';
 export * from './set-notification-preference.controller';
 export * from './subscribe-push-notifications.controller';
 export * from './unsubscribe-push-notifications.controller';

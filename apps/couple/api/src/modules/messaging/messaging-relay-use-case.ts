@@ -16,28 +16,36 @@ import { DateTimeProvider, UnitOfWork } from '@cocooning/shared-kernel/ports';
 // R10: the oldest events of the outboxes one relay tick handles; the rest waits for the next tick.
 export const OUTBOX_RELAY_BATCH_SIZE = 50;
 
-type RelayPorts = {
-    readonly outbox: OutboxEventRepository;
+export type PushPorts = {
     readonly digests: NotificationDigestRepository;
     readonly pairedCouples: PairedCoupleProvider;
     readonly subscriptions: PushSubscriptionRepository;
     readonly preferences: NotificationPreferenceRepository;
     readonly sender: PushNotificationSender;
+};
+
+type RelayPorts = PushPorts & {
+    readonly outbox: OutboxEventRepository;
     readonly unitOfWork: UnitOfWork;
     readonly clock: DateTimeProvider;
 };
 
 // Domain services are created inline (decision 0005); the planner is the single table pushNotificationsOf.
+export const pushNotificationServiceOf = (
+    ports: PushPorts,
+): PushNotificationService =>
+    new PushNotificationService(
+        pushNotificationsOf,
+        new NotificationDigestService(ports.digests, ports.pairedCouples),
+        ports.subscriptions,
+        ports.preferences,
+        ports.sender,
+    );
+
 const relayOf = (ports: RelayPorts): RelayOutboxEventsUseCase =>
     new RelayOutboxEventsUseCase(
         ports.outbox,
-        new PushNotificationService(
-            pushNotificationsOf,
-            new NotificationDigestService(ports.digests, ports.pairedCouples),
-            ports.subscriptions,
-            ports.preferences,
-            ports.sender,
-        ),
+        pushNotificationServiceOf(ports),
         ports.unitOfWork,
         ports.clock,
         OUTBOX_RELAY_BATCH_SIZE,

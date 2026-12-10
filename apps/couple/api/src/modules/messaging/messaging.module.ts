@@ -9,6 +9,7 @@ import {
     ListNotificationPreferencesController,
     SendFlashMessageController,
     SendInstantPhotoController,
+    SendUrgentAlertController,
     SetNotificationPreferenceController,
     SubscribePushNotificationsController,
     UnsubscribePushNotificationsController,
@@ -37,6 +38,7 @@ import {
         GetPushPublicKeyController,
         ListNotificationPreferencesController,
         SetNotificationPreferenceController,
+        SendUrgentAlertController,
     ],
     providers: [
         MessagingCoupleGuard,

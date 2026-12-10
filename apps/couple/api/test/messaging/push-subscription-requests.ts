@@ -44,6 +44,11 @@ export abstract class PushSubscriptionRequests {
         );
     }
 
+    // R19, R20: the urgent alert, without a body.
+    urgentAlert(userId: string): Promise<TestResponse> {
+        return this.as(userId).post(ApiRouterEnum.URGENT_ALERT_SEND);
+    }
+
     pushPublicKey(userId: string): Promise<TestResponse> {
         return this.as(userId).get(
             ApiRouterEnum.PUSH_SUBSCRIPTION_PUBLIC_KEY_GET,
