@@ -1,13 +1,15 @@
-import type { NoteVisibility } from '@cocooning/couple-shared-kernel/enums';
 import { DomainEventBase } from '@cocooning/shared-kernel/domain';
-import { type NoteEventParams, toDomainEventParams } from './note-event-params';
+import {
+    type NoteEventParams,
+    type NoteFactData,
+    toDomainEventParams,
+} from './note-event-params';
 
-export type NoteCreatedData = {
+export type NoteCreatedData = NoteFactData & {
     readonly ownerId: string;
-    readonly visibility: NoteVisibility;
 };
 
-// The title and the content belong to the couple: no event carries them (core.md rule 33).
+// The content belongs to the couple: no event carries it (core.md rule 33); the title only for the notification.
 export class NoteCreatedEvent extends DomainEventBase<NoteCreatedData> {
     static readonly EVENT_NAME = 'notes.note.created' as const;
 

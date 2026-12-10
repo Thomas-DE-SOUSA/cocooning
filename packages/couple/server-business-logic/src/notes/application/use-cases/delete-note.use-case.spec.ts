@@ -53,7 +53,7 @@ describe('Feature: delete a note', () => {
                 eventName: NoteDeletedEvent.EVENT_NAME,
                 aggregateId: note.id.getValue(),
                 context: AS_A,
-                data: null,
+                data: { visibility: 'SHARED', title: 'Courses' },
                 occurredAt: DELETED_AT,
             };
             expect(ctx.noteRepository.persistedEvents).toEqual([expected]);

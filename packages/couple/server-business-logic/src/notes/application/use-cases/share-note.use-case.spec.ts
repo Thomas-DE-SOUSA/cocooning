@@ -41,7 +41,7 @@ describe('Feature: share a note', () => {
                 eventName: NoteSharedEvent.EVENT_NAME,
                 aggregateId: note.id.getValue(),
                 context: AS_A,
-                data: null,
+                data: { visibility: 'SHARED', title: 'Idées cadeaux' },
                 occurredAt: CHANGED_AT,
             };
             expect(ctx.noteRepository.persistedEvents).toEqual([expected]);

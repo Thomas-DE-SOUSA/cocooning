@@ -8,10 +8,14 @@ import { NoteCreatedEvent } from '../events/note-created.event';
 import { NoteDeletedEvent } from '../events/note-deleted.event';
 import { NoteListEditedEvent } from '../events/note-list-edited.event';
 import { NoteMadePrivateEvent } from '../events/note-made-private.event';
-import type { NoteEventParams } from '../events/note-event-params';
+import type {
+    NoteEventParams,
+    NoteFactData,
+} from '../events/note-event-params';
 import { NoteMovedEvent } from '../events/note-moved.event';
 import { NoteRenamedEvent } from '../events/note-renamed.event';
 import { NoteSharedEvent } from '../events/note-shared.event';
+import { NoteWrittenEvent } from '../events/note-written.event';
 import { FolderPlacementValidator } from '../services/folder-placement.validator';
 import { NoteAccessValidator } from '../services/note-access.validator';
 import { NoteListValidator } from '../services/note-list.validator';
@@ -56,7 +60,7 @@ export class Note extends AggregateRoot {
             new NoteCreatedEvent(
                 note.eventParams(input.ownerId, now, {
                     ownerId: input.ownerId,
-                    visibility,
+                    ...note.fact(),
                 }),
             ),
         );
@@ -151,7 +155,15 @@ export class Note extends AggregateRoot {
         NoteAccessValidator.ensureOwner(this.props.ownerId, userId);
         this.props.metadata = this.props.metadata.recordDeletion(now);
         this.addDomainEvent(
-            new NoteDeletedEvent(this.eventParams(userId, now, null)),
+            new NoteDeletedEvent(this.eventParams(userId, now, this.fact())),
+        );
+    }
+
+    // R16 of messaging (decision 0081): writing in a shared note tells the other partner; a private note never.
+    recordWriting(userId: string, now: Date): void {
+        if (this.props.visibility !== NoteVisibilityEnum.SHARED) return;
+        this.addDomainEvent(
+            new NoteWrittenEvent(this.eventParams(userId, now, this.fact())),
         );
     }
 
@@ -217,12 +229,19 @@ export class Note extends AggregateRoot {
         if (visibility !== this.props.visibility) this.props.folderId = null;
         this.props.visibility = visibility;
         this.props.metadata = this.props.metadata.recordUpdate(now);
-        const params = this.eventParams(userId, now, null);
+        const params = this.eventParams(userId, now, this.fact());
         this.addDomainEvent(
             visibility === NoteVisibilityEnum.SHARED
                 ? new NoteSharedEvent(params)
                 : new NoteMadePrivateEvent(params),
         );
+    }
+
+    private fact(): NoteFactData {
+        return {
+            visibility: this.props.visibility,
+            title: this.props.title.value,
+        };
     }
 
     private folderIdValue(): string | null {

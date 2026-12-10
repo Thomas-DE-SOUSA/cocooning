@@ -41,7 +41,7 @@ describe('Feature: make a note private', () => {
                 eventName: NoteMadePrivateEvent.EVENT_NAME,
                 aggregateId: note.id.getValue(),
                 context: AS_A,
-                data: null,
+                data: { visibility: 'PRIVATE', title: 'Courses' },
                 occurredAt: CHANGED_AT,
             };
             expect(ctx.noteRepository.persistedEvents).toEqual([expected]);

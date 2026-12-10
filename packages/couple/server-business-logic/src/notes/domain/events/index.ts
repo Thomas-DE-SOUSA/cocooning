@@ -14,3 +14,4 @@ export * from './note-made-private.event';
 export * from './note-moved.event';
 export * from './note-renamed.event';
 export * from './note-shared.event';
+export * from './note-written.event';
