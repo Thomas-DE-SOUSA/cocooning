@@ -77,23 +77,27 @@ describe('Feature: create a calendar event', () => {
             ]);
         });
 
-        it('persists then publishes one created event, without its content', async () => {
+        it('persists then publishes one created event, with the title and the day but never the description', async () => {
             await create();
             const expected = {
                 eventId: '00000000-0000-7000-8000-000000000002',
                 eventName: CalendarEventCreatedEvent.EVENT_NAME,
                 aggregateId: FIRST_ID,
                 context: AS_A,
-                data: { ownerId: PARTNER_A, visibility: SHARED },
+                data: {
+                    ownerId: PARTNER_A,
+                    visibility: SHARED,
+                    title: 'Week-end à Lyon',
+                    day: '2026-12-12',
+                },
                 occurredAt: NOW,
             };
             expect(ctx.calendarEventRepository.persistedEvents).toEqual([
                 expected,
             ]);
             expect(ctx.eventPublisher.published).toEqual([expected]);
-            const published = JSON.stringify(ctx.eventPublisher.published);
-            ['Lyon', 'Train', '2026-12-12'].forEach((content) =>
-                expect(published).not.toContain(content),
+            expect(JSON.stringify(ctx.eventPublisher.published)).not.toContain(
+                'Train',
             );
         });
     });
@@ -108,6 +112,8 @@ describe('Feature: create a calendar event', () => {
             expect(ctx.eventPublisher.published[0]?.data).toEqual({
                 ownerId: PARTNER_A,
                 visibility: PRIVATE,
+                title: 'Week-end à Lyon',
+                day: '2026-12-12',
             });
         });
     });

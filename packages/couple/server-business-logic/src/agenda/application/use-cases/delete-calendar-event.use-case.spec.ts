@@ -53,7 +53,11 @@ describe('Feature: delete a calendar event', () => {
                 eventName: CalendarEventDeletedEvent.EVENT_NAME,
                 aggregateId: calendarEvent.id.getValue(),
                 context: AS_B,
-                data: null,
+                data: {
+                    visibility: 'SHARED',
+                    title: 'Dîner chez Paul',
+                    day: '2026-12-05',
+                },
                 occurredAt: DELETED_AT,
             };
             expect(ctx.calendarEventRepository.persistedEvents).toEqual([

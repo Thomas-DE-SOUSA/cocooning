@@ -8,6 +8,7 @@ import { CalendarEventDeletedEvent } from '../events/calendar-event-deleted.even
 import { CalendarEventEditedEvent } from '../events/calendar-event-edited.event';
 import {
     type CalendarEventFactClass,
+    type CalendarEventFactData,
     eventParamsOf,
 } from '../events/calendar-event-event-params';
 import { CalendarEventMadePrivateEvent } from '../events/calendar-event-made-private.event';
@@ -46,7 +47,7 @@ export class CalendarEvent extends AggregateRoot {
             version: INITIAL_VERSION,
             metadata: EntityMetadata.create(now),
         });
-        const data = { ownerId, visibility };
+        const data = { ownerId, ...calendarEvent.fact() };
         const params = eventParamsOf(calendarEvent.props, ownerId, now, data);
         calendarEvent.addDomainEvent(new CalendarEventCreatedEvent(params));
         return calendarEvent;
@@ -111,13 +112,20 @@ export class CalendarEvent extends AggregateRoot {
         this.props.metadata = this.props.metadata.recordUpdate(now);
     }
 
+    // Decision 0081: the event says what the notification of the other partner shows, and its visibility (R13 of messaging).
+    private fact(): CalendarEventFactData {
+        const { visibility, details } = this.props;
+        const { startsOn } = details.moment.toSnapshot();
+        return { visibility, title: details.title.value, day: startsOn };
+    }
+
     private record(
         Event: CalendarEventFactClass,
         userId: string,
         now: Date,
     ): void {
         this.addDomainEvent(
-            new Event(eventParamsOf(this.props, userId, now, null)),
+            new Event(eventParamsOf(this.props, userId, now, this.fact())),
         );
     }
 }

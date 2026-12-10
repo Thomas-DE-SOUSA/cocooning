@@ -35,7 +35,7 @@ describe('Feature: a partner creates a task (R15, R20)', () => {
             });
         });
 
-        it('writes its outbox row, without the title (R21: nobody is notified)', async () => {
+        it('writes its outbox row, with the title and the first day (decision 0081)', async () => {
             const calendarTaskId = await agenda.createdTaskId(PARTNER_A);
             expect(
                 await readAgendaEvents(agenda.prisma, calendarTaskId),
@@ -47,7 +47,12 @@ describe('Feature: a partner creates a task (R15, R20)', () => {
                     userId: PARTNER_A,
                     version: 1,
                     published: false,
-                    eventData: { ownerId: PARTNER_A, visibility: 'SHARED' },
+                    eventData: {
+                        ownerId: PARTNER_A,
+                        visibility: 'SHARED',
+                        title: MEDICINE.title,
+                        day: MEDICINE.anchorOn,
+                    },
                 },
             ]);
         });

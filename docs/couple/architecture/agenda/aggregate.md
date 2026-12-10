@@ -40,19 +40,16 @@ Cette page décrit les agrégats `CalendarEvent`, `CalendarLabel` et `CalendarTa
 
 | Événement | `EVENT_NAME` | Données |
 |---|---|---|
-| `CalendarEventCreatedEvent` | `agenda.calendar-event.created` | `ownerId`, `visibility` |
-| `CalendarEventEditedEvent` | `agenda.calendar-event.edited` | aucune (`null`) |
-| `CalendarEventSharedEvent` | `agenda.calendar-event.shared` | aucune (`null`) |
-| `CalendarEventMadePrivateEvent` | `agenda.calendar-event.made-private` | aucune (`null`) |
-| `CalendarEventDeletedEvent` | `agenda.calendar-event.deleted` | aucune (`null`) |
+| `CalendarEventCreatedEvent` | `agenda.calendar-event.created` | `ownerId`, `visibility`, `title`, `day` (le premier jour, `startsOn`) |
+| `CalendarEventEditedEvent`, `CalendarEventSharedEvent`, `CalendarEventMadePrivateEvent`, `CalendarEventDeletedEvent` | `agenda.calendar-event.edited`, `.shared`, `.made-private`, `.deleted` | `visibility` (après le geste), `title`, `day` (`CalendarEventFactData`) |
 | `CalendarLabelCreatedEvent` | `agenda.calendar-label.created` | `ownerId`, `color` |
 | `CalendarLabelEditedEvent` | `agenda.calendar-label.edited` | `color` |
 | `CalendarLabelDeletedEvent` | `agenda.calendar-label.deleted` | aucune (`null`) |
-| `CalendarTaskCreatedEvent` | `agenda.calendar-task.created` | `ownerId`, `visibility` |
-| `CalendarTaskEditedEvent`, `CalendarTaskDeletedEvent` | `agenda.calendar-task.edited`, `agenda.calendar-task.deleted` | aucune (`null`) |
-| `CalendarTaskCheckedEvent`, `CalendarTaskUncheckedEvent` | `agenda.calendar-task.checked`, `agenda.calendar-task.unchecked` | aucune (`null`) : les jours appartiennent au couple |
+| `CalendarTaskCreatedEvent` | `agenda.calendar-task.created` | `ownerId`, `visibility`, `title`, `day` (`anchorOn`) |
+| `CalendarTaskEditedEvent`, `CalendarTaskDeletedEvent` | `agenda.calendar-task.edited`, `agenda.calendar-task.deleted` | `visibility`, `title`, `day` (`anchorOn`) (`CalendarTaskFactData`, `calendarTaskFactOf`) |
+| `CalendarTaskCheckedEvent`, `CalendarTaskUncheckedEvent` | `agenda.calendar-task.checked`, `agenda.calendar-task.unchecked` | `visibility`, `title`, `day` : le jour où elle a été faite (`doneOn`), ou le jour décoché |
 
-Chaque événement porte l'`ExecutionContext` complet ; aucun ne porte le titre, la description, les jours ni le nom d'une étiquette. Le relais de `messaging` ignore les événements d'une tâche : créer ou modifier une tâche ne notifie personne (R21).
+Chaque événement porte l'`ExecutionContext` complet. Le titre et le jour d'un événement ou d'une tâche sont dans ses événements pour la notification de l'autre partenaire ([décision 0081](../../decisions/messaging/0081-modele-des-notifications-communes.md)), avec la visibilité qui décide de l'envoyer (R13 des notifications) : jamais dans un log. Aucun ne porte la description ni le nom d'une étiquette.
 
 ## Invariants
 

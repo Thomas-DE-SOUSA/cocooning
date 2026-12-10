@@ -42,7 +42,11 @@ describe('Feature: keep a calendar event "rien que pour moi"', () => {
                 eventName: CalendarEventMadePrivateEvent.EVENT_NAME,
                 aggregateId: calendarEvent.id.getValue(),
                 context: AS_A,
-                data: null,
+                data: {
+                    visibility: 'PRIVATE',
+                    title: 'Dîner chez Paul',
+                    day: '2026-12-05',
+                },
                 occurredAt: CHANGED_AT,
             };
             expect(ctx.calendarEventRepository.persistedEvents).toEqual([

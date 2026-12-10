@@ -43,7 +43,11 @@ describe('Feature: delete a task (R19)', () => {
                 eventName: CalendarTaskDeletedEvent.EVENT_NAME,
                 aggregateId: calendarTaskId,
                 context: AS_B,
-                data: null,
+                data: {
+                    visibility: 'SHARED',
+                    title: 'Médicament du chat',
+                    day: '2026-12-07',
+                },
                 occurredAt: DELETED_AT,
             };
             expect(ctx.calendarTaskRepository.persistedEvents).toEqual([
