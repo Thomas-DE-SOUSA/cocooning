@@ -71,10 +71,24 @@ Je touche la notification : l'app ouvre l'envie, le date, le jour de l'agenda, l
 
 ### R18. Je coupe une catégorie dans « Nous »
 
-Dans « Nous », la carte « Me prévenir quand ton âme sœur… » a un interrupteur par catégorie de R12. Une catégorie coupée ne me prévient plus, sur aucun de mes téléphones ; l'autre n'en sait rien. Tout est allumé au départ. L'invitation photo du jour et le rappel d'une tâche ne dépendent pas de ces interrupteurs.
+Dans « Nous », la carte « Notifications », partie « Me prévenir quand ton âme sœur… », a un interrupteur par catégorie de R12 ([décision 0082](../../decisions/messaging/0082-bouton-urgence.md) : une seule carte avec « Sur ce téléphone » et le bouton Urgence). Une catégorie coupée ne me prévient plus, sur aucun de mes téléphones ; l'autre n'en sait rien. Tout est allumé au départ. L'invitation photo du jour, le rappel d'une tâche et l'urgence (R20) ne dépendent pas de ces interrupteurs.
 
 - Dans le code : `NotificationCategoryEnum` ; table `messaging_notification_preference` (pas de ligne vaut allumée) ; `GET /notification-preferences` (`ListNotificationPreferencesUseCase`, `notificationSettingsOf`) et `PUT /notification-preferences/:category` corps `{ enabled }` (`SetNotificationPreferenceUseCase`, idempotent), seulement pour qui appelle ; le relais lit en une requête les catégories coupées des couples du lot (`findSwitchedOffOfCouples`) et `deliveriesOf` écarte les téléphones de qui l'a coupée. Dans la PWA, la page « Nous » lit les six catégories avec le reste (`loadNotificationPreferences`) et pose la carte juste après « Notifications sur ce téléphone » (`NotificationPreferencesContainer`, module web `messaging`) : une ligne par catégorie, dans l'ordre de l'API, avec son emoji, son nom et ce qu'elle couvre (`presentNotificationPreferencesCard`) ; un toucher sur la ligne bascule l'interrupteur tout de suite, puis une server action revalide la catégorie et `enabled` et appelle l'API (`SetNotificationPreferenceUseCase`) ; un refus remet l'interrupteur et s'affiche en toast. Une lecture refusée ne vide que la carte, avec « Réessayer ».
 - Source : décision 0080 (« mettre dans quelle caté tu veux être notif »). Validée par : Thomas De Sousa, 2026-12-10 (« allez go »).
+
+## L'urgence
+
+### R19. Le bouton Urgence fait vibrer le téléphone de l'autre
+
+Je touche « 🚨 Urgence » en bas de la carte « Notifications » de « Nous » : tous les téléphones abonnés de mon âme sœur reçoivent aussitôt « 🚨 Urgence : Votre âme sœur a besoin de vous. » Sur Android, le téléphone vibre longuement et la notification reste affichée jusqu'au toucher ; sur iPhone, elle vibre comme une autre notification, et rien ne passe en silencieux ou en mode Concentration. Toucher la notification ouvre l'onglet Messages. Je vois « Urgence envoyée » et le nombre de téléphones atteints, ou qu'aucun téléphone de l'autre n'est abonné. L'urgence n'entre pas dans le fil.
+
+- Source : [décision 0082](../../decisions/messaging/0082-bouton-urgence.md). Validée par : Thomas De Sousa, 2026-12-10 (« c'est good je valide »).
+
+### R20. Une urgence toutes les dix secondes, même catégories coupées
+
+Après une urgence, je dois attendre dix secondes, sur tous mes téléphones, avant d'en envoyer une autre ; le bouton montre le décompte. L'urgence passe même si l'autre a coupé toutes ses catégories (R18) : c'est un appel, pas un geste sur le commun.
+
+- Source : décision 0082 (« mets 10 sec d'intervalle entre chaque appui »). Validée par : Thomas De Sousa, 2026-12-10.
 
 ## Cas et exceptions
 
@@ -84,4 +98,5 @@ Dans « Nous », la carte « Me prévenir quand ton âme sœur… » a un interr
 | L'autre rend privée une chose commune | Aucune notification (R13) |
 | L'autre partage une chose privée | « Ajouté », comme une création (R12) |
 | Un produit manque puis revient « on l'a » avant la fin du regroupement | Il n'est pas compté (R16) |
-| Aucun téléphone abonné, ou notifications coupées sur le téléphone | Rien n'est envoyé, rien n'est gardé pour plus tard (R11) |
+| Aucun téléphone abonné, ou notifications coupées sur le téléphone | Rien n'est envoyé, rien n'est gardé pour plus tard (R11) ; une urgence le dit à qui l'envoie (R19) |
+| Deux urgences à moins de dix secondes, même depuis mes deux téléphones | La seconde est refusée avec les secondes qui restent (R20) |
