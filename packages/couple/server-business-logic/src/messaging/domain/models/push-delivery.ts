@@ -61,3 +61,11 @@ export function goneSubscriptionsOf(
         .map(({ delivery }) => delivery.subscription);
     return [...new Map(gone.map((s) => [s.id.getValue(), s])).values()];
 }
+
+// R19: the deliveries the push service accepted, the phones an urgent alert reached.
+export const deliveredCountOf = (
+    reports: ReadonlyArray<PushDeliveryReport>,
+): number =>
+    reports.filter(
+        ({ outcome }) => outcome === PushDeliveryOutcomeEnum.DELIVERED,
+    ).length;

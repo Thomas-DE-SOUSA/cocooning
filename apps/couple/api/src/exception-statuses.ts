@@ -136,6 +136,8 @@ export const EXCEPTION_STATUSES: ExceptionStatusTable = {
         HttpStatus.UNPROCESSABLE_ENTITY,
     [MessagingExceptionCodeEnum.PUSH_SUBSCRIPTION_VERSION_CONFLICT]:
         HttpStatus.CONFLICT,
+    [MessagingExceptionCodeEnum.URGENT_ALERT_TOO_SOON]:
+        HttpStatus.TOO_MANY_REQUESTS,
     [WishlistExceptionCodeEnum.WISH_NOT_FOUND]: HttpStatus.NOT_FOUND,
     [WishlistExceptionCodeEnum.WISH_COUPLE_NOT_PAIRED]: HttpStatus.NOT_FOUND,
     [WishlistExceptionCodeEnum.WISH_RESERVED_TO_OWNER]: HttpStatus.FORBIDDEN,

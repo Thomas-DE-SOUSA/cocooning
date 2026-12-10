@@ -1,7 +1,15 @@
 import type { NotificationPlanner } from '../models/notification-planner';
-import { deliveriesOf, goneSubscriptionsOf } from '../models/push-delivery';
+import {
+    deliveredCountOf,
+    deliveriesOf,
+    goneSubscriptionsOf,
+} from '../models/push-delivery';
 import type { OutboxEvent } from '../models/outbox-event';
-import type { PushNotification } from '../models/push-notification';
+import type {
+    PushDelivery,
+    PushDeliveryReport,
+    PushNotification,
+} from '../models/push-notification';
 import type { NotificationPreferenceRepository } from '../ports/notification-preference.repository';
 import type { PushNotificationSender } from '../ports/push-notification-sender';
 import type { PushSubscriptionRepository } from '../ports/push-subscription.repository';
@@ -25,8 +33,21 @@ export class PushNotificationService {
         await this.deliver([...notifications, ...released]);
     }
 
-    // R11, R18: one read of the phones, one of the categories switched off, one send of every delivery, one delete
-    // of the phones the push service forgot. A category switched off is dropped, never kept for later.
+    // R19, R20 (decision 0083): one notification sent at once to its phones, whatever their owner switched off; the
+    // number of phones the push service accepted it for.
+    async sendNow(notification: PushNotification): Promise<number> {
+        const subscriptions =
+            await this.pushSubscriptionRepository.findOfCouples([
+                notification.coupleId,
+            ]);
+        const reports = await this.send(
+            deliveriesOf([notification], subscriptions, []),
+        );
+        return deliveredCountOf(reports);
+    }
+
+    // R11, R18: one read of the phones, one of the categories switched off, one send of every delivery. A category
+    // switched off is dropped, never kept for later.
     private async deliver(
         notifications: ReadonlyArray<PushNotification>,
     ): Promise<void> {
@@ -38,15 +59,19 @@ export class PushNotificationService {
             await this.notificationPreferenceRepository.findSwitchedOffOfCouples(
                 coupleIds,
             );
-        const deliveries = deliveriesOf(
-            notifications,
-            subscriptions,
-            switchedOff,
+        await this.send(
+            deliveriesOf(notifications, subscriptions, switchedOff),
         );
-        if (deliveries.length === 0) return;
+    }
+
+    // R11: one send of every delivery, one delete of the phones the push service forgot.
+    private async send(
+        deliveries: ReadonlyArray<PushDelivery>,
+    ): Promise<ReadonlyArray<PushDeliveryReport>> {
+        if (deliveries.length === 0) return [];
         const reports = await this.pushNotificationSender.sendAll(deliveries);
         const gone = goneSubscriptionsOf(reports);
-        if (gone.length === 0) return;
-        await this.pushSubscriptionRepository.forget(gone);
+        if (gone.length > 0) await this.pushSubscriptionRepository.forget(gone);
+        return reports;
     }
 }

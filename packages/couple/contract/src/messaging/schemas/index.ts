@@ -13,3 +13,4 @@ export * from './set-notification-preference.request';
 export * from './subscribe-push-notifications.request';
 export * from './today-photo-prompt.response';
 export * from './unsubscribe-push-notifications.request';
+export * from './urgent-alert.response';

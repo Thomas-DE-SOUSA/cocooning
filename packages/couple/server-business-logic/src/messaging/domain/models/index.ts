@@ -17,3 +17,4 @@ export * from './push-notification-plan';
 export * from './push-notification-rules';
 export * from './push-subscription.aggregate';
 export * from './push-subscription.aggregate.type';
+export * from './urgent-alert';

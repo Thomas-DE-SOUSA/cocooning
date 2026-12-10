@@ -52,6 +52,7 @@ const TAB_OF_KIND: Readonly<Record<PushNotificationKind, string>> = {
     OUTING_PHOTO_ADDED: WebRouterEnum.OUTINGS,
     GROCERIES_HOME_CHANGED: WebRouterEnum.NOTE_LISTS,
     GROCERIES_CATALOG_CHANGED: WebRouterEnum.NOTE_LISTS,
+    URGENT_ALERT: WebRouterEnum.MESSAGES,
 };
 
 // R15, R17 (decision 0081): the sentence of the kind with the detail of the payload, and the route it opens. One

@@ -114,6 +114,10 @@
             "body": "Ton âme sœur a fait {{count}} changements dans les rayons et produits",
             "bodyOne": "Ton âme sœur a fait un changement dans les rayons et produits"
         },
+        "URGENT_ALERT": {
+            "title": "🚨 Urgence",
+            "body": "Votre âme sœur a besoin de vous."
+        },
         "generic": "Cocooning a du nouveau",
         "untitled": "quelque chose",
         "onDay": " du {{day}}",

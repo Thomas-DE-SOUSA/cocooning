@@ -3,6 +3,7 @@ import { InMemoryUnitOfWork } from '@cocooning/shared-kernel/testing';
 import { GetPushPublicKeyUseCase } from '../../application/use-cases/get-push-public-key.use-case';
 import { ListNotificationPreferencesUseCase } from '../../application/use-cases/list-notification-preferences.use-case';
 import { RelayOutboxEventsUseCase } from '../../application/use-cases/relay-outbox-events.use-case';
+import { SendUrgentAlertUseCase } from '../../application/use-cases/send-urgent-alert.use-case';
 import { SetNotificationPreferenceUseCase } from '../../application/use-cases/set-notification-preference.use-case';
 import { SubscribePushNotificationsUseCase } from '../../application/use-cases/subscribe-push-notifications.use-case';
 import { UnsubscribePushNotificationsUseCase } from '../../application/use-cases/unsubscribe-push-notifications.use-case';
@@ -16,6 +17,7 @@ import { PushSubscriptionRegistrationService } from '../../domain/services/push-
 import { PushEndpoint } from '../../domain/value-objects/push-endpoint.vo';
 import { PushSubscriptionKeys } from '../../domain/value-objects/push-subscription-keys.vo';
 import { FakePushNotificationSender } from '../secondary/adapters/fake-push-notification-sender';
+import { FakeUrgentAlertLimiter } from '../secondary/adapters/fake-urgent-alert-limiter';
 import { NotificationDigestInMemoryRepository } from '../secondary/adapters/notification-digest-in-memory.repository';
 import { NotificationPreferenceInMemoryRepository } from '../secondary/adapters/notification-preference-in-memory.repository';
 import { OutboxEventInMemoryRepository } from '../secondary/adapters/outbox-event-in-memory.repository';
@@ -39,6 +41,7 @@ export class MessagingPushFakes extends MessagingPromptFakes {
         new NotificationDigestInMemoryRepository();
     readonly pushNotificationSender = new FakePushNotificationSender();
     readonly unitOfWork = new InMemoryUnitOfWork();
+    readonly urgentAlertLimiter = new FakeUrgentAlertLimiter();
 
     // A subscription of a phone, as if already stored.
     givenPushSubscriptionOf(
@@ -103,19 +106,33 @@ export class MessagingPushFakes extends MessagingPromptFakes {
     ): RelayOutboxEventsUseCase {
         return new RelayOutboxEventsUseCase(
             this.outboxEventRepository,
-            new PushNotificationService(
-                planner,
-                new NotificationDigestService(
-                    this.notificationDigestRepository,
-                    this.pairedCoupleProvider,
-                ),
-                this.pushSubscriptionRepository,
-                this.notificationPreferenceRepository,
-                this.pushNotificationSender,
-            ),
+            this.pushNotificationService(planner),
             this.unitOfWork,
             this.dateTimeProvider,
             RELAY_BATCH_SIZE,
+        );
+    }
+
+    sendUrgentAlertUseCase(): SendUrgentAlertUseCase {
+        return new SendUrgentAlertUseCase(
+            this.pushNotificationService(pushNotificationsOf),
+            this.urgentAlertLimiter,
+            this.dateTimeProvider,
+        );
+    }
+
+    private pushNotificationService(
+        planner: NotificationPlanner,
+    ): PushNotificationService {
+        return new PushNotificationService(
+            planner,
+            new NotificationDigestService(
+                this.notificationDigestRepository,
+                this.pairedCoupleProvider,
+            ),
+            this.pushSubscriptionRepository,
+            this.notificationPreferenceRepository,
+            this.pushNotificationSender,
         );
     }
 }
