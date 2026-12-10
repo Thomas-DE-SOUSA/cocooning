@@ -1,5 +1,5 @@
 /// Outbox of the outings context (decision 0021): written in the transaction of the date or the label.
-/// No relay reads it yet: the dates send no notification (decision 0068). No foreign key to the aggregate.
+/// Read by the outbox relay of messaging (decision 0081); no outings rule notifies yet. No foreign key to the aggregate.
 model OutingEvent {
   id          String    @id @db.Uuid
   coupleId    String    @map("couple_id") @db.Uuid

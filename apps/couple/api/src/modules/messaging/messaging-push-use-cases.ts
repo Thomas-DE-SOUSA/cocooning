@@ -15,7 +15,7 @@ import {
 import { DateTimeProvider, UnitOfWork } from '@cocooning/shared-kernel/ports';
 import type { Environment } from '../../env';
 
-// R10: the oldest events of the three outboxes one relay tick handles; the rest waits for the next tick.
+// R10: the oldest events of the outboxes one relay tick handles; the rest waits for the next tick.
 export const OUTBOX_RELAY_BATCH_SIZE = 50;
 
 // The use cases of the notifications; domain services are created inline (decision 0005).

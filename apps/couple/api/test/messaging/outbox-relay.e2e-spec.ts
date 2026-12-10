@@ -1,5 +1,6 @@
 import { CalendarEventResponseSchema } from '@cocooning/couple-contract/agenda';
 import { NoteResponseSchema } from '@cocooning/couple-contract/notes';
+import { OutingLabelResponseSchema } from '@cocooning/couple-contract/outings';
 import { WishResponseSchema } from '@cocooning/couple-contract/wishlist';
 import {
     CalendarEventVisibilityEnum,
@@ -9,6 +10,7 @@ import {
     readAgendaEvents,
     readMessagingEvents,
     readNoteEvents,
+    readOutingEvents,
     readPushSubscriptions,
     readWishlistEvents,
 } from '@cocooning/couple-e2e-shared/fixtures';
@@ -254,6 +256,27 @@ describe('Feature: the outbox relay sends the notifications (R10, decision 0021)
                     (e) => e.published,
                 ),
             ).toEqual([true, true, true]);
+        });
+    });
+
+    describe('Scenario: decision 0081, the outings outbox is read too', () => {
+        it('marks an event of the dates published, without ringing anyone: no rule of the dates notifies yet', async () => {
+            const created = await messaging
+                .as(PARTNER_A)
+                .post(ApiRouterEnum.OUTING_LABEL_CREATE, {
+                    name: 'Concert',
+                    color: 'OCHRE',
+                });
+            const id = OutingLabelResponseSchema.parse(
+                created.body,
+            ).outingLabelId;
+            await messaging.relay();
+            expect(messaging.pushSender.sent).toEqual([]);
+            expect(
+                (await readOutingEvents(messaging.prisma, id)).map(
+                    (e) => e.published,
+                ),
+            ).toEqual([true]);
         });
     });
 

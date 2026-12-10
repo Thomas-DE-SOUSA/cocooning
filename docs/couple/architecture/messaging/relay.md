@@ -4,7 +4,7 @@ Cette page décrit le relais de l'outbox et l'envoi des notifications Web Push :
 
 ## Rôle et limites
 
-Le relais transforme les événements nouveaux des notes, de l'agenda, des messages et des envies en notifications discrètes (R10 et R11 des messages, R10 et R21 de l'agenda, R9 des notes, R10 à R12 des envies). Il tourne dans le processus de l'API, sans worker ni file ([décision 0021](../../decisions/0021-outbox-postgresql-relais-dans-l-api.md)). Ses choix techniques sont ceux de la [décision 0051](../../decisions/messaging/0051-relais-des-notifications.md). Le service worker qui affiche la notification arrive avec la PWA.
+Le relais transforme les événements nouveaux des notes, de l'agenda, des messages, des envies et des dates en notifications discrètes (R10 et R11 des messages, R10 et R21 de l'agenda, R9 des notes, R10 à R12 des envies). Il tourne dans le processus de l'API, sans worker ni file ([décision 0021](../../decisions/0021-outbox-postgresql-relais-dans-l-api.md)). Ses choix techniques sont ceux de la [décision 0051](../../decisions/messaging/0051-relais-des-notifications.md). Le service worker qui affiche la notification arrive avec la PWA.
 
 ## Comment c'est construit
 
@@ -35,11 +35,11 @@ Les chemins sans préfixe partent de `packages/couple/server-business-logic/src/
 
 ## Points d'attention
 
-- **Ordre.** Une requête par outbox, `WHERE published = false ORDER BY occurred_at, id LIMIT 50 FOR UPDATE SKIP LOCKED`, servie par l'index `(published, occurred_at)` ; les quatre résultats (`note_event`, `agenda_event`, `messaging_event`, `wishlist_event`) sont fusionnés par `occurred_at` puis identifiant et coupés à 50. Les lignes réservées en trop restent non publiées et passent au tour suivant.
+- **Ordre.** Une requête par outbox, `WHERE published = false ORDER BY occurred_at, id LIMIT 50 FOR UPDATE SKIP LOCKED`, servie par l'index `(published, occurred_at)` ; les cinq résultats (`note_event`, `agenda_event`, `messaging_event`, `wishlist_event`, `outing_event`) sont fusionnés par `occurred_at` puis identifiant et coupés à 50. Les lignes réservées en trop restent non publiées et passent au tour suivant.
 - **Au moins une fois.** La réserve, les envois et le marquage partagent une transaction. Une erreur de base ou un délai de transaction annule tout : le lot repart au passage suivant. Les envois partent en parallèle et `PUSH_REQUEST_TIMEOUT_MS` les borne sous `DB_TX_TIMEOUT_MS`.
 - **Jamais deux fois en temps normal.** Deux processus ou deux passages se partagent les lignes par `SKIP LOCKED`, et `markPublished` ne touche que `published = false`.
 - **Un refus n'est jamais réessayé.** `404` et `410` font oublier l'abonnement (R11) ; toute autre erreur est journalisée (`pushSubscriptionId`, genre, statut) et l'événement est publié quand même. Une ligne illisible ne bloque pas la file : elle ne notifie personne.
-- **L'historique ne sonne pas.** La migration `20261124234500_messaging_push_subscription` a marqué publiés les événements écrits avant le relais. `pairing_event` n'est pas lu.
+- **L'historique ne sonne pas.** La migration `20261124234500_messaging_push_subscription` a marqué publiés les événements écrits avant le relais, et `20261210100000_messaging_outing_event_relay` ceux de `outing_event`, lue depuis la décision 0081. `pairing_event` n'est pas lu.
 - **Pas de contenu dans les journaux.** Ni un log, ni une erreur ne portent un texte, un titre, un détail, une photo, l'adresse d'un téléphone ou ses clés (`core.md` règles 30 et 33). La charge, chiffrée de bout en bout par Web Push, porte le titre et le détail que la règle donne (décision 0081, rappel d'une tâche compris, décision 0075), jamais le texte d'un mot ni une photo (R10) ; un `title` est lu dans les données de l'événement, que chaque contexte écrit (serveur B). L'erreur de `web-push` porte l'adresse : seul son statut est journalisé.
 - **Le relais n'est pas un abonné de `EventPublisher`** : la publication en processus après chaque sauvegarde reste un simple journal, sinon chaque notification partirait deux fois.
 - **E2E.** Le minuteur est coupé (`OUTBOX_RELAY_ENABLED=false`) ; `MessagingTestApp.relay()` appelle `tick()` et un `FakePushNotificationSender` remplace l'envoi réel.
