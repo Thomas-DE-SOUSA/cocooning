@@ -5,7 +5,10 @@ import {
     CalendarTaskReminderDueEvent,
 } from '@cocooning/couple-server-business-logic/agenda';
 import { PushNotificationKindEnum } from '@cocooning/couple-shared-kernel/enums';
-import { ApiRouterEnum } from '@cocooning/couple-shared-kernel/routers';
+import {
+    ApiRouterEnum,
+    WebRouterEnum,
+} from '@cocooning/couple-shared-kernel/routers';
 import { CalendarTaskReminderScheduler } from '../../src/modules/agenda/primary/scheduler';
 import { MessagingTestApp } from '../messaging/messaging-test-app';
 import {
@@ -45,6 +48,8 @@ const push = (endpoint: string, ownerId: string, title: string) => ({
     ownerId,
     kind: REMINDER,
     title,
+    detail: null,
+    path: WebRouterEnum.AGENDA,
 });
 
 describe('Feature: the scheduled task reminds whoever does a task (R21)', () => {

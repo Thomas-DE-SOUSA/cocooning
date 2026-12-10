@@ -1,5 +1,6 @@
 import type { PushNotificationKind } from '@cocooning/couple-shared-kernel/enums';
 import {
+    type NotificationDetail,
     type PushDelivery,
     type PushDeliveryOutcome,
     PushDeliveryOutcomeEnum,
@@ -12,6 +13,8 @@ export type SentPush = {
     readonly ownerId: string;
     readonly kind: PushNotificationKind;
     readonly title: string | null;
+    readonly detail: NotificationDetail | null;
+    readonly path: string;
 };
 
 // The E2E tests never call a real push service: every push is recorded, a phone answers as told by its endpoint.
@@ -37,12 +40,16 @@ export class FakePushNotificationSender extends PushNotificationSender {
     ): Promise<ReadonlyArray<PushDeliveryReport>> {
         this.pushes = [
             ...this.pushes,
-            ...deliveries.map(({ subscription, kind, title }) => ({
-                endpoint: subscription.endpoint.value,
-                ownerId: subscription.ownerId,
-                kind,
-                title,
-            })),
+            ...deliveries.map(
+                ({ subscription, kind, title, detail, path }) => ({
+                    endpoint: subscription.endpoint.value,
+                    ownerId: subscription.ownerId,
+                    kind,
+                    title,
+                    detail,
+                    path,
+                }),
+            ),
         ];
         return Promise.resolve(
             deliveries.map((delivery) => ({

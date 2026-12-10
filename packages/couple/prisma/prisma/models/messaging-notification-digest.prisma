@@ -1,0 +1,26 @@
+/// R16 of messaging: the gestures of a partner grouped for the other under one key (`GROCERIES:HOME`, `NOTE:<noteId>`),
+/// rung by the outbox relay two minutes after the last one, then emptied, never deleted: the last send gates the
+/// writing of a note to once an hour (decision 0081). No version: only the relay writes it, in its own transaction.
+model NotificationDigest {
+  coupleId      String    @map("couple_id") @db.Uuid
+  recipientId   String    @map("recipient_id") @db.Uuid
+  key           String    @db.VarChar(80)
+  /// A value of PushNotificationKindEnum, the kind of the notification to send.
+  kind          String    @db.VarChar(40)
+  /// A value of NotificationCategoryEnum.
+  category      String    @db.VarChar(20)
+  /// The name of the thing (a note), couple's content never logged; NOTE_TITLE_MAX_LENGTH.
+  title         String?   @db.VarChar(120)
+  /// The PWA route the notification opens.
+  path          String    @db.VarChar(200)
+  /// Gestures counted since the digest was last emptied; a product found again takes one back.
+  count         Int
+  /// The first names, three at most (NOTIFICATION_DIGEST_MAX_NAMES), as a JSON array of strings.
+  names         Json      @db.JsonB
+  lastGestureAt DateTime  @map("last_gesture_at")
+  lastSentAt    DateTime? @map("last_sent_at")
+
+  // One digest per recipient and key (core.md rule 27: coupleId leads); serves findOfKeys.
+  @@id([coupleId, recipientId, key])
+  @@map("messaging_notification_digest")
+}

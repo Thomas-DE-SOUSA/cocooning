@@ -1,7 +1,6 @@
 import {
     CalendarEventVisibilityEnum,
     NoteVisibilityEnum,
-    type PushNotificationKind,
     PushNotificationKindEnum,
 } from '@cocooning/couple-shared-kernel/enums';
 import {
@@ -21,117 +20,69 @@ import {
 import { FlashMessageSentEvent } from '../events/flash-message-sent.event';
 import { InstantPhotoSentEvent } from '../events/instant-photo-sent.event';
 import { PhotoPromptIssuedEvent } from '../events/photo-prompt-issued.event';
-import type { OutboxEvent } from './outbox-event';
+import { claimedByPartner, createdWith } from './push-notification-conditions';
 import {
-    always,
-    claimedByPartner,
-    createdWith,
-} from './push-notification-conditions';
-import type { PushNotification } from './push-notification';
+    calendarEventAdded,
+    messageReceived,
+    noteShared,
+    photoPromptIssued,
+    wishNoticeOf,
+} from './push-notification-notices';
 import { calendarTaskReminderOf } from './push-notification-reminder';
+import {
+    type NotificationPlanner,
+    notificationPlanWith,
+} from './notification-planner';
+import {
+    type NotificationRule,
+    ringing,
+    toBoth,
+    toPartner,
+} from './push-notification-rules';
 
-type NotificationRule = (event: OutboxEvent) => PushNotification | null;
-
-const ofCouple = (
-    event: OutboxEvent,
-    kind: PushNotificationKind,
-    excludedPartnerId: string | null,
-): PushNotification => ({
-    coupleId: event.coupleId,
-    kind,
-    excludedPartnerId,
-    recipientId: null,
-    title: null,
-});
-
-// To the other partner than the one who acted, when the data says so.
-const toPartner =
-    (
-        kind: PushNotificationKind,
-        notifies: (data: unknown) => boolean = always,
-    ): NotificationRule =>
-    (event) =>
-        notifies(event.data) ? ofCouple(event, kind, event.userId) : null;
-
-const toBoth =
-    (kind: PushNotificationKind): NotificationRule =>
-    (event) =>
-        ofCouple(event, kind, null);
-
-// The explicit table of EVENT_NAME to notification (decision 0004): R10 of messaging, R10 and R21 of agenda, R9 of notes, R10 to R12 of wishlist.
+// The explicit table of EVENT_NAME to notification (decision 0004): R10 to R18 of messaging, R10 and R21 of agenda,
+// R9 of notes, R10 to R12 of wishlist. Each rule gives the kind, the category, the recipients, the detail and the path.
 const RULES: ReadonlyMap<string, NotificationRule> = new Map([
-    [
-        FlashMessageSentEvent.EVENT_NAME,
-        toPartner(PushNotificationKindEnum.MESSAGE_RECEIVED),
-    ],
-    [
-        InstantPhotoSentEvent.EVENT_NAME,
-        toPartner(PushNotificationKindEnum.MESSAGE_RECEIVED),
-    ],
-    [
-        PhotoPromptIssuedEvent.EVENT_NAME,
-        toBoth(PushNotificationKindEnum.PHOTO_PROMPT_ISSUED),
-    ],
-    [CalendarTaskReminderDueEvent.EVENT_NAME, calendarTaskReminderOf],
+    [FlashMessageSentEvent.EVENT_NAME, toPartner(messageReceived)],
+    [InstantPhotoSentEvent.EVENT_NAME, toPartner(messageReceived)],
+    [PhotoPromptIssuedEvent.EVENT_NAME, toBoth(photoPromptIssued)],
+    [CalendarTaskReminderDueEvent.EVENT_NAME, ringing(calendarTaskReminderOf)],
     [
         CalendarEventCreatedEvent.EVENT_NAME,
         toPartner(
-            PushNotificationKindEnum.CALENDAR_EVENT_ADDED,
+            calendarEventAdded,
             createdWith(CalendarEventVisibilityEnum.SHARED),
         ),
     ],
-    [
-        CalendarEventSharedEvent.EVENT_NAME,
-        toPartner(PushNotificationKindEnum.CALENDAR_EVENT_ADDED),
-    ],
+    [CalendarEventSharedEvent.EVENT_NAME, toPartner(calendarEventAdded)],
     [
         NoteCreatedEvent.EVENT_NAME,
-        toPartner(
-            PushNotificationKindEnum.NOTE_SHARED,
-            createdWith(NoteVisibilityEnum.SHARED),
-        ),
+        toPartner(noteShared, createdWith(NoteVisibilityEnum.SHARED)),
     ],
-    [
-        NoteSharedEvent.EVENT_NAME,
-        toPartner(PushNotificationKindEnum.NOTE_SHARED),
-    ],
+    [NoteSharedEvent.EVENT_NAME, toPartner(noteShared)],
     [
         WishSetAsideEvent.EVENT_NAME,
-        toPartner(PushNotificationKindEnum.WISH_SET_ASIDE, claimedByPartner),
+        toPartner(
+            wishNoticeOf(PushNotificationKindEnum.WISH_SET_ASIDE),
+            claimedByPartner,
+        ),
     ],
     [
         WishRestoredEvent.EVENT_NAME,
         toPartner(
-            PushNotificationKindEnum.WISH_AVAILABLE_AGAIN,
+            wishNoticeOf(PushNotificationKindEnum.WISH_AVAILABLE_AGAIN),
             claimedByPartner,
         ),
     ],
     [
         WishWithdrawnEvent.EVENT_NAME,
-        toPartner(PushNotificationKindEnum.WISH_WITHDRAWN, claimedByPartner),
+        toPartner(
+            wishNoticeOf(PushNotificationKindEnum.WISH_WITHDRAWN),
+            claimedByPartner,
+        ),
     ],
 ]);
 
-const notificationOf = (event: OutboxEvent): PushNotification | null => {
-    const rule = RULES.get(event.eventName) ?? null;
-    return rule === null ? null : rule(event);
-};
-
-const keyOf = (notification: PushNotification): string =>
-    JSON.stringify([
-        notification.coupleId,
-        notification.kind,
-        notification.excludedPartnerId,
-        notification.recipientId,
-        notification.title,
-    ]);
-
-// The notifications of a batch of events, each once: five words sent in a row ring the other's phone once.
-export function pushNotificationsOf(
-    events: ReadonlyArray<OutboxEvent>,
-): ReadonlyArray<PushNotification> {
-    const notifications = events
-        .map(notificationOf)
-        .filter((notification) => notification !== null);
-    return [...new Map(notifications.map((n) => [keyOf(n), n])).values()];
-}
+// The single table of the relay (decision 0004).
+export const pushNotificationsOf: NotificationPlanner =
+    notificationPlanWith(RULES);

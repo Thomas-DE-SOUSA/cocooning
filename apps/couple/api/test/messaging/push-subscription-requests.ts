@@ -25,6 +25,25 @@ export abstract class PushSubscriptionRequests {
         );
     }
 
+    // R18: the caller's own settings of the notifications.
+    notificationPreferences(userId: string): Promise<TestResponse> {
+        return this.as(userId).get(ApiRouterEnum.NOTIFICATION_PREFERENCE_LIST);
+    }
+
+    setNotificationPreference(
+        userId: string,
+        category: string,
+        body: unknown,
+    ): Promise<TestResponse> {
+        return this.as(userId).put(
+            ApiRouterEnum.NOTIFICATION_PREFERENCE_SET.replace(
+                ':category',
+                category,
+            ),
+            body,
+        );
+    }
+
     pushPublicKey(userId: string): Promise<TestResponse> {
         return this.as(userId).get(
             ApiRouterEnum.PUSH_SUBSCRIPTION_PUBLIC_KEY_GET,

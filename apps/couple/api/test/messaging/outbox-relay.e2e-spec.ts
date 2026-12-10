@@ -1,5 +1,6 @@
 import { CalendarEventResponseSchema } from '@cocooning/couple-contract/agenda';
 import { NoteResponseSchema } from '@cocooning/couple-contract/notes';
+import { OutingLabelResponseSchema } from '@cocooning/couple-contract/outings';
 import { WishResponseSchema } from '@cocooning/couple-contract/wishlist';
 import {
     CalendarEventVisibilityEnum,
@@ -9,11 +10,15 @@ import {
     readAgendaEvents,
     readMessagingEvents,
     readNoteEvents,
+    readOutingEvents,
     readPushSubscriptions,
     readWishlistEvents,
 } from '@cocooning/couple-e2e-shared/fixtures';
 import { PushDeliveryOutcomeEnum } from '@cocooning/couple-server-business-logic/messaging';
-import { ApiRouterEnum } from '@cocooning/couple-shared-kernel/routers';
+import {
+    ApiRouterEnum,
+    WebRouterEnum,
+} from '@cocooning/couple-shared-kernel/routers';
 import { MessagingTestApp } from './messaging-test-app';
 import {
     COUPLE_ID,
@@ -28,12 +33,20 @@ import {
     TABLET_OF_B,
 } from './push-test-data';
 
+const PATH_OF_KIND: Readonly<Record<string, string>> = {
+    MESSAGE_RECEIVED: WebRouterEnum.MESSAGES,
+    PHOTO_PROMPT_ISSUED: WebRouterEnum.MESSAGES,
+    CALENDAR_EVENT_ADDED: WebRouterEnum.AGENDA,
+    WISH_SET_ASIDE: WebRouterEnum.WISHLIST,
+    WISH_AVAILABLE_AGAIN: WebRouterEnum.WISHLIST,
+    WISH_WITHDRAWN: WebRouterEnum.WISHLIST,
+};
 const push = (
     endpoint: string,
     ownerId: string,
     kind: string,
-    title: string | null = null,
-) => ({ endpoint, ownerId, kind, title });
+    path = PATH_OF_KIND[kind],
+) => ({ endpoint, ownerId, kind, title: null, detail: null, path });
 const calendarEvent = (visibility: string) => ({
     title: 'Dîner chez Lou',
     description: null,
@@ -140,10 +153,15 @@ describe('Feature: the outbox relay sends the notifications (R10, decision 0021)
     });
 
     describe('Scenario: R9 of notes, a note', () => {
-        const toB = [
-            push(PHONE_OF_B, PARTNER_B, PushNotificationKindEnum.NOTE_SHARED),
-            push(TABLET_OF_B, PARTNER_B, PushNotificationKindEnum.NOTE_SHARED),
-        ];
+        const toB = (noteId: string) =>
+            [PHONE_OF_B, TABLET_OF_B].map((endpoint) =>
+                push(
+                    endpoint,
+                    PARTNER_B,
+                    PushNotificationKindEnum.NOTE_SHARED,
+                    WebRouterEnum.NOTE_LIST.replace(':noteId', noteId),
+                ),
+            );
         const noteRoute = (route: string, id: string) =>
             route.replace(':noteId', id);
 
@@ -153,17 +171,17 @@ describe('Feature: the outbox relay sends the notifications (R10, decision 0021)
                 .post(ApiRouterEnum.NOTE_CREATE, { title: 'Courses' });
             const id = NoteResponseSchema.parse(created.body).noteId;
             await messaging.relay();
-            expect(messaging.pushSender.sent).toEqual(toB);
+            expect(messaging.pushSender.sent).toEqual(toB(id));
             await messaging
                 .as(PARTNER_A)
                 .post(noteRoute(ApiRouterEnum.NOTE_MAKE_PRIVATE, id));
             await messaging.relay();
-            expect(messaging.pushSender.sent).toEqual(toB);
+            expect(messaging.pushSender.sent).toEqual(toB(id));
             await messaging
                 .as(PARTNER_A)
                 .post(noteRoute(ApiRouterEnum.NOTE_SHARE, id));
             await messaging.relay();
-            expect(messaging.pushSender.sent).toEqual([...toB, ...toB]);
+            expect(messaging.pushSender.sent).toEqual([...toB(id), ...toB(id)]);
             expect(
                 (await readNoteEvents(messaging.prisma, id)).map(
                     (e) => e.published,
@@ -238,6 +256,27 @@ describe('Feature: the outbox relay sends the notifications (R10, decision 0021)
                     (e) => e.published,
                 ),
             ).toEqual([true, true, true]);
+        });
+    });
+
+    describe('Scenario: decision 0081, the outings outbox is read too', () => {
+        it('marks an event of the dates published, without ringing anyone: no rule of the dates notifies yet', async () => {
+            const created = await messaging
+                .as(PARTNER_A)
+                .post(ApiRouterEnum.OUTING_LABEL_CREATE, {
+                    name: 'Concert',
+                    color: 'OCHRE',
+                });
+            const id = OutingLabelResponseSchema.parse(
+                created.body,
+            ).outingLabelId;
+            await messaging.relay();
+            expect(messaging.pushSender.sent).toEqual([]);
+            expect(
+                (await readOutingEvents(messaging.prisma, id)).map(
+                    (e) => e.published,
+                ),
+            ).toEqual([true]);
         });
     });
 

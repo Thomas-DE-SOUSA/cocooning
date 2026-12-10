@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@cocooning/couple-prisma/nest';
-import { PairedCoupleProvider } from '@cocooning/couple-server-business-logic/messaging';
+import {
+    type CouplePartners,
+    PairedCoupleProvider,
+} from '@cocooning/couple-server-business-logic/messaging';
 import { CouplePairingStatusEnum } from '@cocooning/couple-shared-kernel/enums';
 import { Logger } from '@cocooning/shared-kernel/ports';
 
@@ -46,6 +49,31 @@ export class PairedCouplePrismaProvider extends PairedCoupleProvider {
             return couples.map(({ id }) => id);
         } catch (error) {
             this.logger.error('Failed to read the formed couples', { error });
+            throw error;
+        }
+    }
+
+    // R14, R16: one query for the partners of the formed couples among these.
+    override async findPartnersOf(
+        coupleIds: ReadonlyArray<string>,
+    ): Promise<ReadonlyArray<CouplePartners>> {
+        try {
+            const couples = await this.prismaService.current.couple.findMany({
+                where: {
+                    id: { in: [...coupleIds] },
+                    pairingStatus: CouplePairingStatusEnum.PAIRED,
+                },
+                select: { id: true, partners: { select: { userId: true } } },
+                orderBy: { id: 'asc' },
+            });
+            return couples.map(({ id, partners }) => ({
+                coupleId: id,
+                partnerIds: partners.map(({ userId }) => userId),
+            }));
+        } catch (error) {
+            this.logger.error('Failed to read the partners of couples', {
+                error,
+            });
             throw error;
         }
     }

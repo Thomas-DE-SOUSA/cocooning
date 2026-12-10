@@ -1,7 +1,7 @@
 import type { PrismaService } from '@cocooning/couple-prisma/nest';
 import type { OutboxEventRow } from './read-pairing-events';
 
-// The outbox of a date or a date label in write order; no relay reads it (decision 0068).
+// The outbox of a date or a date label in write order, read by the relay of messaging (decision 0081).
 export function readOutingEvents(
     prisma: PrismaService,
     aggregateId: string,

@@ -1,4 +1,8 @@
-import { PushNotificationKindEnum } from '@cocooning/couple-shared-kernel/enums';
+import {
+    type NotificationCategory,
+    NotificationCategoryEnum,
+    PushNotificationKindEnum,
+} from '@cocooning/couple-shared-kernel/enums';
 import { CalendarTaskReminderDueEvent } from '../../../agenda/domain/events';
 import { FlashMessageSentEvent } from '../../domain/events/flash-message-sent.event';
 import { FlashMessageWithdrawnEvent } from '../../domain/events/flash-message-withdrawn.event';
@@ -26,12 +30,24 @@ import {
 
 const BY_THE_APP = { ...AS_A, userId: '00000000-0000-0000-0000-000000000000' };
 const MESSAGE = PushNotificationKindEnum.MESSAGE_RECEIVED;
+const PATH_OF_KIND: Readonly<Record<string, string>> = {
+    MESSAGE_RECEIVED: '/messages',
+    PHOTO_PROMPT_ISSUED: '/messages',
+    CALENDAR_TASK_REMINDER: '/agenda',
+};
 const push = (
     endpoint: string,
     ownerId: string,
     kind: string,
     title: string | null = null,
-) => ({ endpoint, ownerId, kind, title });
+) => ({
+    endpoint,
+    ownerId,
+    kind,
+    title,
+    detail: null,
+    path: PATH_OF_KIND[kind],
+});
 
 describe('Feature: the outbox relay notifies the phones (R10, R11)', () => {
     let ctx: MessagingTestContext;
@@ -148,6 +164,60 @@ describe('Feature: the outbox relay notifies the phones (R10, R11)', () => {
                 push(PHONE_OF_A, PARTNER_A, REMINDER, 'Arroser'),
                 push(PHONE_OF_B, PARTNER_B, REMINDER, 'Arroser'),
                 push(TABLET_OF_B, PARTNER_B, REMINDER, 'Arroser'),
+            ]);
+        });
+    });
+
+    describe('Scenario: R18, a partner switched a category off', () => {
+        const switchOff = (
+            partnerId: string,
+            category: NotificationCategory,
+            coupleId = AS_A.coupleId,
+        ) =>
+            ctx.notificationPreferenceRepository.save(
+                { coupleId, partnerId, category, enabled: false },
+                NOW,
+            );
+
+        it('rings none of their phones for that category, and keeps nothing for later', async () => {
+            await switchOff(PARTNER_B, NotificationCategoryEnum.MESSAGES);
+            ctx.outboxEventRepository.givenPending([
+                outboxEventOf(1, FlashMessageSentEvent.EVENT_NAME, AS_A),
+            ]);
+            await relay();
+            await ctx.notificationPreferenceRepository.save(
+                {
+                    coupleId: AS_A.coupleId,
+                    partnerId: PARTNER_B,
+                    category: NotificationCategoryEnum.MESSAGES,
+                    enabled: true,
+                },
+                NOW,
+            );
+            await relay();
+            expect(ctx.pushNotificationSender.sent).toEqual([]);
+            expect(ctx.outboxEventRepository.pendingEvents).toEqual([]);
+        });
+
+        it('still rings the photo prompt, of no category, and the other partner', async () => {
+            await switchOff(PARTNER_B, NotificationCategoryEnum.MESSAGES);
+            await switchOff(PARTNER_A, NotificationCategoryEnum.AGENDA);
+            await switchOff(
+                PARTNER_A,
+                NotificationCategoryEnum.MESSAGES,
+                STRANGER,
+            );
+            ctx.outboxEventRepository.givenPending([
+                outboxEventOf(1, PhotoPromptIssuedEvent.EVENT_NAME, BY_THE_APP),
+                outboxEventOf(2, FlashMessageSentEvent.EVENT_NAME, AS_B),
+            ]);
+            await relay();
+            const prompt = PushNotificationKindEnum.PHOTO_PROMPT_ISSUED;
+            expect(ctx.pushNotificationSender.sent).toEqual([
+                push(PHONE_OF_A, PARTNER_A, prompt),
+                push(PHONE_OF_B, PARTNER_B, prompt),
+                push(TABLET_OF_B, PARTNER_B, prompt),
+                push(PHONE_OF_A, PARTNER_A, MESSAGE),
             ]);
         });
     });
