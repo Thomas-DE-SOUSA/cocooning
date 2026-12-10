@@ -39,6 +39,7 @@ export const PRODUCT_USE_CASES = [
                 d.missing,
                 d.productPreconditions,
                 d.unitOfWork,
+                d.clock,
                 d.live,
             ),
     ),

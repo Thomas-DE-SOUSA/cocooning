@@ -10,6 +10,7 @@ import { CalendarTaskDeletedEvent } from '../events/calendar-task-deleted.event'
 import { CalendarTaskEditedEvent } from '../events/calendar-task-edited.event';
 import {
     type CalendarTaskEventParams,
+    type CalendarTaskFactData,
     calendarTaskEventParamsOf,
 } from '../events/calendar-task-event-params';
 import { CalendarTaskUncheckedEvent } from '../events/calendar-task-unchecked.event';
@@ -27,6 +28,7 @@ import {
     recordCompletion,
     withoutCompletionOn,
 } from './calendar-task-completions';
+import { calendarTaskFactOf } from './calendar-task-fact';
 import {
     calendarTaskPropsFromSnapshot,
     calendarTaskSnapshotFromProps,
@@ -38,8 +40,8 @@ import type {
 } from './calendar-task.aggregate.type';
 
 type CalendarTaskFactClass = new (
-    params: CalendarTaskEventParams<null>,
-) => DomainEventBase<null>;
+    params: CalendarTaskEventParams<CalendarTaskFactData>,
+) => DomainEventBase<CalendarTaskFactData>;
 
 const INITIAL_VERSION = 1;
 
@@ -65,7 +67,7 @@ export class CalendarTask extends AggregateRoot {
         });
         const params = calendarTaskEventParamsOf(task.props, ownerId, now, {
             ownerId,
-            visibility,
+            ...calendarTaskFactOf(task.props, task.anchorOn),
         });
         task.addDomainEvent(new CalendarTaskCreatedEvent(params));
         return task;
@@ -95,13 +97,13 @@ export class CalendarTask extends AggregateRoot {
         );
         this.props.details = details;
         this.props.visibility = visibility;
-        this.touch(CalendarTaskEditedEvent, userId, now);
+        this.touch(CalendarTaskEditedEvent, userId, now, this.anchorOn);
     }
 
     // R19: whoever sees the task deletes it, softly, for both partners.
     delete(userId: string, now: Date): void {
         this.props.metadata = this.props.metadata.recordDeletion(now);
-        this.record(CalendarTaskDeletedEvent, userId, now);
+        this.record(CalendarTaskDeletedEvent, userId, now, this.anchorOn);
     }
 
     // R17, R18: an occurrence already checked stays as it is; a real catch-up (done today, after the day) restarts the series today.
@@ -115,7 +117,7 @@ export class CalendarTask extends AggregateRoot {
         );
         this.props.details = details;
         this.props.completions = completions;
-        this.touch(CalendarTaskCheckedEvent, userId, now);
+        this.touch(CalendarTaskCheckedEvent, userId, now, check.doneOn);
     }
 
     // R17: unchecking an occurrence never moves the series back; an occurrence not checked stays as it is.
@@ -125,7 +127,7 @@ export class CalendarTask extends AggregateRoot {
             this.props.completions,
             scheduledOn,
         );
-        this.touch(CalendarTaskUncheckedEvent, userId, now);
+        this.touch(CalendarTaskUncheckedEvent, userId, now, scheduledOn);
     }
 
     // R21: at most one reminder a day; the reminder is the app's, not a change of the couple: updatedAt stays.
@@ -150,22 +152,29 @@ export class CalendarTask extends AggregateRoot {
         return calendarTaskSnapshotFromProps(this.props);
     }
 
+    private get anchorOn(): string {
+        return this.props.details.recurrence.anchorOn;
+    }
+
     private touch(
         Event: CalendarTaskFactClass,
         userId: string,
         now: Date,
+        day: string,
     ): void {
         this.props.metadata = this.props.metadata.recordUpdate(now);
-        this.record(Event, userId, now);
+        this.record(Event, userId, now, day);
     }
 
     private record(
         Event: CalendarTaskFactClass,
         userId: string,
         now: Date,
+        day: string,
     ): void {
+        const fact = calendarTaskFactOf(this.props, day);
         this.addDomainEvent(
-            new Event(calendarTaskEventParamsOf(this.props, userId, now, null)),
+            new Event(calendarTaskEventParamsOf(this.props, userId, now, fact)),
         );
     }
 }

@@ -45,6 +45,7 @@ export class GroceriesTestContext extends GroceriesTestFakes {
         return new UnmarkGroceryProductMissingUseCase(
             this.missingProductRepository,
             this.productPreconditions,
+            this.dateTimeProvider,
             this.liveNotifier,
         );
     }
@@ -77,6 +78,7 @@ export class GroceriesTestContext extends GroceriesTestFakes {
             this.missingProductRepository,
             this.productPreconditions,
             this.unitOfWork,
+            this.dateTimeProvider,
             this.liveNotifier,
         );
     }
@@ -103,6 +105,7 @@ export class GroceriesTestContext extends GroceriesTestFakes {
         return new ReorderGroceryAislesUseCase(
             this.aisleRepository,
             this.aislePreconditions,
+            this.dateTimeProvider,
             this.liveNotifier,
         );
     }
@@ -111,6 +114,7 @@ export class GroceriesTestContext extends GroceriesTestFakes {
         return new DeleteGroceryAisleUseCase(
             this.aisleRepository,
             this.aislePreconditions,
+            this.dateTimeProvider,
             this.liveNotifier,
         );
     }

@@ -67,7 +67,7 @@ describe('Feature: create a note', () => {
             ]);
         });
 
-        it('persists then publishes one created event, without the title', async () => {
+        it('persists then publishes one created event, with the title for the notification', async () => {
             await create('Courses');
             const expected = {
                 eventId: '00000000-0000-7000-8000-000000000002',
@@ -77,14 +77,12 @@ describe('Feature: create a note', () => {
                 data: {
                     ownerId: PARTNER_A,
                     visibility: NoteVisibilityEnum.SHARED,
+                    title: 'Courses',
                 },
                 occurredAt: NOW,
             };
             expect(ctx.noteRepository.persistedEvents).toEqual([expected]);
             expect(ctx.eventPublisher.published).toEqual([expected]);
-            expect(JSON.stringify(ctx.eventPublisher.published)).not.toContain(
-                'Courses',
-            );
         });
     });
 
@@ -125,6 +123,7 @@ describe('Feature: create a note', () => {
             expect(ctx.eventPublisher.published[0]?.data).toEqual({
                 ownerId: PARTNER_A,
                 visibility: NoteVisibilityEnum.PRIVATE,
+                title: 'Montre',
             });
         });
     });

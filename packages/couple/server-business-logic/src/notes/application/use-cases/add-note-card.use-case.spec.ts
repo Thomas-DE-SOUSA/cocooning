@@ -92,7 +92,7 @@ describe('Feature: add an item to a smart folder by its name (R19, R20)', () => 
             ]);
         });
 
-        it('persists and publishes the creation of the note and the request of the card, without the name', async () => {
+        it('persists and publishes the creation of the note and the request of the card, the name in the note event only', async () => {
             const restaurants = ctx.givenSmartFolderOf(AS_A, 'Restaurants');
             await add(AS_B, restaurants.id.getValue(), 'Chez Paul');
             const requested = {
@@ -111,9 +111,9 @@ describe('Feature: add an item to a smart folder by its name (R19, R20)', () => 
                 }),
                 requested,
             ]);
-            expect(JSON.stringify(ctx.eventPublisher.published)).not.toContain(
-                'Chez Paul',
-            );
+            expect(
+                JSON.stringify(ctx.noteCardRepository.persistedEvents),
+            ).not.toContain('Chez Paul');
         });
     });
 

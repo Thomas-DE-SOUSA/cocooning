@@ -37,7 +37,7 @@ describe('Feature: the author shares a private date (R2)', () => {
             userId: PARTNER_A,
             version: 2,
             published: false,
-            eventData: null,
+            eventData: { visibility: 'SHARED', title: 'Canal Saint-Martin' },
         });
     });
 

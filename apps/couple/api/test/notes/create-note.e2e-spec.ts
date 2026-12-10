@@ -37,7 +37,7 @@ describe('Feature: a partner creates a note (R1, R2)', () => {
             });
         });
 
-        it('writes its outbox row, without the title', async () => {
+        it('writes its outbox row, with the title for the notification', async () => {
             const noteId = await notes.createdNoteId(PARTNER_A, 'Courses');
             const events = await readNoteEvents(notes.prisma, noteId);
             expect(events).toEqual([
@@ -48,7 +48,11 @@ describe('Feature: a partner creates a note (R1, R2)', () => {
                     userId: PARTNER_A,
                     version: 1,
                     published: false,
-                    eventData: { ownerId: PARTNER_A, visibility: 'SHARED' },
+                    eventData: {
+                        ownerId: PARTNER_A,
+                        visibility: 'SHARED',
+                        title: 'Courses',
+                    },
                 },
             ]);
         });

@@ -1,16 +1,15 @@
-import type { CalendarEventVisibility } from '@cocooning/couple-shared-kernel/enums';
 import { DomainEventBase } from '@cocooning/shared-kernel/domain';
 import {
     type CalendarEventEventParams,
+    type CalendarEventFactData,
     toDomainEventParams,
 } from './calendar-event-event-params';
 
-export type CalendarEventCreatedData = {
+export type CalendarEventCreatedData = CalendarEventFactData & {
     readonly ownerId: string;
-    readonly visibility: CalendarEventVisibility;
 };
 
-// The title, the description and the days belong to the couple: no event carries them (core.md rule 33).
+// The description belongs to the couple and stays out; the title and the day only for the notification (decision 0081).
 export class CalendarEventCreatedEvent extends DomainEventBase<CalendarEventCreatedData> {
     static readonly EVENT_NAME = 'agenda.calendar-event.created' as const;
 

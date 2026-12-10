@@ -11,6 +11,7 @@ export * from './note-card-status.enum';
 export * from './note-list-kind.enum';
 export * from './note-space.enum';
 export * from './note-visibility.enum';
+export * from './notification-category.enum';
 export * from './outing-area-kind.enum';
 export * from './outing-label-kind.enum';
 export * from './outing-price-range.enum';

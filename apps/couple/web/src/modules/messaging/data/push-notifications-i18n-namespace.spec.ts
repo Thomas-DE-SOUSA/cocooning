@@ -10,10 +10,13 @@ import {
 } from './push-notifications-i18n-namespace';
 
 const REQUIRED_KEYS = [
-    ...Object.values(PushNotificationKindEnum).map(
-        (kind) => `notification.${kind}`,
+    ...Object.values(PushNotificationKindEnum).flatMap((kind) => [
+        `notification.${kind}.title`,
+        `notification.${kind}.body`,
+    ]),
+    ...['generic', 'untitled', 'onDay', 'others', 'othersOne'].map(
+        (key) => `notification.${key}`,
     ),
-    'notification.generic',
     ...Object.values(PushNotificationsStatusEnum)
         .filter((status) => status !== PushNotificationsStatusEnum.CHECKING)
         .map((status) => `card.${status}`),

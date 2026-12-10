@@ -6,6 +6,7 @@ import {
     GroceryAisle,
     GroceryAisleRepository,
 } from '@cocooning/couple-server-business-logic/groceries';
+import type { DomainEvent } from '@cocooning/shared-kernel/domain';
 import { Logger, UnitOfWork } from '@cocooning/shared-kernel/ports';
 import { toGroceryAisleSnapshot } from '../mappers';
 import {
@@ -14,6 +15,7 @@ import {
     groceriesConflict,
 } from './groceries-conflicts';
 import { GroceriesPrismaAccess } from './groceries-prisma.access';
+import { appendGroceryEvents } from './grocery-event-prisma.writer';
 import { writeAisle, writeNewAisles } from './grocery-aisle-prisma.writer';
 
 const IN_SHOP_ORDER = [
@@ -48,8 +50,13 @@ export class GroceryAislePrismaRepository extends GroceryAisleRepository {
 
     override save(aisle: GroceryAisle): Promise<void> {
         const logContext = { aisleId: aisle.id.getValue() };
-        return this.access.write(logContext, GROCERY_AISLE_CONFLICTS, (tx) =>
-            writeAisle(tx, aisle),
+        return this.access.write(
+            logContext,
+            GROCERY_AISLE_CONFLICTS,
+            async (tx) => {
+                await writeAisle(tx, aisle);
+                await appendGroceryEvents(tx, aisle.getDomainEvents());
+            },
         );
     }
 
@@ -72,6 +79,7 @@ export class GroceryAislePrismaRepository extends GroceryAisleRepository {
                     where: { coupleId, id, version },
                 });
                 if (count === 0) throw groceriesConflict(VERSION_CONFLICT);
+                await appendGroceryEvents(tx, aisle.getDomainEvents());
             },
         );
     }
@@ -80,13 +88,19 @@ export class GroceryAislePrismaRepository extends GroceryAisleRepository {
     override async reorder(
         coupleId: string,
         aisleIds: ReadonlyArray<string>,
+        events: ReadonlyArray<DomainEvent>,
     ): Promise<void> {
-        await this.access.write({ coupleId }, GROCERY_AISLE_CONFLICTS, (tx) =>
-            tx.$executeRaw(Prisma.sql`
+        await this.access.write(
+            { coupleId },
+            GROCERY_AISLE_CONFLICTS,
+            async (tx) => {
+                await tx.$executeRaw(Prisma.sql`
                 UPDATE "grocery_aisle" AS "aisle"
                 SET "position" = "ordered"."rank" - 1
                 FROM unnest(${[...aisleIds]}::uuid[]) WITH ORDINALITY AS "ordered" ("id", "rank")
-                WHERE "aisle"."couple_id" = ${coupleId}::uuid AND "aisle"."id" = "ordered"."id"`),
+                WHERE "aisle"."couple_id" = ${coupleId}::uuid AND "aisle"."id" = "ordered"."id"`);
+                await appendGroceryEvents(tx, events);
+            },
         );
     }
 

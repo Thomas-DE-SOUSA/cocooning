@@ -32,6 +32,7 @@ export const LIST_USE_CASES = [
             new UnmarkGroceryProductMissingUseCase(
                 d.missing,
                 d.productPreconditions,
+                d.clock,
                 d.live,
             ),
     ),

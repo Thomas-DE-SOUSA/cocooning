@@ -52,7 +52,7 @@ describe('Feature: share a private date (R2)', () => {
             eventName: OutingSharedEvent.EVENT_NAME,
             aggregateId: outing.id.getValue(),
             context: AS_A,
-            data: null,
+            data: { visibility: 'SHARED', title: 'Da Mimmo' },
             occurredAt: NOW,
         };
         expect(ctx.outingRepository.persistedEvents).toEqual([expected]);

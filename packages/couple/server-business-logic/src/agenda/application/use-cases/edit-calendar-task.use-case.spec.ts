@@ -100,7 +100,11 @@ describe('Feature: edit a task (R19)', () => {
                 eventName: CalendarTaskEditedEvent.EVENT_NAME,
                 aggregateId: calendarTask.id.getValue(),
                 context: AS_B,
-                data: null,
+                data: {
+                    visibility: 'SHARED',
+                    title: 'Soin de la patte',
+                    day: '2026-12-09',
+                },
                 occurredAt: EDITED_AT,
             });
         });

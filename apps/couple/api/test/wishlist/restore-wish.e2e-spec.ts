@@ -34,7 +34,7 @@ describe('Feature: the author puts a wish back in their wishes (R11)', () => {
             userId: PARTNER_A,
             version: 3,
             published: false,
-            eventData: { claimedByPartner: true },
+            eventData: { title: 'Baskets', claimedByPartner: true },
         });
     });
 

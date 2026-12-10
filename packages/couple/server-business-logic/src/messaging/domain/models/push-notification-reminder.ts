@@ -3,6 +3,7 @@ import {
     CalendarEventVisibilityEnum,
     PushNotificationKindEnum,
 } from '@cocooning/couple-shared-kernel/enums';
+import { WebRouterEnum } from '@cocooning/couple-shared-kernel/routers';
 import type { OutboxEvent } from './outbox-event';
 import type { PushNotification } from './push-notification';
 
@@ -45,7 +46,8 @@ const recipientsOf = ({
     return { excludedPartnerId: null, recipientId: null };
 };
 
-// R21 of agenda: the reminder rings whoever does the task, both for « Nous deux », with its title (decision 0075).
+// R21 of agenda: the reminder rings whoever does the task, both for « Nous deux », with its title (decision 0075);
+// no gesture of the other, it belongs to no category (R18) and opens the agenda.
 export const calendarTaskReminderOf = (
     event: OutboxEvent,
 ): PushNotification | null => {
@@ -53,7 +55,10 @@ export const calendarTaskReminderOf = (
     return {
         coupleId: event.coupleId,
         kind: PushNotificationKindEnum.CALENDAR_TASK_REMINDER,
+        category: null,
         ...recipientsOf(event.data),
         title: event.data.title,
+        detail: null,
+        path: WebRouterEnum.AGENDA,
     };
 };

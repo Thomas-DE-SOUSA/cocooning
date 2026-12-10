@@ -1,13 +1,14 @@
 import { DomainEventBase } from '@cocooning/shared-kernel/domain';
 import {
     type CalendarEventEventParams,
+    type CalendarEventFactData,
     toDomainEventParams,
 } from './calendar-event-event-params';
 
-export class CalendarEventSharedEvent extends DomainEventBase<null> {
+export class CalendarEventSharedEvent extends DomainEventBase<CalendarEventFactData> {
     static readonly EVENT_NAME = 'agenda.calendar-event.shared' as const;
 
-    constructor(params: CalendarEventEventParams<null>) {
+    constructor(params: CalendarEventEventParams<CalendarEventFactData>) {
         super(toDomainEventParams(CalendarEventSharedEvent.EVENT_NAME, params));
     }
 }

@@ -72,10 +72,10 @@ Je donne un titre à ma note ; les espaces autour ne comptent pas, un titre vide
 
 ### R9. Une note qui devient visible pour l'autre le notifie
 
-Je crée une note partagée, ou je partage une note privée : le téléphone de l'autre affiche « Ton âme sœur a partagé une note avec toi », sans le titre. Une note privée ne notifie personne.
+Je crée une note partagée, ou je partage une note privée : le téléphone de l'autre affiche « Nouvelle liste : Ton âme sœur a partagé « Noël » avec toi ». La supprimer ou y écrire le prévient aussi ([règles des notifications](../messaging/notifications.md), R12 et R16, décision 0080). Une note privée ne notifie personne.
 
-- Dans le code : le relais de l'outbox du contexte `messaging` lit `note_event` ; `pushNotificationsOf` (`messaging/domain/models/push-notification-plan.ts`) fait d'un `NoteCreatedEvent` de visibilité `SHARED` (toute note créée, R2) ou d'un `NoteSharedEvent` un `NOTE_SHARED` pour l'autre partenaire seulement ; `NoteMadePrivateEvent` ne notifie personne ([décision 0051](../../decisions/messaging/0051-relais-des-notifications.md)). Dans la PWA, le service worker affiche la phrase de `NOTE_SHARED` (`pushNotificationOf`, `apps/couple/web/src/app/sw-push-notification.ts`) ; un toucher ouvre l'accueil des notes.
-- Source : [décision 0050](../../decisions/messaging/0050-regles-des-messages.md). Validée par : Thomas De Sousa, 2026-11-24.
+- Dans le code : le relais de l'outbox du contexte `messaging` lit `note_event` ; `pushNotificationsOf` (`messaging/domain/models/push-notification-rules-notes.ts`) fait d'un `NoteCreatedEvent` de visibilité `SHARED` (toute note créée, R2) ou d'un `NoteSharedEvent` un `NOTE_SHARED` pour l'autre partenaire seulement, avec le titre (`NoteFactData`) ; d'un `NoteDeletedEvent` commun `NOTE_DELETED` ; d'un `NoteWrittenEvent` un regroupement `NOTE_WRITTEN` ; `NoteMadePrivateEvent` ne notifie personne ([décision 0051](../../decisions/messaging/0051-relais-des-notifications.md)). Dans la PWA, le service worker affiche la phrase du genre (`pushNotificationOf`, `apps/couple/web/src/app/sw-push-notification.ts`) ; un toucher ouvre la liste, `/lists/<noteId>`.
+- Source : [décision 0050](../../decisions/messaging/0050-regles-des-messages.md), [décision 0080](../../decisions/messaging/0080-prevenu-de-ce-que-fait-l-autre.md). Validée par : Thomas De Sousa, 2026-11-24 et 2026-12-10.
 
 ## Cas et exceptions
 

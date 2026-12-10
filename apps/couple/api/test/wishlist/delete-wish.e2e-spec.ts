@@ -25,7 +25,7 @@ describe('Feature: the author deletes a wish (R5, R12)', () => {
         userId: PARTNER_A,
         version: 2,
         published: false,
-        eventData: { claimedByPartner },
+        eventData: { title: 'Baskets', claimedByPartner },
     });
 
     it('answers 204, deletes the claim with it, and writes an outbox row that tells the claimer', async () => {

@@ -107,7 +107,7 @@ Une ligne par recherche d'une fiche (modèle `NoteCardSearch`, fichier `notes-no
 
 ## `note_event`
 
-L'outbox du contexte (modèle `NoteEvent`, fichier `notes-event.prisma`, [décision 0021](../../decisions/0021-outbox-postgresql-relais-dans-l-api.md)), de même forme que `pairing_event` : écrite dans la transaction qui sauvegarde la note ou le dossier (`aggregate_id`), sans clé étrangère vers eux, l'événement leur survit. Aucun événement ne porte le titre ni le nom d'un dossier.
+L'outbox du contexte (modèle `NoteEvent`, fichier `notes-event.prisma`, [décision 0021](../../decisions/0021-outbox-postgresql-relais-dans-l-api.md)), de même forme que `pairing_event` : écrite dans la transaction qui sauvegarde la note ou le dossier (`aggregate_id`), sans clé étrangère vers eux, l'événement leur survit. Aucun événement ne porte le nom d'un dossier ; le titre d'une note n'est que dans ses événements qui notifient l'autre ([décision 0081](../../decisions/messaging/0081-modele-des-notifications-communes.md)). `notes.note.written` s'écrit avec `content_state`, dans la transaction de `NoteContentPrismaRepository.saveContent`, sa version suivant la dernière de l'outbox de la note.
 
 | Index ou contrainte | Colonnes | Pourquoi |
 |---|---|---|

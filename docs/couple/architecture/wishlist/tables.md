@@ -99,7 +99,7 @@ L'agrégat `GiftIdea` (modèle `GiftIdea`, fichier `wishlist-gift-idea.prisma`),
 
 ## `wishlist_event`
 
-L'outbox du contexte (modèle `WishlistEvent`, fichier `wishlist-event.prisma`, [décision 0021](../../decisions/0021-outbox-postgresql-relais-dans-l-api.md)), de même forme que `agenda_event`, écrite dans la transaction de l'envie, du claim ou de l'étiquette. Le relais de `messaging` la lit : `wishlist.wish.set-aside`, `wishlist.wish.restored` et `wishlist.wish.withdrawn` portent `claimedByPartner`, qui décide de la notification du partenaire (R10 à R12). Aucun événement ne porte le titre, les détails, le lien ni le nom d'une étiquette.
+L'outbox du contexte (modèle `WishlistEvent`, fichier `wishlist-event.prisma`, [décision 0021](../../decisions/0021-outbox-postgresql-relais-dans-l-api.md)), de même forme que `agenda_event`, écrite dans la transaction de l'envie, du claim ou de l'étiquette. Le relais de `messaging` la lit : `wishlist.wish.set-aside`, `wishlist.wish.restored` et `wishlist.wish.withdrawn` portent `claimedByPartner`, qui décide de la notification du partenaire (R10 à R12). Les événements d'une envie (`created`, `edited`, `set-aside`, `restored`, `withdrawn`) portent son titre (`title`), pour la notification de l'autre partenaire ([décision 0081](../../decisions/messaging/0081-modele-des-notifications-communes.md)) ; aucun ne porte les détails, le lien ni le nom d'une étiquette, et une idée de cadeau n'écrit rien.
 
 | Index ou contrainte | Colonnes | Pourquoi |
 |---|---|---|

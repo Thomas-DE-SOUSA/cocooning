@@ -39,7 +39,7 @@ describe('Feature: a partner creates a calendar event (R1, R3)', () => {
             });
         });
 
-        it('writes its outbox row, without the title, the description or the days', async () => {
+        it('writes its outbox row, with the title and the first day but without the description (decision 0081)', async () => {
             const calendarEventId = await agenda.createdId(PARTNER_A, WEEKEND);
             expect(
                 await readAgendaEvents(agenda.prisma, calendarEventId),
@@ -51,7 +51,12 @@ describe('Feature: a partner creates a calendar event (R1, R3)', () => {
                     userId: PARTNER_A,
                     version: 1,
                     published: false,
-                    eventData: { ownerId: PARTNER_A, visibility: 'SHARED' },
+                    eventData: {
+                        ownerId: PARTNER_A,
+                        visibility: 'SHARED',
+                        title: WEEKEND.title,
+                        day: WEEKEND.startsOn,
+                    },
                 },
             ]);
         });

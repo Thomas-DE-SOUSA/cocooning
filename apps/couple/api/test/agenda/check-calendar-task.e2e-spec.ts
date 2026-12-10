@@ -19,6 +19,7 @@ import {
 } from './agenda-test-data';
 import {
     calendarTaskOf,
+    MEDICINE,
     MONDAY,
     PRIVATE_CREAM,
     THURSDAY,
@@ -91,7 +92,11 @@ describe('Feature: the partners check and uncheck a task (R17, R18)', () => {
                     userId: PARTNER_B,
                     version: 2,
                     published: false,
-                    eventData: null,
+                    eventData: {
+                        visibility: 'SHARED',
+                        title: MEDICINE.title,
+                        day: TUESDAY,
+                    },
                 },
             ]);
         });

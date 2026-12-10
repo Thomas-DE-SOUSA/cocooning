@@ -16,9 +16,11 @@ import { OutingEditedEvent } from '../events/outing-edited.event';
 import { OutingMadePrivateEvent } from '../events/outing-made-private.event';
 import { OutingMarkedDoneEvent } from '../events/outing-marked-done.event';
 import { OutingMemoryEditedEvent } from '../events/outing-memory-edited.event';
+import { OutingPhotoAddedEvent } from '../events/outing-photo-added.event';
 import { OutingRevisitedEvent } from '../events/outing-revisited.event';
 import { OutingSharedEvent } from '../events/outing-shared.event';
 import {
+    type OutingFactData,
     type OutingsEventParams,
     outingsEventParamsOf,
 } from '../events/outings-event-params';
@@ -57,8 +59,8 @@ import type {
 
 const INITIAL_VERSION = 1;
 
-type OutingFactClass<TData> = new (
-    params: OutingsEventParams<TData>,
+type OutingFactClass<TExtra> = new (
+    params: OutingsEventParams<OutingFactData & TExtra>,
 ) => DomainEvent;
 
 // R1: a shared date is both partners'; a private one exists for its author only, the reads filter it out for the other.
@@ -77,7 +79,7 @@ export class Outing extends AggregateRoot {
             version: INITIAL_VERSION,
             metadata: EntityMetadata.create(now),
         });
-        const data = { ownerId: input.ownerId, visibility: input.visibility };
+        const data = { ownerId: input.ownerId };
         outing.record(OutingCreatedEvent, input.ownerId, now, data);
         return outing;
     }
@@ -89,7 +91,7 @@ export class Outing extends AggregateRoot {
     // R1: whoever sees the date edits it.
     edit(userId: string, details: OutingDetails, now: Date): void {
         this.props.details = details;
-        this.touch(OutingEditedEvent, userId, now, null);
+        this.touch(OutingEditedEvent, userId, now, {});
     }
 
     // R15, decision 0071: the position found for the address; the place search is no partner's act, so no event.
@@ -100,7 +102,7 @@ export class Outing extends AggregateRoot {
     // R2: only a private date can be shared, and only its author sees it.
     share(userId: string, now: Date): void {
         this.props.visibility = OutingVisibilityEnum.SHARED;
-        this.touch(OutingSharedEvent, userId, now, null);
+        this.touch(OutingSharedEvent, userId, now, {});
     }
 
     // R2: only the author makes a shared date private; R13: a done date stays shared.
@@ -108,13 +110,13 @@ export class Outing extends AggregateRoot {
         OutingAccessValidator.ensureOwner(this.props.ownerId, userId);
         this.ensureStatus(OutingStatusEnum.PLANNED);
         this.props.visibility = OutingVisibilityEnum.PRIVATE;
-        this.touch(OutingMadePrivateEvent, userId, now, null);
+        this.touch(OutingMadePrivateEvent, userId, now, {});
     }
 
     // R1: softly, for both partners.
     delete(userId: string, now: Date): void {
         this.props.metadata = this.props.metadata.recordDeletion(now);
-        this.record(OutingDeletedEvent, userId, now, null);
+        this.record(OutingDeletedEvent, userId, now, {});
     }
 
     // R12, R13: « On l'a fait » adds a memory, moves the date to « Souvenirs », private or shared as asked.
@@ -138,7 +140,7 @@ export class Outing extends AggregateRoot {
     revisit(userId: string, now: Date): void {
         this.ensureStatus(OutingStatusEnum.DONE);
         this.props.status = OutingStatusEnum.PLANNED;
-        this.touch(OutingRevisitedEvent, userId, now, null);
+        this.touch(OutingRevisitedEvent, userId, now, {});
     }
 
     // R12: the day and the word of one memory.
@@ -165,7 +167,8 @@ export class Outing extends AggregateRoot {
         const previous = this.props.photo;
         const photo = newOutingPhoto(contentType);
         this.props.photo = photo;
-        this.touch(OutingEditedEvent, userId, now, null);
+        const added = { outingMemoryId: null };
+        this.touch(OutingPhotoAddedEvent, userId, now, added);
         return outingPhotoReplacement(this.props.coupleId, photo, previous);
     }
 
@@ -173,7 +176,7 @@ export class Outing extends AggregateRoot {
     removePhoto(userId: string, now: Date): string {
         const photo = existingOutingPhoto(this.props.photo);
         this.props.photo = null;
-        this.touch(OutingEditedEvent, userId, now, null);
+        this.touch(OutingEditedEvent, userId, now, {});
         return this.fileKeyOf(photo);
     }
 
@@ -244,7 +247,9 @@ export class Outing extends AggregateRoot {
             outingMemoryId,
             photo,
         );
-        this.touch(OutingMemoryEditedEvent, userId, now, { outingMemoryId });
+        const Event =
+            photo === null ? OutingMemoryEditedEvent : OutingPhotoAddedEvent;
+        this.touch(Event, userId, now, { outingMemoryId });
     }
 
     private fileKeyOf(photo: OutingPhoto): string {
@@ -255,22 +260,25 @@ export class Outing extends AggregateRoot {
         OutingAccessValidator.ensureStatus(this.props.status, expected);
     }
 
-    private touch<TData>(
-        Event: OutingFactClass<TData>,
+    private touch<TExtra>(
+        Event: OutingFactClass<TExtra>,
         userId: string,
         now: Date,
-        data: TData,
+        extra: TExtra,
     ): void {
         this.props.metadata = this.props.metadata.recordUpdate(now);
-        this.record(Event, userId, now, data);
+        this.record(Event, userId, now, extra);
     }
 
-    private record<TData>(
-        Event: OutingFactClass<TData>,
+    // Decision 0081: every fact says the name and the visibility after the gesture.
+    private record<TExtra>(
+        Event: OutingFactClass<TExtra>,
         userId: string,
         now: Date,
-        data: TData,
+        extra: TExtra,
     ): void {
+        const { visibility, details } = this.props;
+        const data = { visibility, title: details.name.value, ...extra };
         this.addDomainEvent(
             new Event(outingsEventParamsOf(this.props, userId, now, data)),
         );

@@ -20,7 +20,7 @@ describe('Feature: a partner adds a wish (R1, R2)', () => {
     afterAll(() => wishlist.stop());
     beforeEach(() => wishlist.reset());
 
-    it('answers 201 with the wish, available, and writes its outbox row without its content', async () => {
+    it('answers 201 with the wish, available, and writes its outbox row with its title only', async () => {
         const response = await wishlist.create(PARTNER_A);
         const { wishId } = wishOf(response);
         expect(response).toEqual({ status: 201, body: sneakersOfA(wishId) });
@@ -32,7 +32,7 @@ describe('Feature: a partner adds a wish (R1, R2)', () => {
                 userId: PARTNER_A,
                 version: 1,
                 published: false,
-                eventData: { ownerId: PARTNER_A },
+                eventData: { ownerId: PARTNER_A, title: 'Baskets' },
             },
         ]);
     });

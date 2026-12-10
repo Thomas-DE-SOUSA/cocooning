@@ -15,14 +15,15 @@ export class RelayOutboxEventsUseCase {
         private readonly batchSize: number,
     ) {}
 
-    // R10: claim a batch, attempt its notifications, then mark it published, in one transaction: at least once.
+    // R10, R16: claim a batch, attempt its notifications and those of the quiet digests, then mark it published, in
+    // one transaction: at least once.
     async execute(): Promise<void> {
         const now = this.dateTimeProvider.now();
         await this.unitOfWork.run(async () => {
             const events = await this.outboxEventRepository.claimPending(
                 this.batchSize,
             );
-            await this.pushNotificationService.notify(events);
+            await this.pushNotificationService.notify(events, now);
             await this.outboxEventRepository.markPublished(events, now);
         });
     }

@@ -1,6 +1,6 @@
 import { OutingsExceptionCodeEnum } from '@cocooning/couple-contract/outings';
 import { readOutingEvents } from '@cocooning/couple-e2e-shared/fixtures';
-import { OutingEditedEvent } from '@cocooning/couple-server-business-logic/outings';
+import { OutingPhotoAddedEvent } from '@cocooning/couple-server-business-logic/outings';
 import { INSTANT_PHOTO_MAX_BYTES } from '@cocooning/couple-shared-kernel/limits';
 import { ApiRouterEnum } from '@cocooning/couple-shared-kernel/routers';
 import { OutingsTestApp } from './outings-test-app';
@@ -61,18 +61,22 @@ describe('Feature: a photo of the phone for a date (R1, R3, decision 0069)', () 
         );
     });
 
-    it('writes an edited outbox row, without the bytes', async () => {
+    it('writes a photo added outbox row, without the bytes', async () => {
         const outingId = await outings.createdId(PARTNER_A, walk);
         await outings.uploadPhoto(PARTNER_A, outingId);
         const events = await readOutingEvents(outings.prisma, outingId);
         expect(events[1]).toEqual({
-            eventName: OutingEditedEvent.EVENT_NAME,
+            eventName: OutingPhotoAddedEvent.EVENT_NAME,
             coupleId: COUPLE_ID,
             aggregateId: outingId,
             userId: PARTNER_A,
             version: 2,
             published: false,
-            eventData: null,
+            eventData: {
+                visibility: 'SHARED',
+                title: 'Canal Saint-Martin',
+                outingMemoryId: null,
+            },
         });
     });
 

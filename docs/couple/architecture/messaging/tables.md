@@ -1,6 +1,6 @@
 # Tables des messages
 
-Cette page décrit les cinq tables PostgreSQL du contexte `messaging` : leurs colonnes, leurs index et leurs contraintes. À lire avant de modifier `packages/couple/prisma/prisma/models/messaging-*.prisma` ou les adaptateurs Prisma de `FlashMessageRepository`, `InstantPhotoRepository`, `PhotoPromptRepository`, `PushSubscriptionRepository` et `OutboxEventRepository`.
+Cette page décrit les tables PostgreSQL du contexte `messaging` : leurs colonnes, leurs index et leurs contraintes. À lire avant de modifier `packages/couple/prisma/prisma/models/messaging-*.prisma` ou les adaptateurs Prisma de `FlashMessageRepository`, `InstantPhotoRepository`, `PhotoPromptRepository`, `PushSubscriptionRepository`, `NotificationPreferenceRepository`, `NotificationDigestRepository` et `OutboxEventRepository`.
 
 Les tables naissent avec la migration `20261124200000_messaging_feed`, puis `photo_prompt` avec `20261124230000_messaging_photo_prompt` et `push_subscription` avec `20261124234500_messaging_push_subscription` (`packages/couple/prisma/prisma/migrations/`). Les dates sont des `TIMESTAMP(3)` sans fuseau, écrites en UTC par Prisma. Les octets des photos ne sont pas en base : ils sont dans le volume `files` de la VM ([décision 0027](../../decisions/0027-stockage-des-photos.md)).
 
@@ -80,6 +80,45 @@ L'agrégat `PushSubscription` (modèle `PushSubscription`, fichier `messaging-pu
 | `push_subscription_pkey` | `id` | Clé primaire |
 | `push_subscription_couple_id_endpoint_key` | `couple_id`, `endpoint`, unique | Un abonnement par téléphone et par couple (R11) ; deux abonnements simultanés du même téléphone, le second traduit en `PUSH_SUBSCRIPTION_VERSION_CONFLICT`. Sert aussi `findByEndpoint`, `findOfOwner` et `findOfCouples` (`couple_id` en tête) |
 
+## `messaging_notification_preference`
+
+Les réglages de chaque partenaire (R18, modèle `NotificationPreference`, fichier `messaging-notification-preference.prisma`), créés par la migration `20261210110000_messaging_notification_preference` ([décision 0081](../../decisions/messaging/0081-modele-des-notifications-communes.md)). Une ligne par catégorie que le partenaire a touchée : pas de ligne vaut allumée, donc tout est allumé au départ sans données à migrer. Ni version ni `deleted_at` : `NotificationPreferencePrismaRepository.save` est un `upsert` Prisma (`INSERT … ON CONFLICT DO UPDATE`), idempotent, même pour deux envois au même instant.
+
+| Colonne | Type | Rôle |
+|---|---|---|
+| `couple_id` | `UUID` | Couple du partenaire (`core.md` règle 27) |
+| `user_id` | `UUID` | Partenaire du réglage, celui de la session : personne ne règle pour l'autre |
+| `category` | `VARCHAR(20)` | Valeur de `NotificationCategoryEnum` ; seules les catégories connues sont lues (une ligne d'une catégorie retirée ne compte pas) |
+| `enabled` | `BOOLEAN` | Allumée ou coupée |
+| `created_at`, `updated_at` | `TIMESTAMP(3)` | Premier et dernier réglage, de `DateTimeProvider` |
+
+| Index ou contrainte | Colonnes | Pourquoi |
+|---|---|---|
+| `messaging_notification_preference_pkey` | `couple_id`, `user_id`, `category` | Un réglage par partenaire et catégorie ; sert `findOfPartner` et la lecture du relais, `findSwitchedOffOfCouples` (`couple_id = ANY`, `enabled = false`) |
+
+## `messaging_notification_digest`
+
+Les regroupements des notifications (R16, modèle `NotificationDigest`, fichier `messaging-notification-digest.prisma`), créés par la migration `20261210120000_messaging_notification_digest` ([décision 0081](../../decisions/messaging/0081-modele-des-notifications-communes.md)). Seul le relais l'écrit, dans sa transaction : pas de version. Un regroupement n'est jamais supprimé, il est vidé (`count` 0, `names` vide) après son envoi : sa ligne garde `last_sent_at`, qui limite l'écriture d'une note à une notification par heure, et ne compte qu'une ligne par destinataire et par clé (deux pour « Chez nous », deux par note écrite).
+
+| Colonne | Type | Rôle |
+|---|---|---|
+| `couple_id` | `UUID` | Couple (`core.md` règle 27) |
+| `recipient_id` | `UUID` | Le partenaire prévenu : l'autre que l'auteur des gestes (R14) |
+| `key` | `VARCHAR(80)` | Ce qui est regroupé : `GROCERIES:HOME`, `NOTE:<noteId>` (`NOTE_WRITING_DIGEST_KEY_PREFIX`) |
+| `kind`, `category` | `VARCHAR(40)`, `VARCHAR(20)` | Genre (`PushNotificationKindEnum`) et catégorie (`NotificationCategoryEnum`) de la notification à envoyer ; seules les valeurs connues sont lues |
+| `title` | `VARCHAR(120)`, nullable | Le nom de la chose (une note), contenu du couple jamais journalisé |
+| `path` | `VARCHAR(200)` | La route de la PWA à ouvrir (R17) |
+| `count` | `INTEGER` | Les gestes comptés depuis le dernier vidage ; un produit retrouvé « on l'a » en retire un, et peut le faire passer sous zéro |
+| `names` | `JSONB` | Les trois premiers noms (`NOTIFICATION_DIGEST_MAX_NAMES`), tableau de chaînes |
+| `last_gesture_at` | `TIMESTAMP(3)` | Le dernier geste : le regroupement part `NOTIFICATION_DIGEST_QUIET_MS` (2 minutes) après |
+| `last_sent_at` | `TIMESTAMP(3)`, nullable | Le dernier envoi ; une note ne repart pas avant `NOTE_WRITING_NOTIFICATION_MIN_INTERVAL_MS` (1 heure) |
+
+| Index ou contrainte | Colonnes | Pourquoi |
+|---|---|---|
+| `messaging_notification_digest_pkey` | `couple_id`, `recipient_id`, `key` | Un regroupement par destinataire et clé ; sert `findOfKeys` (`FOR UPDATE`) et l'`INSERT … ON CONFLICT DO UPDATE` de `saveAll` (un `unnest` pour tous) |
+
+`claimQuiet` lit entre couples, comme la réserve de l'outbox : `last_gesture_at <= now - 2 min AND (count <> 0 OR names <> '[]') FOR UPDATE SKIP LOCKED`, sans index (quelques lignes pour un couple).
+
 ## `messaging_event`
 
 L'outbox du contexte (modèle `MessagingEvent`, fichier `messaging-event.prisma`, [décision 0021](../../decisions/0021-outbox-postgresql-relais-dans-l-api.md)), de même forme que `agenda_event` : écrite dans la transaction qui sauvegarde le mot, la photo ou les invitations d'un passage de la tâche, sans clé étrangère vers eux. Aucun événement ne porte le texte d'un mot ni la photo, ni l'heure tirée d'une invitation ; les événements d'envoi portent `ownerId`, ceux d'une invitation ont l'UUID nul pour `user_id`.
@@ -92,4 +131,4 @@ L'outbox du contexte (modèle `MessagingEvent`, fichier `messaging-event.prisma`
 
 ## Lecture des outbox par le relais
 
-Le relais des notifications ([le relais](relay.md)) lit `note_event`, `agenda_event`, `messaging_event` et `wishlist_event` (des envies, [ses tables](../wishlist/tables.md)) par `OutboxEventPrismaRepository` : `published = false`, trié par `occurred_at` puis `id`, `FOR UPDATE SKIP LOCKED`, une requête par table servie par l'index `(published, occurred_at)`, puis `published = true` et `published_at` par un `updateMany` par table. La migration `20261124234500_messaging_push_subscription` a marqué publiés, à l'heure de son déploiement, tous les événements non publiés de ces trois tables : les événements d'avant le relais ne notifient personne. `pairing_event` n'est pas lu.
+Le relais des notifications ([le relais](relay.md)) lit `note_event`, `agenda_event`, `messaging_event`, `wishlist_event` (des envies, [ses tables](../wishlist/tables.md)) `outing_event` (des dates, [ses tables](../outings/tables.md), décision 0081) et `grocery_event` (des courses, [ses tables](../groceries/tables.md), née vide) par `OutboxEventPrismaRepository` : `published = false`, trié par `occurred_at` puis `id`, `FOR UPDATE SKIP LOCKED`, une requête par table servie par l'index `(published, occurred_at)`, puis `published = true` et `published_at` par un `updateMany` par table. La migration `20261124234500_messaging_push_subscription` a marqué publiés, à l'heure de son déploiement, tous les événements non publiés de ces trois tables : les événements d'avant le relais ne notifient personne. La migration `20261210100000_messaging_outing_event_relay` a fait de même pour `outing_event`. `pairing_event` n'est pas lu.

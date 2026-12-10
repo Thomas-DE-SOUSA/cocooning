@@ -54,7 +54,11 @@ describe('Feature: a partner corrects a memory (R12)', () => {
             userId: PARTNER_B,
             version: 3,
             published: false,
-            eventData: { outingMemoryId: memoryId },
+            eventData: {
+                visibility: 'SHARED',
+                title: 'Canal Saint-Martin',
+                outingMemoryId: memoryId,
+            },
         });
     });
 

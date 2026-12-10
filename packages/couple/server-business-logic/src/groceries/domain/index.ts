@@ -1,3 +1,4 @@
+export * from './events';
 export * from './exceptions';
 export * from './models';
 export * from './ports';

@@ -1,4 +1,5 @@
 import { PushDeliveryOutcomeEnum } from '../enums/push-delivery-outcome.enum';
+import type { NotificationPreference } from './notification-preference';
 import type {
     PushDelivery,
     PushDeliveryReport,
@@ -6,7 +7,7 @@ import type {
 } from './push-notification';
 import type { PushSubscription } from './push-subscription.aggregate';
 
-// R10: every phone of the couple, but never those of the partner who acted; R21 of agenda: only those of one partner.
+// R10, R14: every phone of the couple, but never those of the partner who acted; R21 of agenda: only those of one partner.
 const isRecipient = (
     { coupleId, excludedPartnerId, recipientId }: PushNotification,
     subscription: PushSubscription,
@@ -15,17 +16,38 @@ const isRecipient = (
     subscription.ownerId !== excludedPartnerId &&
     (recipientId === null || subscription.ownerId === recipientId);
 
+// R18: the owner of the phone switched the category off; the photo prompt and a task reminder have none.
+const isSwitchedOff = (
+    { category }: PushNotification,
+    subscription: PushSubscription,
+    switchedOff: ReadonlyArray<NotificationPreference>,
+): boolean =>
+    category !== null &&
+    switchedOff.some(
+        (p) =>
+            p.coupleId === subscription.coupleId &&
+            p.partnerId === subscription.ownerId &&
+            p.category === category,
+    );
+
 export function deliveriesOf(
     notifications: ReadonlyArray<PushNotification>,
     subscriptions: ReadonlyArray<PushSubscription>,
+    switchedOff: ReadonlyArray<NotificationPreference>,
 ): ReadonlyArray<PushDelivery> {
     return notifications.flatMap((notification) =>
         subscriptions
             .filter((subscription) => isRecipient(notification, subscription))
+            .filter(
+                (subscription) =>
+                    !isSwitchedOff(notification, subscription, switchedOff),
+            )
             .map((subscription) => ({
                 subscription,
                 kind: notification.kind,
                 title: notification.title,
+                detail: notification.detail,
+                path: notification.path,
             })),
     );
 }

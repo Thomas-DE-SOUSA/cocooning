@@ -1,4 +1,6 @@
 import type { ExecutionContext } from '@cocooning/shared-kernel/domain';
+import type { DateTimeProvider } from '@cocooning/shared-kernel/ports';
+import { groceryAislesReorderedEventOf } from '../../domain/models/grocery-aisles-order';
 import { changeOfEveryList } from '../../domain/models/grocery-change';
 import type { GroceryAisleRepository } from '../../domain/ports/grocery-aisle.repository';
 import type { GroceryLiveNotifier } from '../../domain/ports/grocery-live-notifier';
@@ -17,6 +19,7 @@ export class ReorderGroceryAislesUseCase {
     constructor(
         private readonly aisleRepository: GroceryAisleRepository,
         private readonly aislePreconditionService: GroceryAislePreconditionService,
+        private readonly dateTimeProvider: DateTimeProvider,
         private readonly liveNotifier: GroceryLiveNotifier,
     ) {}
 
@@ -28,7 +31,9 @@ export class ReorderGroceryAislesUseCase {
             context,
             command.aisleIds,
         );
-        await this.aisleRepository.reorder(context.coupleId, command.aisleIds);
+        await this.aisleRepository.reorder(context.coupleId, command.aisleIds, [
+            groceryAislesReorderedEventOf(context, this.dateTimeProvider.now()),
+        ]);
         this.liveNotifier.notify([changeOfEveryList(context, null)]);
         const aisles = await this.aisleRepository.findAll(context.coupleId);
         return toGroceryAisleViews(aisles);

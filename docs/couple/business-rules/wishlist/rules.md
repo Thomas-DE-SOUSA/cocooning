@@ -75,9 +75,9 @@ Par un appui long sur mon envie, je la mets de côté. Mon âme sœur la voit gr
 
 ### R10. Celui qui comptait l'offrir est prévenu, en secret
 
-Si mon âme sœur l'avait prise, elle reste grisée dans son « À offrir » (« ne l'achète pas ») et son téléphone affiche « Ton âme sœur a mis de côté un cadeau que tu comptais offrir », sans le titre. Moi, je ne sais pas qu'elle l'avait prise.
+Si mon âme sœur l'avait prise, elle reste grisée dans son « À offrir » (« ne l'achète pas ») et son téléphone affiche « Cadeau mis de côté : Ton âme sœur a mis de côté « Écharpe », que tu comptais offrir » (décision 0080). Moi, je ne sais pas qu'elle l'avait prise.
 
-- Dans le code : `SetWishAsideUseCase` lit le claim (`WishClaimRepository.findByWish`) et `WishSetAsideEvent` porte `claimedByPartner` ; le relais de `messaging` en fait `WISH_SET_ASIDE` pour l'autre partenaire seulement (`push-notification-plan.ts`), phrase dans `apps/couple/web/src/i18n/locales/fr/messaging/push.json`, sans titre. Le claim reste : l'envie apparaît `SET_ASIDE` dans « À offrir ». Écran : dans « À offrir », l'envie reste grisée avec « Mis de côté pour l'instant : ne l'achète pas. Il reste dans ta liste. », sans case « Acheté ».
+- Dans le code : `SetWishAsideUseCase` lit le claim (`WishClaimRepository.findByWish`) et `WishSetAsideEvent` porte `claimedByPartner` ; le relais de `messaging` en fait `WISH_SET_ASIDE` pour l'autre partenaire seulement (`push-notification-rules-wishlist.ts`), avec le titre de l'envie (`WishClaimNoticeData`), phrase dans `apps/couple/web/src/i18n/locales/fr/messaging/push.json`. Le claim reste : l'envie apparaît `SET_ASIDE` dans « À offrir ». Écran : dans « À offrir », l'envie reste grisée avec « Mis de côté pour l'instant : ne l'achète pas. Il reste dans ta liste. », sans case « Acheté ».
 - Source : décision 0060. Validée par : Thomas De Sousa, 2026-12-02 (« go »).
 
 ### R11. Je la remets dans mes envies sans la recréer

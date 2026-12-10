@@ -48,7 +48,7 @@ describe('Feature: delete a date (R1)', () => {
             eventName: OutingDeletedEvent.EVENT_NAME,
             aggregateId: outing.id.getValue(),
             context: AS_B,
-            data: null,
+            data: { visibility: 'SHARED', title: 'Da Mimmo' },
             occurredAt: DELETED_AT,
         };
         expect(ctx.outingRepository.persistedEvents).toEqual([expected]);

@@ -64,7 +64,11 @@ describe('Feature: remove the photo of a memory (R12)', () => {
                 eventName: OutingMemoryEditedEvent.EVENT_NAME,
                 aggregateId: outing.id.getValue(),
                 context: AS_B,
-                data: { outingMemoryId: memoryId },
+                data: {
+                    visibility: 'SHARED',
+                    title: 'Da Mimmo',
+                    outingMemoryId: memoryId,
+                },
                 occurredAt: REMOVED_AT,
             },
         ]);

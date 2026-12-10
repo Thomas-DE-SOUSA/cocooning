@@ -1,22 +1,41 @@
-import type { PushNotificationKind } from '@cocooning/couple-shared-kernel/enums';
+import type {
+    NotificationCategory,
+    PushNotificationKind,
+} from '@cocooning/couple-shared-kernel/enums';
 import type { PushDeliveryOutcome } from '../enums/push-delivery-outcome.enum';
 import type { PushSubscription } from './push-subscription.aggregate';
 
-// A notification of a couple: to both partners, to the one who did not act (excludedPartnerId), or to one partner (recipientId).
-// Only a task reminder carries a title (R21 of agenda, decision 0075).
-export type PushNotification = {
-    readonly coupleId: string;
-    readonly kind: PushNotificationKind;
-    readonly excludedPartnerId: string | null;
-    readonly recipientId: string | null;
-    readonly title: string | null;
+// R16: a grouped notification counts the gestures and names the first things, « et N autres » after them.
+export type DigestDetail = {
+    readonly count: number;
+    readonly names: ReadonlyArray<string>;
 };
 
-// One notification to one phone; the payload is the kind, and the title of a task reminder (R10, core.md rule 33).
-export type PushDelivery = {
-    readonly subscription: PushSubscription;
+// R15: the calendar day (YYYY-MM-DD) of an agenda event, « du samedi 12 ».
+export type DayDetail = { readonly day: string };
+
+export type NotificationDetail = DigestDetail | DayDetail;
+
+// What the phone shows and opens (R15, R17): the kind, the name of the thing, its detail and the PWA route to open.
+export type PushPayload = {
     readonly kind: PushNotificationKind;
     readonly title: string | null;
+    readonly detail: NotificationDetail | null;
+    readonly path: string;
+};
+
+// A notification of a couple: to both partners, to the one who did not act (excludedPartnerId, R14), or to one partner
+// (recipientId). Its category is switched off per partner (R18); the photo prompt and a task reminder have none.
+export type PushNotification = PushPayload & {
+    readonly coupleId: string;
+    readonly category: NotificationCategory | null;
+    readonly excludedPartnerId: string | null;
+    readonly recipientId: string | null;
+};
+
+// One notification to one phone; title and detail are the couple's content, never logged (core.md rule 33).
+export type PushDelivery = PushPayload & {
+    readonly subscription: PushSubscription;
 };
 
 export type PushDeliveryReport = {

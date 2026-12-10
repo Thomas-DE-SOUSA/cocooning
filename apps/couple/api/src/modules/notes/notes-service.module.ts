@@ -8,6 +8,7 @@ import {
     LoadNoteDocumentUseCase,
     MakeNotePrivateUseCase,
     NoteCoupleGuardService,
+    NoteWritingService,
     PairedCoupleProvider,
     RenameNoteUseCase,
     SaveNoteDocumentUseCase,
@@ -76,7 +77,13 @@ const useCases = [
     ),
     notesUseCase(
         SaveNoteDocumentUseCase,
-        (d) => new SaveNoteDocumentUseCase(d.contents, d.checklist, d.clock),
+        (d) =>
+            new SaveNoteDocumentUseCase(
+                d.contents,
+                new NoteWritingService(d.repository),
+                d.checklist,
+                d.clock,
+            ),
     ),
     ...FOLDER_USE_CASES,
     ...CARD_USE_CASES,

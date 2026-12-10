@@ -1,0 +1,15 @@
+/// R18 of messaging: one category of notification switched on or off by a partner, for their account.
+/// No row means switched on (decision 0081). No version, no deletedAt: an idempotent upsert, never removed.
+model NotificationPreference {
+  coupleId  String   @map("couple_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  /// A value of NotificationCategoryEnum of the couple shared kernel.
+  category  String   @db.VarChar(20)
+  enabled   Boolean
+  createdAt DateTime @map("created_at")
+  updatedAt DateTime @map("updated_at")
+
+  // One setting per partner and category (core.md rule 27: coupleId leads); serves findOfPartner and the relay.
+  @@id([coupleId, userId, category])
+  @@map("messaging_notification_preference")
+}

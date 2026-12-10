@@ -70,21 +70,25 @@ describe('Feature: create a task (R15)', () => {
             ]);
         });
 
-        it('persists then publishes one created event, without its title or days (R21)', async () => {
+        it('persists then publishes one created event, with its title and first day (decision 0081)', async () => {
             await create();
             const expected = {
                 eventId: '00000000-0000-7000-8000-000000000002',
                 eventName: CalendarTaskCreatedEvent.EVENT_NAME,
                 aggregateId: FIRST_ID,
                 context: AS_A,
-                data: { ownerId: PARTNER_A, visibility: SHARED },
+                data: {
+                    ownerId: PARTNER_A,
+                    visibility: SHARED,
+                    title: 'Médicament du chat',
+                    day: '2026-12-07',
+                },
                 occurredAt: NOW,
             };
             expect(ctx.calendarTaskRepository.persistedEvents).toEqual([
                 expected,
             ]);
             expect(ctx.eventPublisher.published).toEqual([expected]);
-            expect(JSON.stringify(expected)).not.toContain(MEDICINE.title);
         });
     });
 

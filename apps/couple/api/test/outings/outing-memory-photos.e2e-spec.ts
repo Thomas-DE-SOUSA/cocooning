@@ -1,6 +1,6 @@
 import { OutingsExceptionCodeEnum } from '@cocooning/couple-contract/outings';
 import { readOutingEvents } from '@cocooning/couple-e2e-shared/fixtures';
-import { OutingMemoryEditedEvent } from '@cocooning/couple-server-business-logic/outings';
+import { OutingPhotoAddedEvent } from '@cocooning/couple-server-business-logic/outings';
 import { OutingsTestApp } from './outings-test-app';
 import {
     COUPLE_ID,
@@ -44,7 +44,7 @@ describe('Feature: the photo of a memory (R1, R12, decision 0069)', () => {
         outingOf(await outings.get(PARTNER_A, outingId)).memories[0]?.photoId ??
         null;
 
-    it('lets the partner give a memory a photo, read by both, with a memory edited outbox row', async () => {
+    it('lets the partner give a memory a photo, read by both, with a photo added outbox row', async () => {
         const response = await outings.uploadPhoto(
             PARTNER_B,
             outingId,
@@ -68,13 +68,17 @@ describe('Feature: the photo of a memory (R1, R12, decision 0069)', () => {
         );
         const events = await readOutingEvents(outings.prisma, outingId);
         expect(events[2]).toEqual({
-            eventName: OutingMemoryEditedEvent.EVENT_NAME,
+            eventName: OutingPhotoAddedEvent.EVENT_NAME,
             coupleId: COUPLE_ID,
             aggregateId: outingId,
             userId: PARTNER_B,
             version: 3,
             published: false,
-            eventData: { outingMemoryId: memoryId },
+            eventData: {
+                visibility: 'SHARED',
+                title: 'Canal Saint-Martin',
+                outingMemoryId: memoryId,
+            },
         });
     });
 

@@ -53,7 +53,11 @@ describe('Feature: « On l’a fait » (R12, R13)', () => {
             userId: PARTNER_B,
             version: 2,
             published: false,
-            eventData: { outingMemoryId: memory?.outingMemoryId },
+            eventData: {
+                visibility: 'SHARED',
+                title: 'Canal Saint-Martin',
+                outingMemoryId: memory?.outingMemoryId,
+            },
         });
     });
 

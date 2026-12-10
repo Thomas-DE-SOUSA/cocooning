@@ -92,7 +92,7 @@ describe('Feature: edit a date (R1, R3 to R5, R10)', () => {
                 eventName: OutingEditedEvent.EVENT_NAME,
                 aggregateId: outing.id.getValue(),
                 context: AS_B,
-                data: null,
+                data: { visibility: 'SHARED', title: 'Da Mimmo' },
                 occurredAt: EDITED_AT,
             };
             expect(ctx.outingRepository.persistedEvents).toEqual([expected]);

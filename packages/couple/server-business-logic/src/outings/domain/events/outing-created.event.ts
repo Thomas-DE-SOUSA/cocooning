@@ -1,16 +1,15 @@
-import type { OutingVisibility } from '@cocooning/couple-shared-kernel/enums';
 import { DomainEventBase } from '@cocooning/shared-kernel/domain';
 import {
+    type OutingFactData,
     type OutingsEventParams,
     toOutingsDomainEventParams,
 } from './outings-event-params';
 
-export type OutingCreatedData = {
+export type OutingCreatedData = OutingFactData & {
     readonly ownerId: string;
-    readonly visibility: OutingVisibility;
 };
 
-// The name, the address and every detail belong to the couple: no event carries them (core.md rule 33).
+// The address and every other detail belong to the couple: no event carries them (core.md rule 33).
 export class OutingCreatedEvent extends DomainEventBase<OutingCreatedData> {
     static readonly EVENT_NAME = 'outings.outing.created' as const;
 

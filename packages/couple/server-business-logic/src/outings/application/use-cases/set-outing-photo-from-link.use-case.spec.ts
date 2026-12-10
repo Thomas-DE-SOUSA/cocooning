@@ -4,7 +4,7 @@ import {
     OutingVisibilityEnum,
 } from '@cocooning/couple-shared-kernel/enums';
 import type { ExecutionContext } from '@cocooning/shared-kernel/domain';
-import { OutingEditedEvent } from '../../domain/events/outing-edited.event';
+import { OutingPhotoAddedEvent } from '../../domain/events/outing-photo-added.event';
 import type { OutingLabel } from '../../domain/models/outing-label.aggregate';
 import type { Outing } from '../../domain/models/outing.aggregate';
 import { OutingId } from '../../domain/value-objects/outing-id.vo';
@@ -44,7 +44,7 @@ describe('Feature: the image « Remplir » found becomes the photo of the date (
             imageUrl: PLACE_IMAGE,
         });
 
-    it('downloads the image once and stores it as a photo of the phone, with one edited event', async () => {
+    it('downloads the image once and stores it as a photo of the phone, with one photo added event', async () => {
         ctx.linkReader.givenImage(PLACE_IMAGE, PNG_PHOTO);
         await expect(setFromLink()).resolves.toMatchObject({
             photoId: idOf(13),
@@ -61,10 +61,14 @@ describe('Feature: the image « Remplir » found becomes the photo of the date (
         expect(ctx.eventPublisher.published).toEqual([
             {
                 eventId: idOf(14),
-                eventName: OutingEditedEvent.EVENT_NAME,
+                eventName: OutingPhotoAddedEvent.EVENT_NAME,
                 aggregateId: outing.id.getValue(),
                 context: AS_B,
-                data: null,
+                data: {
+                    visibility: 'SHARED',
+                    title: 'Da Mimmo',
+                    outingMemoryId: null,
+                },
                 occurredAt: CHANGED_AT,
             },
         ]);

@@ -58,7 +58,7 @@ describe('Feature: the author gives their wish a photo of the phone (R2, R5)', (
             ).resolves.toMatchObject({ contentType: 'image/png' });
         });
 
-        it('writes an edited outbox row, without the bytes', async () => {
+        it('writes an edited outbox row with the title, without the bytes', async () => {
             const wishId = await wishlist.createdId(PARTNER_A);
             await wishlist.uploadPhoto(PARTNER_A, wishId);
             const events = await readWishlistEvents(wishlist.prisma, wishId);
@@ -69,7 +69,7 @@ describe('Feature: the author gives their wish a photo of the phone (R2, R5)', (
                 userId: PARTNER_A,
                 version: 2,
                 published: false,
-                eventData: null,
+                eventData: { title: 'Baskets' },
             });
         });
 
