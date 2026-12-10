@@ -25,6 +25,7 @@ export * from './fake-outings.gateway';
 export * from './fake-pairing.gateway';
 export * from './fake-photo-prompt.gateway';
 export * from './fake-push-subscription.gateway';
+export * from './fake-urgent-alert.gateway';
 export * from './fake-wish-claims.gateway';
 export * from './fake-wish-labels.gateway';
 export * from './fake-wish-photos.gateway';
