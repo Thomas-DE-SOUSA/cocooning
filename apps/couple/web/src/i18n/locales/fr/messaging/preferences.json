@@ -2,32 +2,26 @@
     "card": {
         "title": "Me prévenir quand ton âme sœur…",
         "subtitle": "ajoute, modifie ou supprime quelque chose en commun. Vaut pour tes deux téléphones.",
-        "footer": "🔒 Jamais rien de ce que ton âme sœur garde pour soi : ses idées de cadeau, ce qu'il ou elle met de côté pour toi, ses listes et dates privées, son « Chez moi »."
+        "footer": "🔒 Jamais rien de ce que ton âme sœur garde pour soi."
     },
     "category": {
         "MESSAGES": {
-            "name": "Messages et photos",
-            "hint": "Ses mots flash et ses photos"
+            "name": "Messages et photos"
         },
         "AGENDA": {
-            "name": "Agenda",
-            "hint": "Événements et tâches communs : ajoutés, modifiés, supprimés, tâches cochées"
+            "name": "Agenda"
         },
         "WISHLIST": {
-            "name": "Wishlist",
-            "hint": "Ses envies : ajoutées, modifiées, supprimées"
+            "name": "Wishlist"
         },
         "OUTINGS": {
-            "name": "Dates",
-            "hint": "Nos dates, « On l'a fait », souvenirs et photos"
+            "name": "Dates"
         },
         "GROCERIES": {
-            "name": "Courses",
-            "hint": "« Chez nous » et les rayons, en une notification quand c'est fini"
+            "name": "Courses"
         },
         "NOTES": {
-            "name": "Listes et notes",
-            "hint": "Communes : créées, supprimées, écrites (une fois par heure au plus)"
+            "name": "Listes et notes"
         }
     },
     "toast": {
