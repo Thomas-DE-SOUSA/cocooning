@@ -1,10 +1,10 @@
 ---
 nature: produit
-status: proposée
+status: acceptée
 date: 2026-12-10
 deciders: [Thomas De Sousa]
-validated-by: à compléter
-validated-on:
+validated-by: Thomas De Sousa, 2026-12-10
+validated-on: 2026-12-10
 supersedes:
 superseded-by:
 premortem:
@@ -28,7 +28,7 @@ Le propriétaire a demandé le 2026-12-10 : « Je veux full notif quand mon âme
 - le choix des catégories dans la gestion du compte ;
 - les suppressions aussi.
 
-Il a validé la maquette `Notifications-communes` de la planche (« ça me va ») : https://claude.ai/artifact/TqnctvMSZ4tRSVhGwyZFbP#artboard-Notifications-communes.
+Il a validé la maquette `Notifications-communes` de la planche (« ça me va ») : https://claude.ai/artifact/TqnctvMSZ4tRSVhGwyZFbP#artboard-Notifications-communes. Réponse à cette décision, le même jour : « allez go ».
 
 ## Décision
 

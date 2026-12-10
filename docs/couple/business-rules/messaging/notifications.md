@@ -17,7 +17,7 @@ Quand mon âme sœur ajoute, modifie, supprime, coche ou fait quelque chose de c
 | Courses | « Chez nous » : un produit qui manque ou qu'on a ; un produit ou un rayon ajouté, modifié ou supprimé |
 | Listes et notes | une liste ou une note commune créée, partagée ou supprimée ; de l'écriture dans une liste ou une note commune |
 
-- Source : [décision 0080](../../decisions/messaging/0080-prevenu-de-ce-que-fait-l-autre.md). Validée par : à compléter.
+- Source : [décision 0080](../../decisions/messaging/0080-prevenu-de-ce-que-fait-l-autre.md). Validée par : Thomas De Sousa, 2026-12-10 (« allez go »).
 
 ### R13. Jamais ce qui est secret
 
@@ -30,13 +30,13 @@ Je ne suis jamais prévenu de ce que l'autre garde pour soi :
 
 Une chose qui devient privée ne prévient pas, comme si elle disparaissait.
 
-- Source : décision 0080, [règles des envies](../wishlist/rules.md). Validée par : à compléter.
+- Source : décision 0080, [règles des envies](../wishlist/rules.md). Validée par : Thomas De Sousa, 2026-12-10 (« allez go »).
 
 ### R14. Jamais mes propres gestes
 
 Ce que je fais ne me prévient pas, même depuis mon autre téléphone.
 
-- Source : décision 0080. Validée par : à compléter.
+- Source : décision 0080. Validée par : Thomas De Sousa, 2026-12-10 (« allez go »).
 
 ## Ce que dit la notification
 
@@ -44,7 +44,7 @@ Ce que je fais ne me prévient pas, même depuis mon autre téléphone.
 
 La notification dit la catégorie, ce qui s'est passé et le nom de la chose : « Nouvelle envie : Ton âme sœur a ajouté « Sac en cuir » à sa wishlist », « Événement supprimé : Ton âme sœur a supprimé « Dîner chez Léa » du samedi 12 ». Un mot flash et une photo restent sans contenu (R10).
 
-- Source : décision 0080. Validée par : à compléter.
+- Source : décision 0080. Validée par : Thomas De Sousa, 2026-12-10 (« allez go »).
 
 ### R16. Regroupé quand les gestes s'enchaînent
 
@@ -52,13 +52,13 @@ La notification dit la catégorie, ce qui s'est passé et le nom de la chose : �
 - **Écriture** : écrire dans une note ou une liste commune fait une notification quand l'autre s'arrête d'écrire, au plus une par heure et par note : « Noël a été modifiée ».
 - **Le reste** : une notification par geste.
 
-- Source : décision 0080. Validée par : à compléter.
+- Source : décision 0080. Validée par : Thomas De Sousa, 2026-12-10 (« allez go »).
 
 ### R17. Toucher la notification ouvre la chose
 
 Je touche la notification : l'app ouvre l'envie, le date, le jour de l'agenda, la liste, la note ou « Chez nous ». Une chose supprimée ouvre son onglet.
 
-- Source : décision 0080. Validée par : à compléter.
+- Source : décision 0080. Validée par : Thomas De Sousa, 2026-12-10 (« allez go »).
 
 ## Les réglages
 
@@ -66,7 +66,7 @@ Je touche la notification : l'app ouvre l'envie, le date, le jour de l'agenda, l
 
 Dans « Nous », la carte « Me prévenir quand ton âme sœur… » a un interrupteur par catégorie de R12. Une catégorie coupée ne me prévient plus, sur aucun de mes téléphones ; l'autre n'en sait rien. Tout est allumé au départ. L'invitation photo du jour et le rappel d'une tâche ne dépendent pas de ces interrupteurs.
 
-- Source : décision 0080 (« mettre dans quelle caté tu veux être notif »). Validée par : à compléter.
+- Source : décision 0080 (« mettre dans quelle caté tu veux être notif »). Validée par : Thomas De Sousa, 2026-12-10 (« allez go »).
 
 ## Cas et exceptions
 
