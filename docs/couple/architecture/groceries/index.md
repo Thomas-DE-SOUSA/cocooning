@@ -62,7 +62,7 @@ Le client suit celui des dates ([le front de la PWA](../frontend/index.md)) : la
 | Élément | Rôle |
 |---|---|
 | `GroceryListsGateway`, `GroceryProductsGateway`, `GroceryAislesGateway` | Ports des treize routes, au nom du partenaire connecté ; leurs adaptateurs `Api*Gateway` et `createGroceriesModule` rendent douze use cases |
-| `GroceryRefusal`, `createGroceriesHttpConfig` | Un `ApiError` qui garde le `context` du refus : `takenGroceryProductIdOf` (nom pris, R6), `remainingGroceryProductCountOf` (rayon occupé, R8) |
+| `GroceryRefusal`, `createCoupleRefusalHttpConfig` | Un `ApiRefusal`, l'`ApiError` qui garde le `context` du refus : `takenGroceryProductIdOf` (nom pris, R6), `remainingGroceryProductCountOf` (rayon occupé, R8) |
 | `GroceryLiveGateway`, `WatchGroceryListUseCase`, `parseGroceryLiveEvent` | Le signal en direct : le port et son use case ici, l'adaptateur `EventSource` dans le web, qui lit chaque message par `parseGroceryLiveEvent` (R10) |
 | `presentGroceryList`, `GroceryListFilterEnum` | La liste par rayon, ses nombres recomptés, « Tout » ou « À acheter » (R3) |
 | `GroceryAisleFolds`, `isGroceryAisleFolded`, `toggleGroceryAisleFold` | Les rayons repliés, gardés sur le téléphone (R4) |
