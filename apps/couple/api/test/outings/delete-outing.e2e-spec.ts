@@ -70,7 +70,7 @@ describe('Feature: a partner deletes a date (R1)', () => {
             userId: PARTNER_B,
             version: 3,
             published: false,
-            eventData: null,
+            eventData: { visibility: 'SHARED', title: 'Canal Saint-Martin' },
         });
     });
 

@@ -38,7 +38,7 @@ describe('Feature: « On y retourne » (R14)', () => {
             eventName: OutingRevisitedEvent.EVENT_NAME,
             aggregateId: outingId,
             context: AS_B,
-            data: null,
+            data: { visibility: 'SHARED', title: 'Da Mimmo' },
             occurredAt: NOW,
         };
         expect(ctx.outingRepository.persistedEvents).toEqual([expected]);

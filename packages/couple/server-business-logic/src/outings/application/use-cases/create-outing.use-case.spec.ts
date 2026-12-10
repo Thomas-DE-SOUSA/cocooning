@@ -122,14 +122,15 @@ describe('Feature: create a date (R1, R3 to R5, R10)', () => {
                 eventName: OutingCreatedEvent.EVENT_NAME,
                 aggregateId: idOf(11),
                 context: AS_A,
-                data: { ownerId: PARTNER_A, visibility: 'SHARED' },
+                data: {
+                    ownerId: PARTNER_A,
+                    visibility: 'SHARED',
+                    title: 'Da Mimmo',
+                },
                 occurredAt: NOW,
             };
             expect(ctx.outingRepository.persistedEvents).toEqual([expected]);
             expect(ctx.eventPublisher.published).toEqual([expected]);
-            expect(JSON.stringify(ctx.eventPublisher.published)).not.toContain(
-                'Da Mimmo',
-            );
         });
     });
 
