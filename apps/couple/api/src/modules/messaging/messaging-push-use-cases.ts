@@ -2,6 +2,7 @@ import type { FactoryProvider } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
     GetPushPublicKeyUseCase,
+    NotificationPreferenceRepository,
     OutboxEventRepository,
     PushNotificationSender,
     PushNotificationService,
@@ -55,6 +56,7 @@ export const pushUseCases: ReadonlyArray<FactoryProvider> = [
         inject: [
             OutboxEventRepository,
             PushSubscriptionRepository,
+            NotificationPreferenceRepository,
             PushNotificationSender,
             UnitOfWork,
             DateTimeProvider,
@@ -62,13 +64,14 @@ export const pushUseCases: ReadonlyArray<FactoryProvider> = [
         useFactory: (
             outbox: OutboxEventRepository,
             subscriptions: PushSubscriptionRepository,
+            preferences: NotificationPreferenceRepository,
             sender: PushNotificationSender,
             unitOfWork: UnitOfWork,
             clock: DateTimeProvider,
         ) =>
             new RelayOutboxEventsUseCase(
                 outbox,
-                new PushNotificationService(subscriptions, sender),
+                new PushNotificationService(subscriptions, preferences, sender),
                 unitOfWork,
                 clock,
                 OUTBOX_RELAY_BATCH_SIZE,

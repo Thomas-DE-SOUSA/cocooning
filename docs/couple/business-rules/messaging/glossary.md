@@ -19,6 +19,8 @@ Les termes propres aux messages, avec leur nom dans le code. Les termes communs 
 | **Retirer** | `withdraw` | L'auteur enlève un mot ou une photo du fil, pour les deux |
 | **Abonnement aux notifications** | `PushSubscription` | L'autorisation d'un téléphone à recevoir les notifications Web Push d'un partenaire |
 | **Genre de notification** | `PushNotificationKind` (`MESSAGE_RECEIVED`, `PHOTO_PROMPT_ISSUED`, `CALENDAR_EVENT_ADDED`, `NOTE_SHARED`, `WISH_SET_ASIDE`, `WISH_AVAILABLE_AGAIN`, `WISH_WITHDRAWN`, `CALENDAR_TASK_REMINDER`) | Ce que dit une notification : la PWA en fait sa phrase (« Ton âme sœur t'a envoyé quelque chose »), avec le nom de la chose (`title`) et son détail (`detail`) quand la règle les donne (R15) |
+| **Catégorie de notification** | `NotificationCategory` (`MESSAGES`, `AGENDA`, `WISHLIST`, `OUTINGS`, `GROCERIES`, `NOTES`) | Le domaine d'un geste de l'autre : Messages et photos, Agenda, Wishlist, Dates, Courses, Listes et notes ; l'invitation photo et le rappel d'une tâche n'en ont pas (R12, R18) |
+| **Réglage des notifications** | `NotificationPreference` | Une catégorie allumée ou coupée par un partenaire, pour son compte, donc tous ses téléphones ; sans réglage, elle est allumée (R18) |
 | **Adresse à ouvrir** | `path` | La route de la PWA qu'ouvre le toucher de la notification : la chose, ou son onglet si elle est supprimée (R17) |
 | **Adresse du téléphone** | `PushEndpoint` | L'adresse du service de notification d'un téléphone abonné ; secrète, jamais journalisée |
 | **Relais de l'outbox** | `OutboxRelayScheduler`, `RelayOutboxEventsUseCase` | La tâche de l'API qui lit les événements nouveaux des notes, de l'agenda (dont le rappel des tâches), des messages, des envies et des dates et envoie leurs notifications |

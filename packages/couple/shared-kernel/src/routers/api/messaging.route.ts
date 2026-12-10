@@ -13,4 +13,7 @@ export const MessagingRouteEnum = {
     PUSH_SUBSCRIPTION_SUBSCRIBE: '/push-subscriptions',
     PUSH_SUBSCRIPTION_UNSUBSCRIBE: '/push-subscriptions/unsubscribe',
     PUSH_SUBSCRIPTION_PUBLIC_KEY_GET: '/push-subscriptions/public-key',
+    // R18: the caller's own settings; GET the six categories, PUT one of them.
+    NOTIFICATION_PREFERENCE_LIST: '/notification-preferences',
+    NOTIFICATION_PREFERENCE_SET: '/notification-preferences/:category',
 } as const satisfies RouteGroup;

@@ -69,6 +69,7 @@ Je touche la notification : l'app ouvre l'envie, le date, le jour de l'agenda, l
 
 Dans « Nous », la carte « Me prévenir quand ton âme sœur… » a un interrupteur par catégorie de R12. Une catégorie coupée ne me prévient plus, sur aucun de mes téléphones ; l'autre n'en sait rien. Tout est allumé au départ. L'invitation photo du jour et le rappel d'une tâche ne dépendent pas de ces interrupteurs.
 
+- Dans le code (serveur A) : `NotificationCategoryEnum` ; table `messaging_notification_preference` (pas de ligne vaut allumée) ; `GET /notification-preferences` (`ListNotificationPreferencesUseCase`, `notificationSettingsOf`) et `PUT /notification-preferences/:category` corps `{ enabled }` (`SetNotificationPreferenceUseCase`, idempotent), seulement pour qui appelle ; le relais lit en une requête les catégories coupées des couples du lot (`findSwitchedOffOfCouples`) et `deliveriesOf` écarte les téléphones de qui l'a coupée. La carte de « Nous » arrive avec le lot de l'écran.
 - Source : décision 0080 (« mettre dans quelle caté tu veux être notif »). Validée par : Thomas De Sousa, 2026-12-10 (« allez go »).
 
 ## Cas et exceptions

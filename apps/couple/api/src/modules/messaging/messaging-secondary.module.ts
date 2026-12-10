@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import {
     FlashMessageRepository,
     InstantPhotoRepository,
+    NotificationPreferenceRepository,
     OutboxEventRepository,
     PairedCoupleProvider,
     PhotoPromptRepository,
@@ -14,6 +15,7 @@ import {
 import {
     FlashMessagePrismaRepository,
     InstantPhotoPrismaRepository,
+    NotificationPreferencePrismaRepository,
     OutboxEventPrismaRepository,
     PhotoPromptPrismaRepository,
     PushSubscriptionPrismaRepository,
@@ -36,6 +38,10 @@ const adapters = [
         useClass: PushSubscriptionPrismaRepository,
     },
     { provide: OutboxEventRepository, useClass: OutboxEventPrismaRepository },
+    {
+        provide: NotificationPreferenceRepository,
+        useClass: NotificationPreferencePrismaRepository,
+    },
 ];
 
 @Module({

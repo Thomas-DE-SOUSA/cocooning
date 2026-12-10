@@ -1,6 +1,6 @@
 # Tables des messages
 
-Cette page décrit les cinq tables PostgreSQL du contexte `messaging` : leurs colonnes, leurs index et leurs contraintes. À lire avant de modifier `packages/couple/prisma/prisma/models/messaging-*.prisma` ou les adaptateurs Prisma de `FlashMessageRepository`, `InstantPhotoRepository`, `PhotoPromptRepository`, `PushSubscriptionRepository` et `OutboxEventRepository`.
+Cette page décrit les tables PostgreSQL du contexte `messaging` : leurs colonnes, leurs index et leurs contraintes. À lire avant de modifier `packages/couple/prisma/prisma/models/messaging-*.prisma` ou les adaptateurs Prisma de `FlashMessageRepository`, `InstantPhotoRepository`, `PhotoPromptRepository`, `PushSubscriptionRepository`, `NotificationPreferenceRepository` et `OutboxEventRepository`.
 
 Les tables naissent avec la migration `20261124200000_messaging_feed`, puis `photo_prompt` avec `20261124230000_messaging_photo_prompt` et `push_subscription` avec `20261124234500_messaging_push_subscription` (`packages/couple/prisma/prisma/migrations/`). Les dates sont des `TIMESTAMP(3)` sans fuseau, écrites en UTC par Prisma. Les octets des photos ne sont pas en base : ils sont dans le volume `files` de la VM ([décision 0027](../../decisions/0027-stockage-des-photos.md)).
 
@@ -79,6 +79,22 @@ L'agrégat `PushSubscription` (modèle `PushSubscription`, fichier `messaging-pu
 |---|---|---|
 | `push_subscription_pkey` | `id` | Clé primaire |
 | `push_subscription_couple_id_endpoint_key` | `couple_id`, `endpoint`, unique | Un abonnement par téléphone et par couple (R11) ; deux abonnements simultanés du même téléphone, le second traduit en `PUSH_SUBSCRIPTION_VERSION_CONFLICT`. Sert aussi `findByEndpoint`, `findOfOwner` et `findOfCouples` (`couple_id` en tête) |
+
+## `messaging_notification_preference`
+
+Les réglages de chaque partenaire (R18, modèle `NotificationPreference`, fichier `messaging-notification-preference.prisma`), créés par la migration `20261210110000_messaging_notification_preference` ([décision 0081](../../decisions/messaging/0081-modele-des-notifications-communes.md)). Une ligne par catégorie que le partenaire a touchée : pas de ligne vaut allumée, donc tout est allumé au départ sans données à migrer. Ni version ni `deleted_at` : `NotificationPreferencePrismaRepository.save` est un `upsert` Prisma (`INSERT … ON CONFLICT DO UPDATE`), idempotent, même pour deux envois au même instant.
+
+| Colonne | Type | Rôle |
+|---|---|---|
+| `couple_id` | `UUID` | Couple du partenaire (`core.md` règle 27) |
+| `user_id` | `UUID` | Partenaire du réglage, celui de la session : personne ne règle pour l'autre |
+| `category` | `VARCHAR(20)` | Valeur de `NotificationCategoryEnum` ; seules les catégories connues sont lues (une ligne d'une catégorie retirée ne compte pas) |
+| `enabled` | `BOOLEAN` | Allumée ou coupée |
+| `created_at`, `updated_at` | `TIMESTAMP(3)` | Premier et dernier réglage, de `DateTimeProvider` |
+
+| Index ou contrainte | Colonnes | Pourquoi |
+|---|---|---|
+| `messaging_notification_preference_pkey` | `couple_id`, `user_id`, `category` | Un réglage par partenaire et catégorie ; sert `findOfPartner` et la lecture du relais, `findSwitchedOffOfCouples` (`couple_id = ANY`, `enabled = false`) |
 
 ## `messaging_event`
 

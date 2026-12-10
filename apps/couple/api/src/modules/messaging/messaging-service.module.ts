@@ -13,6 +13,7 @@ import {
     WithdrawInstantPhotoUseCase,
 } from '@cocooning/couple-server-business-logic/messaging';
 import { MessagingSecondaryModule } from './messaging-secondary.module';
+import { notificationPreferenceUseCases } from './messaging-notification-preference-use-cases';
 import { pushUseCases } from './messaging-push-use-cases';
 import { messagingUseCase } from './messaging-use-case.factory';
 
@@ -99,10 +100,19 @@ const messagingCoupleGuardService = {
 
 @Module({
     imports: [MessagingSecondaryModule],
-    providers: [...useCases, ...pushUseCases, messagingCoupleGuardService],
+    providers: [
+        ...useCases,
+        ...pushUseCases,
+        ...notificationPreferenceUseCases,
+        messagingCoupleGuardService,
+    ],
     exports: [
         MessagingSecondaryModule,
-        ...[...useCases, ...pushUseCases].map(({ provide }) => provide),
+        ...[
+            ...useCases,
+            ...pushUseCases,
+            ...notificationPreferenceUseCases,
+        ].map(({ provide }) => provide),
         MessagingCoupleGuardService,
     ],
 })

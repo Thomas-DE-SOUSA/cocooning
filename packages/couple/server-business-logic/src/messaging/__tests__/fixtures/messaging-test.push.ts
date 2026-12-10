@@ -1,7 +1,9 @@
 import type { ExecutionContext } from '@cocooning/shared-kernel/domain';
 import { InMemoryUnitOfWork } from '@cocooning/shared-kernel/testing';
 import { GetPushPublicKeyUseCase } from '../../application/use-cases/get-push-public-key.use-case';
+import { ListNotificationPreferencesUseCase } from '../../application/use-cases/list-notification-preferences.use-case';
 import { RelayOutboxEventsUseCase } from '../../application/use-cases/relay-outbox-events.use-case';
+import { SetNotificationPreferenceUseCase } from '../../application/use-cases/set-notification-preference.use-case';
 import { SubscribePushNotificationsUseCase } from '../../application/use-cases/subscribe-push-notifications.use-case';
 import { UnsubscribePushNotificationsUseCase } from '../../application/use-cases/unsubscribe-push-notifications.use-case';
 import { PushSubscription } from '../../domain/models/push-subscription.aggregate';
@@ -11,6 +13,7 @@ import { PushSubscriptionRegistrationService } from '../../domain/services/push-
 import { PushEndpoint } from '../../domain/value-objects/push-endpoint.vo';
 import { PushSubscriptionKeys } from '../../domain/value-objects/push-subscription-keys.vo';
 import { FakePushNotificationSender } from '../secondary/adapters/fake-push-notification-sender';
+import { NotificationPreferenceInMemoryRepository } from '../secondary/adapters/notification-preference-in-memory.repository';
 import { OutboxEventInMemoryRepository } from '../secondary/adapters/outbox-event-in-memory.repository';
 import { PushSubscriptionInMemoryRepository } from '../secondary/adapters/push-subscription-in-memory.repository';
 import {
@@ -26,6 +29,8 @@ export class MessagingPushFakes extends MessagingPromptFakes {
     readonly pushSubscriptionRepository =
         new PushSubscriptionInMemoryRepository();
     readonly outboxEventRepository = new OutboxEventInMemoryRepository();
+    readonly notificationPreferenceRepository =
+        new NotificationPreferenceInMemoryRepository();
     readonly pushNotificationSender = new FakePushNotificationSender();
     readonly unitOfWork = new InMemoryUnitOfWork();
 
@@ -73,11 +78,25 @@ export class MessagingPushFakes extends MessagingPromptFakes {
         return new GetPushPublicKeyUseCase(VAPID_PUBLIC_KEY);
     }
 
+    listNotificationPreferencesUseCase(): ListNotificationPreferencesUseCase {
+        return new ListNotificationPreferencesUseCase(
+            this.notificationPreferenceRepository,
+        );
+    }
+
+    setNotificationPreferenceUseCase(): SetNotificationPreferenceUseCase {
+        return new SetNotificationPreferenceUseCase(
+            this.notificationPreferenceRepository,
+            this.dateTimeProvider,
+        );
+    }
+
     relayOutboxEventsUseCase(): RelayOutboxEventsUseCase {
         return new RelayOutboxEventsUseCase(
             this.outboxEventRepository,
             new PushNotificationService(
                 this.pushSubscriptionRepository,
+                this.notificationPreferenceRepository,
                 this.pushNotificationSender,
             ),
             this.unitOfWork,
