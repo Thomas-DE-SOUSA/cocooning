@@ -26,6 +26,8 @@ export function deliveriesOf(
                 subscription,
                 kind: notification.kind,
                 title: notification.title,
+                detail: notification.detail,
+                path: notification.path,
             })),
     );
 }

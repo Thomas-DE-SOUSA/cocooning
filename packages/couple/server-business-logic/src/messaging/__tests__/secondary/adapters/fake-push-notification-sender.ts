@@ -4,6 +4,7 @@ import {
     PushDeliveryOutcomeEnum,
 } from '../../../domain/enums/push-delivery-outcome.enum';
 import type {
+    NotificationDetail,
     PushDelivery,
     PushDeliveryReport,
 } from '../../../domain/models/push-notification';
@@ -14,13 +15,23 @@ export type SentPush = {
     readonly ownerId: string;
     readonly kind: PushNotificationKind;
     readonly title: string | null;
+    readonly detail: NotificationDetail | null;
+    readonly path: string;
 };
 
-const toSentPush = ({ subscription, kind, title }: PushDelivery): SentPush => ({
+const toSentPush = ({
+    subscription,
+    kind,
+    title,
+    detail,
+    path,
+}: PushDelivery): SentPush => ({
     endpoint: subscription.endpoint.value,
     ownerId: subscription.ownerId,
     kind,
     title,
+    detail,
+    path,
 });
 
 // Records every push; a phone answers DELIVERED unless told otherwise by its endpoint.

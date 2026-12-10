@@ -5,6 +5,7 @@ export type OutboxEventRow = {
     readonly id: string;
     readonly couple_id: string;
     readonly user_id: string;
+    readonly aggregate_id: string;
     readonly event_name: string;
     readonly event_data: unknown;
     readonly occurred_at: Date;
@@ -26,6 +27,7 @@ export function toOutboxEvents(
             eventId: row.id,
             coupleId: row.couple_id,
             userId: row.user_id,
+            aggregateId: row.aggregate_id,
             eventName: row.event_name,
             data: row.event_data,
         }));

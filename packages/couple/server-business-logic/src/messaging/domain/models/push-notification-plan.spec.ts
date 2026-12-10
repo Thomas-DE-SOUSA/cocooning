@@ -1,5 +1,6 @@
 import {
     CalendarEventVisibilityEnum,
+    NotificationCategoryEnum,
     NoteVisibilityEnum,
     PushNotificationKindEnum,
 } from '@cocooning/couple-shared-kernel/enums';
@@ -28,16 +29,22 @@ import {
     WishSetAsideEvent,
     WishWithdrawnEvent,
 } from '../../../wishlist/domain/events';
-import { outboxEventOf } from '../../__tests__/fixtures/messaging-test.push-data';
+import {
+    AGGREGATE_ID,
+    outboxEventOf,
+} from '../../__tests__/fixtures/messaging-test.push-data';
 import { pushNotificationsOf } from './push-notification-plan';
 
-const toPartnerOfA = (kind: string) => [
+const toPartnerOfA = (kind: string, category: string, path: string) => [
     {
         coupleId: COUPLE_ID,
         kind,
+        category,
         excludedPartnerId: PARTNER_A,
         recipientId: null,
         title: null,
+        detail: null,
+        path,
     },
 ];
 const created = (visibility: string) => ({ ownerId: PARTNER_A, visibility });
@@ -57,7 +64,11 @@ describe('Feature: what the notes and the agenda notify', () => {
             'rings the other partner for an event %s',
             (_label, eventName, data) => {
                 expect(notificationsOf(eventName, data)).toEqual(
-                    toPartnerOfA(PushNotificationKindEnum.CALENDAR_EVENT_ADDED),
+                    toPartnerOfA(
+                        PushNotificationKindEnum.CALENDAR_EVENT_ADDED,
+                        NotificationCategoryEnum.AGENDA,
+                        '/agenda',
+                    ),
                 );
             },
         );
@@ -75,7 +86,11 @@ describe('Feature: what the notes and the agenda notify', () => {
             'rings the other partner for a note %s',
             (_label, eventName, data) => {
                 expect(notificationsOf(eventName, data)).toEqual(
-                    toPartnerOfA(PushNotificationKindEnum.NOTE_SHARED),
+                    toPartnerOfA(
+                        PushNotificationKindEnum.NOTE_SHARED,
+                        NotificationCategoryEnum.NOTES,
+                        `/lists/${AGGREGATE_ID}`,
+                    ),
                 );
             },
         );
@@ -139,7 +154,11 @@ describe('Feature: what the wishes notify (R10 to R12 of wishlist)', () => {
         'rings the partner who claimed a wish %s by its author',
         (_label, eventName, kind) => {
             expect(notificationsOf(eventName, claimed(true))).toEqual(
-                toPartnerOfA(kind),
+                toPartnerOfA(
+                    kind,
+                    NotificationCategoryEnum.WISHLIST,
+                    '/wishlist',
+                ),
             );
         },
     );
@@ -204,9 +223,12 @@ describe('Feature: what the reminder of a task notifies (R21 of agenda)', () => 
         {
             coupleId: COUPLE_ID,
             kind: REMINDER,
+            category: null,
             excludedPartnerId,
             recipientId,
             title: 'Arroser',
+            detail: null,
+            path: '/agenda',
         },
     ];
 

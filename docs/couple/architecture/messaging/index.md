@@ -38,7 +38,7 @@ Construit aujourd'hui : domaine et application des mots flash, des photos sponta
 | `PushSubscriptionRepository` | Port : `save`, `findByEndpoint`, `findOfOwner` (abonnement du seul partenaire), `findOfCouples` (une requête), `forget` (suppression définitive) | `domain/ports/push-subscription.repository.ts` |
 | `PushSubscriptionRegistrationService`, `PushSubscriptionPreconditionService` | Abonnement nouveau ou renouvelé pour le partenaire connecté (R11) ; son propre abonnement, sinon `PUSH_SUBSCRIPTION_NOT_FOUND` | `domain/services/` |
 | `OutboxEventRepository`, `PushNotificationSender`, `PushNotificationService`, `pushNotificationsOf` | Le relais de l'outbox et l'envoi des notifications (voir [le relais](relay.md)) | `domain/` |
-| `PushNotificationKindEnum` | Genre d'une notification, seule charge envoyée au téléphone, partagé avec la PWA | `packages/couple/shared-kernel/src/enums/` |
+| `PushNotificationKindEnum`, `NotificationCategoryEnum` | Genre et catégorie d'une notification (charge `{ kind, title, detail, path }`, décision 0081), partagés avec la PWA | `packages/couple/shared-kernel/src/enums/` |
 | `SubscribePushNotificationsUseCase`, `UnsubscribePushNotificationsUseCase` | Use cases des abonnements, `execute(context, command)` | `application/use-cases/` |
 | `GetPushPublicKeyUseCase`, `RelayOutboxEventsUseCase` | `execute()` sans contexte : la clé publique VAPID est la même pour tous ; le relais ne sert aucun partenaire | `application/use-cases/` |
 | `PushSubscriptionPrismaRepository`, `OutboxEventPrismaRepository`, `WebPushNotificationSender`, `OutboxRelayScheduler` | Adaptateurs des abonnements, des outbox, de l'envoi Web Push, et tâche du relais | `apps/couple/api/src/modules/messaging/` |

@@ -26,12 +26,24 @@ import {
 
 const BY_THE_APP = { ...AS_A, userId: '00000000-0000-0000-0000-000000000000' };
 const MESSAGE = PushNotificationKindEnum.MESSAGE_RECEIVED;
+const PATH_OF_KIND: Readonly<Record<string, string>> = {
+    MESSAGE_RECEIVED: '/messages',
+    PHOTO_PROMPT_ISSUED: '/messages',
+    CALENDAR_TASK_REMINDER: '/agenda',
+};
 const push = (
     endpoint: string,
     ownerId: string,
     kind: string,
     title: string | null = null,
-) => ({ endpoint, ownerId, kind, title });
+) => ({
+    endpoint,
+    ownerId,
+    kind,
+    title,
+    detail: null,
+    path: PATH_OF_KIND[kind],
+});
 
 describe('Feature: the outbox relay notifies the phones (R10, R11)', () => {
     let ctx: MessagingTestContext;

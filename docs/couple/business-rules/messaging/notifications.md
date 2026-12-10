@@ -36,6 +36,7 @@ Une chose qui devient privée ne prévient pas, comme si elle disparaissait.
 
 Ce que je fais ne me prévient pas, même depuis mon autre téléphone.
 
+- Dans le code (serveur A) : chaque règle de `pushNotificationsOf` vise l'autre partenaire que l'auteur de l'événement (`toPartner`, `excludedPartnerId` = `user_id` de l'événement) ; seuls l'invitation photo (`toBoth`) et le rappel d'une tâche (`recipientId`) font autrement.
 - Source : décision 0080. Validée par : Thomas De Sousa, 2026-12-10 (« allez go »).
 
 ## Ce que dit la notification
@@ -44,6 +45,7 @@ Ce que je fais ne me prévient pas, même depuis mon autre téléphone.
 
 La notification dit la catégorie, ce qui s'est passé et le nom de la chose : « Nouvelle envie : Ton âme sœur a ajouté « Sac en cuir » à sa wishlist », « Événement supprimé : Ton âme sœur a supprimé « Dîner chez Léa » du samedi 12 ». Un mot flash et une photo restent sans contenu (R10).
 
+- Dans le code (serveur A) : `PushNotification` porte `kind`, `category`, `title` (le `title` des données de l'événement, sinon `null`), `detail` (`{ day }` pour un événement de l'agenda, `{ count, names }` pour un regroupement, sinon `null`) et `path` ; la charge Web Push est `{ kind, title, detail, path }` (`pushPayloadOf`), jamais journalisée. Les règles sont dans `push-notification-notices.ts` ; les événements ne portent pas encore de titre (serveur B).
 - Source : décision 0080. Validée par : Thomas De Sousa, 2026-12-10 (« allez go »).
 
 ### R16. Regroupé quand les gestes s'enchaînent
@@ -58,6 +60,7 @@ La notification dit la catégorie, ce qui s'est passé et le nom de la chose : �
 
 Je touche la notification : l'app ouvre l'envie, le date, le jour de l'agenda, la liste, la note ou « Chez nous ». Une chose supprimée ouvre son onglet.
 
+- Dans le code (serveur A) : `path` est une route de `WebRouterEnum` (`notification-paths.ts`) : `/messages` pour un mot, une photo et l'invitation ; `/agenda?day=` le jour de l'événement quand ses données le disent, sinon `/agenda` (rappel d'une tâche compris) ; `/lists/<noteId>` pour une note partagée (seule page d'une note dans la PWA, décision 0065) ; `/wishlist` pour une envie mise de côté, remise ou retirée. Le service worker ouvre encore l'écran de son genre jusqu'au lot de l'écran.
 - Source : décision 0080. Validée par : Thomas De Sousa, 2026-12-10 (« allez go »).
 
 ## Les réglages
