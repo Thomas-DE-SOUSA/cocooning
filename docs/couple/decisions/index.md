@@ -90,3 +90,4 @@ Le registre unique des décisions du domaine `couple`, dans l'ordre chronologiqu
 | 0078 | groceries | [Les courses, un contexte `groceries` en tables et un signal en direct par SSE](groceries/0078-modele-des-courses.md) | technique | acceptée | 2026-12-09 | Thomas De Sousa |
 | 0079 | frontend | [L'écran des courses, un module web `groceries` et l'onglet Listes à cinq onglets](frontend/0079-ecran-des-courses.md) | technique | acceptée | 2026-12-09 | Thomas De Sousa |
 | 0080 | messaging | [Prévenu de tout ce que mon âme sœur fait en commun](messaging/0080-prevenu-de-ce-que-fait-l-autre.md) | produit | acceptée | 2026-12-10 | Thomas De Sousa |
+| 0081 | messaging | [Les notifications communes, des événements dans chaque outbox, un relais qui regroupe et des réglages du compte](messaging/0081-modele-des-notifications-communes.md) | technique | acceptée | 2026-12-10 | Thomas De Sousa |
