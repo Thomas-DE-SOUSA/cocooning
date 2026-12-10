@@ -56,14 +56,19 @@ self.addEventListener('activate', (event) => {
 });
 
 // R15, R17 (decision 0081): the payload names the kind, the thing and its path; never a word nor a photo (R10).
+// An urgent alert adds its vibration, stays until tapped and rings again (R19, decision 0083).
 self.addEventListener('push', (event) => {
-    const notification = pushNotificationOf(event.data?.text() ?? null);
+    const notification = pushNotificationOf(
+        event.data?.text() ?? null,
+        Date.now(),
+    );
     event.waitUntil(
         self.registration.showNotification(notification.title, {
             body: notification.body,
             icon: PUSH_NOTIFICATION_ICON,
             tag: notification.tag,
             data: { url: notification.url },
+            ...notification.alarm,
         }),
     );
 });
