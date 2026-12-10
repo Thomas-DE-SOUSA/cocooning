@@ -63,8 +63,8 @@ describe('Feature: the Prisma adapters of the groceries (decision 0078)', () => 
             aisles.findById(COUPLE_ID, aisle.id.getValue()),
             aisles.findById(COUPLE_ID, aisle.id.getValue()),
         ]);
-        first?.rename(GroceryAisleName.from('Boîtes'), NOW);
-        second?.rename(GroceryAisleName.from('Bocaux'), NOW);
+        first?.rename(PARTNER_A, GroceryAisleName.from('Boîtes'), NOW);
+        second?.rename(PARTNER_B, GroceryAisleName.from('Bocaux'), NOW);
         await aisles.save(first as GroceryAisle);
         await expect(aisles.save(second as GroceryAisle)).rejects.toMatchObject(
             {
@@ -102,11 +102,16 @@ describe('Feature: the Prisma adapters of the groceries (decision 0078)', () => 
         await products.save(corn);
         await products.delete(corn);
         await expect(
-            missing.mark(COUPLE_ID, [GroceryList.home()], {
-                productId: corn.id.getValue(),
-                markedBy: PARTNER_A,
-                markedAt: NOW,
-            }),
+            missing.mark(
+                COUPLE_ID,
+                [GroceryList.home()],
+                {
+                    productId: corn.id.getValue(),
+                    markedBy: PARTNER_A,
+                    markedAt: NOW,
+                },
+                [],
+            ),
         ).rejects.toMatchObject({ code: 'GROCERY_PRODUCT_NOT_FOUND' });
     });
 
@@ -122,6 +127,7 @@ describe('Feature: the Prisma adapters of the groceries (decision 0078)', () => 
                 markedBy: PARTNER_A,
                 markedAt: NOW,
             },
+            [],
         );
         await expect(
             aisles.findById(OTHER_COUPLE_ID, aisle.id.getValue()),

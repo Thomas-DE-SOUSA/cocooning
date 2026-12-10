@@ -1,0 +1,19 @@
+/// Outbox of the groceries context (decision 0081): written in the transaction of the product, the aisle, the order of
+/// the aisles or the row « il manque » of « Chez nous ». Read by the outbox relay of messaging, which groups its gestures
+/// (R16 of messaging). No foreign key: a product or an aisle is deleted for good, its events outlive it.
+model GroceryEvent {
+  id          String    @id @db.Uuid
+  coupleId    String    @map("couple_id") @db.Uuid
+  aggregateId String    @map("aggregate_id") @db.Uuid
+  eventName   String    @map("event_name") @db.VarChar(120)
+  eventData   Json      @map("event_data") @db.JsonB
+  userId      String    @map("user_id") @db.Uuid
+  occurredAt  DateTime  @map("occurred_at")
+  version     Int       @map("version")
+  published   Boolean   @default(false) @map("published")
+  publishedAt DateTime? @map("published_at")
+
+  @@unique([aggregateId, version])
+  @@index([published, occurredAt])
+  @@map("grocery_event")
+}

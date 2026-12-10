@@ -33,6 +33,7 @@ export class RenameGroceryAisleUseCase {
             command.aisleId,
         );
         aisle.rename(
+            context.userId,
             GroceryAisleName.create(command.name),
             this.dateTimeProvider.now(),
         );

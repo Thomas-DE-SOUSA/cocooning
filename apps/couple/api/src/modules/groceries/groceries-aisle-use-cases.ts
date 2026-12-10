@@ -35,6 +35,7 @@ export const AISLE_USE_CASES = [
             new ReorderGroceryAislesUseCase(
                 d.aisles,
                 d.aislePreconditions,
+                d.clock,
                 d.live,
             ),
     ),
@@ -44,6 +45,7 @@ export const AISLE_USE_CASES = [
             new DeleteGroceryAisleUseCase(
                 d.aisles,
                 d.aislePreconditions,
+                d.clock,
                 d.live,
             ),
     ),

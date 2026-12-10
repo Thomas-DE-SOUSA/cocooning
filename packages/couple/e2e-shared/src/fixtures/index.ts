@@ -10,6 +10,7 @@ export * from './create-test-notes';
 export * from './create-test-outings';
 export * from './create-test-wishlist';
 export * from './read-agenda-events';
+export * from './read-grocery-events';
 export * from './read-messaging-events';
 export * from './read-note-events';
 export * from './read-outing-events';

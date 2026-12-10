@@ -45,7 +45,12 @@ export class EditGroceryProductUseCase {
             context,
             command.aisleId,
         );
-        product.edit(name, aisle.id.getValue(), this.dateTimeProvider.now());
+        product.edit(
+            context.userId,
+            name,
+            aisle.id.getValue(),
+            this.dateTimeProvider.now(),
+        );
         await this.productRepository.save(product);
         this.liveNotifier.notify([
             changeOfEveryList(context, product.id.getValue()),

@@ -17,6 +17,7 @@ import { GroceryProductName } from '../../domain/value-objects/grocery-product-n
 import { FakePairedCoupleProvider } from '../secondary/adapters/fake-paired-couple.provider';
 import { GroceryAisleInMemoryRepository } from '../secondary/adapters/grocery-aisle-in-memory.repository';
 import { GroceryMissingProductInMemoryRepository } from '../secondary/adapters/grocery-missing-product-in-memory.repository';
+import { GroceryOutboxInMemory } from '../secondary/adapters/grocery-outbox-in-memory';
 import { GroceryProductInMemoryRepository } from '../secondary/adapters/grocery-product-in-memory.repository';
 import { RecordingGroceryLiveNotifier } from '../secondary/adapters/recording-grocery-live-notifier';
 import { NOW } from './groceries-test.data';
@@ -24,10 +25,13 @@ import { NOW } from './groceries-test.data';
 // The fakes of the groceries and the given steps; GroceriesTestContext adds the use cases.
 export class GroceriesTestFakes {
     readonly dateTimeProvider = new DeterministicDateTimeProvider(NOW);
-    readonly aisleRepository = new GroceryAisleInMemoryRepository();
-    readonly productRepository = new GroceryProductInMemoryRepository();
+    readonly outbox = new GroceryOutboxInMemory();
+    readonly aisleRepository = new GroceryAisleInMemoryRepository(this.outbox);
+    readonly productRepository = new GroceryProductInMemoryRepository(
+        this.outbox,
+    );
     readonly missingProductRepository =
-        new GroceryMissingProductInMemoryRepository();
+        new GroceryMissingProductInMemoryRepository(this.outbox);
     readonly pairedCoupleProvider = new FakePairedCoupleProvider();
     readonly liveNotifier = new RecordingGroceryLiveNotifier();
     readonly unitOfWork = new InMemoryUnitOfWork();
@@ -97,6 +101,7 @@ export class GroceriesTestFakes {
                 markedBy: context.userId,
                 markedAt: this.dateTimeProvider.now(),
             },
+            [],
         );
     }
 }
