@@ -8,6 +8,7 @@ import frSignOut from './locales/fr/authentication/sign-out.json';
 import frGeneric from './locales/fr/generic.json';
 import frGroceriesLists from './locales/fr/groceries/lists.json';
 import frMessagingMessages from './locales/fr/messaging/messages.json';
+import frMessagingPreferences from './locales/fr/messaging/preferences.json';
 import frMessagingPush from './locales/fr/messaging/push.json';
 import frNotesCard from './locales/fr/notes/card.json';
 import frNotesList from './locales/fr/notes/list.json';
@@ -36,6 +37,7 @@ export const RESOURCES = {
         'agenda/tasks': frAgendaTasks,
         'messaging/messages': frMessagingMessages,
         'messaging/push': frMessagingPush,
+        'messaging/preferences': frMessagingPreferences,
         'wishlist/wishes': frWishlistWishes,
         'outings/dates': frOutingsDates,
         'groceries/lists': frGroceriesLists,

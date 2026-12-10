@@ -13,6 +13,10 @@ import {
     SignOutContainer,
 } from '@/modules/authentication';
 import {
+    loadNotificationPreferences,
+    NOTIFICATION_PREFERENCES_NAMESPACE,
+    NotificationPreferencesContainer,
+    presentNotificationPreferencesCard,
     PUSH_NOTIFICATIONS_NAMESPACE,
     PushNotificationsContainer,
 } from '@/modules/messaging';
@@ -35,19 +39,25 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = 'force-dynamic';
 
 // "Nous", opened from the heart at the top of each tab (decision 0065): our couple, the theme of this phone (decision 0072), the
-// labels of our agenda (R12 of agenda), then this phone, its notifications (R11 of messaging), its password (R8 of
-// authentication) and signing out (decision 0044).
+// labels of our agenda (R12 of agenda), the notifications of this phone (R11 of messaging), what the other's common
+// gestures notify me of on all my phones (R18 of messaging), then this phone, its password (R8 of authentication) and
+// signing out (decision 0044).
 export default async function CoupleOverviewPage() {
-    const [couple, labels, themePreference] = await Promise.all([
-        loadMyCouple(),
-        loadCalendarLabels(),
-        getThemePreference(),
-    ]);
+    const [couple, labels, themePreference, notificationPreferences] =
+        await Promise.all([
+            loadMyCouple(),
+            loadCalendarLabels(),
+            getThemePreference(),
+            loadNotificationPreferences(),
+        ]);
     const page = presentCoupleOverviewPage(couple, new Date());
     if (page.redirectTo !== null) redirect(page.redirectTo);
     const t = await getServerTranslation(PAIRING_NAMESPACE);
     const tLabels = await getServerTranslation(CALENDAR_LABELS_NAMESPACE);
     const tPush = await getServerTranslation(PUSH_NOTIFICATIONS_NAMESPACE);
+    const tPreferences = await getServerTranslation(
+        NOTIFICATION_PREFERENCES_NAMESPACE,
+    );
     const tTheme = await getServerTranslation(THEME_NAMESPACE);
     const tSignOut = await getServerTranslation('authentication/sign-out');
     const tGeneric = await getServerTranslation('generic');
@@ -93,6 +103,16 @@ export default async function CoupleOverviewPage() {
             <Card className="flex flex-col gap-3 p-5">
                 <h2 className="text-xl font-semibold">{tPush('card.title')}</h2>
                 <PushNotificationsContainer />
+            </Card>
+            <Card className="flex flex-col gap-3 p-5">
+                <h2 className="text-xl font-semibold">
+                    {tPreferences('card.title')}
+                </h2>
+                <NotificationPreferencesContainer
+                    viewModel={presentNotificationPreferencesCard(
+                        notificationPreferences,
+                    )}
+                />
             </Card>
             <Card className="mt-auto flex flex-col gap-3 p-5">
                 <h2 className="text-xl font-semibold">
