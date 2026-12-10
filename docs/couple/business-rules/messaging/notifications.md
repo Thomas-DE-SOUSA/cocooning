@@ -82,12 +82,14 @@ Dans « Nous », la carte « Notifications », partie « Me prévenir quand ton 
 
 Je touche « Urgence » en bas de la carte « Notifications » de « Nous » : tous les téléphones abonnés de mon âme sœur reçoivent aussitôt « Urgence : Votre âme sœur a besoin de vous. » Sur Android, le téléphone vibre longuement et la notification reste affichée jusqu'au toucher ; sur iPhone, elle vibre comme une autre notification, et rien ne passe en silencieux ou en mode Concentration. Toucher la notification ouvre l'onglet Messages. Je vois « Urgence envoyée » et le nombre de téléphones atteints, ou qu'aucun téléphone de l'autre n'est abonné. L'urgence n'entre pas dans le fil.
 
+- Dans le code (serveur) : `SendUrgentAlertUseCase` ([décision 0083](../../decisions/messaging/0083-modele-de-l-urgence.md)), sans outbox ni écriture en base ; `urgentAlertOf` (`domain/models/urgent-alert.ts`) fait la notification `URGENT_ALERT` sans catégorie, `title` et `detail` `null`, `path` `/messages`, pour tous les téléphones du couple sauf ceux de qui l'envoie (`excludedPartnerId`) ; `PushNotificationService.sendNow` lit les abonnements du couple d'une requête, envoie tout de suite, oublie les abonnements `GONE` et rend le nombre d'envois `DELIVERED` (`deliveredCountOf`), que la vue rend en `deliveredCount` (`toUrgentAlertView`) ; 0 quand aucun téléphone de l'autre n'est abonné ou atteint.
 - Source : [décision 0082](../../decisions/messaging/0082-bouton-urgence.md). Validée par : Thomas De Sousa, 2026-12-10 (« c'est good je valide »).
 
 ### R20. Une urgence toutes les dix secondes, même catégories coupées
 
 Après une urgence, je dois attendre dix secondes, sur tous mes téléphones, avant d'en envoyer une autre ; le bouton montre le décompte. L'urgence passe même si l'autre a coupé toutes ses catégories (R18) : c'est un appel, pas un geste sur le commun.
 
+- Dans le code (serveur) : le port `UrgentAlertLimiter.admit(coupleId, partnerId, now)` garde l'instant de la dernière urgence admise de chaque partenaire et le remplace dans le même pas synchrone ; `ensureUrgentAlertAdmitted` (`domain/models/urgent-alert.ts`) refuse avant `URGENT_ALERT_MIN_INTERVAL_MS` (10 secondes) par `URGENT_ALERT_TOO_SOON`, avec `context.secondsLeft` (`urgentAlertSecondsLeft`, secondes entières arrondies au-dessus : 1 à 9 999 ms, 10 tout de suite). Une urgence refusée n'est pas gardée. `sendNow` ne lit aucun réglage (`deliveriesOf` sans catégorie coupée).
 - Source : décision 0082 (« mets 10 sec d'intervalle entre chaque appui »). Validée par : Thomas De Sousa, 2026-12-10.
 
 ## Cas et exceptions
@@ -99,4 +101,5 @@ Après une urgence, je dois attendre dix secondes, sur tous mes téléphones, av
 | L'autre partage une chose privée | « Ajouté », comme une création (R12) |
 | Un produit manque puis revient « on l'a » avant la fin du regroupement | Il n'est pas compté (R16) |
 | Aucun téléphone abonné, ou notifications coupées sur le téléphone | Rien n'est envoyé, rien n'est gardé pour plus tard (R11) ; une urgence le dit à qui l'envoie (R19) |
-| Deux urgences à moins de dix secondes, même depuis mes deux téléphones | La seconde est refusée avec les secondes qui restent (R20) |
+| Deux urgences à moins de dix secondes, même depuis mes deux téléphones | La seconde est refusée, `429` `URGENT_ALERT_TOO_SOON` avec `context.secondsLeft` (R20) |
+| Un téléphone de l'autre refuse l'urgence (`404`, `410`, délai, `5xx`) | Il ne compte pas dans `deliveredCount` ; `404` et `410` font oublier l'abonnement ; l'urgence n'est pas rejouée (R11, R19) |
