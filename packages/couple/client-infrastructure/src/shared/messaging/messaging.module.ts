@@ -7,6 +7,7 @@ import {
     ListMessageFeedUseCase,
     SendFlashMessageUseCase,
     SendInstantPhotoUseCase,
+    SendUrgentAlertUseCase,
     SetNotificationPreferenceUseCase,
     SubscribePushNotificationsUseCase,
     UnsubscribePushNotificationsUseCase,
@@ -14,6 +15,7 @@ import {
     WithdrawInstantPhotoUseCase,
 } from '@cocooning/couple-client-business-logic/messaging';
 import { createCoupleHttpConfig } from '../couple-http-config';
+import { createCoupleRefusalHttpConfig } from '../couple-refusal-http-config';
 import type { SessionTokenProvider } from '../session/session-headers';
 import { resolveMessagingEndpoints } from './endpoints/messaging.endpoints';
 import { ApiFlashMessageGateway } from './gateways/api-flash-message.gateway';
@@ -22,6 +24,7 @@ import { ApiMessageFeedGateway } from './gateways/api-message-feed.gateway';
 import { ApiNotificationPreferencesGateway } from './gateways/api-notification-preferences.gateway';
 import { ApiPhotoPromptGateway } from './gateways/api-photo-prompt.gateway';
 import { ApiPushSubscriptionGateway } from './gateways/api-push-subscription.gateway';
+import { ApiUrgentAlertGateway } from './gateways/api-urgent-alert.gateway';
 
 export type MessagingModule = {
     readonly listMessageFeed: ListMessageFeedUseCase;
@@ -37,6 +40,7 @@ export type MessagingModule = {
     readonly getPushPublicKey: GetPushPublicKeyUseCase;
     readonly listNotificationPreferences: ListNotificationPreferencesUseCase;
     readonly setNotificationPreference: SetNotificationPreferenceUseCase;
+    readonly sendUrgentAlert: SendUrgentAlertUseCase;
 };
 
 // The gateways stay inside; getSessionToken is only called when a use case runs (decision 0036).
@@ -56,6 +60,11 @@ export function createMessagingModule(
     const photoPrompt = new ApiPhotoPromptGateway(...args);
     const push = new ApiPushSubscriptionGateway(...args);
     const preferences = new ApiNotificationPreferencesGateway(...args);
+    const urgentAlert = new ApiUrgentAlertGateway(
+        resolveMessagingEndpoints(apiBaseUrl),
+        createCoupleRefusalHttpConfig(timeoutMs),
+        getSessionToken,
+    );
     return {
         listMessageFeed: new ListMessageFeedUseCase(feed),
         sendFlashMessage: new SendFlashMessageUseCase(flashMessage),
@@ -76,5 +85,6 @@ export function createMessagingModule(
         setNotificationPreference: new SetNotificationPreferenceUseCase(
             preferences,
         ),
+        sendUrgentAlert: new SendUrgentAlertUseCase(urgentAlert),
     };
 }
