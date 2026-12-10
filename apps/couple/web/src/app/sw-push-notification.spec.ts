@@ -1,3 +1,4 @@
+import { URGENT_ALERT_VIBRATION } from './sw-push-alarm';
 import { notificationUrlOf, pushNotificationOf } from './sw-push-notification';
 
 const GENERIC = {
@@ -5,8 +6,11 @@ const GENERIC = {
     body: 'Cocooning a du nouveau',
     tag: 'GENERIC',
     url: '/',
+    alarm: null,
 };
-const shown = (payload: object) => pushNotificationOf(JSON.stringify(payload));
+const RECEIVED_AT = 1_765_400_000_000;
+const shown = (payload: object) =>
+    pushNotificationOf(JSON.stringify(payload), RECEIVED_AT);
 
 describe('Feature: the service worker says what the other partner did (R15 to R17, decision 0081)', () => {
     describe('Scenario: R10, a word and the photo prompt stay discreet', () => {
@@ -20,7 +24,13 @@ describe('Feature: the service worker says what the other partner did (R15 to R1
         ])('says the sentence of %s and opens its path', (kind, body, url) => {
             expect(
                 shown({ kind, title: null, detail: null, path: url }),
-            ).toEqual({ title: 'Cocooning', body, tag: `${kind}:${url}`, url });
+            ).toEqual({
+                title: 'Cocooning',
+                body,
+                tag: `${kind}:${url}`,
+                url,
+                alarm: null,
+            });
         });
     });
 
@@ -38,6 +48,7 @@ describe('Feature: the service worker says what the other partner did (R15 to R1
                 body: 'Ton âme sœur a ajouté « Sac en cuir » à sa wishlist',
                 tag: 'WISH_ADDED:/wishlist/w1:Sac en cuir',
                 url: '/wishlist/w1',
+                alarm: null,
             });
         });
 
@@ -163,6 +174,7 @@ describe('Feature: the service worker says what the other partner did (R15 to R1
                 body: "À faire aujourd'hui.",
                 tag: 'CALENDAR_TASK_REMINDER:/agenda:Arroser',
                 url: '/agenda',
+                alarm: null,
             });
         });
 
@@ -182,7 +194,39 @@ describe('Feature: the service worker says what the other partner did (R15 to R1
                 body: "À faire aujourd'hui.",
                 tag: 'CALENDAR_TASK_REMINDER:/agenda',
                 url: '/agenda',
+                alarm: null,
             });
+        });
+    });
+
+    describe('Scenario: R19, the urgent alert rings every time', () => {
+        const urgent = {
+            kind: 'URGENT_ALERT',
+            title: null,
+            detail: null,
+            path: '/messages',
+        };
+
+        it('vibrates long, stays until tapped and opens the messages', () => {
+            expect(shown(urgent)).toEqual({
+                title: '🚨 Urgence',
+                body: 'Votre âme sœur a besoin de vous.',
+                tag: `URGENT_ALERT:/messages:${RECEIVED_AT}`,
+                url: '/messages',
+                alarm: {
+                    vibrate: URGENT_ALERT_VIBRATION,
+                    requireInteraction: true,
+                    renotify: true,
+                },
+            });
+        });
+
+        it('gives two alerts two tags, so the second one rings too', () => {
+            const later = pushNotificationOf(
+                JSON.stringify(urgent),
+                RECEIVED_AT + 1,
+            );
+            expect(later.tag).not.toBe(shown(urgent).tag);
         });
     });
 
@@ -193,7 +237,7 @@ describe('Feature: the service worker says what the other partner did (R15 to R1
         ['a payload without kind', JSON.stringify({ text: 'Bisous' })],
         ['a payload that is not an object', '"MESSAGE_RECEIVED"'],
     ])('still shows the generic notification for %s', (_label, payload) => {
-        expect(pushNotificationOf(payload)).toEqual(GENERIC);
+        expect(pushNotificationOf(payload, RECEIVED_AT)).toEqual(GENERIC);
     });
 });
 

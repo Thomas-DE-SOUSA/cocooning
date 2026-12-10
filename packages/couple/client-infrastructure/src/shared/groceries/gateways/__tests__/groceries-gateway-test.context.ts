@@ -2,7 +2,7 @@ import { resolveGroceriesEndpoints } from '../../endpoints/groceries.endpoints';
 import { ApiGroceryAislesGateway } from '../api-grocery-aisles.gateway';
 import { ApiGroceryListsGateway } from '../api-grocery-lists.gateway';
 import { ApiGroceryProductsGateway } from '../api-grocery-products.gateway';
-import { createGroceriesHttpConfig } from '../groceries-http-config';
+import { createCoupleRefusalHttpConfig } from '../../../couple-refusal-http-config';
 
 export const API = 'http://api.test';
 export const SESSION_COOKIE = { Cookie: 'cocooning_session=session-token-1' };
@@ -19,7 +19,7 @@ const aGroceriesGateway =
     (token: string | null = 'session-token-1'): T =>
         new Gateway(
             resolveGroceriesEndpoints(API),
-            createGroceriesHttpConfig(5000),
+            createCoupleRefusalHttpConfig(5000),
             () => Promise.resolve(token),
         );
 

@@ -1,8 +1,7 @@
 'use client';
 
-import { Skeleton } from '@cocooning/design-system';
+import { Skeleton, Switch } from '@cocooning/design-system';
 import { useTranslation } from 'react-i18next';
-import { CommandButton } from '@/shared/ui/command-button';
 import { PUSH_NOTIFICATIONS_NAMESPACE } from '../../data/push-notifications-i18n-namespace';
 import {
     type PushNotificationsStatus,
@@ -16,7 +15,36 @@ type Props = {
     readonly onTurnOff: () => void;
 };
 
-// R11: what this phone allows, and the one action that changes it.
+const SWITCH_ID = 'push-notifications-phone';
+const STATUS_ID = `${SWITCH_ID}-status`;
+
+const isSwitchable = (status: PushNotificationsStatus): boolean =>
+    status === PushNotificationsStatusEnum.OFF ||
+    status === PushNotificationsStatusEnum.ON;
+
+function PhoneStatus({ status }: { readonly status: PushNotificationsStatus }) {
+    const { t } = useTranslation(PUSH_NOTIFICATIONS_NAMESPACE);
+    if (status === PushNotificationsStatusEnum.CHECKING) {
+        return (
+            <span
+                role="status"
+                aria-label={t('card.checking')}
+            >
+                <Skeleton className="h-4 w-4/5" />
+            </span>
+        );
+    }
+    return (
+        <span
+            id={STATUS_ID}
+            className="text-xs text-muted-foreground"
+        >
+            {t(`card.${status}`)}
+        </span>
+    );
+}
+
+// R11: « Sur ce téléphone », a row like the categories: what this phone allows, and its switch when it can change.
 export function PushNotificationsView({
     status,
     isPending,
@@ -24,43 +52,38 @@ export function PushNotificationsView({
     onTurnOff,
 }: Props) {
     const { t } = useTranslation(PUSH_NOTIFICATIONS_NAMESPACE);
-    if (status === PushNotificationsStatusEnum.CHECKING) {
-        return (
-            <div
-                role="status"
-                aria-label={t('card.checking')}
-                className="flex flex-col gap-3"
-            >
-                <Skeleton className="h-5 w-4/5" />
-                <Skeleton className="h-11 w-52" />
-            </div>
-        );
-    }
     return (
-        <>
-            <p className="text-sm text-muted-foreground">
-                {t(`card.${status}`)}
-            </p>
-            {status === PushNotificationsStatusEnum.OFF && (
-                <CommandButton
-                    variant="primary"
-                    label={t('card.turnOn')}
-                    pendingLabel={t('card.turningOn')}
-                    isPending={isPending}
-                    isBusy={isPending}
-                    onClick={onTurnOn}
-                />
-            )}
-            {status === PushNotificationsStatusEnum.ON && (
-                <CommandButton
-                    variant="ghost"
-                    label={t('card.turnOff')}
-                    pendingLabel={t('card.turningOff')}
-                    isPending={isPending}
-                    isBusy={isPending}
-                    onClick={onTurnOff}
-                />
-            )}
-        </>
+        <div className="overflow-hidden rounded-[14px] border border-border bg-background">
+            <label
+                htmlFor={SWITCH_ID}
+                className="flex min-h-[48px] cursor-pointer items-center gap-3 px-4 py-2.5"
+            >
+                <span
+                    aria-hidden="true"
+                    className="w-[26px] shrink-0 text-center text-xl"
+                >
+                    📱
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="text-[15px] font-semibold">
+                        {t('card.phone')}
+                    </span>
+                    <PhoneStatus status={status} />
+                </span>
+                {isSwitchable(status) && (
+                    <Switch
+                        id={SWITCH_ID}
+                        aria-label={t('card.phone')}
+                        aria-describedby={STATUS_ID}
+                        aria-busy={isPending}
+                        checked={status === PushNotificationsStatusEnum.ON}
+                        disabled={isPending}
+                        onCheckedChange={(on) =>
+                            on ? onTurnOn() : onTurnOff()
+                        }
+                    />
+                )}
+            </label>
+        </div>
     );
 }

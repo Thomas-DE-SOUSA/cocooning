@@ -28,7 +28,7 @@ function renderCard() {
     return toggles;
 }
 
-describe('Feature: R18, the card « Me prévenir quand ton âme sœur… »', () => {
+describe('Feature: R18, « Me prévenir quand ton âme sœur… » in the card « Notifications »', () => {
     it('shows one switch per category, in the order of the API, named by its category', () => {
         renderCard();
 
@@ -45,7 +45,9 @@ describe('Feature: R18, the card « Me prévenir quand ton âme sœur… »', ()
             'Listes et notes',
         ]);
         expect(
-            screen.getByText('Ses envies : ajoutées, modifiées, supprimées'),
+            screen.getByRole('heading', {
+                name: 'Me prévenir quand ton âme sœur…',
+            }),
         ).not.toBeNull();
     });
 
@@ -55,7 +57,11 @@ describe('Feature: R18, the card « Me prévenir quand ton âme sœur… »', ()
         expect(
             screen.getByText(/Vaut pour tes deux téléphones\./),
         ).not.toBeNull();
-        expect(screen.getByText(/ses idées de cadeau/)).not.toBeNull();
+        expect(
+            screen.getByText(
+                '🔒 Jamais rien de ce que ton âme sœur garde pour soi.',
+            ),
+        ).not.toBeNull();
     });
 
     it('switches a category off with a tap on its switch', async () => {

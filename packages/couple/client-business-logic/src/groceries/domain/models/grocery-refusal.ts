@@ -1,13 +1,8 @@
 import { GroceriesExceptionCodeEnum } from '@cocooning/couple-contract/groceries';
-import type { ApiError } from '../../../shared/api-error';
+import type { ApiRefusal } from '../../../shared/api-refusal';
 
-export type GroceryRefusalContext = Readonly<Record<string, string | number>>;
-
-// An ApiError with the context of the refusal: the product that already has the name (R6), the products left in an
-// aisle (R8). Any other refusal has no context.
-export type GroceryRefusal = ApiError & {
-    readonly context: GroceryRefusalContext | null;
-};
+// A refusal with its context: the product that already has the name (R6), the products left in an aisle (R8).
+export type GroceryRefusal = ApiRefusal;
 
 const contextValueOf = (
     refusal: GroceryRefusal,

@@ -125,16 +125,26 @@
         "othersOne": "{{names}} et 1 autre"
     },
     "card": {
-        "title": "Notifications sur ce téléphone",
+        "title": "Notifications",
+        "phone": "Sur ce téléphone",
         "checking": "Lecture des réglages du téléphone",
         "UNSUPPORTED": "Installe Cocooning sur l'écran d'accueil pour recevoir les notifications.",
         "BLOCKED": "Les notifications sont bloquées dans les réglages du téléphone.",
         "OFF": "Les notifications sont désactivées sur ce téléphone.",
-        "ON": "Les notifications sont activées sur ce téléphone.",
-        "turnOn": "Activer les notifications",
-        "turningOn": "Activation en cours",
-        "turnOff": "Désactiver",
-        "turningOff": "Désactivation en cours"
+        "ON": "Les notifications sont activées sur ce téléphone."
+    },
+    "urgentAlert": {
+        "send": "🚨 Urgence",
+        "sending": "Envoi de l'urgence",
+        "waiting": "Envoyée · encore {{count}} s",
+        "hint": "Fait vibrer le téléphone de ton âme sœur, même si ses notifications sont coupées dans « Nous ».",
+        "sent": {
+            "title": "Urgence envoyée",
+            "reached_one": "Partie vers {{count}} téléphone de ton âme sœur.",
+            "reached_other": "Partie vers {{count}} téléphones de ton âme sœur.",
+            "none": "Aucun téléphone de ton âme sœur n'est abonné aux notifications."
+        },
+        "failed": "L'urgence n'est pas partie"
     },
     "toast": {
         "failed": "Les notifications n'ont pas changé",
@@ -144,6 +154,7 @@
         "PUSH_SUBSCRIPTION_NOT_FOUND": "Ce téléphone n'est plus abonné.",
         "PUSH_SUBSCRIPTION_INVALID": "L'abonnement de ce téléphone n'est pas accepté.",
         "PUSH_SUBSCRIPTION_VERSION_CONFLICT": "L'abonnement vient de changer. Réessaie.",
+        "URGENT_ALERT_TOO_SOON": "Attends quelques secondes avant une nouvelle urgence.",
         "MESSAGING_COUPLE_NOT_PAIRED": "Votre couple n'est pas encore formé.",
         "AUTHENTICATION_SESSION_MISSING": "Votre session a pris fin. Reconnectez-vous.",
         "AUTHENTICATION_SESSION_INVALID": "Votre session a pris fin. Reconnectez-vous.",

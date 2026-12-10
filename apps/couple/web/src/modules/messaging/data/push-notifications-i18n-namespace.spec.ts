@@ -20,14 +20,18 @@ const REQUIRED_KEYS = [
     ...Object.values(PushNotificationsStatusEnum)
         .filter((status) => status !== PushNotificationsStatusEnum.CHECKING)
         .map((status) => `card.${status}`),
+    ...['title', 'phone', 'checking'].map((key) => `card.${key}`),
     ...[
-        'title',
-        'checking',
-        'turnOn',
-        'turningOn',
-        'turnOff',
-        'turningOff',
-    ].map((key) => `card.${key}`),
+        'send',
+        'sending',
+        'waiting',
+        'hint',
+        'sent.title',
+        'sent.reached_one',
+        'sent.reached_other',
+        'sent.none',
+        'failed',
+    ].map((key) => `urgentAlert.${key}`),
     'toast.failed',
     'toast.phoneRefused',
     ...[
