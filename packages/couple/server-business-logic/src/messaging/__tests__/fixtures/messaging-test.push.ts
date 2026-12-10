@@ -7,12 +7,16 @@ import { SetNotificationPreferenceUseCase } from '../../application/use-cases/se
 import { SubscribePushNotificationsUseCase } from '../../application/use-cases/subscribe-push-notifications.use-case';
 import { UnsubscribePushNotificationsUseCase } from '../../application/use-cases/unsubscribe-push-notifications.use-case';
 import { PushSubscription } from '../../domain/models/push-subscription.aggregate';
+import type { NotificationPlanner } from '../../domain/models/notification-planner';
+import { pushNotificationsOf } from '../../domain/models/push-notification-plan';
+import { NotificationDigestService } from '../../domain/services/notification-digest.service';
 import { PushNotificationService } from '../../domain/services/push-notification.service';
 import { PushSubscriptionPreconditionService } from '../../domain/services/push-subscription-precondition.service';
 import { PushSubscriptionRegistrationService } from '../../domain/services/push-subscription-registration.service';
 import { PushEndpoint } from '../../domain/value-objects/push-endpoint.vo';
 import { PushSubscriptionKeys } from '../../domain/value-objects/push-subscription-keys.vo';
 import { FakePushNotificationSender } from '../secondary/adapters/fake-push-notification-sender';
+import { NotificationDigestInMemoryRepository } from '../secondary/adapters/notification-digest-in-memory.repository';
 import { NotificationPreferenceInMemoryRepository } from '../secondary/adapters/notification-preference-in-memory.repository';
 import { OutboxEventInMemoryRepository } from '../secondary/adapters/outbox-event-in-memory.repository';
 import { PushSubscriptionInMemoryRepository } from '../secondary/adapters/push-subscription-in-memory.repository';
@@ -31,6 +35,8 @@ export class MessagingPushFakes extends MessagingPromptFakes {
     readonly outboxEventRepository = new OutboxEventInMemoryRepository();
     readonly notificationPreferenceRepository =
         new NotificationPreferenceInMemoryRepository();
+    readonly notificationDigestRepository =
+        new NotificationDigestInMemoryRepository();
     readonly pushNotificationSender = new FakePushNotificationSender();
     readonly unitOfWork = new InMemoryUnitOfWork();
 
@@ -91,10 +97,18 @@ export class MessagingPushFakes extends MessagingPromptFakes {
         );
     }
 
-    relayOutboxEventsUseCase(): RelayOutboxEventsUseCase {
+    // The planner is the relay's single table, or one of a spec that adds rules of its own (fake events, R16).
+    relayOutboxEventsUseCase(
+        planner: NotificationPlanner = pushNotificationsOf,
+    ): RelayOutboxEventsUseCase {
         return new RelayOutboxEventsUseCase(
             this.outboxEventRepository,
             new PushNotificationService(
+                planner,
+                new NotificationDigestService(
+                    this.notificationDigestRepository,
+                    this.pairedCoupleProvider,
+                ),
                 this.pushSubscriptionRepository,
                 this.notificationPreferenceRepository,
                 this.pushNotificationSender,

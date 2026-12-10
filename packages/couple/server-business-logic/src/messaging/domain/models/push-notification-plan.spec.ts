@@ -33,7 +33,12 @@ import {
     AGGREGATE_ID,
     outboxEventOf,
 } from '../../__tests__/fixtures/messaging-test.push-data';
-import { pushNotificationsOf } from './push-notification-plan';
+import type { OutboxEvent } from './outbox-event';
+import { pushNotificationsOf as planOf } from './push-notification-plan';
+
+// The notifications that ring at once: none of these events is grouped (R16).
+const pushNotificationsOf = (events: ReadonlyArray<OutboxEvent>) =>
+    planOf(events).notifications;
 
 const toPartnerOfA = (kind: string, category: string, path: string) => [
     {

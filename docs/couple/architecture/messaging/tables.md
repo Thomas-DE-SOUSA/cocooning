@@ -1,6 +1,6 @@
 # Tables des messages
 
-Cette page décrit les tables PostgreSQL du contexte `messaging` : leurs colonnes, leurs index et leurs contraintes. À lire avant de modifier `packages/couple/prisma/prisma/models/messaging-*.prisma` ou les adaptateurs Prisma de `FlashMessageRepository`, `InstantPhotoRepository`, `PhotoPromptRepository`, `PushSubscriptionRepository`, `NotificationPreferenceRepository` et `OutboxEventRepository`.
+Cette page décrit les tables PostgreSQL du contexte `messaging` : leurs colonnes, leurs index et leurs contraintes. À lire avant de modifier `packages/couple/prisma/prisma/models/messaging-*.prisma` ou les adaptateurs Prisma de `FlashMessageRepository`, `InstantPhotoRepository`, `PhotoPromptRepository`, `PushSubscriptionRepository`, `NotificationPreferenceRepository`, `NotificationDigestRepository` et `OutboxEventRepository`.
 
 Les tables naissent avec la migration `20261124200000_messaging_feed`, puis `photo_prompt` avec `20261124230000_messaging_photo_prompt` et `push_subscription` avec `20261124234500_messaging_push_subscription` (`packages/couple/prisma/prisma/migrations/`). Les dates sont des `TIMESTAMP(3)` sans fuseau, écrites en UTC par Prisma. Les octets des photos ne sont pas en base : ils sont dans le volume `files` de la VM ([décision 0027](../../decisions/0027-stockage-des-photos.md)).
 
@@ -95,6 +95,29 @@ Les réglages de chaque partenaire (R18, modèle `NotificationPreference`, fichi
 | Index ou contrainte | Colonnes | Pourquoi |
 |---|---|---|
 | `messaging_notification_preference_pkey` | `couple_id`, `user_id`, `category` | Un réglage par partenaire et catégorie ; sert `findOfPartner` et la lecture du relais, `findSwitchedOffOfCouples` (`couple_id = ANY`, `enabled = false`) |
+
+## `messaging_notification_digest`
+
+Les regroupements des notifications (R16, modèle `NotificationDigest`, fichier `messaging-notification-digest.prisma`), créés par la migration `20261210120000_messaging_notification_digest` ([décision 0081](../../decisions/messaging/0081-modele-des-notifications-communes.md)). Seul le relais l'écrit, dans sa transaction : pas de version. Un regroupement n'est jamais supprimé, il est vidé (`count` 0, `names` vide) après son envoi : sa ligne garde `last_sent_at`, qui limite l'écriture d'une note à une notification par heure, et ne compte qu'une ligne par destinataire et par clé (deux pour « Chez nous », deux par note écrite).
+
+| Colonne | Type | Rôle |
+|---|---|---|
+| `couple_id` | `UUID` | Couple (`core.md` règle 27) |
+| `recipient_id` | `UUID` | Le partenaire prévenu : l'autre que l'auteur des gestes (R14) |
+| `key` | `VARCHAR(80)` | Ce qui est regroupé : `GROCERIES:HOME`, `NOTE:<noteId>` (`NOTE_WRITING_DIGEST_KEY_PREFIX`) |
+| `kind`, `category` | `VARCHAR(40)`, `VARCHAR(20)` | Genre (`PushNotificationKindEnum`) et catégorie (`NotificationCategoryEnum`) de la notification à envoyer ; seules les valeurs connues sont lues |
+| `title` | `VARCHAR(120)`, nullable | Le nom de la chose (une note), contenu du couple jamais journalisé |
+| `path` | `VARCHAR(200)` | La route de la PWA à ouvrir (R17) |
+| `count` | `INTEGER` | Les gestes comptés depuis le dernier vidage ; un produit retrouvé « on l'a » en retire un, et peut le faire passer sous zéro |
+| `names` | `JSONB` | Les trois premiers noms (`NOTIFICATION_DIGEST_MAX_NAMES`), tableau de chaînes |
+| `last_gesture_at` | `TIMESTAMP(3)` | Le dernier geste : le regroupement part `NOTIFICATION_DIGEST_QUIET_MS` (2 minutes) après |
+| `last_sent_at` | `TIMESTAMP(3)`, nullable | Le dernier envoi ; une note ne repart pas avant `NOTE_WRITING_NOTIFICATION_MIN_INTERVAL_MS` (1 heure) |
+
+| Index ou contrainte | Colonnes | Pourquoi |
+|---|---|---|
+| `messaging_notification_digest_pkey` | `couple_id`, `recipient_id`, `key` | Un regroupement par destinataire et clé ; sert `findOfKeys` (`FOR UPDATE`) et l'`INSERT … ON CONFLICT DO UPDATE` de `saveAll` (un `unnest` pour tous) |
+
+`claimQuiet` lit entre couples, comme la réserve de l'outbox : `last_gesture_at <= now - 2 min AND (count <> 0 OR names <> '[]') FOR UPDATE SKIP LOCKED`, sans index (quelques lignes pour un couple).
 
 ## `messaging_event`
 

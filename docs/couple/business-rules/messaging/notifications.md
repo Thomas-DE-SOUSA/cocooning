@@ -54,6 +54,7 @@ La notification dit la catégorie, ce qui s'est passé et le nom de la chose : �
 - **Écriture** : écrire dans une note ou une liste commune fait une notification quand l'autre s'arrête d'écrire, au plus une par heure et par note : « Noël a été modifiée ».
 - **Le reste** : une notification par geste.
 
+- Dans le code (serveur A) : le mécanisme seul, aucune règle ne regroupe encore (serveur B). Une règle `digestedToPartner` fait d'un événement un geste de clé `GROCERIES:HOME` ou `NOTE:<noteId>` (+1 ou -1, un nom) ; le relais le compte dans la table `messaging_notification_digest` pour l'autre partenaire (`NotificationDigestService.collect`), puis envoie le regroupement `NOTIFICATION_DIGEST_QUIET_MS` (2 minutes) après le dernier geste, avec `detail` `{ count, names }` (trois noms au plus), et le vide (`release`, `flushOf`) ; une note ne repart pas avant `NOTE_WRITING_NOTIFICATION_MIN_INTERVAL_MS` (1 heure) après son dernier envoi ; un produit retrouvé avant l'envoi retire son nom et son compte, un compte à zéro n'envoie rien.
 - Source : décision 0080. Validée par : Thomas De Sousa, 2026-12-10 (« allez go »).
 
 ### R17. Toucher la notification ouvre la chose

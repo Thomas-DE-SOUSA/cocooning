@@ -9,7 +9,12 @@ import { AS_A } from '../../__tests__/fixtures/messaging-test.data';
 import { outboxEventOf } from '../../__tests__/fixtures/messaging-test.push-data';
 import { FlashMessageSentEvent } from '../events/flash-message-sent.event';
 import { PhotoPromptIssuedEvent } from '../events/photo-prompt-issued.event';
-import { pushNotificationsOf } from './push-notification-plan';
+import type { OutboxEvent } from './outbox-event';
+import { pushNotificationsOf as planOf } from './push-notification-plan';
+
+// The notifications that ring at once: none of these events is grouped (R16).
+const pushNotificationsOf = (events: ReadonlyArray<OutboxEvent>) =>
+    planOf(events).notifications;
 
 const notice = (eventName: string, data: unknown, eventNumber = 1) =>
     pushNotificationsOf([

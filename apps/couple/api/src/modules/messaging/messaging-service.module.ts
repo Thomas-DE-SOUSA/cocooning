@@ -15,6 +15,7 @@ import {
 import { MessagingSecondaryModule } from './messaging-secondary.module';
 import { notificationPreferenceUseCases } from './messaging-notification-preference-use-cases';
 import { pushUseCases } from './messaging-push-use-cases';
+import { relayUseCase } from './messaging-relay-use-case';
 import { messagingUseCase } from './messaging-use-case.factory';
 
 const useCases = [
@@ -104,6 +105,7 @@ const messagingCoupleGuardService = {
         ...useCases,
         ...pushUseCases,
         ...notificationPreferenceUseCases,
+        relayUseCase,
         messagingCoupleGuardService,
     ],
     exports: [
@@ -112,6 +114,7 @@ const messagingCoupleGuardService = {
             ...useCases,
             ...pushUseCases,
             ...notificationPreferenceUseCases,
+            relayUseCase,
         ].map(({ provide }) => provide),
         MessagingCoupleGuardService,
     ],
