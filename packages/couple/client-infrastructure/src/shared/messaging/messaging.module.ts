@@ -3,9 +3,11 @@ import {
     GetInstantPhotoFileUseCase,
     GetPushPublicKeyUseCase,
     GetTodayPhotoPromptUseCase,
+    ListNotificationPreferencesUseCase,
     ListMessageFeedUseCase,
     SendFlashMessageUseCase,
     SendInstantPhotoUseCase,
+    SetNotificationPreferenceUseCase,
     SubscribePushNotificationsUseCase,
     UnsubscribePushNotificationsUseCase,
     WithdrawFlashMessageUseCase,
@@ -17,6 +19,7 @@ import { resolveMessagingEndpoints } from './endpoints/messaging.endpoints';
 import { ApiFlashMessageGateway } from './gateways/api-flash-message.gateway';
 import { ApiInstantPhotoGateway } from './gateways/api-instant-photo.gateway';
 import { ApiMessageFeedGateway } from './gateways/api-message-feed.gateway';
+import { ApiNotificationPreferencesGateway } from './gateways/api-notification-preferences.gateway';
 import { ApiPhotoPromptGateway } from './gateways/api-photo-prompt.gateway';
 import { ApiPushSubscriptionGateway } from './gateways/api-push-subscription.gateway';
 
@@ -32,6 +35,8 @@ export type MessagingModule = {
     readonly subscribePushNotifications: SubscribePushNotificationsUseCase;
     readonly unsubscribePushNotifications: UnsubscribePushNotificationsUseCase;
     readonly getPushPublicKey: GetPushPublicKeyUseCase;
+    readonly listNotificationPreferences: ListNotificationPreferencesUseCase;
+    readonly setNotificationPreference: SetNotificationPreferenceUseCase;
 };
 
 // The gateways stay inside; getSessionToken is only called when a use case runs (decision 0036).
@@ -50,6 +55,7 @@ export function createMessagingModule(
     const instantPhoto = new ApiInstantPhotoGateway(...args);
     const photoPrompt = new ApiPhotoPromptGateway(...args);
     const push = new ApiPushSubscriptionGateway(...args);
+    const preferences = new ApiNotificationPreferencesGateway(...args);
     return {
         listMessageFeed: new ListMessageFeedUseCase(feed),
         sendFlashMessage: new SendFlashMessageUseCase(flashMessage),
@@ -64,5 +70,11 @@ export function createMessagingModule(
             push,
         ),
         getPushPublicKey: new GetPushPublicKeyUseCase(push),
+        listNotificationPreferences: new ListNotificationPreferencesUseCase(
+            preferences,
+        ),
+        setNotificationPreference: new SetNotificationPreferenceUseCase(
+            preferences,
+        ),
     };
 }

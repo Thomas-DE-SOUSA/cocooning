@@ -13,6 +13,8 @@ export type MessagingEndpoints = {
     readonly pushSubscribe: string;
     readonly pushUnsubscribe: string;
     readonly pushPublicKey: string;
+    readonly notificationPreferences: string;
+    readonly notificationPreference: (category: string) => string;
 };
 
 export function resolveMessagingEndpoints(
@@ -36,5 +38,10 @@ export function resolveMessagingEndpoints(
         pushSubscribe: route(ApiRouterEnum.PUSH_SUBSCRIPTION_SUBSCRIBE),
         pushUnsubscribe: route(ApiRouterEnum.PUSH_SUBSCRIPTION_UNSUBSCRIBE),
         pushPublicKey: route(ApiRouterEnum.PUSH_SUBSCRIPTION_PUBLIC_KEY_GET),
+        notificationPreferences: route(
+            ApiRouterEnum.NOTIFICATION_PREFERENCE_LIST,
+        ),
+        notificationPreference: (category) =>
+            route(ApiRouterEnum.NOTIFICATION_PREFERENCE_SET, { category }),
     };
 }
