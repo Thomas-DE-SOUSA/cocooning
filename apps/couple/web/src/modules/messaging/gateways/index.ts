@@ -2,6 +2,7 @@ import { messagingFlashMessageSendAction } from '../actions/messaging-flash-mess
 import { messagingFlashMessageWithdrawAction } from '../actions/messaging-flash-message-withdraw.action';
 import { messagingInstantPhotoSendAction } from '../actions/messaging-instant-photo-send.action';
 import { messagingInstantPhotoWithdrawAction } from '../actions/messaging-instant-photo-withdraw.action';
+import { messagingNotificationPreferenceSetAction } from '../actions/messaging-notification-preference-set.action';
 import { messagingOlderMessagesAction } from '../actions/messaging-older-messages.action';
 import { messagingPhotoPromptAnswerAction } from '../actions/messaging-photo-prompt-answer.action';
 import { messagingPushPublicKeyAction } from '../actions/messaging-push-public-key.action';
@@ -9,10 +10,12 @@ import { messagingPushSubscribeAction } from '../actions/messaging-push-subscrib
 import { messagingPushUnsubscribeAction } from '../actions/messaging-push-unsubscribe.action';
 import { BrowserPhonePushGateway } from './browser/browser-phone-push.gateway';
 import type { MessageCommandGateway } from './ports/message-command.gateway';
+import type { NotificationPreferenceCommandGateway } from './ports/notification-preference-command.gateway';
 import type { OlderMessagesGateway } from './ports/older-messages.gateway';
 import type { PhonePushGateway } from './ports/phone-push.gateway';
 import type { PushSubscriptionCommandGateway } from './ports/push-subscription-command.gateway';
 import { ServerActionMessageCommandGateway } from './server-action/server-action-message-command.gateway';
+import { ServerActionNotificationPreferenceCommandGateway } from './server-action/server-action-notification-preference-command.gateway';
 import { ServerActionOlderMessagesGateway } from './server-action/server-action-older-messages.gateway';
 import { ServerActionPushSubscriptionCommandGateway } from './server-action/server-action-push-subscription-command.gateway';
 
@@ -36,3 +39,8 @@ export const pushSubscriptionCommandGateway: PushSubscriptionCommandGateway =
         subscribe: messagingPushSubscribeAction,
         unsubscribe: messagingPushUnsubscribeAction,
     });
+
+export const notificationPreferenceCommandGateway: NotificationPreferenceCommandGateway =
+    new ServerActionNotificationPreferenceCommandGateway(
+        messagingNotificationPreferenceSetAction,
+    );
