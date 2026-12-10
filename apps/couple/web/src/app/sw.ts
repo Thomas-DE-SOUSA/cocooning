@@ -55,7 +55,7 @@ self.addEventListener('activate', (event) => {
     );
 });
 
-// R10: the payload names the kind alone; the notification never shows a text, a title or a photo (core.md rule 33).
+// R15, R17 (decision 0081): the payload names the kind, the thing and its path; never a word nor a photo (R10).
 self.addEventListener('push', (event) => {
     const notification = pushNotificationOf(event.data?.text() ?? null);
     event.waitUntil(

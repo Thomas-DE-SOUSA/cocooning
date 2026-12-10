@@ -1,14 +1,124 @@
 {
     "notification": {
-        "MESSAGE_RECEIVED": "Ton âme sœur t'a envoyé quelque chose",
-        "PHOTO_PROMPT_ISSUED": "C'est l'heure de la photo",
-        "CALENDAR_EVENT_ADDED": "Ton âme sœur a ajouté un événement",
-        "NOTE_SHARED": "Ton âme sœur a partagé une note avec toi",
-        "WISH_SET_ASIDE": "Ton âme sœur a mis de côté un cadeau que tu comptais offrir",
-        "WISH_AVAILABLE_AGAIN": "Un cadeau que tu comptais offrir est de nouveau disponible",
-        "WISH_WITHDRAWN": "Ton âme sœur a retiré un cadeau que tu comptais offrir",
-        "CALENDAR_TASK_REMINDER": "À faire aujourd'hui.",
-        "generic": "Cocooning a du nouveau"
+        "MESSAGE_RECEIVED": {
+            "title": "Cocooning",
+            "body": "Ton âme sœur t'a envoyé quelque chose"
+        },
+        "PHOTO_PROMPT_ISSUED": {
+            "title": "Cocooning",
+            "body": "C'est l'heure de la photo"
+        },
+        "CALENDAR_EVENT_ADDED": {
+            "title": "Nouvel événement",
+            "body": "Ton âme sœur a ajouté {{title}}{{onDay}}"
+        },
+        "CALENDAR_EVENT_EDITED": {
+            "title": "Événement modifié",
+            "body": "Ton âme sœur a modifié {{title}}{{onDay}}"
+        },
+        "CALENDAR_EVENT_DELETED": {
+            "title": "Événement supprimé",
+            "body": "Ton âme sœur a supprimé {{title}}{{onDay}}"
+        },
+        "CALENDAR_TASK_ADDED": {
+            "title": "Nouvelle tâche",
+            "body": "Ton âme sœur a ajouté la tâche {{title}}"
+        },
+        "CALENDAR_TASK_EDITED": {
+            "title": "Tâche modifiée",
+            "body": "Ton âme sœur a modifié la tâche {{title}}"
+        },
+        "CALENDAR_TASK_DELETED": {
+            "title": "Tâche supprimée",
+            "body": "Ton âme sœur a supprimé la tâche {{title}}"
+        },
+        "CALENDAR_TASK_CHECKED": {
+            "title": "Tâche faite",
+            "body": "Ton âme sœur a fait {{title}}"
+        },
+        "CALENDAR_TASK_REMINDER": {
+            "title": "{{name}}",
+            "body": "À faire aujourd'hui."
+        },
+        "NOTE_SHARED": {
+            "title": "Nouvelle liste",
+            "body": "Ton âme sœur a partagé {{title}} avec toi"
+        },
+        "NOTE_DELETED": {
+            "title": "Liste supprimée",
+            "body": "Ton âme sœur a supprimé {{title}}"
+        },
+        "NOTE_WRITTEN": {
+            "title": "{{name}} a été modifiée",
+            "body": "Ton âme sœur a écrit dans {{title}}"
+        },
+        "WISH_ADDED": {
+            "title": "Nouvelle envie",
+            "body": "Ton âme sœur a ajouté {{title}} à sa wishlist"
+        },
+        "WISH_EDITED": {
+            "title": "Envie modifiée",
+            "body": "Ton âme sœur a modifié {{title}} dans sa wishlist"
+        },
+        "WISH_DELETED": {
+            "title": "Envie supprimée",
+            "body": "Ton âme sœur a retiré {{title}} de sa wishlist"
+        },
+        "WISH_SET_ASIDE": {
+            "title": "Cadeau mis de côté",
+            "body": "Ton âme sœur a mis de côté {{title}}, que tu comptais offrir"
+        },
+        "WISH_AVAILABLE_AGAIN": {
+            "title": "Cadeau de nouveau disponible",
+            "body": "Ton âme sœur a remis {{title}} dans sa wishlist"
+        },
+        "WISH_WITHDRAWN": {
+            "title": "Cadeau retiré",
+            "body": "Ton âme sœur a retiré {{title}}, que tu comptais offrir"
+        },
+        "OUTING_ADDED": {
+            "title": "Nouveau date",
+            "body": "Ton âme sœur a ajouté {{title}} à vos dates"
+        },
+        "OUTING_EDITED": {
+            "title": "Date modifié",
+            "body": "Ton âme sœur a modifié {{title}}"
+        },
+        "OUTING_DELETED": {
+            "title": "Date supprimé",
+            "body": "Ton âme sœur a supprimé {{title}}"
+        },
+        "OUTING_DONE": {
+            "title": "On l'a fait",
+            "body": "Ton âme sœur a rangé {{title}} dans vos souvenirs"
+        },
+        "OUTING_REVISITED": {
+            "title": "On y retourne",
+            "body": "Ton âme sœur veut retourner à {{title}}"
+        },
+        "OUTING_MEMORY_EDITED": {
+            "title": "Souvenir modifié",
+            "body": "Ton âme sœur a modifié un souvenir de {{title}}"
+        },
+        "OUTING_PHOTO_ADDED": {
+            "title": "Nouvelle photo",
+            "body": "Ton âme sœur a ajouté une photo à {{title}}"
+        },
+        "GROCERIES_HOME_CHANGED": {
+            "title": "Chez nous a été modifiée",
+            "body": "Ton âme sœur a ajouté {{count}} produits à acheter : {{names}}",
+            "bodyOne": "Ton âme sœur a ajouté 1 produit à acheter : {{names}}"
+        },
+        "GROCERIES_CATALOG_CHANGED": {
+            "title": "Les rayons ont été modifiés",
+            "body": "Ton âme sœur a fait {{count}} changements dans les rayons et produits",
+            "bodyOne": "Ton âme sœur a fait un changement dans les rayons et produits"
+        },
+        "generic": "Cocooning a du nouveau",
+        "untitled": "quelque chose",
+        "onDay": " du {{day}}",
+        "others": "{{names}} et {{count}} autres",
+        "othersOne": "{{names}} et 1 autre"
     },
     "card": {
         "title": "Notifications sur ce téléphone",

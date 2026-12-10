@@ -1,6 +1,6 @@
 import type { OutboxEvent } from '../models/outbox-event';
 
-// The outboxes of notes, agenda, messaging, wishlist and outings, read by the relay of the API (decision 0021).
+// The outboxes of notes, agenda, messaging, wishlist, outings and groceries, read by the relay of the API (decision 0021).
 export abstract class OutboxEventRepository {
     // R10: the relay's only read across couples. The oldest unpublished events, in occurrence order, held by the
     // running transaction so that a second relay skips them.

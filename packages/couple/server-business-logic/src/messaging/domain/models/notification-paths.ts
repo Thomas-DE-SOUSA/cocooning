@@ -1,3 +1,4 @@
+import { GroceryListKindEnum } from '@cocooning/couple-shared-kernel/enums';
 import { WebRouterEnum } from '@cocooning/couple-shared-kernel/routers';
 import { isCalendarDay } from '@cocooning/shared-kernel/utils';
 
@@ -8,6 +9,28 @@ export const pathWith = (route: string, param: string, id: string): string =>
 // R17: the agenda opens on the day of the event when the event says it, else on today.
 export const agendaPathOf = (day: string | null): string =>
     day === null ? WebRouterEnum.AGENDA : `${WebRouterEnum.AGENDA}?day=${day}`;
+
+// R17: the page of a wish, a date or a list; « Chez nous » and its aisles.
+export const wishPathOf = (wishId: string): string =>
+    pathWith(WebRouterEnum.WISH, 'wishId', wishId);
+
+export const outingPathOf = (outingId: string): string =>
+    pathWith(WebRouterEnum.OUTING, 'outingId', outingId);
+
+export const notePathOf = (noteId: string): string =>
+    pathWith(WebRouterEnum.NOTE_LIST, 'noteId', noteId);
+
+export const HOME_GROCERIES_PATH = pathWith(
+    WebRouterEnum.GROCERY_LIST,
+    'kind',
+    GroceryListKindEnum.HOME,
+);
+
+export const HOME_AISLES_PATH = pathWith(
+    WebRouterEnum.GROCERY_AISLES,
+    'kind',
+    GroceryListKindEnum.HOME,
+);
 
 const textOf = (data: unknown, key: string): string | null => {
     if (typeof data !== 'object' || data === null || !(key in data)) {

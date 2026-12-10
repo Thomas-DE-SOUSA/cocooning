@@ -39,26 +39,46 @@ export const messageReceived: NoticeOf = () =>
 export const photoPromptIssued: NoticeOf = () =>
     discreet(PushNotificationKindEnum.PHOTO_PROMPT_ISSUED, null);
 
-// R15, R17: the event by its title, and the agenda on its day when the event says it.
-export const calendarEventAdded: NoticeOf = ({ data }) => {
-    const day = dayOf(data);
-    return {
-        kind: PushNotificationKindEnum.CALENDAR_EVENT_ADDED,
-        category: NotificationCategoryEnum.AGENDA,
-        title: titleOf(data),
-        detail: day === null ? null : { day },
-        path: agendaPathOf(day),
+// R15, R17: the event by its title and its day (« du samedi 12 »), the agenda on that day.
+export const calendarEventNoticeOf =
+    (kind: PushNotificationKind): NoticeOf =>
+    ({ data }) => {
+        const day = dayOf(data);
+        return {
+            kind,
+            category: NotificationCategoryEnum.AGENDA,
+            title: titleOf(data),
+            detail: day === null ? null : { day },
+            path: agendaPathOf(day),
+        };
     };
-};
+
+export const calendarEventAdded: NoticeOf = calendarEventNoticeOf(
+    PushNotificationKindEnum.CALENDAR_EVENT_ADDED,
+);
+
+// R15, R17: the thing by its title, its page (or its tab once deleted) as the event says.
+export const thingNoticeOf =
+    (
+        kind: PushNotificationKind,
+        category: NotificationCategory,
+        pathOf: (event: OutboxEvent) => string,
+    ): NoticeOf =>
+    (event) => ({
+        kind,
+        category,
+        title: titleOf(event.data),
+        detail: null,
+        path: pathOf(event),
+    });
 
 // R17: a note opens in the editor of « Nos listes », the only page of a note the PWA shows (decision 0065).
-export const noteShared: NoticeOf = ({ data, aggregateId }) => ({
-    kind: PushNotificationKindEnum.NOTE_SHARED,
-    category: NotificationCategoryEnum.NOTES,
-    title: titleOf(data),
-    detail: null,
-    path: pathWith(WebRouterEnum.NOTE_LIST, 'noteId', aggregateId),
-});
+export const noteShared: NoticeOf = thingNoticeOf(
+    PushNotificationKindEnum.NOTE_SHARED,
+    NotificationCategoryEnum.NOTES,
+    ({ aggregateId }) =>
+        pathWith(WebRouterEnum.NOTE_LIST, 'noteId', aggregateId),
+);
 
 // R10 to R12 of wishlist: the wish by its title, the Wishlist tab.
 export const wishNoticeOf =
