@@ -1,12 +1,10 @@
 import { MessagingExceptionCodeEnum } from '@cocooning/couple-contract/messaging';
 import { PushNotificationKindEnum } from '@cocooning/couple-shared-kernel/enums';
+import { URGENT_ALERT_MIN_INTERVAL_MS } from '@cocooning/couple-shared-kernel/limits';
 import { WebRouterEnum } from '@cocooning/couple-shared-kernel/routers';
 import type { ExecutionContext } from '@cocooning/shared-kernel/domain';
 import { MessagingException } from '../exceptions/messaging.exception';
 import type { PushNotification } from './push-notification';
-
-// R20: ten seconds between two urgent alerts of one partner, whichever of their phones sends them.
-export const URGENT_ALERT_MIN_INTERVAL_MS = 10 * 1000;
 
 const MILLISECONDS_PER_SECOND = 1000;
 

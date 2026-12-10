@@ -1,5 +1,5 @@
 import { MessagingExceptionCodeEnum } from '@cocooning/couple-contract/messaging';
-import { URGENT_ALERT_MIN_INTERVAL_MS } from '@cocooning/couple-server-business-logic/messaging';
+import { URGENT_ALERT_MIN_INTERVAL_MS } from '@cocooning/couple-shared-kernel/limits';
 import { InMemoryUrgentAlertLimiter } from './in-memory-urgent-alert-limiter';
 
 const COUPLE = 'c0000000-0000-7000-8000-0000000000c1';

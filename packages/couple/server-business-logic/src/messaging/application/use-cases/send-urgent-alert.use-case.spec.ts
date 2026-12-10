@@ -1,8 +1,8 @@
 import { MessagingExceptionCodeEnum } from '@cocooning/couple-contract/messaging';
 import { NotificationCategoryEnum } from '@cocooning/couple-shared-kernel/enums';
+import { URGENT_ALERT_MIN_INTERVAL_MS } from '@cocooning/couple-shared-kernel/limits';
 import type { ExecutionContext } from '@cocooning/shared-kernel/domain';
 import { PushDeliveryOutcomeEnum } from '../../domain/enums/push-delivery-outcome.enum';
-import { URGENT_ALERT_MIN_INTERVAL_MS } from '../../domain/models/urgent-alert';
 import { FlashMessageId } from '../../domain/value-objects/flash-message-id.vo';
 import { MessagingTestContext } from '../../__tests__/fixtures/messaging-test.context';
 import {
