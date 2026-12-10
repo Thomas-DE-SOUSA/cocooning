@@ -16,6 +16,7 @@ export * from './fake-note-cards.gateway';
 export * from './fake-note-folders.gateway';
 export * from './fake-note-lists.gateway';
 export * from './fake-notes.gateway';
+export * from './fake-notification-preferences.gateway';
 export * from './fake-outing-labels.gateway';
 export * from './fake-outing-memory-photos.gateway';
 export * from './fake-outing-photos.gateway';
