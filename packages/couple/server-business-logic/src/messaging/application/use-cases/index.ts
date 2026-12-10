@@ -8,6 +8,7 @@ export * from './relay-outbox-events.use-case';
 export * from './schedule-photo-prompts.use-case';
 export * from './send-flash-message.use-case';
 export * from './send-instant-photo.use-case';
+export * from './send-urgent-alert.use-case';
 export * from './set-notification-preference.use-case';
 export * from './subscribe-push-notifications.use-case';
 export * from './unsubscribe-push-notifications.use-case';

@@ -14,14 +14,18 @@ type Props = {
     ) => void;
 };
 
-// R18: « Me prévenir quand ton âme sœur… », one switch per category, for all of my phones.
+// R18: « Me prévenir quand ton âme sœur… », the part of the card « Notifications » with one switch per category, for all
+// of my phones (decision 0082).
 export function NotificationPreferencesView({ switches, onToggle }: Props) {
     const { t } = useTranslation(NOTIFICATION_PREFERENCES_NAMESPACE);
     return (
-        <>
-            <p className="text-sm text-muted-foreground">
-                {t('card.subtitle')}
-            </p>
+        <section className="flex flex-col gap-3">
+            <div className="flex flex-col gap-0.5">
+                <h3 className="text-[15px] font-semibold">{t('card.title')}</h3>
+                <p className="text-sm text-muted-foreground">
+                    {t('card.subtitle')}
+                </p>
+            </div>
             <div className="divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-background">
                 {switches.map((row) => (
                     <NotificationPreferenceRow
@@ -29,7 +33,6 @@ export function NotificationPreferencesView({ switches, onToggle }: Props) {
                         id={`notification-preference-${row.category}`}
                         emoji={row.emoji}
                         name={t(`category.${row.category}.name`)}
-                        hint={t(`category.${row.category}.hint`)}
                         enabled={row.enabled}
                         isPending={row.isPending}
                         onToggle={(enabled) => onToggle(row.category, enabled)}
@@ -37,6 +40,6 @@ export function NotificationPreferencesView({ switches, onToggle }: Props) {
                 ))}
             </div>
             <p className="text-xs text-muted-foreground">{t('card.footer')}</p>
-        </>
+        </section>
     );
 }

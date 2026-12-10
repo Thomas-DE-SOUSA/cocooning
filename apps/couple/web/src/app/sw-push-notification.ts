@@ -2,6 +2,11 @@ import type { PushNotificationKind } from '@cocooning/couple-shared-kernel/enums
 import { WebRouterEnum } from '@cocooning/couple-shared-kernel/routers';
 import generic from '../i18n/locales/fr/generic.json';
 import push from '../i18n/locales/fr/messaging/push.json';
+import {
+    type PushNotificationAlarm,
+    pushAlarmOf,
+    pushTagOf,
+} from './sw-push-alarm';
 import { payloadOf } from './sw-push-payload';
 import { pushPhraseOf } from './sw-push-phrase';
 
@@ -10,6 +15,7 @@ export type PushNotificationDisplay = {
     readonly body: string;
     readonly tag: string;
     readonly url: string;
+    readonly alarm: PushNotificationAlarm | null;
 };
 
 // The icon of the manifest (src/app/manifest.ts); a badge needs a monochrome icon, which the PWA does not have yet.
@@ -20,6 +26,7 @@ const GENERIC: PushNotificationDisplay = {
     body: push.notification.generic,
     tag: 'GENERIC',
     url: WebRouterEnum.HOME,
+    alarm: null,
 };
 
 // The tab of a kind, opened when an older payload carries no path (R17).
@@ -52,18 +59,25 @@ const TAB_OF_KIND: Readonly<Record<PushNotificationKind, string>> = {
     OUTING_PHOTO_ADDED: WebRouterEnum.OUTINGS,
     GROCERIES_HOME_CHANGED: WebRouterEnum.NOTE_LISTS,
     GROCERIES_CATALOG_CHANGED: WebRouterEnum.NOTE_LISTS,
+    URGENT_ALERT: WebRouterEnum.MESSAGES,
 };
 
 // R15, R17 (decision 0081): the sentence of the kind with the detail of the payload, and the route it opens. One
-// notification per thing: a later one of the same thing replaces it (tag).
+// notification per thing: a later one of the same thing replaces it (tag), but an urgent alert rings each time (R19).
 export function pushNotificationOf(
     payload: string | null,
+    receivedAt: number,
 ): PushNotificationDisplay {
     const read = payloadOf(payload);
     if (read === null) return GENERIC;
     const url = read.path ?? TAB_OF_KIND[read.kind];
-    const tag = [read.kind, url, read.title].filter((part) => part !== null);
-    return { ...pushPhraseOf(read), tag: tag.join(':'), url };
+    const parts = [read.kind, url, read.title].filter((part) => part !== null);
+    return {
+        ...pushPhraseOf(read),
+        tag: pushTagOf(read.kind, parts, receivedAt),
+        url,
+        alarm: pushAlarmOf(read.kind),
+    };
 }
 
 const isAppRoute = (value: unknown): value is string =>

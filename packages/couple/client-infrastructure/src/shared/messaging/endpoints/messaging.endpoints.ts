@@ -15,6 +15,7 @@ export type MessagingEndpoints = {
     readonly pushPublicKey: string;
     readonly notificationPreferences: string;
     readonly notificationPreference: (category: string) => string;
+    readonly urgentAlerts: string;
 };
 
 export function resolveMessagingEndpoints(
@@ -43,5 +44,6 @@ export function resolveMessagingEndpoints(
         ),
         notificationPreference: (category) =>
             route(ApiRouterEnum.NOTIFICATION_PREFERENCE_SET, { category }),
+        urgentAlerts: route(ApiRouterEnum.URGENT_ALERT_SEND),
     };
 }

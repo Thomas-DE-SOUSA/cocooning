@@ -5,6 +5,7 @@ import {
     A_PUSH_PUBLIC_KEY,
     AN_INSTANT_PHOTO,
     AN_INSTANT_PHOTO_UPLOAD,
+    AN_URGENT_ALERT_RESPONSE,
 } from '@cocooning/couple-client-business-logic/testing';
 import { NotificationCategoryEnum } from '@cocooning/couple-shared-kernel/enums';
 import { ok } from '@cocooning/shared-kernel/utils';
@@ -61,12 +62,17 @@ describe('Feature: the web app builds the messaging use cases', () => {
         await expect(
             messaging.listNotificationPreferences.execute(),
         ).resolves.toEqual(ok(A_NOTIFICATION_PREFERENCE_LIST));
+        fakeFetch.givenResponse(200, JSON.stringify(AN_URGENT_ALERT_RESPONSE));
+        await expect(messaging.sendUrgentAlert.execute()).resolves.toEqual(
+            ok(AN_URGENT_ALERT_RESPONSE),
+        );
 
         expect(fakeFetch.calls.map(({ url }) => url)).toEqual([
             'http://api.test/instant-photos',
             'http://api.test/push-subscriptions/public-key',
             'http://api.test/notification-preferences/MESSAGES',
             'http://api.test/notification-preferences',
+            'http://api.test/urgent-alerts',
         ]);
     });
 });

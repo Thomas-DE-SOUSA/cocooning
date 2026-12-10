@@ -17,7 +17,7 @@ import { resolveGroceriesEndpoints } from './endpoints/groceries.endpoints';
 import { ApiGroceryAislesGateway } from './gateways/api-grocery-aisles.gateway';
 import { ApiGroceryListsGateway } from './gateways/api-grocery-lists.gateway';
 import { ApiGroceryProductsGateway } from './gateways/api-grocery-products.gateway';
-import { createGroceriesHttpConfig } from './gateways/groceries-http-config';
+import { createCoupleRefusalHttpConfig } from '../couple-refusal-http-config';
 
 export type GroceriesModule = ReturnType<typeof buildUseCases>;
 
@@ -50,7 +50,7 @@ export function createGroceriesModule(
     getSessionToken: SessionTokenProvider,
 ): GroceriesModule {
     const endpoints = resolveGroceriesEndpoints(apiBaseUrl);
-    const httpConfig = createGroceriesHttpConfig(timeoutMs);
+    const httpConfig = createCoupleRefusalHttpConfig(timeoutMs);
     return buildUseCases({
         lists: new ApiGroceryListsGateway(
             endpoints,

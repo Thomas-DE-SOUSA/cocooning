@@ -14,11 +14,9 @@ import {
 } from '@/modules/authentication';
 import {
     loadNotificationPreferences,
-    NOTIFICATION_PREFERENCES_NAMESPACE,
-    NotificationPreferencesContainer,
+    NotificationsCardContainer,
     presentNotificationPreferencesCard,
     PUSH_NOTIFICATIONS_NAMESPACE,
-    PushNotificationsContainer,
 } from '@/modules/messaging';
 import {
     loadMyCouple,
@@ -39,9 +37,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = 'force-dynamic';
 
 // "Nous", opened from the heart at the top of each tab (decision 0065): our couple, the theme of this phone (decision 0072), the
-// labels of our agenda (R12 of agenda), the notifications of this phone (R11 of messaging), what the other's common
-// gestures notify me of on all my phones (R18 of messaging), then this phone, its password (R8 of authentication) and
-// signing out (decision 0044).
+// labels of our agenda (R12 of agenda), one card « Notifications » (decision 0082: this phone, the other's common
+// gestures, the button Urgence), then this phone, its password (R8 of authentication) and signing out (decision 0044).
 export default async function CoupleOverviewPage() {
     const [couple, labels, themePreference, notificationPreferences] =
         await Promise.all([
@@ -55,9 +52,6 @@ export default async function CoupleOverviewPage() {
     const t = await getServerTranslation(PAIRING_NAMESPACE);
     const tLabels = await getServerTranslation(CALENDAR_LABELS_NAMESPACE);
     const tPush = await getServerTranslation(PUSH_NOTIFICATIONS_NAMESPACE);
-    const tPreferences = await getServerTranslation(
-        NOTIFICATION_PREFERENCES_NAMESPACE,
-    );
     const tTheme = await getServerTranslation(THEME_NAMESPACE);
     const tSignOut = await getServerTranslation('authentication/sign-out');
     const tGeneric = await getServerTranslation('generic');
@@ -100,16 +94,10 @@ export default async function CoupleOverviewPage() {
                     viewModel={presentCalendarLabelsCard(labels)}
                 />
             </Card>
-            <Card className="flex flex-col gap-3 p-5">
+            <Card className="flex flex-col gap-4 p-5">
                 <h2 className="text-xl font-semibold">{tPush('card.title')}</h2>
-                <PushNotificationsContainer />
-            </Card>
-            <Card className="flex flex-col gap-3 p-5">
-                <h2 className="text-xl font-semibold">
-                    {tPreferences('card.title')}
-                </h2>
-                <NotificationPreferencesContainer
-                    viewModel={presentNotificationPreferencesCard(
+                <NotificationsCardContainer
+                    preferences={presentNotificationPreferencesCard(
                         notificationPreferences,
                     )}
                 />

@@ -7,3 +7,4 @@ export * from './paired-couple.provider';
 export * from './photo-prompt.repository';
 export * from './push-notification-sender';
 export * from './push-subscription.repository';
+export * from './urgent-alert-limiter';

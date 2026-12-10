@@ -12,10 +12,9 @@ const REQUIRED_KEYS = [
     'card.title',
     'card.subtitle',
     'card.footer',
-    ...Object.values(NotificationCategoryEnum).flatMap((category) => [
-        `category.${category}.name`,
-        `category.${category}.hint`,
-    ]),
+    ...Object.values(NotificationCategoryEnum).map(
+        (category) => `category.${category}.name`,
+    ),
     'toast.failed',
     'unavailable.title',
     'unavailable.refresh',

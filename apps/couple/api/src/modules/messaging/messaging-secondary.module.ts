@@ -8,8 +8,10 @@ import {
     PairedCoupleProvider,
     PhotoPromptRepository,
     PushSubscriptionRepository,
+    UrgentAlertLimiter,
 } from '@cocooning/couple-server-business-logic/messaging';
 import {
+    InMemoryUrgentAlertLimiter,
     PairedCouplePrismaProvider,
     webPushNotificationSenderProvider,
 } from './secondary/providers';
@@ -48,6 +50,7 @@ const adapters = [
         provide: NotificationPreferenceRepository,
         useClass: NotificationPreferencePrismaRepository,
     },
+    { provide: UrgentAlertLimiter, useClass: InMemoryUrgentAlertLimiter },
 ];
 
 @Module({
