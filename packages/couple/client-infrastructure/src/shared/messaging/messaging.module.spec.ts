@@ -1,10 +1,12 @@
 import { FakeFetch } from '@cocooning/client-infrastructure/testing';
 import {
     A_MESSAGE_FEED_PAGE,
+    A_NOTIFICATION_PREFERENCE_LIST,
     A_PUSH_PUBLIC_KEY,
     AN_INSTANT_PHOTO,
     AN_INSTANT_PHOTO_UPLOAD,
 } from '@cocooning/couple-client-business-logic/testing';
+import { NotificationCategoryEnum } from '@cocooning/couple-shared-kernel/enums';
 import { ok } from '@cocooning/shared-kernel/utils';
 import { createMessagingModule } from './messaging.module';
 
@@ -45,9 +47,26 @@ describe('Feature: the web app builds the messaging use cases', () => {
             ok(A_PUSH_PUBLIC_KEY),
         );
 
+        fakeFetch.givenResponse(204, '');
+        await expect(
+            messaging.setNotificationPreference.execute(
+                NotificationCategoryEnum.MESSAGES,
+                false,
+            ),
+        ).resolves.toEqual(ok(null));
+        fakeFetch.givenResponse(
+            200,
+            JSON.stringify(A_NOTIFICATION_PREFERENCE_LIST),
+        );
+        await expect(
+            messaging.listNotificationPreferences.execute(),
+        ).resolves.toEqual(ok(A_NOTIFICATION_PREFERENCE_LIST));
+
         expect(fakeFetch.calls.map(({ url }) => url)).toEqual([
             'http://api.test/instant-photos',
             'http://api.test/push-subscriptions/public-key',
+            'http://api.test/notification-preferences/MESSAGES',
+            'http://api.test/notification-preferences',
         ]);
     });
 });
