@@ -1,6 +1,8 @@
 import {
+    listAgendaRanges,
     presentAgendaRanges,
     presentMonthGridRange,
+    presentRangeDays,
 } from './month-grid.presenter';
 
 describe('Feature: the visible grid of a month', () => {
@@ -33,18 +35,41 @@ describe('Feature: the visible grid of a month', () => {
         expect(presentMonthGridRange(month)).toEqual({ from, to });
     });
 
-    it('reads the chosen day with the grid when the grid shows it', () => {
+    it('reads the grid shown and what the grids of the months around it add, without overlap', () => {
         expect(
-            presentAgendaRanges({ day: '2026-12-02', month: '2026-11' }),
+            presentAgendaRanges({ day: '2026-12-02', month: '2026-12' }),
         ).toEqual({
-            grid: { from: '2026-10-26', to: '2026-12-06' },
+            previous: { from: '2026-10-26', to: '2026-11-29' },
+            current: { from: '2026-11-30', to: '2027-01-03' },
+            next: { from: '2027-01-04', to: '2027-01-31' },
             day: null,
         });
     });
 
-    it('reads the chosen day on its own when another month is shown', () => {
+    it('keeps each reading under the 62 days of the API', () => {
+        const ranges = presentAgendaRanges({
+            day: '2026-08-01',
+            month: '2026-08',
+        });
+
+        for (const range of listAgendaRanges(ranges)) {
+            expect(presentRangeDays(range).length).toBeLessThanOrEqual(42);
+        }
+    });
+
+    it('reads the chosen day on its own when it lies outside the three months', () => {
+        const ranges = presentAgendaRanges({
+            day: '2026-11-24',
+            month: '2027-03',
+        });
+
+        expect(ranges.day).toEqual({ from: '2026-11-24', to: '2026-11-24' });
+        expect(listAgendaRanges(ranges)).toHaveLength(4);
+    });
+
+    it('reads a chosen day of a month around the one shown with that month', () => {
         expect(
-            presentAgendaRanges({ day: '2026-11-24', month: '2027-03' }).day,
-        ).toEqual({ from: '2026-11-24', to: '2026-11-24' });
+            presentAgendaRanges({ day: '2027-01-20', month: '2026-12' }).day,
+        ).toBeNull();
     });
 });

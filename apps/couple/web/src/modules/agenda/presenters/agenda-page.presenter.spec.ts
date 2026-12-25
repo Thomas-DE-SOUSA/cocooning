@@ -29,7 +29,6 @@ const aRefusal = (
 const AN_AGENDA: AgendaPageInput = {
     couple: ok(A_PAIRED_COUPLE),
     events: ok(A_CALENDAR_EVENT_LIST),
-    dayEvents: null,
     labels: ok(A_CALENDAR_LABEL_LIST),
     tasks: ok({ items: [] }),
     query: { day: '2026-12-05', month: '2026-12' },
@@ -61,14 +60,14 @@ describe('Feature: the agenda page (decision 0036)', () => {
             });
         });
 
-        it('holds every day of the grid, so that a tap needs no server', () => {
+        it('holds every day of the three months read, so that a tap or a swipe needs no server', () => {
             const { days } = calendarOf(presentAgendaPage(AN_AGENDA));
 
             const keys = Object.keys(days);
-            expect(keys).toHaveLength(35);
+            expect(keys).toHaveLength(98);
             expect([keys[0], keys.at(-1)]).toEqual([
-                '2026-11-30',
-                '2027-01-03',
+                '2026-10-26',
+                '2027-01-31',
             ]);
             expect(days['2026-12-05']).toMatchObject({
                 label: 'Samedi 5 décembre',
@@ -136,12 +135,12 @@ describe('Feature: the agenda page (decision 0036)', () => {
             ]);
         });
 
-        it('adds the chosen day from its own list when another month is shown', () => {
+        it('adds the chosen day when it lies outside the three months read', () => {
             const { days } = calendarOf(
                 presentAgendaPage({
                     ...AN_AGENDA,
                     query: { day: '2026-11-24', month: '2027-03' },
-                    dayEvents: ok({
+                    events: ok({
                         items: [
                             anEvent({
                                 startsOn: '2026-11-24',
@@ -156,7 +155,7 @@ describe('Feature: the agenda page (decision 0036)', () => {
                 isToday: true,
                 items: [{ title: 'Ce soir' }],
             });
-            expect(Object.keys(days)).toHaveLength(36);
+            expect(Object.keys(days)).toHaveLength(92);
         });
     });
 
@@ -200,10 +199,10 @@ describe('Feature: the agenda page (decision 0036)', () => {
             ).toEqual({ step: AgendaStepEnum.UNAVAILABLE, error });
         });
 
-        it('shows any other failure on the screen, the chosen day included', () => {
+        it('shows any other failure on the screen', () => {
             const error = aRefusal(ApiErrorCodeEnum.NETWORK_ERROR, null);
             expect(
-                presentAgendaPage({ ...AN_AGENDA, dayEvents: fail(error) }),
+                presentAgendaPage({ ...AN_AGENDA, events: fail(error) }),
             ).toEqual({
                 redirectTo: null,
                 viewModel: { step: AgendaStepEnum.UNAVAILABLE, error },

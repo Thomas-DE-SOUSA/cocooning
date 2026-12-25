@@ -4,7 +4,7 @@ import { getServerTranslation } from '@/i18n/server';
 import {
     AGENDA_NAMESPACE,
     AgendaContainer,
-    loadCalendarEvents,
+    loadAgendaEvents,
     loadCalendarLabels,
     loadCalendarTasks,
     presentAgendaPage,
@@ -33,11 +33,9 @@ export const dynamic = 'force-dynamic';
 export default async function AgendaPage({ searchParams }: Props) {
     const today = presentToday(new Date());
     const query = presentAgendaQuery(await searchParams, today);
-    const ranges = presentAgendaRanges(query);
-    const [couple, events, dayEvents, labels, tasks] = await Promise.all([
+    const [couple, events, labels, tasks] = await Promise.all([
         loadMyCouple(),
-        loadCalendarEvents(ranges.grid),
-        ranges.day === null ? null : loadCalendarEvents(ranges.day),
+        loadAgendaEvents(presentAgendaRanges(query)),
         loadCalendarLabels(),
         loadCalendarTasks(),
     ]);
@@ -46,7 +44,6 @@ export default async function AgendaPage({ searchParams }: Props) {
     const page = presentAgendaPage({
         couple,
         events,
-        dayEvents,
         labels,
         tasks,
         query,

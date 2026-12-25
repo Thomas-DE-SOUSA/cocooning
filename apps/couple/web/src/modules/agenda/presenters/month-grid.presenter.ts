@@ -21,20 +21,43 @@ export function presentMonthGridRange(
     };
 }
 
+// The grid shown and what the grids of the two months around it add, without overlap: each reading stays under
+// CALENDAR_EVENT_RANGE_MAX_DAYS (decision 0084).
 export type AgendaRanges = {
-    readonly grid: CalendarEventQueryRequest;
+    readonly previous: CalendarEventQueryRequest;
+    readonly current: CalendarEventQueryRequest;
+    readonly next: CalendarEventQueryRequest;
     readonly day: CalendarEventQueryRequest | null;
 };
 
-// The day chosen at load may lie outside the month shown: it is then read on its own.
+// The day chosen at load may lie outside the three months read: it is then read on its own.
 export function presentAgendaRanges(query: AgendaQuery): AgendaRanges {
-    const grid = presentMonthGridRange(query.month);
-    const isInGrid = grid.from <= query.day && query.day <= grid.to;
+    const current = presentMonthGridRange(query.month);
+    const previous = {
+        from: presentMonthGridRange(addMonths(query.month, -1)).from,
+        to: addDays(current.from, -1),
+    };
+    const next = {
+        from: addDays(current.to, 1),
+        to: presentMonthGridRange(addMonths(query.month, 1)).to,
+    };
+    const isRead = previous.from <= query.day && query.day <= next.to;
     return {
-        grid,
-        day: isInGrid ? null : { from: query.day, to: query.day },
+        previous,
+        current,
+        next,
+        day: isRead ? null : { from: query.day, to: query.day },
     };
 }
+
+export const listAgendaRanges = (
+    ranges: AgendaRanges,
+): CalendarEventQueryRequest[] => [
+    ranges.previous,
+    ranges.current,
+    ranges.next,
+    ...(ranges.day === null ? [] : [ranges.day]),
+];
 
 // The days of a range, both included, in calendar order.
 export function presentRangeDays(range: CalendarEventQueryRequest): string[] {
