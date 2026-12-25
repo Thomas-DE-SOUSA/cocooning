@@ -2,7 +2,9 @@ import {
     presentLongDay,
     presentShortDay,
     presentWeekday,
+    presentMonthName,
     presentWeekdayAndDate,
+    presentWeekdayInitials,
     presentWeekdayAndDay,
 } from './day-label.presenter';
 
@@ -30,5 +32,19 @@ describe('Feature: the days written for the couple', () => {
         expect(presentWeekday('2026-12-07')).toBe('lundi');
         expect(presentWeekdayAndDay('2026-12-07')).toBe('lundi 7');
         expect(presentWeekdayAndDate('2026-12-14')).toBe('lundi 14 décembre');
+    });
+
+    it('names a month of the grid and the days of its week, from Monday', () => {
+        expect(presentMonthName('2026-12')).toBe('Décembre');
+        expect(presentMonthName('2027-08')).toBe('Août');
+        expect(presentWeekdayInitials()).toEqual([
+            'L',
+            'M',
+            'M',
+            'J',
+            'V',
+            'S',
+            'D',
+        ]);
     });
 });

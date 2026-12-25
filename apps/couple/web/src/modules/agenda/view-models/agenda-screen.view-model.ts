@@ -1,6 +1,7 @@
 import type { ViewerAudience } from '@cocooning/couple-client-business-logic/agenda';
 import type { ApiError } from '@cocooning/couple-client-business-logic/shared';
 import type { CalendarTaskResponse } from '@cocooning/couple-contract/agenda';
+import type { AgendaMonths } from './agenda-month.view-model';
 import type { AgendaDayTasks } from './agenda-task.view-model';
 import type { CalendarEventMoment } from './calendar-event-moment.view-model';
 import type { CalendarLabelItem } from './calendar-label.view-model';
@@ -46,6 +47,7 @@ export type AgendaCalendarViewModel = {
     readonly month: string;
     readonly firstYear: number;
     readonly lastYear: number;
+    readonly months: AgendaMonths;
     readonly marks: DayMarks;
     readonly taskDays: readonly string[];
 };

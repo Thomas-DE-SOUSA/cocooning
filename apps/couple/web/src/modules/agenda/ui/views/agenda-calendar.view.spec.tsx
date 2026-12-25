@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { WithI18n } from '@/testing/with-i18n';
+import { presentAgendaMonths } from '../../presenters/agenda-month.presenter';
 import type { AgendaCalendarViewModel } from '../../view-models/agenda-screen.view-model';
 import { AgendaCalendarView } from './agenda-calendar.view';
 
@@ -8,6 +9,11 @@ const NOVEMBER: AgendaCalendarViewModel = {
     month: '2026-11',
     firstYear: 2015,
     lastYear: 2036,
+    months: presentAgendaMonths(
+        '2026-11',
+        { firstYear: 2015, lastYear: 2036 },
+        { events: [], tasks: [], labels: new Map(), today: '2026-11-24' },
+    ),
     marks: {
         '2026-11-24': [
             {

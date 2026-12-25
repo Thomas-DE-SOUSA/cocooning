@@ -11,6 +11,7 @@ import {
     AgendaStepEnum,
 } from '../view-models/agenda-screen.view-model';
 import { presentAgendaDays } from './agenda-days.presenter';
+import { presentAgendaMonths } from './agenda-month.presenter';
 import {
     AGENDA_FIRST_YEAR,
     presentAgendaLastYear,
@@ -55,6 +56,10 @@ export function presentAgendaCalendar({
         today,
     };
     const ranges = presentAgendaRanges(query);
+    const years = {
+        firstYear: AGENDA_FIRST_YEAR,
+        lastYear: presentAgendaLastYear(today),
+    };
     const readDays = presentRangeDays({
         from: ranges.previous.from,
         to: ranges.next.to,
@@ -65,8 +70,13 @@ export function presentAgendaCalendar({
         calendar: {
             today,
             month: query.month,
-            firstYear: AGENDA_FIRST_YEAR,
-            lastYear: presentAgendaLastYear(today),
+            ...years,
+            months: presentAgendaMonths(query.month, years, {
+                events: events.items,
+                tasks: tasks.items,
+                labels: index,
+                today,
+            }),
             marks: presentDayMarks(events.items, index, grid),
             taskDays: presentTaskDays(tasks.items, grid.from, grid.to),
         },
