@@ -18,7 +18,6 @@ import {
 export type AgendaPageInput = {
     readonly couple: Result<CoupleResponse | null, ApiError>;
     readonly events: Result<CalendarEventListResponse, ApiError>;
-    readonly dayEvents: Result<CalendarEventListResponse, ApiError> | null;
     readonly labels: Result<CalendarLabelListResponse, ApiError>;
     readonly tasks: Result<CalendarTaskListResponse, ApiError>;
     readonly query: AgendaQuery;
@@ -28,7 +27,6 @@ export type AgendaPageInput = {
 export function presentAgendaPage({
     couple,
     events,
-    dayEvents,
     labels,
     tasks,
     query,
@@ -38,16 +36,12 @@ export function presentAgendaPage({
         return presentAgendaRedirect(WebRouterEnum.COUPLE_PAIRING);
     }
     if (!events.success) return presentAgendaRefusal(events.error);
-    if (dayEvents !== null && !dayEvents.success) {
-        return presentAgendaRefusal(dayEvents.error);
-    }
     if (!labels.success) return presentAgendaRefusal(labels.error);
     if (!tasks.success) return presentAgendaRefusal(tasks.error);
     return {
         redirectTo: null,
         viewModel: presentAgendaCalendar({
             events: events.value,
-            dayEvents: dayEvents === null ? null : dayEvents.value,
             labels: labels.value,
             tasks: tasks.value,
             partners: couple.value.partners,

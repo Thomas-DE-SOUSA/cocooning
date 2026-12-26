@@ -1,11 +1,29 @@
 {
     "title": "Agenda",
     "today": "Aujourd'hui",
-    "calendar": {
-        "previousMonth": "Mois précédent",
-        "nextMonth": "Mois suivant",
-        "monthDropdown": "Choisir le mois",
-        "yearDropdown": "Choisir l'année"
+    "month": {
+        "choose": "{{month}} {{year}}, choisir le mois"
+    },
+    "grid": {
+        "nothing": "{{day}}, rien de prévu",
+        "events_one": "{{day}}, {{count}} événement",
+        "events_other": "{{day}}, {{count}} événements",
+        "more": "+{{count}}"
+    },
+    "summary": {
+        "nothing": "Rien de prévu",
+        "events_one": "{{count}} événement",
+        "events_other": "{{count}} événements",
+        "tasks_one": "{{count}} chose à faire",
+        "tasks_other": "{{count}} choses à faire",
+        "separator": " · ",
+        "add": "Ajouter"
+    },
+    "picker": {
+        "title": "Choisir le mois",
+        "previousYear": "Année précédente",
+        "nextYear": "Année suivante",
+        "hint": "Pour le mois d'à côté, glisse simplement la grille."
     },
     "day": {
         "empty": "Rien de prévu ce jour-là.",

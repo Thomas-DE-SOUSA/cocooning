@@ -23,14 +23,14 @@ export function AgendaContainer({
         return <AgendaCalendarContainer viewModel={viewModel} />;
     }
     return (
-        <>
-            <AgendaHeaderView onShowToday={null} />
+        <div className="flex flex-col gap-6 px-5">
+            <AgendaHeaderView />
             <UnavailableNotice
                 title={t('unavailable.title')}
                 description={describeApiResultError(viewModel.error, t)}
                 retryLabel={t('unavailable.refresh')}
                 onRetry={refresh}
             />
-        </>
+        </div>
     );
 }

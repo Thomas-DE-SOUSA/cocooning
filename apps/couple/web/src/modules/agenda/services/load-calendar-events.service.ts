@@ -7,7 +7,7 @@ import type {
 import type { Result } from '@cocooning/shared-kernel/utils';
 import { agendaModule } from './agenda-module.factory';
 
-// Read by the agenda page with the session cookie of the request (decision 0036): the days of the visible grid.
+// Read with the session cookie of the request (decision 0036): one range of days, 62 at most.
 export function loadCalendarEvents(
     range: CalendarEventQueryRequest,
 ): Promise<Result<CalendarEventListResponse, ApiError>> {

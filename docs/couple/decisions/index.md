@@ -57,7 +57,7 @@ Le registre unique des décisions du domaine `couple`, dans l'ordre chronologiqu
 | 0045 | pairing | [Les périodes ensemble du couple, en base](pairing/0045-periodes-ensemble-du-couple.md) | produit | acceptée | 2026-11-24 | Thomas De Sousa |
 | 0046 | agenda | [Règles de l'agenda](agenda/0046-regles-de-l-agenda.md) | produit | acceptée | 2026-11-24 | Thomas De Sousa |
 | 0047 | agenda | [Les jours et les heures de l'agenda sont ceux de Paris, sans instant](agenda/0047-moments-de-l-agenda-en-heure-de-paris.md) | technique | acceptée | 2026-11-24 | Thomas De Sousa |
-| 0048 | frontend | [La grille du mois de l'agenda est le `Calendar` du design system, sur react-day-picker](frontend/0048-calendrier-react-day-picker.md) | technique | acceptée | 2026-11-24 | Thomas De Sousa |
+| 0048 | frontend | [La grille du mois de l'agenda est le `Calendar` du design system, sur react-day-picker](frontend/0048-calendrier-react-day-picker.md) | technique | remplacée | 2026-11-24 | Thomas De Sousa |
 | 0049 | frontend | [Supprimer un événement de l'agenda en le glissant vers la gauche](frontend/0049-suppression-par-glissement.md) | produit | acceptée | 2026-11-24 | Thomas De Sousa |
 | 0050 | messaging | [Règles des messages](messaging/0050-regles-des-messages.md) | produit | acceptée | 2026-11-24 | Thomas De Sousa |
 | 0051 | messaging | [Le relais des notifications, dans l'API, au moins une fois](messaging/0051-relais-des-notifications.md) | technique | acceptée | 2026-11-24 | Thomas De Sousa |
@@ -93,3 +93,4 @@ Le registre unique des décisions du domaine `couple`, dans l'ordre chronologiqu
 | 0081 | messaging | [Les notifications communes, des événements dans chaque outbox, un relais qui regroupe et des réglages du compte](messaging/0081-modele-des-notifications-communes.md) | technique | acceptée | 2026-12-10 | Thomas De Sousa |
 | 0082 | messaging | [Une seule carte « Notifications » et un bouton Urgence qui fait vibrer le téléphone de l'autre](messaging/0082-bouton-urgence.md) | produit | acceptée | 2026-12-10 | Thomas De Sousa |
 | 0083 | messaging | [L'urgence, un envoi direct sans outbox, une limite en mémoire et une vibration du service worker](messaging/0083-modele-de-l-urgence.md) | technique | acceptée | 2026-12-10 | Thomas De Sousa |
+| 0084 | frontend | [L'agenda montre le mois en plein écran, qu'on change en glissant](frontend/0084-agenda-mois-plein-ecran.md) | technique | acceptée | 2026-12-26 | Thomas De Sousa |

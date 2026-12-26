@@ -23,8 +23,7 @@ type Props = {
     readonly pressHandlersOf: (item: AgendaTaskItem) => LongPressHandlers;
 };
 
-// The events of the chosen day, under the grid, then its tasks (R16); the bottom padding keeps the last one clear of
-// the floating button.
+// The events of the chosen day, in its sheet (decision 0084), then its tasks (R16).
 export function AgendaDayView({
     day,
     removedEventId,
@@ -35,15 +34,7 @@ export function AgendaDayView({
 }: Props) {
     const { t } = useTranslation(AGENDA_NAMESPACE);
     return (
-        <section className="flex flex-col gap-3 pb-16">
-            <div className="flex items-baseline justify-between gap-3">
-                <h2 className="text-xl font-semibold">{day.label}</h2>
-                {day.isToday ? (
-                    <span className="text-sm text-muted-foreground">
-                        {t('today')}
-                    </span>
-                ) : null}
-            </div>
+        <section className="flex flex-col gap-3">
             {day.items.length === 0 && day.tasks.totalCount === 0 ? (
                 <p className="text-sm text-muted-foreground">
                     {t('day.empty')}

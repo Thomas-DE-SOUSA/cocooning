@@ -1,4 +1,3 @@
-import { presentTaskDays } from '@cocooning/couple-client-business-logic/agenda';
 import type {
     CalendarEventListResponse,
     CalendarLabelListResponse,
@@ -11,6 +10,7 @@ import {
     AgendaStepEnum,
 } from '../view-models/agenda-screen.view-model';
 import { presentAgendaDays } from './agenda-days.presenter';
+import { presentAgendaMonths } from './agenda-month.presenter';
 import {
     AGENDA_FIRST_YEAR,
     presentAgendaLastYear,
@@ -19,16 +19,11 @@ import {
     indexCalendarLabels,
     presentCalendarLabels,
 } from './calendar-labels.presenter';
-import { presentDayMarks } from './day-marks.presenter';
-import {
-    presentMonthGridRange,
-    presentRangeDays,
-} from './month-grid.presenter';
+import { presentAgendaRanges, presentRangeDays } from './month-grid.presenter';
 import { presentTaskViewerId } from './task-viewer.presenter';
 
 export type AgendaCalendarInput = {
     readonly events: CalendarEventListResponse;
-    readonly dayEvents: CalendarEventListResponse | null;
     readonly labels: CalendarLabelListResponse;
     readonly tasks: CalendarTaskListResponse;
     readonly partners: CoupleResponse['partners'];
@@ -36,11 +31,10 @@ export type AgendaCalendarInput = {
     readonly today: string;
 };
 
-// The grid of the month, its dots and task rings, every day of it with its events and « À faire », and the labels of
-// the couple (R13, R16).
+// The month shown and the two around it laid out in weeks (decision 0084), every day of the three months read with its
+// events and « À faire », and the labels of the couple (R13, R16).
 export function presentAgendaCalendar({
     events,
-    dayEvents,
     labels,
     tasks,
     partners,
@@ -49,35 +43,41 @@ export function presentAgendaCalendar({
 }: AgendaCalendarInput): AgendaCalendarScreen {
     const labelItems = presentCalendarLabels(labels);
     const index = indexCalendarLabels(labelItems);
-    const grid = presentMonthGridRange(query.month);
     const taskReader = {
         tasks: tasks.items,
         viewerId: presentTaskViewerId(tasks.items, partners),
         today,
     };
-    const daysOf = (list: CalendarEventListResponse, days: string[]) =>
-        presentAgendaDays({
-            events: list.items,
-            days,
-            today,
-            labels: index,
-            tasks: taskReader,
-        });
+    const ranges = presentAgendaRanges(query);
+    const years = {
+        firstYear: AGENDA_FIRST_YEAR,
+        lastYear: presentAgendaLastYear(today),
+    };
+    const readDays = presentRangeDays({
+        from: ranges.previous.from,
+        to: ranges.next.to,
+    });
     return {
         step: AgendaStepEnum.CALENDAR,
         initialDay: query.day,
         calendar: {
             today,
             month: query.month,
-            firstYear: AGENDA_FIRST_YEAR,
-            lastYear: presentAgendaLastYear(today),
-            marks: presentDayMarks(events.items, index, grid),
-            taskDays: presentTaskDays(tasks.items, grid.from, grid.to),
+            ...years,
+            months: presentAgendaMonths(query.month, years, {
+                events: events.items,
+                tasks: tasks.items,
+                labels: index,
+                today,
+            }),
         },
-        days: {
-            ...daysOf(events, presentRangeDays(grid)),
-            ...(dayEvents === null ? {} : daysOf(dayEvents, [query.day])),
-        },
+        days: presentAgendaDays({
+            events: events.items,
+            days: ranges.day === null ? readDays : [...readDays, query.day],
+            today,
+            labels: index,
+            tasks: taskReader,
+        }),
         labels: labelItems,
         tasks: tasks.items,
     };
