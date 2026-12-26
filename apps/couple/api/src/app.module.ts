@@ -16,6 +16,7 @@ import {
     type ExceptionStatusTable,
     HttpExceptionFilter,
     RequestIdMiddleware,
+    RequestTimingMiddleware,
 } from '@cocooning/server-infrastructure/nest';
 import { StorageModule } from '@cocooning/server-infrastructure/storage';
 import { Logger } from '@cocooning/shared-kernel/ports';
@@ -73,7 +74,7 @@ const EVERY_ROUTE = '{*path}';
 export class AppModule implements NestModule {
     configure(consumer: MiddlewareConsumer): void {
         consumer
-            .apply(cookieParser(), RequestIdMiddleware)
+            .apply(cookieParser(), RequestIdMiddleware, RequestTimingMiddleware)
             .forRoutes(EVERY_ROUTE);
     }
 }
