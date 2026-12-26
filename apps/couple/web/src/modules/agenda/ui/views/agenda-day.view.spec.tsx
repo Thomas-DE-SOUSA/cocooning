@@ -92,11 +92,7 @@ const itemOf = (title: string) =>
 describe('Feature: the events of the chosen day', () => {
     it('says when nothing is planned that day', () => {
         renderDay({});
-        expect(
-            screen.getByRole('heading', { name: 'Mardi 24 novembre' }),
-        ).toBeTruthy();
         expect(screen.getByText('Rien de prévu ce jour-là.')).toBeTruthy();
-        expect(screen.queryByText("Aujourd'hui")).toBeNull();
     });
 
     it('R16, shows « À faire » under a day without events, without saying it is empty', () => {
@@ -104,11 +100,6 @@ describe('Feature: the events of the chosen day', () => {
 
         expect(screen.getByRole('heading', { name: 'À faire' })).toBeTruthy();
         expect(screen.queryByText('Rien de prévu ce jour-là.')).toBeNull();
-    });
-
-    it('tells that the chosen day is today', () => {
-        renderDay({ isToday: true });
-        expect(screen.getByText("Aujourd'hui")).toBeTruthy();
     });
 
     it('R11, R13, shows the hours, the description, who it is for and its label in its colour', () => {

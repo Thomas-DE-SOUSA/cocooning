@@ -1,5 +1,6 @@
 import { I18N_CONFIG } from '@/i18n/config';
-import { yearOf } from './calendar-day.presenter';
+import type { AgendaWeekday } from '../view-models/agenda-month.view-model';
+import { addDays, yearOf } from './calendar-day.presenter';
 
 // A day YYYY-MM-DD read at UTC midnight and written in UTC: no time zone can move it (decision 0047).
 const DAY_TIME_ZONE = 'UTC';
@@ -25,6 +26,9 @@ const SHORT_DAY_WITH_YEAR = formatOf({
 });
 const WEEKDAY = formatOf({ weekday: 'long' });
 const WEEKDAY_AND_DAY = formatOf({ weekday: 'long', day: 'numeric' });
+const MONTH = formatOf({ month: 'long' });
+const WEEKDAY_INITIAL = formatOf({ weekday: 'narrow' });
+const A_MONDAY = '2026-11-30';
 
 const atUtcMidnight = (day: string): number =>
     Date.parse(`${day}T00:00:00.000Z`);
@@ -57,3 +61,17 @@ export const presentWeekdayAndDay = (day: string): string =>
 // "lundi 14 décembre".
 export const presentWeekdayAndDate = (day: string): string =>
     LONG_DAY.format(atUtcMidnight(day));
+
+// "Décembre", the title of a month of the grid (decision 0084).
+export const presentMonthName = (month: string): string =>
+    capitalize(MONTH.format(atUtcMidnight(`${month}-01`)));
+
+// "L", "M", "M", "J", "V", "S", "D" above the grid: the weeks of the agenda start on Monday.
+export const presentWeekdays = (): AgendaWeekday[] =>
+    [0, 1, 2, 3, 4, 5, 6].map((offset) => {
+        const day = atUtcMidnight(addDays(A_MONDAY, offset));
+        return {
+            name: WEEKDAY.format(day),
+            initial: WEEKDAY_INITIAL.format(day),
+        };
+    });

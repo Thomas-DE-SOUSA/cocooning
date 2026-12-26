@@ -52,9 +52,9 @@ J'ajoute si je veux quelques lignes de texte simple sous l'événement, 2 000 si
 
 ### R7. Un événement « rien que pour moi » n'existe que pour son auteur
 
-Mon événement privé n'apparaît pas chez l'autre, ni dans la liste ni par un point sur le calendrier, et l'app ne lui dit même pas qu'il existe.
+Mon événement privé n'apparaît pas chez l'autre, ni dans la journée ni dans la grille du mois, et l'app ne lui dit même pas qu'il existe.
 
-- Dans le code : `CalendarEventRepository.findVisibleById` et `findVisibleOverlapping` filtrent par la requête ; `CalendarEventPreconditionService.loadVisibleCalendarEvent` refuse `CALENDAR_EVENT_NOT_FOUND` (`core.md` règle 27). La PWA dessine les points des seuls événements que l'API lui rend (`presentDayMarks`) ; mon événement privé y est un anneau, et sa carte porte la pastille « Rien que pour moi » (`presentAudiencePill`, `apps/couple/web/src/modules/agenda/`).
+- Dans le code : `CalendarEventRepository.findVisibleById` et `findVisibleOverlapping` filtrent par la requête ; `CalendarEventPreconditionService.loadVisibleCalendarEvent` refuse `CALENDAR_EVENT_NOT_FOUND` (`core.md` règle 27). La PWA ne dessine dans le mois que les événements que l'API lui rend (`presentWeekEvents`) ; mon événement privé y est un contour au lieu d'un fond ([décision 0084](../../decisions/frontend/0084-agenda-mois-plein-ecran.md)), et sa carte porte la pastille « Rien que pour moi » (`presentAudiencePill`, `apps/couple/web/src/modules/agenda/`).
 - Source : décision 0046. Validée par : Thomas De Sousa, 2026-11-24.
 
 ### R8. Seul l'auteur change la visibilité
@@ -100,9 +100,9 @@ Nous avons une seule liste d'étiquettes, chacune un nom de 1 à 30 signes et un
 
 ### R13. Une étiquette colore un événement
 
-Je mets une étiquette, ou aucune, sur un événement ; il prend sa couleur dans la liste du jour et sur les points du mois. Un événement sans étiquette reste neutre.
+Je mets une étiquette, ou aucune, sur un événement ; il prend sa couleur dans la liste du jour et dans la grille du mois. Un événement sans étiquette reste neutre.
 
-- Dans le code : `labelId` de `CalendarEvent` (dans `createCalendarEventDetails`), `CalendarLabelPreconditionService.ensureLabelUsable` dans `CreateCalendarEventUseCase` et `EditCalendarEventUseCase` ; refus `CALENDAR_LABEL_NOT_FOUND` pour une étiquette d'un autre couple, inconnue ou supprimée. La PWA lit les étiquettes avec les événements et colore la barre de la carte et le point du jour par `presentEventLabel` (tokens `bg-label-*`, [décision 0057](../../decisions/frontend/0057-ecran-pour-qui-et-etiquettes.md)) ; sans étiquette, ou avec une étiquette supprimée depuis la lecture, l'événement est neutre, « Sans étiquette ».
+- Dans le code : `labelId` de `CalendarEvent` (dans `createCalendarEventDetails`), `CalendarLabelPreconditionService.ensureLabelUsable` dans `CreateCalendarEventUseCase` et `EditCalendarEventUseCase` ; refus `CALENDAR_LABEL_NOT_FOUND` pour une étiquette d'un autre couple, inconnue ou supprimée. La PWA lit les étiquettes avec les événements et colore la barre de la carte et la ligne du mois par `presentEventLabel` (tokens `bg-label-*`, [décision 0057](../../decisions/frontend/0057-ecran-pour-qui-et-etiquettes.md), [décision 0084](../../decisions/frontend/0084-agenda-mois-plein-ecran.md)) ; sans étiquette, ou avec une étiquette supprimée depuis la lecture, l'événement est neutre, « Sans étiquette ».
 - Source : décision 0056. Validée par : Thomas De Sousa, 2026-11-25.
 
 ### R14. Supprimer une étiquette garde ses événements
@@ -125,11 +125,11 @@ Une tâche a un titre, qui la fait (« Moi », « Toi » ou « Nous deux »), un
 
 ### R16. Une tâche se voit le jour où elle tombe
 
-Sous les événements du jour, « À faire » montre les tâches du jour et combien sont cochées (« 1 sur 2 »). Dans le calendrier du mois, un petit rond vide marque les jours où tombe une tâche, à côté des points des événements.
+Sous les événements du jour, « À faire » montre les tâches du jour et combien sont cochées (« 1 sur 2 »). Dans le calendrier du mois, un petit rond vide marque les jours où tombe une tâche, à côté du numéro du jour.
 
 - Dans le code : `ListCalendarTasksUseCase` rend les tâches visibles et leurs coches des `CALENDAR_TASK_COMPLETION_WINDOW_DAYS` derniers jours (`toCalendarTaskView`).
 - Côté PWA : `presentDayTasks(tasks, day, today, viewerId)` rend les tâches du jour, « N sur M » (`doneCount`, `totalCount`) et, pour chacune, qui la fait vu par qui regarde ; `presentTaskDays(tasks, from, to)` les jours du mois où tombe une tâche, jusqu'à leur « Jusqu'au ».
-- Écran : sous les événements du jour choisi, « À faire » et « 1 sur 2 », une carte par tâche : sa case ronde, son titre, « Qui la fait » en pastille comme un événement et « Tous les 2 jours · 20:00 » ; rien sans tâche. Dans le mois, un petit rond vide à la couleur d'accent suit les points des événements (`AgendaDayTasksView`, `TaskDaysContext`, `presentAgendaDayTasks`).
+- Écran : dans la feuille du jour choisi, sous ses événements, « À faire » et « 1 sur 2 », une carte par tâche : sa case ronde, son titre, « Qui la fait » en pastille comme un événement et « Tous les 2 jours · 20:00 » ; rien sans tâche. Dans le mois, un petit rond vide à la couleur d'accent suit le numéro du jour (`AgendaDayTasksView`, `AgendaGridDayCell`, `presentAgendaDayTasks`, [décision 0084](../../decisions/frontend/0084-agenda-mois-plein-ecran.md)).
 - Source : [décision 0075](../../decisions/agenda/0075-taches-qui-se-repetent.md) ; propriétaire, 2026-12-08 (maquette `Agenda-taches`, « ca me va »). Validée par : Thomas De Sousa, 2026-12-08.
 
 ### R17. Cocher une tâche

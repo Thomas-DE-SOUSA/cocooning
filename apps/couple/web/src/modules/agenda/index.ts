@@ -5,7 +5,7 @@ export * from './presenters/agenda-query.presenter';
 export * from './presenters/calendar-labels-card.presenter';
 export { presentToday } from './presenters/calendar-day.presenter';
 export * from './presenters/month-grid.presenter';
-export * from './services/load-calendar-events.service';
+export * from './services/load-agenda-events.service';
 export * from './services/load-calendar-labels.service';
 export * from './services/load-calendar-tasks.service';
 export * from './ui';

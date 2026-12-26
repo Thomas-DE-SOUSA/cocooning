@@ -1,18 +1,11 @@
 import type { ViewerAudience } from '@cocooning/couple-client-business-logic/agenda';
 import type { ApiError } from '@cocooning/couple-client-business-logic/shared';
 import type { CalendarTaskResponse } from '@cocooning/couple-contract/agenda';
+import type { AgendaMonths } from './agenda-month.view-model';
 import type { AgendaDayTasks } from './agenda-task.view-model';
 import type { CalendarEventMoment } from './calendar-event-moment.view-model';
 import type { CalendarLabelItem } from './calendar-label.view-model';
 import type { AudiencePill, EventTint } from './event-tint.view-model';
-
-export type DayMark = {
-    readonly calendarEventId: string;
-    readonly tint: EventTint;
-    readonly isPrivate: boolean;
-};
-
-export type DayMarks = Readonly<Record<string, readonly DayMark[]>>;
 
 export const EventSpanKindEnum = {
     UNTIL: 'UNTIL',
@@ -46,8 +39,7 @@ export type AgendaCalendarViewModel = {
     readonly month: string;
     readonly firstYear: number;
     readonly lastYear: number;
-    readonly marks: DayMarks;
-    readonly taskDays: readonly string[];
+    readonly months: AgendaMonths;
 };
 
 export type AgendaDayViewModel = {
@@ -57,7 +49,7 @@ export type AgendaDayViewModel = {
     readonly tasks: AgendaDayTasks;
 };
 
-// Every day of the visible grid, and the chosen day when it lies outside: a tap shows one without the server.
+// Every day of the three months read, and the chosen day when it lies outside: a tap shows one without the server.
 export type AgendaDays = Readonly<Record<string, AgendaDayViewModel>>;
 
 export const AgendaStepEnum = {

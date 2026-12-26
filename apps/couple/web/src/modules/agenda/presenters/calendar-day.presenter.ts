@@ -2,6 +2,7 @@ import { I18N_CONFIG } from '@/i18n/config';
 
 const DAY_MS = 86_400_000;
 const DAYS_PER_WEEK = 7;
+const MONTHS_PER_YEAR = 12;
 
 // en-CA formats a day as YYYY-MM-DD, the shape of the agenda days (decision 0047).
 const PARIS_DAY_FORMAT = new Intl.DateTimeFormat('en-CA', {
@@ -36,4 +37,17 @@ export const addMonths = (month: string, months: number): string =>
         fromUtcMidnight(
             Date.UTC(yearOf(month), Number(month.slice(5, 7)) - 1 + months),
         ),
+    );
+
+// 1 from November to December, -12 from a December to the one before.
+export const monthsBetween = (from: string, to: string): number =>
+    (yearOf(to) - yearOf(from)) * MONTHS_PER_YEAR +
+    Number(to.slice(5, 7)) -
+    Number(from.slice(5, 7));
+
+// The twelve months of a year, YYYY-MM.
+export const monthsOfYear = (year: number): string[] =>
+    Array.from(
+        { length: MONTHS_PER_YEAR },
+        (_, index) => `${year}-${String(index + 1).padStart(2, '0')}`,
     );
