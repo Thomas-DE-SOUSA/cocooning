@@ -1,7 +1,5 @@
 export * from './ui/badge';
 export * from './ui/button';
-export * from './ui/calendar';
-export * from './ui/calendar-day-button';
 export * from './ui/card';
 export * from './ui/drawer';
 export * from './ui/field';
