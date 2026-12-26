@@ -41,6 +41,7 @@ La VM a déjà Docker et Tailscale pour Cadence ([guide de Cadence](https://gith
 
 ### Démarrer ou mettre à jour
 
+0. Pendant une mesure des [temps de réponse](../performance/response-times.md), copier d'abord les journaux de `api` et `web` : `up -d` recrée les conteneurs et efface leurs lignes.
 1. `cd ~/cocooning && git pull`, puis comparer `infrastructure/compose/.env` à `.env.example` : une variable ajoutée par la release s'y ajoute avant le build (dernière en date : `SEARXNG_SECRET` et `NOTE_CARD_GEMINI_API_KEY`, dossiers IA ; sans elles, `docker compose` refuse de démarrer).
 2. Attendre la fin du workflow « Release images » du merge dans `main` : `gh run watch $(gh run list --workflow release-images.yaml --branch main --limit 1 --json databaseId -q '.[0].databaseId')`, depuis un poste ([décision plateforme 0020](../../decisions/0020-images-construites-sur-github.md)). Il construit `migrate`, `api` et `web` pour ARM et les pousse dans `ghcr.io/thomas-de-sousa/cocooning`.
 3. `docker compose -f infrastructure/compose/docker-compose.prod.yml pull migrate api web`, puis `docker compose -f infrastructure/compose/docker-compose.prod.yml up -d`. Le certificat HTTPS de Tailscale arrive une minute après le premier démarrage. Les migrations s'appliquent avant le démarrage de l'API.
