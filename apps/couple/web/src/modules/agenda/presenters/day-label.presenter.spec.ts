@@ -4,7 +4,7 @@ import {
     presentWeekday,
     presentMonthName,
     presentWeekdayAndDate,
-    presentWeekdayInitials,
+    presentWeekdays,
     presentWeekdayAndDay,
 } from './day-label.presenter';
 
@@ -37,7 +37,7 @@ describe('Feature: the days written for the couple', () => {
     it('names a month of the grid and the days of its week, from Monday', () => {
         expect(presentMonthName('2026-12')).toBe('Décembre');
         expect(presentMonthName('2027-08')).toBe('Août');
-        expect(presentWeekdayInitials()).toEqual([
+        expect(presentWeekdays().map(({ initial }) => initial)).toEqual([
             'L',
             'M',
             'M',
@@ -46,5 +46,6 @@ describe('Feature: the days written for the couple', () => {
             'S',
             'D',
         ]);
+        expect(presentWeekdays()[6]?.name).toBe('dimanche');
     });
 });

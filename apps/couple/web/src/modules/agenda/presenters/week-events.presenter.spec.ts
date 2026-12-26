@@ -108,15 +108,26 @@ describe('Feature: the events of a week of the month grid (decision 0084)', () =
         expect(bar).toMatchObject({ tint: 'SAGE', isPrivate: true });
     });
 
-    it('pales an event that starts outside the month shown', () => {
-        const [bar] = presentWeekEvents(
-            [anEvent({ startsOn: '2027-01-02' })],
+    it('pales an event of the month next door, not one that runs into the month shown', () => {
+        const [january, newYearsEve] = presentWeekEvents(
+            [
+                anEvent({ startsOn: '2027-01-02' }),
+                anEvent({ startsOn: '2026-12-31', endsOn: '2027-01-01' }),
+            ],
             WEEK_OF_THE_28TH,
             LABELS,
-            '2026-12',
+            '2027-01',
         );
 
-        expect(bar?.isInMonth).toBe(false);
+        expect(newYearsEve?.isInMonth).toBe(true);
+        expect(january?.isInMonth).toBe(true);
+        const [ski] = presentWeekEvents(
+            [anEvent({ startsOn: '2026-12-29', endsOn: '2026-12-30' })],
+            WEEK_OF_THE_28TH,
+            LABELS,
+            '2027-01',
+        );
+        expect(ski?.isInMonth).toBe(false);
     });
 
     it('leaves out the events of other weeks', () => {

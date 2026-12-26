@@ -9,6 +9,7 @@ import type {
     AgendaMonths,
 } from '../view-models/agenda-month.view-model';
 import { addMonths, monthOf, yearOf } from './calendar-day.presenter';
+import { isOnDay } from './calendar-event-order.presenter';
 import type { CalendarLabelIndex } from './calendar-labels.presenter';
 import { presentLongDay, presentMonthName } from './day-label.presenter';
 import {
@@ -40,6 +41,7 @@ export function presentAgendaMonth(
         isInMonth: monthOf(day) === month,
         isToday: day === today,
         hasTask: taskDays.has(day),
+        eventCount: events.filter((event) => isOnDay(event, day)).length,
     });
     const days = presentRangeDays(grid);
     const weeks = Array.from(

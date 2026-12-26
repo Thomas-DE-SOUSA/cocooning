@@ -7,14 +7,6 @@ import type { CalendarEventMoment } from './calendar-event-moment.view-model';
 import type { CalendarLabelItem } from './calendar-label.view-model';
 import type { AudiencePill, EventTint } from './event-tint.view-model';
 
-export type DayMark = {
-    readonly calendarEventId: string;
-    readonly tint: EventTint;
-    readonly isPrivate: boolean;
-};
-
-export type DayMarks = Readonly<Record<string, readonly DayMark[]>>;
-
 export const EventSpanKindEnum = {
     UNTIL: 'UNTIL',
     SINCE: 'SINCE',
@@ -48,8 +40,6 @@ export type AgendaCalendarViewModel = {
     readonly firstYear: number;
     readonly lastYear: number;
     readonly months: AgendaMonths;
-    readonly marks: DayMarks;
-    readonly taskDays: readonly string[];
 };
 
 export type AgendaDayViewModel = {
@@ -59,7 +49,7 @@ export type AgendaDayViewModel = {
     readonly tasks: AgendaDayTasks;
 };
 
-// Every day of the visible grid, and the chosen day when it lies outside: a tap shows one without the server.
+// Every day of the three months read, and the chosen day when it lies outside: a tap shows one without the server.
 export type AgendaDays = Readonly<Record<string, AgendaDayViewModel>>;
 
 export const AgendaStepEnum = {

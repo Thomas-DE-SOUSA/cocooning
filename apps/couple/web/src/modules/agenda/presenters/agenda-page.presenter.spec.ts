@@ -93,11 +93,11 @@ describe('Feature: the agenda page (decision 0036)', () => {
                 }),
             );
 
-            expect(page.calendar.taskDays.slice(0, 3)).toEqual([
-                '2026-12-07',
-                '2026-12-10',
-                '2026-12-13',
-            ]);
+            expect(
+                page.calendar.months.current.weeks[1]?.days
+                    .filter(({ hasTask }) => hasTask)
+                    .map(({ day }) => day),
+            ).toEqual(['2026-12-07', '2026-12-10', '2026-12-13']);
             expect(page.tasks).toEqual([A_CALENDAR_TASK]);
             expect(page.days['2026-12-10']?.tasks).toMatchObject({
                 items: [{ title: 'Médicament du chat', pill: 'BOTH' }],
@@ -130,9 +130,9 @@ describe('Feature: the agenda page (decision 0036)', () => {
             expect(page.days['2026-12-05']?.items).toMatchObject([
                 { labelName: 'Sport', tint: 'SAGE' },
             ]);
-            expect(page.calendar.marks['2026-12-05']).toMatchObject([
-                { tint: 'SAGE' },
-            ]);
+            expect(page.calendar.months.current.weeks[0]?.events).toMatchObject(
+                [{ tint: 'SAGE', column: 5 }],
+            );
         });
 
         it('adds the chosen day when it lies outside the three months read', () => {

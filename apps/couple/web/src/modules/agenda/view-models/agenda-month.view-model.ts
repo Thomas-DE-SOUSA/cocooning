@@ -8,6 +8,7 @@ export type AgendaGridDay = {
     readonly isInMonth: boolean;
     readonly isToday: boolean;
     readonly hasTask: boolean;
+    readonly eventCount: number;
 };
 
 // An event of a week as one bar: from its column (0 for Monday) over `span` days, on its lane. A bar that goes on
@@ -54,4 +55,18 @@ export type AgendaWeekMore = {
 export type AgendaVisibleWeek = {
     readonly events: readonly AgendaWeekEvent[];
     readonly more: readonly AgendaWeekMore[];
+};
+
+// A month of the sheet of the twelve months: the one shown is filled, the month of today ringed.
+export type AgendaMonthChoice = {
+    readonly month: string;
+    readonly name: string;
+    readonly isShown: boolean;
+    readonly isCurrent: boolean;
+};
+
+// A day of the week above the grid: its initial, and its name to tell the two « M » apart.
+export type AgendaWeekday = {
+    readonly name: string;
+    readonly initial: string;
 };

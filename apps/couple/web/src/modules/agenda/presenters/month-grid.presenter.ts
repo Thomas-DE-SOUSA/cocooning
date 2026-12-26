@@ -4,6 +4,7 @@ import {
     addDays,
     addMonths,
     firstDayOf,
+    monthOf,
     weekdayIndexOf,
 } from './calendar-day.presenter';
 
@@ -67,3 +68,7 @@ export function presentRangeDays(range: CalendarEventQueryRequest): string[] {
     }
     return days;
 }
+
+// The day chosen on arriving on a month: today in its month, otherwise the 1st (decision 0084).
+export const presentArrivalDay = (month: string, today: string): string =>
+    monthOf(today) === month ? today : firstDayOf(month);

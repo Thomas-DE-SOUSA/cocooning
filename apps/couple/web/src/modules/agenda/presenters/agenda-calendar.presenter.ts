@@ -1,4 +1,3 @@
-import { presentTaskDays } from '@cocooning/couple-client-business-logic/agenda';
 import type {
     CalendarEventListResponse,
     CalendarLabelListResponse,
@@ -20,12 +19,7 @@ import {
     indexCalendarLabels,
     presentCalendarLabels,
 } from './calendar-labels.presenter';
-import { presentDayMarks } from './day-marks.presenter';
-import {
-    presentAgendaRanges,
-    presentMonthGridRange,
-    presentRangeDays,
-} from './month-grid.presenter';
+import { presentAgendaRanges, presentRangeDays } from './month-grid.presenter';
 import { presentTaskViewerId } from './task-viewer.presenter';
 
 export type AgendaCalendarInput = {
@@ -37,8 +31,8 @@ export type AgendaCalendarInput = {
     readonly today: string;
 };
 
-// The grid of the month, its dots and task rings, every day of the three months read with its events and « À faire »,
-// and the labels of the couple (R13, R16).
+// The month shown and the two around it laid out in weeks (decision 0084), every day of the three months read with its
+// events and « À faire », and the labels of the couple (R13, R16).
 export function presentAgendaCalendar({
     events,
     labels,
@@ -49,7 +43,6 @@ export function presentAgendaCalendar({
 }: AgendaCalendarInput): AgendaCalendarScreen {
     const labelItems = presentCalendarLabels(labels);
     const index = indexCalendarLabels(labelItems);
-    const grid = presentMonthGridRange(query.month);
     const taskReader = {
         tasks: tasks.items,
         viewerId: presentTaskViewerId(tasks.items, partners),
@@ -77,8 +70,6 @@ export function presentAgendaCalendar({
                 labels: index,
                 today,
             }),
-            marks: presentDayMarks(events.items, index, grid),
-            taskDays: presentTaskDays(tasks.items, grid.from, grid.to),
         },
         days: presentAgendaDays({
             events: events.items,

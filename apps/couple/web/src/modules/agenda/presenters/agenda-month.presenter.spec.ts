@@ -45,6 +45,7 @@ describe('Feature: a month of the grid (decision 0084)', () => {
         expect(december.weeks[2]?.events).toMatchObject([
             { title: 'Week-end à Lille', column: 5, span: 2 },
         ]);
+        expect(december.weeks[2]?.days[6]?.eventCount).toBe(1);
         expect(
             december.weeks[1]?.days
                 .filter(({ hasTask }) => hasTask)

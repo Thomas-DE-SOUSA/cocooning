@@ -1,10 +1,12 @@
 import {
     addDays,
     addMonths,
+    monthsBetween,
+    monthsOfYear,
     presentToday,
     weekdayIndexOf,
 } from './calendar-day.presenter';
-import { fromLocalDate, toLocalDate } from './local-date.presenter';
+import { presentArrivalDay } from './month-grid.presenter';
 
 describe('Feature: the days of the agenda, written YYYY-MM-DD (decision 0047)', () => {
     it('takes today in Paris, even when it is still yesterday in UTC', () => {
@@ -29,7 +31,23 @@ describe('Feature: the days of the agenda, written YYYY-MM-DD (decision 0047)', 
         expect(addMonths('2027-01', -1)).toBe('2026-12');
     });
 
-    it('hands react-day-picker the same day it reads back', () => {
-        expect(fromLocalDate(toLocalDate('2026-03-09'))).toBe('2026-03-09');
+    it('counts the months from one to another, across the years', () => {
+        expect(monthsBetween('2026-11', '2026-12')).toBe(1);
+        expect(monthsBetween('2026-12', '2027-01')).toBe(1);
+        expect(monthsBetween('2027-12', '2026-12')).toBe(-12);
+    });
+
+    it('lists the twelve months of a year', () => {
+        const months = monthsOfYear(2027);
+        expect([months[0], months[11], months.length]).toEqual([
+            '2027-01',
+            '2027-12',
+            12,
+        ]);
+    });
+
+    it('arrives on today in its month, on the 1st in another (decision 0084)', () => {
+        expect(presentArrivalDay('2026-12', '2026-12-26')).toBe('2026-12-26');
+        expect(presentArrivalDay('2027-01', '2026-12-26')).toBe('2027-01-01');
     });
 });

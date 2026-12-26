@@ -67,6 +67,8 @@ export function presentWeekEvents(
             lane: laneOf(bar, lanes),
             opensBefore: bar.event.startsOn < monday,
             runsAfter: lastDayOf(bar.event) > sunday,
-            isInMonth: monthOf(days[bar.column]!) === month,
+            isInMonth:
+                monthOf(days[bar.column]!) === month ||
+                monthOf(days[bar.last]!) === month,
         }));
 }
