@@ -51,7 +51,6 @@ Mode de travail : pas d'autonomie. Une PR à la fois, résumée au propriétaire
 ## Dépôt
 
 - Public `Thomas-DE-SOUSA/cocooning`, `dev` par défaut, `main` stable, une branche par changement depuis `dev` (D23). Pas de protection de branche (D29 ouverte).
-- `_malta-blueprint/` reste en local, hors git (B1, décision plateforme 0018).
 
 ## Points d'attention
 
