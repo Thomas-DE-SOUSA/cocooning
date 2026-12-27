@@ -1,7 +1,7 @@
 import { GroceriesTestApp } from './groceries-test-app';
 import {
-    HOME,
     MINE,
+    PARTNER,
     NOW,
     PARTNER_A,
     PARTNER_B,
@@ -30,7 +30,7 @@ describe('Feature: the products of the couple (R5 to R7)', () => {
         const response = await groceries.createProduct(PARTNER_B, {
             name: ' Déodorant ',
             aisleId: hygiene,
-            missingIn: HOME,
+            missingIn: PARTNER,
         });
         expect(response).toEqual({
             status: 201,
@@ -41,7 +41,7 @@ describe('Feature: the products of the couple (R5 to R7)', () => {
                 updatedAt: NOW.toISOString(),
             },
         });
-        expect(missingNamesOf(await groceries.list(PARTNER_A, HOME))).toEqual([
+        expect(missingNamesOf(await groceries.list(PARTNER_A, MINE))).toEqual([
             'Déodorant',
         ]);
         expect(missingNamesOf(await groceries.list(PARTNER_B, MINE))).toEqual(
@@ -59,7 +59,7 @@ describe('Feature: the products of the couple (R5 to R7)', () => {
             groceries.createProduct(PARTNER_B, {
                 name: 'DEODORANT',
                 aisleId: fresh,
-                missingIn: HOME,
+                missingIn: PARTNER,
             }),
         ).resolves.toEqual(
             refusal(
@@ -95,7 +95,7 @@ describe('Feature: the products of the couple (R5 to R7)', () => {
         const milk = await groceries.productId(PARTNER_A, {
             name: 'Lait',
             aisleId: hygiene,
-            missingIn: HOME,
+            missingIn: MINE,
         });
         await expect(
             groceries.editProduct(PARTNER_B, milk, {
@@ -111,21 +111,20 @@ describe('Feature: the products of the couple (R5 to R7)', () => {
                 updatedAt: NOW.toISOString(),
             },
         });
-        const list = listOf(await groceries.list(PARTNER_A, HOME));
+        const list = listOf(await groceries.list(PARTNER_A, MINE));
         expect(list.aisles.map(({ products }) => products.length)).toEqual([
             0, 1,
         ]);
         expect(list.missingCount).toBe(1);
     });
 
-    it('R7: deletes a product with 204 and takes it out of the three lists', async () => {
+    it('R7: deletes a product with 204 and takes it out of both homes', async () => {
         const deo = await groceries.productId(PARTNER_A, {
             name: 'Déodorant',
             aisleId: hygiene,
-            missingIn: HOME,
+            missingIn: MINE,
         });
-        await groceries.mark(PARTNER_A, MINE, deo);
-        await groceries.mark(PARTNER_B, MINE, deo);
+        await groceries.mark(PARTNER_A, PARTNER, deo);
         await expect(groceries.deleteProduct(PARTNER_B, deo)).resolves.toEqual({
             status: 204,
             body: null,
@@ -133,7 +132,7 @@ describe('Feature: the products of the couple (R5 to R7)', () => {
         await expect(
             groceries.prisma.current.groceryMissingProduct.count(),
         ).resolves.toBe(0);
-        expect(listOf(await groceries.list(PARTNER_A, HOME)).aisles[0]).toEqual(
+        expect(listOf(await groceries.list(PARTNER_A, MINE)).aisles[0]).toEqual(
             expect.objectContaining({ products: [] }),
         );
     });

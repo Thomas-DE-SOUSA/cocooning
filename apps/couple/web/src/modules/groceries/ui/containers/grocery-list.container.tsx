@@ -1,6 +1,5 @@
 'use client';
 
-import { GroceryListKindEnum } from '@cocooning/couple-shared-kernel/enums';
 import { useTranslation } from 'react-i18next';
 import { GROCERIES_NAMESPACE } from '../../data/groceries-i18n-namespace';
 import { groceryListScreenGateways as gateways } from '../../gateways';
@@ -36,10 +35,7 @@ export function GroceryListContainer({ screen }: Props) {
             <GroceryListHeader
                 kind={screen.kind}
                 missingCount={view.presentation.missingCount}
-                isPartnerHere={
-                    screen.kind === GroceryListKindEnum.HOME &&
-                    view.live.isPartnerHere
-                }
+                isPartnerHere={view.live.isPartnerHere}
                 backHref={screen.backHref}
                 aislesHref={screen.aislesHref}
             />

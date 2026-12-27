@@ -141,9 +141,9 @@ describe('Feature: the service worker says what the other partner did (R15 to R1
                         kind: 'GROCERIES_HOME_CHANGED',
                         title: null,
                         detail: { count, names },
-                        path: '/lists/groceries/HOME',
+                        path: '/lists/groceries/PARTNER',
                     }),
-                ).toMatchObject({ title: 'Chez nous a été modifiée', body });
+                ).toMatchObject({ title: 'Chez moi a été modifiée', body });
             },
         );
 

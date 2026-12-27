@@ -1,5 +1,5 @@
 // Codes prefixed by their aggregate: the aisle (`GroceryAisle`) and the product (`GroceryProduct`) of the couple, and the
-// rows « il manque » of a list. The « Chez moi » of the other partner has no route: nothing tells it exists (R1).
+// rows « il manque » of a list. Both homes are open to both partners (R1, decision 0087).
 export const GroceriesExceptionCodeEnum = {
     GROCERY_COUPLE_NOT_PAIRED: 'GROCERY_COUPLE_NOT_PAIRED',
     GROCERY_AISLE_NOT_FOUND: 'GROCERY_AISLE_NOT_FOUND',

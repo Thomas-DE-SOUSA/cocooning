@@ -31,7 +31,7 @@ describe('Feature: the PWA reaches the products of the couple (R6, R7)', () => {
             aGroceryProductsGateway().create({
                 ...EGGS,
                 name: ' Œufs ',
-                missingIn: 'HOME',
+                missingIn: 'PARTNER',
             }),
         ).resolves.toEqual(ok(A_GROCERY_PRODUCT));
         await aGroceryProductsGateway().edit(PRODUCT_ID, EGGS);
@@ -45,7 +45,7 @@ describe('Feature: the PWA reaches the products of the couple (R6, R7)', () => {
                 url: `${API}/grocery-products`,
                 method: 'POST',
                 ...SENT,
-                body: JSON.stringify({ ...EGGS, missingIn: 'HOME' }),
+                body: JSON.stringify({ ...EGGS, missingIn: 'PARTNER' }),
             },
             {
                 url: product,

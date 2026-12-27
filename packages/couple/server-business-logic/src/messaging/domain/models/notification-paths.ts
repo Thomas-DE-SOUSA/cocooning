@@ -10,7 +10,7 @@ export const pathWith = (route: string, param: string, id: string): string =>
 export const agendaPathOf = (day: string | null): string =>
     day === null ? WebRouterEnum.AGENDA : `${WebRouterEnum.AGENDA}?day=${day}`;
 
-// R17: the page of a wish, a date or a list; « Chez nous » and its aisles.
+// R17: the page of a wish, a date or a list; the « Chez moi » of who is told and its aisles.
 export const wishPathOf = (wishId: string): string =>
     pathWith(WebRouterEnum.WISH, 'wishId', wishId);
 
@@ -20,16 +20,17 @@ export const outingPathOf = (outingId: string): string =>
 export const notePathOf = (noteId: string): string =>
     pathWith(WebRouterEnum.NOTE_LIST, 'noteId', noteId);
 
+// Decision 0087: a grocery notice opens the home of who is told, its « Chez moi ».
 export const HOME_GROCERIES_PATH = pathWith(
     WebRouterEnum.GROCERY_LIST,
     'kind',
-    GroceryListKindEnum.HOME,
+    GroceryListKindEnum.MINE,
 );
 
 export const HOME_AISLES_PATH = pathWith(
     WebRouterEnum.GROCERY_AISLES,
     'kind',
-    GroceryListKindEnum.HOME,
+    GroceryListKindEnum.MINE,
 );
 
 const textOf = (data: unknown, key: string): string | null => {

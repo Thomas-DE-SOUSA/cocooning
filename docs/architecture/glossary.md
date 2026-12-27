@@ -21,7 +21,7 @@ Le couple parle français, le code est en anglais. Aucune réglementation ne fix
 | **Note** | `Note` | Texte riche, perso ou partagé, éditable à deux en temps réel |
 | **Note perso / partagée** | `NoteVisibility` `PRIVATE` / `SHARED` | Une note perso n'est visible que de son propriétaire ; une note partagée est visible et modifiable par les deux |
 | **Liste** | `Note` à cocher (`NoteListKindEnum`) | Une liste de « Nos listes » dans l'onglet Listes (« Noël ») : une note à cases, commune ou rien que pour moi (décisions 0058 et 0077) |
-| **Liste de courses** | `GroceryList`, contexte des courses | « Chez nous » ou « Chez moi » : les produits du couple rangés par rayon, chacun « il manque » ou « on l'a » (décision 0077) |
+| **Liste de courses** | `GroceryList`, contexte des courses | « Chez moi » (`MINE`) ou « Chez mon âme sœur » (`PARTNER`), la liste de chacune de nos deux maisons : les produits du couple rangés par rayon, chacun « il manque » ou « on l'a » (décisions 0077 et 0086) ; il n'y a plus de « Chez nous » |
 | **Envie** | `Wish`, contexte `wishlist` | Une fiche de la liste d'envies d'un partenaire, vue par l'autre, qui peut la prendre pour l'offrir sans que l'auteur le sache (décision 0060) |
 | **Idée de cadeau** | `GiftIdea`, contexte `wishlist` | Une fiche qu'un partenaire garde pour l'autre, que l'autre ne voit jamais (décision 0066) |
 | **Date** | `Outing`, contexte `outings` | Une idée de sortie à deux, dans la liste commune ou rien que pour moi, rangée dans les souvenirs une fois faite (décision 0068). Le mot reste en français dans l'app |

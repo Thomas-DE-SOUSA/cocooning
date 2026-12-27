@@ -43,7 +43,7 @@ describe('Feature: rename a product or move it to another aisle (R7)', () => {
             .execute(context, { productId, name, aisleId });
 
     it('renames and moves it in one edit, keeps it missing, and tells every list', async () => {
-        await ctx.givenMissing(AS_A, GroceryListKindEnum.HOME, tuna);
+        await ctx.givenMissing(AS_A, GroceryListKindEnum.PARTNER, tuna);
         await expect(edit()).resolves.toEqual({
             productId: tuna.id.getValue(),
             name: 'Thon frais',

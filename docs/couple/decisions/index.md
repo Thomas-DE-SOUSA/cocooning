@@ -96,3 +96,4 @@ Le registre unique des décisions du domaine `couple`, dans l'ordre chronologiqu
 | 0084 | frontend | [L'agenda montre le mois en plein écran, qu'on change en glissant](frontend/0084-agenda-mois-plein-ecran.md) | technique | acceptée | 2026-12-26 | Thomas De Sousa |
 | 0085 | frontend | [Un appui long sur un produit des courses propose de le modifier ou de le supprimer](frontend/0085-appui-long-sur-un-produit.md) | produit | acceptée | 2026-12-27 | Thomas De Sousa |
 | 0086 | groceries | [Une liste de courses par maison, que les deux partenaires changent](groceries/0086-une-liste-par-maison.md) | produit | acceptée | 2026-12-27 | Thomas De Sousa |
+| 0087 | groceries | [Les deux maisons, des lignes « il manque » rangées par partenaire](groceries/0087-modele-des-deux-maisons.md) | technique | acceptée | 2026-12-27 | Thomas De Sousa |

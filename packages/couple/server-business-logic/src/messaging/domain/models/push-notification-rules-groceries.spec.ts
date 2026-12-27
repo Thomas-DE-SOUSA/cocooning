@@ -46,14 +46,14 @@ const atHome = (count: number) =>
     gesture(
         'GROCERIES:HOME',
         PushNotificationKindEnum.GROCERIES_HOME_CHANGED,
-        '/lists/groceries/HOME',
+        '/lists/groceries/MINE',
         count,
         'Lait',
     );
 const IN_CATALOG = gesture(
     'GROCERIES:CATALOG',
     PushNotificationKindEnum.GROCERIES_CATALOG_CHANGED,
-    '/lists/groceries/HOME/aisles',
+    '/lists/groceries/MINE/aisles',
     1,
     null,
 );
@@ -79,7 +79,7 @@ describe('Feature: what the groceries notify, always grouped (R12, R16 of messag
             -1,
         ],
     ])(
-        'counts %s in « Chez nous », by its name',
+        'counts %s in the home of who is told, by its name',
         (_label, eventName, data, count) => {
             expect(planOfOne(eventName, data)).toEqual(atHome(count));
         },

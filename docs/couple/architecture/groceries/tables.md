@@ -47,14 +47,13 @@ L'agrégat `GroceryProduct` (modèle `GroceryProduct`, fichier `groceries-grocer
 
 ## `grocery_missing_product`
 
-« Il manque » (modèle `GroceryMissingProduct`, fichier `groceries-grocery-missing-product.prisma`) : une ligne par produit à acheter dans une liste ; « on l'a » est l'absence de ligne (R2). Ni version ni suppression douce : marquer écrit la ligne si elle manque, « on l'a » la retire, le dernier geste l'emporte.
+« Il manque » (modèle `GroceryMissingProduct`, fichier `groceries-grocery-missing-product.prisma`) : une ligne par produit à acheter dans la maison d'un partenaire ; « on l'a » est l'absence de ligne (R2). Depuis `20261227100000_groceries_two_homes` (décision 0087), chaque ligne nomme sa maison ; la migration a copié chaque ligne de l'ancien « Chez nous » dans les deux maisons, sans écraser une ligne déjà là, puis retiré `list_kind` et son contrôle. Ni version ni suppression douce : marquer écrit la ligne si elle manque, « on l'a » la retire, le dernier geste l'emporte.
 
 | Colonne | Type | Rôle |
 |---|---|---|
 | `id` | `UUID`, clé primaire | Identifiant technique (`@default(uuid(7))` de Prisma) ; la ligne se trouve par sa clé unique |
 | `couple_id` | `UUID` | Couple de la ligne |
-| `list_kind` | `VARCHAR(20)` | `HOME` ou `MINE` (`GroceryListKindEnum`, R1) ; une valeur inconnue répond `GROCERY_MISSING_PRODUCT_DATA_CORRUPTED` |
-| `partner_id` | `UUID`, nullable | Le partenaire d'une ligne `MINE`, `NULL` pour `HOME` ; chaque lecture et écriture de `MINE` filtre le partenaire qui appelle (R1) |
+| `partner_id` | `UUID` | Le partenaire dont c'est la maison ; chaque lecture, écriture et compte filtre la maison nommée (`MINE` de qui appelle ou `PARTNER`, R1) |
 | `product_id` | `UUID`, clé étrangère vers `grocery_product(id)` (`ON DELETE CASCADE`) | Le produit qui manque ; le use case retire aussi les lignes avant le produit, dans la même transaction (R7) |
 | `marked_by` | `UUID` | Qui l'a marqué (R10) |
 | `marked_at` | `TIMESTAMP(3)` | Quand |
@@ -62,8 +61,7 @@ L'agrégat `GroceryProduct` (modèle `GroceryProduct`, fichier `groceries-grocer
 | Index ou contrainte | Colonnes | Pourquoi |
 |---|---|---|
 | `grocery_missing_product_pkey` | `id` | Clé primaire |
-| `grocery_missing_product_key` | `couple_id`, `list_kind`, `partner_id`, `product_id`, `UNIQUE NULLS NOT DISTINCT` | Une ligne par couple, liste, partenaire et produit. Sans `NULLS NOT DISTINCT`, deux lignes `HOME` (partenaire `NULL`) ne se heurteraient jamais : c'est la seule façon, sans valeur sentinelle, de garder « il manque » idempotent dans « Chez nous ». Écrite à la main ; le modèle la déclare `@@unique(..., map:)` pour que `prisma migrate diff` ne la supprime pas. Sert aussi la lecture d'une liste |
-| `grocery_missing_product_partner_check` | `list_kind`, `partner_id` | `HOME` sans partenaire, `MINE` avec ; écrit à la main |
+| `grocery_missing_product_key` | `couple_id`, `partner_id`, `product_id`, `UNIQUE` | Une ligne par couple, maison et produit : « il manque » reste idempotent (`skipDuplicates`). Écrite à la main par la migration ; le modèle la déclare `@@unique(..., map:)`. Sert aussi la lecture d'une liste et les deux nombres de l'onglet |
 | `grocery_missing_product_couple_id_product_id_idx` | `couple_id`, `product_id` | Les lignes d'un produit supprimé, et la clé étrangère |
 | `grocery_missing_product_product_id_fkey` | `product_id` | À l'écriture d'une ligne, un produit parti répond `GROCERY_PRODUCT_NOT_FOUND` |
 

@@ -5,8 +5,8 @@ export type GroceryMissingProduct = {
     readonly markedAt: Date;
 };
 
-// How many products are missing in « Chez nous » and in my « Chez moi ».
+// How many products are missing in my home and in the other partner's (decision 0087).
 export type GroceryMissingCounts = {
-    readonly home: number;
     readonly mine: number;
+    readonly partner: number;
 };

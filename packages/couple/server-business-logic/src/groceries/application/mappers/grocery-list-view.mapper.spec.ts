@@ -40,7 +40,7 @@ describe('Feature: the order of the products in an aisle (R3)', () => {
             );
         const first = productOf('Thé');
         const second = productOf('the');
-        const view = toGroceryListView(GroceryListKindEnum.HOME, {
+        const view = toGroceryListView(GroceryListKindEnum.MINE, {
             aisles: [aisle],
             products: [second, first],
             missing: [],

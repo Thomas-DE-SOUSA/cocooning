@@ -9,7 +9,7 @@ import { FakeGroceryListsGateway } from '../../../testing/fake-grocery-lists.gat
 import { FakeGroceryLiveGateway } from '../../../testing/fake-grocery-live.gateway';
 import {
     A_GROCERY_LIST_SUMMARY,
-    A_HOME_GROCERY_LIST,
+    A_PARTNER_GROCERY_LIST,
 } from '../../../testing/groceries-fixtures';
 import { GetGroceryListUseCase } from './get-grocery-list.use-case';
 import { GetGroceryListSummaryUseCase } from './get-grocery-list-summary.use-case';
@@ -17,7 +17,7 @@ import { MarkGroceryProductMissingUseCase } from './mark-grocery-product-missing
 import { UnmarkGroceryProductMissingUseCase } from './unmark-grocery-product-missing.use-case';
 import { WatchGroceryListUseCase } from './watch-grocery-list.use-case';
 
-const { HOME, MINE } = GroceryListKindEnum;
+const { MINE, PARTNER } = GroceryListKindEnum;
 const NOT_PAIRED = {
     code: ApiErrorCodeEnum.NOT_FOUND,
     message: 'Couple not paired',
@@ -37,11 +37,11 @@ describe('Feature: the grocery lists from the PWA (R1 to R3)', () => {
             new GetGroceryListSummaryUseCase(gateway).execute(),
         ).resolves.toEqual(ok(A_GROCERY_LIST_SUMMARY));
         await expect(
-            new GetGroceryListUseCase(gateway).execute(HOME),
-        ).resolves.toEqual(ok(A_HOME_GROCERY_LIST));
+            new GetGroceryListUseCase(gateway).execute(PARTNER),
+        ).resolves.toEqual(ok(A_PARTNER_GROCERY_LIST));
         expect(gateway.calls).toEqual([
             { operation: 'summary' },
-            { operation: 'get', kind: HOME },
+            { operation: 'get', kind: PARTNER },
         ]);
     });
 
@@ -62,7 +62,7 @@ describe('Feature: the grocery lists from the PWA (R1 to R3)', () => {
     it('returns a refusal unchanged', async () => {
         gateway.givenRefusal(NOT_PAIRED);
         await expect(
-            new GetGroceryListUseCase(gateway).execute(HOME),
+            new GetGroceryListUseCase(gateway).execute(PARTNER),
         ).resolves.toEqual(fail(NOT_PAIRED));
     });
 });
@@ -78,15 +78,15 @@ describe('Feature: listening to a list while it is open (R10)', () => {
         const live = new FakeGroceryLiveGateway();
         const heard: string[] = [];
         const stop = new WatchGroceryListUseCase(live).execute(
-            HOME,
+            PARTNER,
             (event) => heard.push(event.type),
             () => heard.push('reconnect'),
         );
-        live.emit(HOME, CHANGE);
+        live.emit(PARTNER, CHANGE);
         live.emit(MINE, CHANGE);
-        live.cut(HOME);
+        live.cut(PARTNER);
         stop();
-        live.emit(HOME, CHANGE);
+        live.emit(PARTNER, CHANGE);
         expect(heard).toEqual(['CHANGED', 'reconnect']);
         expect(live.watchedKinds).toEqual([]);
     });

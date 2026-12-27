@@ -38,7 +38,7 @@ const groceries = (count: number) =>
         kind: KIND,
         category: NotificationCategoryEnum.GROCERIES,
         title: null,
-        path: '/lists/groceries/HOME',
+        path: '/lists/groceries/MINE',
         count,
         name: nameOf(data),
     }));
@@ -95,7 +95,7 @@ describe('Feature: the relay groups the groceries and the writing (R16)', () => 
             path,
         }));
 
-    describe('Scenario: R16, « Chez nous » changes in a row', () => {
+    describe('Scenario: R16, my home changed in a row by the other partner', () => {
         it('rings the other partner once, two minutes after the last gesture, with the count and three names', async () => {
             gestures([MARKED, 'Lait'], [MARKED, 'Déodorant']);
             await relayAt(0);
@@ -112,7 +112,7 @@ describe('Feature: the relay groups the groceries and the writing (R16)', () => 
                         count: 4,
                         names: ['Lait', 'Déodorant', 'Lavettes'],
                     },
-                    path: '/lists/groceries/HOME',
+                    path: '/lists/groceries/MINE',
                 },
             ]);
             expect(ctx.notificationDigestRepository.stored).toEqual([

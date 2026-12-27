@@ -16,7 +16,7 @@ import {
     UNKNOWN_ID,
 } from '../../__tests__/fixtures/groceries-test.data';
 
-const { HOME, MINE } = GroceryListKindEnum;
+const { MINE, PARTNER } = GroceryListKindEnum;
 
 describe('Feature: mark a product missing (R2)', () => {
     let ctx: GroceriesTestContext;
@@ -29,7 +29,7 @@ describe('Feature: mark a product missing (R2)', () => {
     afterEach(() => GroceryAisleId.resetForTests());
 
     const mark = (
-        kind: typeof HOME | typeof MINE,
+        kind: typeof MINE | typeof PARTNER,
         context = AS_B,
         productId = tuna.id.getValue(),
     ) =>
@@ -37,12 +37,12 @@ describe('Feature: mark a product missing (R2)', () => {
             .markGroceryProductMissingUseCase()
             .execute(context, { kind, productId });
 
-    it('writes the row of « Chez nous » with who and when, then tells « Chez nous »', async () => {
-        await expect(mark(HOME)).resolves.toBeUndefined();
+    it('writes the row in the home of the other partner with who and when, then tells that home', async () => {
+        await expect(mark(PARTNER)).resolves.toBeUndefined();
         expect(ctx.missingProductRepository.storedRows).toEqual([
             {
                 coupleId: COUPLE_ID,
-                list: GroceryList.home(),
+                list: GroceryList.homeOf(PARTNER_A),
                 productId: tuna.id.getValue(),
                 markedBy: PARTNER_B,
                 markedAt: NOW,
@@ -51,27 +51,27 @@ describe('Feature: mark a product missing (R2)', () => {
         expect(ctx.liveNotifier.changes).toEqual([
             {
                 coupleId: COUPLE_ID,
-                list: GroceryList.home(),
+                list: GroceryList.homeOf(PARTNER_A),
                 productId: tuna.id.getValue(),
                 actorId: PARTNER_B,
             },
         ]);
     });
 
-    it('R1: « Chez moi » is always the list of who marks it', async () => {
+    it('R1: « Chez moi » is the home of who marks it', async () => {
         await mark(MINE);
         expect(ctx.missingProductRepository.storedRows).toMatchObject([
-            { list: GroceryList.mineOf(PARTNER_B) },
+            { list: GroceryList.homeOf(PARTNER_B) },
         ]);
         expect(ctx.liveNotifier.changes).toMatchObject([
-            { list: GroceryList.mineOf(PARTNER_B) },
+            { list: GroceryList.homeOf(PARTNER_B) },
         ]);
     });
 
     it('is idempotent: a product already missing keeps its first mark', async () => {
-        await mark(HOME, AS_A);
+        await mark(MINE, AS_A);
         ctx.dateTimeProvider.setNow(LATER);
-        await mark(HOME);
+        await mark(PARTNER);
         expect(ctx.missingProductRepository.storedRows).toMatchObject([
             { markedBy: PARTNER_A, markedAt: NOW },
         ]);
@@ -85,7 +85,7 @@ describe('Feature: mark a product missing (R2)', () => {
         'answers not found to %s and tells nobody',
         async (_label, context, id) => {
             await expect(
-                mark(HOME, context, id ?? tuna.id.getValue()),
+                mark(PARTNER, context, id ?? tuna.id.getValue()),
             ).rejects.toMatchObject({
                 code: GroceriesExceptionCodeEnum.GROCERY_PRODUCT_NOT_FOUND,
             });

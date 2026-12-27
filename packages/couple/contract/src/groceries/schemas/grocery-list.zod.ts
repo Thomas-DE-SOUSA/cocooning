@@ -27,7 +27,7 @@ export const GroceryListResponseSchema = z.object({
 
 export type GroceryListResponse = z.infer<typeof GroceryListResponseSchema>;
 
-// The two cards of the tab: « Chez nous » and my « Chez moi », with how many products are missing.
+// The two cards of the tab: « Chez moi », then « Chez mon âme sœur », with how many products are missing.
 export const GroceryListSummaryResponseSchema = z.object({
     items: z.array(
         z.object({ kind: GroceryListKindSchema, missingCount: z.number() }),

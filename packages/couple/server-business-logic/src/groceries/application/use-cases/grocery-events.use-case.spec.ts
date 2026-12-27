@@ -17,10 +17,11 @@ import {
     AS_B,
     COUPLE_ID,
     NOW,
+    PARTNER_B,
     idOf,
 } from '../../__tests__/fixtures/groceries-test.data';
 
-const { HOME, MINE } = GroceryListKindEnum;
+const { MINE, PARTNER } = GroceryListKindEnum;
 
 // Decision 0081, R12 to R16 of messaging: what the groceries write in grocery_event, with the state, for the relay.
 describe('Feature: the gestures on the groceries, told to the other partner', () => {
@@ -44,24 +45,24 @@ describe('Feature: the gestures on the groceries, told to the other partner', ()
         eventId: idOf(eventNumber),
         eventName,
         aggregateId,
-        context: AS_B,
+        context: { coupleId: COUPLE_ID, userId: PARTNER_B },
         data,
         occurredAt: NOW,
     });
     const TUNA = { title: 'Thon en boîte' };
     const tunaId = () => tuna.id.getValue();
-    const mark = (kind: typeof HOME | typeof MINE) =>
+    const mark = (kind: typeof MINE | typeof PARTNER) =>
         ctx
             .markGroceryProductMissingUseCase()
             .execute(AS_B, { kind, productId: tunaId() });
-    const unmark = (kind: typeof HOME | typeof MINE) =>
+    const unmark = (kind: typeof MINE | typeof PARTNER) =>
         ctx
             .unmarkGroceryProductMissingUseCase()
             .execute(AS_B, { kind, productId: tunaId() });
 
-    describe('Scenario: R2, « il manque » and « on l’a » in « Chez nous »', () => {
+    describe('Scenario: R2, « il manque » and « on l’a » in the home of the other partner', () => {
         it('records the mark of a product that was there, by its name', async () => {
-            await mark(HOME);
+            await mark(PARTNER);
             expect(ctx.outbox.persistedEvents).toEqual([
                 eventOf(
                     GroceryProductMarkedMissingEvent.EVENT_NAME,
@@ -72,8 +73,8 @@ describe('Feature: the gestures on the groceries, told to the other partner', ()
         });
 
         it('records « on l’a » of a product that was missing', async () => {
-            await ctx.givenMissing(AS_A, HOME, tuna);
-            await unmark(HOME);
+            await ctx.givenMissing(AS_A, MINE, tuna);
+            await unmark(PARTNER);
             expect(ctx.outbox.persistedEvents).toEqual([
                 eventOf(
                     GroceryProductUnmarkedMissingEvent.EVENT_NAME,
@@ -84,13 +85,13 @@ describe('Feature: the gestures on the groceries, told to the other partner', ()
         });
 
         it('records nothing when nothing changed: marked again, or unmarked when it was there', async () => {
-            await ctx.givenMissing(AS_A, HOME, tuna);
-            await mark(HOME);
+            await ctx.givenMissing(AS_A, MINE, tuna);
+            await mark(PARTNER);
             await ctx.unmarkGroceryProductMissingUseCase().execute(AS_B, {
-                kind: HOME,
+                kind: PARTNER,
                 productId: tunaId(),
             });
-            await unmark(HOME);
+            await unmark(PARTNER);
             expect(ctx.outbox.persistedEvents).toEqual([
                 eventOf(
                     GroceryProductUnmarkedMissingEvent.EVENT_NAME,
@@ -102,14 +103,14 @@ describe('Feature: the gestures on the groceries, told to the other partner', ()
         });
     });
 
-    describe('Scenario: R1, R13 of messaging, « Chez moi » is told to nobody', () => {
-        it('records neither a mark nor « on l’a » in « Chez moi »', async () => {
+    describe('Scenario: R13 of messaging, decision 0087, my own home is told to nobody', () => {
+        it('records neither a mark nor « on l’a » in my « Chez moi »', async () => {
             await mark(MINE);
             await unmark(MINE);
             expect(ctx.outbox.persistedEvents).toEqual([]);
         });
 
-        it('records a new product typed in « Chez moi » without saying it is missing there', async () => {
+        it('records a new product typed in my « Chez moi » without saying it is missing there', async () => {
             await ctx.createGroceryProductUseCase().execute(AS_B, {
                 name: 'Rasoirs',
                 aisleId: canned.id.getValue(),
@@ -127,11 +128,11 @@ describe('Feature: the gestures on the groceries, told to the other partner', ()
     });
 
     describe('Scenario: R5 to R7, the products of the couple', () => {
-        it('records a new product missing in « Chez nous »', async () => {
+        it('records a new product missing in the home of the other partner', async () => {
             await ctx.createGroceryProductUseCase().execute(AS_B, {
                 name: 'Lait',
                 aisleId: canned.id.getValue(),
-                missingIn: HOME,
+                missingIn: PARTNER,
             });
             expect(ctx.outbox.persistedEvents).toEqual([
                 eventOf(

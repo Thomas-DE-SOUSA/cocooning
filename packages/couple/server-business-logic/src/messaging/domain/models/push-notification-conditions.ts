@@ -10,7 +10,8 @@ export const createdWith =
         'visibility' in data &&
         data.visibility === shared;
 
-// R13, R16: a new product counts in « Chez nous » only when it is missing there; a « Chez moi » is never told.
+// R13, R16, decision 0087: a new product counts only when it is missing in the home of who is told; one's own home
+// is never told.
 export const missingAtHome = (data: unknown): boolean =>
     typeof data === 'object' &&
     data !== null &&

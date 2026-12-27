@@ -4,7 +4,7 @@ import type {
     GroceryMissingProduct,
 } from '../../../domain/models/grocery-missing-product';
 import { GroceryMissingProductRepository } from '../../../domain/ports/grocery-missing-product.repository';
-import { GroceryList } from '../../../domain/value-objects/grocery-list.vo';
+import type { GroceryList } from '../../../domain/value-objects/grocery-list.vo';
 import type { GroceryOutboxInMemory } from './grocery-outbox-in-memory';
 
 export type StoredMissingProduct = GroceryMissingProduct & {
@@ -17,7 +17,7 @@ const inList =
     (row: StoredMissingProduct): boolean =>
         row.coupleId === coupleId && row.list.equals(list);
 
-// Mimics the adapter: one row per couple, list, partner and product, written once (the unique key), the first kept; the
+// Mimics the adapter: one row per couple, home and product, written once (the unique key), the first kept; the
 // events written only when a row changed.
 export class GroceryMissingProductInMemoryRepository extends GroceryMissingProductRepository {
     private rows: ReadonlyArray<StoredMissingProduct> = [];
@@ -84,13 +84,12 @@ export class GroceryMissingProductInMemoryRepository extends GroceryMissingProdu
 
     override countMissing(
         coupleId: string,
-        partnerId: string,
+        mine: GroceryList,
+        partner: GroceryList,
     ): Promise<GroceryMissingCounts> {
         return Promise.resolve({
-            home: this.rows.filter(inList(coupleId, GroceryList.home())).length,
-            mine: this.rows.filter(
-                inList(coupleId, GroceryList.mineOf(partnerId)),
-            ).length,
+            mine: this.rows.filter(inList(coupleId, mine)).length,
+            partner: this.rows.filter(inList(coupleId, partner)).length,
         });
     }
 

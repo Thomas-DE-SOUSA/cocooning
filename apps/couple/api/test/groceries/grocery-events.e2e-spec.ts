@@ -9,8 +9,8 @@ import {
 import { GroceriesTestApp } from './groceries-test-app';
 import {
     COUPLE_ID,
-    HOME,
     MINE,
+    PARTNER,
     PARTNER_A,
     PARTNER_B,
 } from './groceries-test-data';
@@ -49,11 +49,11 @@ describe('Feature: the gestures on the groceries, written for the other partner'
     });
     const TUNA = { title: 'Thon en boîte' };
 
-    it('writes « il manque » then « on l’a » in « Chez nous » once each, never again for nothing changed', async () => {
-        await groceries.mark(PARTNER_B, HOME, tuna);
-        await groceries.mark(PARTNER_B, HOME, tuna);
-        await groceries.unmark(PARTNER_B, HOME, tuna);
-        await groceries.unmark(PARTNER_B, HOME, tuna);
+    it('writes « il manque » then « on l’a » in the home of the other partner once each, never again for nothing changed', async () => {
+        await groceries.mark(PARTNER_B, PARTNER, tuna);
+        await groceries.mark(PARTNER_B, PARTNER, tuna);
+        await groceries.unmark(PARTNER_B, PARTNER, tuna);
+        await groceries.unmark(PARTNER_B, PARTNER, tuna);
         const events = await readGroceryEvents(groceries.prisma, tuna);
         expect(events.slice(1)).toEqual([
             rowOf(GroceryProductMarkedMissingEvent.EVENT_NAME, tuna, 2, TUNA),
@@ -61,7 +61,7 @@ describe('Feature: the gestures on the groceries, written for the other partner'
         ]);
     });
 
-    it('writes nothing of a « Chez moi » (R1, R13 of messaging)', async () => {
+    it('writes nothing of a gesture in my own home (R13 of messaging, decision 0087)', async () => {
         await groceries.mark(PARTNER_B, MINE, tuna);
         await groceries.unmark(PARTNER_B, MINE, tuna);
         const razor = await groceries.productId(PARTNER_B, {
@@ -78,11 +78,11 @@ describe('Feature: the gestures on the groceries, written for the other partner'
         ]);
     });
 
-    it('writes a new product missing at home, an aisle added and the order of the aisles', async () => {
+    it('writes a new product missing in the home of the other partner, an aisle added and the order of the aisles', async () => {
         const milk = await groceries.productId(PARTNER_B, {
             name: 'Lait',
             aisleId: conserves,
-            missingIn: HOME,
+            missingIn: PARTNER,
         });
         const baby = await groceries.aisleId(PARTNER_B, 'Bébé');
         await groceries.reorderAisles(PARTNER_B, [baby, conserves]);

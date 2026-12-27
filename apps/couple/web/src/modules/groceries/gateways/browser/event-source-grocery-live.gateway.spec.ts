@@ -42,7 +42,7 @@ function watchHome(sources: FakeEventSources) {
     const events: GroceryLiveEvent[] = [];
     const rereads: string[] = [];
     const stop = gateway.watch(
-        'HOME',
+        'PARTNER',
         (event) => events.push(event),
         () => rereads.push('reread'),
     );
@@ -61,7 +61,7 @@ describe('Feature: the live stream of a list in the browser (R10, decision 0078)
             .last()
             .handlers.onMessage('{"type":"PRESENCE","partnerPresent":true}');
 
-        expect(sources.last().url).toBe('/api/grocery-lists/HOME/live');
+        expect(sources.last().url).toBe('/api/grocery-lists/PARTNER/live');
         expect(events).toEqual([{ type: 'PRESENCE', partnerPresent: true }]);
         expect(rereads).toEqual([]);
     });

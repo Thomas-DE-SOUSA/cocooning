@@ -3,7 +3,7 @@ import { ApiErrorCodeEnum } from '@cocooning/couple-client-business-logic/shared
 import {
     A_GROCERY_LIST_SUMMARY,
     A_GROCERY_PRODUCT,
-    A_HOME_GROCERY_LIST,
+    A_PARTNER_GROCERY_LIST,
 } from '@cocooning/couple-client-business-logic/testing';
 import { AuthenticationExceptionCodeEnum } from '@cocooning/couple-contract/authentication';
 import { GroceriesExceptionCodeEnum } from '@cocooning/couple-contract/groceries';
@@ -16,7 +16,7 @@ import {
     READ,
 } from './__tests__/groceries-gateway-test.context';
 
-const { HOME, MINE } = GroceryListKindEnum;
+const { MINE, PARTNER } = GroceryListKindEnum;
 const PRODUCT_ID = A_GROCERY_PRODUCT.productId;
 
 describe('Feature: the PWA reaches the grocery lists (R1 to R3)', () => {
@@ -33,13 +33,13 @@ describe('Feature: the PWA reaches the grocery lists (R1 to R3)', () => {
         await expect(aGroceryListsGateway().summary()).resolves.toEqual(
             ok(A_GROCERY_LIST_SUMMARY),
         );
-        fakeFetch.givenResponse(200, JSON.stringify(A_HOME_GROCERY_LIST));
-        await expect(aGroceryListsGateway().get(HOME)).resolves.toEqual(
-            ok(A_HOME_GROCERY_LIST),
+        fakeFetch.givenResponse(200, JSON.stringify(A_PARTNER_GROCERY_LIST));
+        await expect(aGroceryListsGateway().get(PARTNER)).resolves.toEqual(
+            ok(A_PARTNER_GROCERY_LIST),
         );
         expect(fakeFetch.calls).toEqual([
             { url: `${API}/grocery-lists`, method: 'GET', ...READ },
-            { url: `${API}/grocery-lists/HOME`, method: 'GET', ...READ },
+            { url: `${API}/grocery-lists/PARTNER`, method: 'GET', ...READ },
         ]);
     });
 
@@ -60,7 +60,7 @@ describe('Feature: the PWA reaches the grocery lists (R1 to R3)', () => {
         const code = GroceriesExceptionCodeEnum.GROCERY_PRODUCT_NOT_FOUND;
         fakeFetch.givenResponse(404, anApiRefusal(404, code));
         await expect(
-            aGroceryListsGateway().markMissing(HOME, PRODUCT_ID),
+            aGroceryListsGateway().markMissing(PARTNER, PRODUCT_ID),
         ).resolves.toEqual(
             fail({
                 code: ApiErrorCodeEnum.NOT_FOUND,
@@ -72,8 +72,8 @@ describe('Feature: the PWA reaches the grocery lists (R1 to R3)', () => {
     });
 
     it('refuses a list outside its contract', async () => {
-        fakeFetch.givenResponse(200, JSON.stringify({ kind: HOME }));
-        const result = await aGroceryListsGateway().get(HOME);
+        fakeFetch.givenResponse(200, JSON.stringify({ kind: PARTNER }));
+        const result = await aGroceryListsGateway().get(PARTNER);
         expect(result.success === false && result.error).toEqual({
             code: ApiErrorCodeEnum.INVALID_RESPONSE,
             message: 'Response does not match its contract',

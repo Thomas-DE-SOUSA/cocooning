@@ -1,4 +1,4 @@
-/// An aisle of the couple (decision 0078): the aggregate `GroceryAisle`, the same in the three lists (R5), at its place
+/// An aisle of the couple (decision 0078): the aggregate `GroceryAisle`, the same in both lists (R5), at its place
 /// in the order of the shop (R8). Deleted for good, never softly: the products hold it with a RESTRICT foreign key.
 model GroceryAisle {
   id        String   @id @db.Uuid

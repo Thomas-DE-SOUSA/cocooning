@@ -4,10 +4,9 @@ import type {
     GroceryMissingProduct,
 } from '@cocooning/couple-server-business-logic/groceries';
 
-// R1: the columns that name one list; partner_id is NULL for HOME, the partner of a MINE otherwise.
+// R1, decision 0087: the columns that name one list, the home of one partner.
 export const toGroceryListColumns = (coupleId: string, list: GroceryList) => ({
     coupleId,
-    listKind: list.kind,
     partnerId: list.partnerId,
 });
 

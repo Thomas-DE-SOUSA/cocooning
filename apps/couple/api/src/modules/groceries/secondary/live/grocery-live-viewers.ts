@@ -19,8 +19,9 @@ type Presence = ReadonlyMap<GroceryLiveViewer, boolean>;
 const sameList = (left: GroceryLiveViewer, right: GroceryLiveViewer) =>
     left.coupleId === right.coupleId && left.list.equals(right.list);
 
-// R10: the phones watching a list, kept in memory (one API instance, decision 0078). A change of « Chez moi » goes to
-// its partner alone, of « Chez nous » to both, of an aisle or a common product (list null) to every list of the couple.
+// R10: the phones watching a list, kept in memory (one API instance, decision 0078). A change of a home goes to every
+// phone of the couple watching that home, both partners included; of an aisle or a common product (list null) to every
+// list of the couple (decision 0087).
 export class GroceryLiveViewers {
     private viewers: ReadonlyArray<GroceryLiveViewer> = [];
 
@@ -50,7 +51,7 @@ export class GroceryLiveViewers {
             .forEach((viewer) => viewer.send(event));
     }
 
-    // R10: whether another partner watches the same list; « Chez moi » is never watched by the other.
+    // R10: whether the other partner watches the same home, as « Chez moi » or as « Chez mon âme sœur ».
     private partnerPresent(viewer: GroceryLiveViewer): boolean {
         return this.viewers.some(
             (other) =>

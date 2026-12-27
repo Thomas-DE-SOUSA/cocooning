@@ -1,7 +1,9 @@
 import type { MessageEvent } from '@nestjs/common';
-import { GroceryList } from '@cocooning/couple-server-business-logic/groceries';
+import {
+    type GroceriesExecutionContext,
+    GroceryList,
+} from '@cocooning/couple-server-business-logic/groceries';
 import type { GroceryListKind } from '@cocooning/couple-shared-kernel/enums';
-import type { ExecutionContext } from '@cocooning/shared-kernel/domain';
 import { FakeLoggerAdapter } from '@cocooning/shared-kernel/testing';
 import type { Subscription } from 'rxjs';
 import {
@@ -9,15 +11,27 @@ import {
     GroceryLiveStreams,
 } from './grocery-live-streams';
 
-const AS_A: ExecutionContext = { coupleId: 'couple', userId: 'partner-a' };
-const AS_B: ExecutionContext = { coupleId: 'couple', userId: 'partner-b' };
-const AS_STRANGER: ExecutionContext = { coupleId: 'other', userId: 'stranger' };
+const AS_A: GroceriesExecutionContext = {
+    coupleId: 'couple',
+    userId: 'partner-a',
+    partnerId: 'partner-b',
+};
+const AS_B: GroceriesExecutionContext = {
+    coupleId: 'couple',
+    userId: 'partner-b',
+    partnerId: 'partner-a',
+};
+const AS_STRANGER: GroceriesExecutionContext = {
+    coupleId: 'other',
+    userId: 'stranger',
+    partnerId: 'stranger-partner',
+};
 const PRESENT = { type: 'PRESENCE', partnerPresent: true };
 const ALONE = { type: 'PRESENCE', partnerPresent: false };
 
 type Phone = { readonly received: unknown[]; readonly close: () => void };
 
-describe('Feature: the live signal of the grocery lists (R10, decision 0078)', () => {
+describe('Feature: the live signal of the grocery lists (R10, decisions 0078, 0087)', () => {
     let streams: GroceryLiveStreams;
     let subscriptions: Subscription[];
 
@@ -27,7 +41,10 @@ describe('Feature: the live signal of the grocery lists (R10, decision 0078)', (
     });
     afterEach(() => subscriptions.forEach((s) => s.unsubscribe()));
 
-    const open = (context: ExecutionContext, kind: GroceryListKind): Phone => {
+    const open = (
+        context: GroceriesExecutionContext,
+        kind: GroceryListKind,
+    ): Phone => {
         const received: unknown[] = [];
         const subscription = streams
             .watch(context, kind)
@@ -44,30 +61,30 @@ describe('Feature: the live signal of the grocery lists (R10, decision 0078)', (
         actorId,
     });
 
-    it('says on opening whether the partner already watches « Chez nous », and tells him', () => {
-        const a = open(AS_A, 'HOME');
-        const b = open(AS_B, 'HOME');
+    it('says on opening whether the partner already watches the same home, and tells him', () => {
+        const a = open(AS_A, 'MINE');
+        const b = open(AS_B, 'PARTNER');
         expect(a.received).toEqual([ALONE, PRESENT]);
         expect(b.received).toEqual([PRESENT]);
         b.close();
         expect(a.received).toEqual([ALONE, PRESENT, ALONE]);
     });
 
-    it('R1: never says the other partner is on his « Chez moi »', () => {
+    it('says nobody is here when each partner watches a different home', () => {
         const a = open(AS_A, 'MINE');
         open(AS_B, 'MINE');
         expect(a.received).toEqual([ALONE]);
     });
 
-    it('sends a change of « Chez nous » to both partners on it, never to « Chez moi » nor another couple', () => {
-        const a = open(AS_A, 'HOME');
-        const b = open(AS_B, 'HOME');
+    it('sends a change of a home to both partners watching it, never to the other home nor another couple', () => {
+        const a = open(AS_A, 'MINE');
+        const b = open(AS_B, 'PARTNER');
         const mine = open(AS_B, 'MINE');
-        const stranger = open(AS_STRANGER, 'HOME');
+        const stranger = open(AS_STRANGER, 'MINE');
         streams.notify([
             {
                 coupleId: 'couple',
-                list: GroceryList.home(),
+                list: GroceryList.homeOf('partner-a'),
                 productId: 'tuna',
                 actorId: 'partner-a',
             },
@@ -78,13 +95,13 @@ describe('Feature: the live signal of the grocery lists (R10, decision 0078)', (
         expect(stranger.received).toEqual([ALONE]);
     });
 
-    it('R1: sends a change of my « Chez moi » to me alone', () => {
+    it('R1: sends a change of my home to my « Chez moi », not to the home of the other partner', () => {
         const mineOfA = open(AS_A, 'MINE');
         const mineOfB = open(AS_B, 'MINE');
         streams.notify([
             {
                 coupleId: 'couple',
-                list: GroceryList.mineOf('partner-a'),
+                list: GroceryList.homeOf('partner-a'),
                 productId: 'deo',
                 actorId: 'partner-a',
             },
@@ -94,7 +111,7 @@ describe('Feature: the live signal of the grocery lists (R10, decision 0078)', (
     });
 
     it('sends a change of an aisle or a common product to every list of the couple', () => {
-        const home = open(AS_A, 'HOME');
+        const home = open(AS_A, 'PARTNER');
         const mine = open(AS_B, 'MINE');
         streams.notify([
             {
@@ -109,7 +126,7 @@ describe('Feature: the live signal of the grocery lists (R10, decision 0078)', (
     });
 
     it('sends nothing more to a phone that left', () => {
-        const a = open(AS_A, 'HOME');
+        const a = open(AS_A, 'MINE');
         a.close();
         streams.notify([
             {
@@ -125,7 +142,7 @@ describe('Feature: the live signal of the grocery lists (R10, decision 0078)', (
     it('keeps the stream open with a comment every 25 seconds', () => {
         jest.useFakeTimers();
         try {
-            const a = open(AS_A, 'HOME');
+            const a = open(AS_A, 'MINE');
             jest.advanceTimersByTime(GROCERY_LIVE_KEEP_ALIVE_MS);
             expect(a.received).toEqual([ALONE, 'keep-alive']);
         } finally {

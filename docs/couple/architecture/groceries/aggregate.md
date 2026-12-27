@@ -27,5 +27,5 @@ Cette page décrit les deux agrégats du contexte `groceries` : leur état, leur
 | INV-004 | Un rayon qui a des produits ne se supprime pas (R8) | `ensureAisleEmpty`, clé étrangère `RESTRICT` |
 | INV-005 | Un couple a au plus 30 rayons et 500 produits ; deux créations au même instant peuvent dépasser la borne d'une unité, limite connue | `nextAislePosition`, `ensureProductRoomLeft` |
 | INV-006 | Un nouvel ordre nomme chaque rayon du couple une fois, et rien d'autre (R8) | `ensureCompleteOrder` |
-| INV-007 | Un produit a au plus une ligne « il manque » par liste ; `HOME` sans partenaire, `MINE` avec (R1, R2) | clé `grocery_missing_product_key` (`NULLS NOT DISTINCT`), contrôle `grocery_missing_product_partner_check` |
-| INV-008 | Supprimer un produit retire ses lignes des trois listes dans la même transaction (R7) | `DeleteGroceryProductUseCase` (`UnitOfWork.run`), clé étrangère `CASCADE` |
+| INV-007 | Un produit a au plus une ligne « il manque » par maison, celle d'un partenaire (R1, R2, décision 0087) | clé `grocery_missing_product_key` (`couple_id`, `partner_id`, `product_id`) |
+| INV-008 | Supprimer un produit retire ses lignes des deux maisons dans la même transaction (R7) | `DeleteGroceryProductUseCase` (`UnitOfWork.run`), clé étrangère `CASCADE` |

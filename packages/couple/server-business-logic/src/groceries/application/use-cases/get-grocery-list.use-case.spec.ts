@@ -9,7 +9,7 @@ import {
     PARTNER_B,
 } from '../../__tests__/fixtures/groceries-test.data';
 
-const { HOME, MINE } = GroceryListKindEnum;
+const { MINE, PARTNER } = GroceryListKindEnum;
 
 describe('Feature: read a grocery list (R1 to R3)', () => {
     let ctx: GroceriesTestContext;
@@ -19,10 +19,10 @@ describe('Feature: read a grocery list (R1 to R3)', () => {
     });
     afterEach(() => GroceryAisleId.resetForTests());
 
-    const read = (kind = HOME as string, context = AS_A) =>
+    const read = (kind = PARTNER as string, context = AS_A) =>
         ctx
             .getGroceryListUseCase()
-            .execute(context, { kind: kind as typeof HOME });
+            .execute(context, { kind: kind as typeof PARTNER });
 
     it('R3: gives the aisles in the order of the shop, their products alphabetically, and what is missing', async () => {
         const hygiene = ctx.givenAisleOf(AS_A, 'Hygiène', 1);
@@ -32,9 +32,9 @@ describe('Feature: read a grocery list (R1 to R3)', () => {
         const brush = ctx.givenProductOf(AS_B, hygiene, 'brosses à dents');
         const milk = ctx.givenProductOf(AS_A, fresh, 'Lait');
         ctx.dateTimeProvider.setNow(LATER);
-        await ctx.givenMissing(AS_B, HOME, deo);
+        await ctx.givenMissing(AS_B, MINE, deo);
         await expect(read()).resolves.toEqual({
-            kind: HOME,
+            kind: PARTNER,
             missingCount: 1,
             aisles: [
                 {
@@ -77,16 +77,16 @@ describe('Feature: read a grocery list (R1 to R3)', () => {
         });
     });
 
-    it('R2: what is missing at home says nothing of « Chez moi », and the other’s « Chez moi » stays his', async () => {
+    it('R1, R2: the other partner reads my « Chez moi » as « Chez mon âme sœur », and one home says nothing of the other', async () => {
         const aisle = ctx.givenAisleOf(AS_A);
         const tuna = ctx.givenProductOf(AS_A, aisle);
-        await ctx.givenMissing(AS_A, HOME, tuna);
         await ctx.givenMissing(AS_B, MINE, tuna);
         await expect(read(MINE)).resolves.toMatchObject({
             kind: MINE,
             missingCount: 0,
         });
-        await expect(read(MINE, AS_B)).resolves.toMatchObject({
+        await expect(read(PARTNER)).resolves.toMatchObject({
+            kind: PARTNER,
             missingCount: 1,
         });
     });
@@ -94,8 +94,8 @@ describe('Feature: read a grocery list (R1 to R3)', () => {
     it('R5: never shows the aisles or the products of another couple', async () => {
         const aisle = ctx.givenAisleOf(AS_A);
         ctx.givenProductOf(AS_A, aisle);
-        await expect(read(HOME, AS_STRANGER)).resolves.toEqual({
-            kind: HOME,
+        await expect(read(PARTNER, AS_STRANGER)).resolves.toEqual({
+            kind: PARTNER,
             missingCount: 0,
             aisles: [],
         });

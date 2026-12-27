@@ -1,8 +1,8 @@
 import type { GroceryListKind } from '@cocooning/couple-shared-kernel/enums';
-import type { ExecutionContext } from '@cocooning/shared-kernel/domain';
 import type { GroceryAisleRepository } from '../../domain/ports/grocery-aisle.repository';
 import type { GroceryMissingProductRepository } from '../../domain/ports/grocery-missing-product.repository';
 import type { GroceryProductRepository } from '../../domain/ports/grocery-product.repository';
+import type { GroceriesExecutionContext } from '../../domain/models/groceries-execution-context';
 import { GroceryList } from '../../domain/value-objects/grocery-list.vo';
 import {
     type GroceryListView,
@@ -13,7 +13,7 @@ export type GetGroceryListCommand = {
     readonly kind: GroceryListKind;
 };
 
-// R1 to R3: « Chez nous » or my « Chez moi », every product of the couple by aisle, missing or « on l'a ».
+// R1 to R3: my home or the other partner's, every product of the couple by aisle, missing or « on l'a ».
 export class GetGroceryListUseCase {
     constructor(
         private readonly aisleRepository: GroceryAisleRepository,
@@ -22,7 +22,7 @@ export class GetGroceryListUseCase {
     ) {}
 
     async execute(
-        context: ExecutionContext,
+        context: GroceriesExecutionContext,
         command: GetGroceryListCommand,
     ): Promise<GroceryListView> {
         const list = GroceryList.of(command.kind, context);
