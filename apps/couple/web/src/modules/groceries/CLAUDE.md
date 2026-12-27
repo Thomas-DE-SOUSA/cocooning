@@ -1,6 +1,6 @@
 # Groceries
 
-Le partenaire voit en haut de l'onglet « Listes » son « Chez moi » et « Chez mon ame soeur » avec ce qu'il y a a acheter, ouvre une liste rangee par rayon, barre ce qu'on a et decoche ce qui manque, replie un rayon en touchant son titre, ajoute un produit en tapant son nom (ou en cree un, avec son rayon), modifie ou supprime un produit par un appui long, voit en direct les gestes de l'autre et quand il est la, et range les rayons et leurs produits dans « Rayons » (decisions 0077, 0078, 0079, 0085 ; serveur de la decision 0087 fait, ecran a venir, ecart groceries 002).
+Le partenaire voit en haut de l'onglet « Listes » son « Chez moi » et « Chez mon ame soeur » avec ce qu'il y a a acheter, ouvre une liste rangee par rayon, barre ce qu'on a et decoche ce qui manque, replie un rayon en touchant son titre, ajoute un produit en tapant son nom (ou en cree un, avec son rayon), modifie ou supprime un produit par un appui long, voit en direct les gestes de l'autre et quand il est la, et range les rayons et leurs produits dans « Rayons » (decisions 0077, 0078, 0079, 0085, 0086, 0087).
 
 ## A lire avant de commencer
 

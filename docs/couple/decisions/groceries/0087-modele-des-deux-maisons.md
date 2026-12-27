@@ -35,7 +35,7 @@ La [décision 0086](0086-une-liste-par-maison.md) remplace « Chez nous » et le
 
 ## Conséquences
 
-- Le contrat, le client et l'écran passent de `HOME` à `PARTNER` ; le serveur modifie le strict nécessaire du web pour compiler, l'écran suit dans sa PR.
+- Le contrat, le client et l'écran passent de `HOME` à `PARTNER` dans la même PR : l'écran garde la mise en page de la [décision 0079](../frontend/0079-ecran-des-courses.md), avec les cartes « Chez moi » et « Chez mon âme sœur » sans cadenas et la présence sur les deux maisons.
 - Les tests de bout en bout des courses, du relais et des regroupements changent. La migration est essayée avant la PR sur une base locale qui a des lignes `HOME`.
 
 ## Risques

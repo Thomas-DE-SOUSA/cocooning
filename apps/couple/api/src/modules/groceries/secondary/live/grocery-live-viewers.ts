@@ -51,7 +51,7 @@ export class GroceryLiveViewers {
             .forEach((viewer) => viewer.send(event));
     }
 
-    // R10: whether the other partner watches the same home, from his « Chez moi » or her « Chez mon âme sœur ».
+    // R10: whether the other partner watches the same home, as « Chez moi » or as « Chez mon âme sœur ».
     private partnerPresent(viewer: GroceryLiveViewer): boolean {
         return this.viewers.some(
             (other) =>

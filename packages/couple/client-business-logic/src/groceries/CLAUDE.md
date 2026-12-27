@@ -27,4 +27,4 @@ Architecture :
 
 ## Tests
 
-- Fakes du sous-chemin `testing` : `FakeGroceryListsGateway`, `FakeGroceryProductsGateway`, `FakeGroceryAislesGateway`, chacun avec son journal `calls` et `givenRefusal(refusal)` ; `FakeGroceryLiveGateway` joue le flux (`emit(kind, event)`, `cut(kind)` pour une reconnexion, `watchedKinds`). Donnees : `groceries-fixtures.ts` (`A_HOME_GROCERY_LIST`, `A_GROCERY_LIST_SUMMARY`, `A_FRESH_GROCERY_AISLE`, `A_HYGIENE_GROCERY_AISLE`, `A_GROCERY_AISLE_LIST`, `A_GROCERY_PRODUCT`, `A_GROCERY_PARTNER_ID`, `THE_OTHER_GROCERY_PARTNER_ID`).
+- Fakes du sous-chemin `testing` : `FakeGroceryListsGateway`, `FakeGroceryProductsGateway`, `FakeGroceryAislesGateway`, chacun avec son journal `calls` et `givenRefusal(refusal)` ; `FakeGroceryLiveGateway` joue le flux (`emit(kind, event)`, `cut(kind)` pour une reconnexion, `watchedKinds`). Donnees : `groceries-fixtures.ts` (`A_PARTNER_GROCERY_LIST`, `A_GROCERY_LIST_SUMMARY`, `A_FRESH_GROCERY_AISLE`, `A_HYGIENE_GROCERY_AISLE`, `A_GROCERY_AISLE_LIST`, `A_GROCERY_PRODUCT`, `A_GROCERY_PARTNER_ID`, `THE_OTHER_GROCERY_PARTNER_ID`).
