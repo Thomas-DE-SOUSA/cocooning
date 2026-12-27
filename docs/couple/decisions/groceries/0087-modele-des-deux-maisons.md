@@ -1,10 +1,10 @@
 ---
 nature: technique
-status: proposée
+status: acceptée
 date: 2026-12-27
 deciders: [Thomas De Sousa]
-validated-by: à compléter
-validated-on:
+validated-by: Thomas De Sousa, 2026-12-27 (« go » sur la PR #146)
+validated-on: 2026-12-27
 supersedes: 0078 (seulement la ligne « il manque » de `HOME`, le `MINE` réservé à qui appelle et la portée du signal en direct)
 superseded-by:
 premortem:
