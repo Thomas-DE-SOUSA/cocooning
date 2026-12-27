@@ -1,4 +1,4 @@
-/// A product of the couple (decision 0078): the aggregate `GroceryProduct`, in one aisle, offered in the three lists
+/// A product of the couple (decision 0078): the aggregate `GroceryProduct`, in one aisle, offered in both lists
 /// (R5). Deleted for good with its rows of grocery_missing_product (R7).
 model GroceryProduct {
   id             String   @id @db.Uuid

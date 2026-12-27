@@ -1,6 +1,6 @@
 /// Outbox of the groceries context (decision 0081): written in the transaction of the product, the aisle, the order of
-/// the aisles or the row « il manque » of « Chez nous ». Read by the outbox relay of messaging, which groups its gestures
-/// (R16 of messaging). No foreign key: a product or an aisle is deleted for good, its events outlive it.
+/// the aisles or the row « il manque » in the home of the other partner (decision 0087). Read by the outbox relay
+/// of messaging, which groups its gestures (R16 of messaging). No foreign key: a product or an aisle is deleted for good, its events outlive it.
 model GroceryEvent {
   id          String    @id @db.Uuid
   coupleId    String    @map("couple_id") @db.Uuid
