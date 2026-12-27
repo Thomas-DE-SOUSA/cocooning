@@ -15,7 +15,7 @@ export const groceryAislesHref = (kind: GroceryListKind): string =>
 export const groceryLiveHref = (kind: GroceryListKind): string =>
     resolveRoute(SAME_ORIGIN, WebRouterEnum.GROCERY_LIVE_RELAY, { kind });
 
-// An address names HOME or MINE; anything else is no list.
+// An address names MINE or PARTNER; anything else is no list.
 export const groceryListKindOf = (input: unknown): GroceryListKind | null => {
     const kind = GroceryListKindSchema.safeParse(input);
     return kind.success ? kind.data : null;

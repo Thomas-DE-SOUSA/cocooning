@@ -1,6 +1,6 @@
 import {
     A_GROCERY_LIST_SUMMARY,
-    A_HOME_GROCERY_LIST,
+    A_PARTNER_GROCERY_LIST,
 } from '@cocooning/couple-client-business-logic/testing';
 import { ApiErrorCodeEnum } from '@cocooning/couple-client-business-logic/shared';
 import { WebRouterEnum } from '@cocooning/couple-shared-kernel/routers';
@@ -21,21 +21,21 @@ const refusal = (code: string, backendCode: string | null) => ({
 const UNREACHABLE = refusal(ApiErrorCodeEnum.NETWORK_ERROR, null);
 
 describe('Feature: the two grocery cards of the Lists tab (R1, R3)', () => {
-    it('links « Chez nous » then « Chez moi » to their page, with what is to buy', () => {
+    it('links « Chez moi » then « Chez mon âme sœur » to their page, with what is to buy', () => {
         expect(presentGroceryListsPage(ok(A_GROCERY_LIST_SUMMARY))).toEqual({
             redirectTo: null,
             viewModel: {
                 step: GroceryListsStepEnum.CARDS,
                 cards: [
                     {
-                        kind: 'HOME',
-                        href: '/lists/groceries/HOME',
-                        missingCount: 2,
-                    },
-                    {
                         kind: 'MINE',
                         href: '/lists/groceries/MINE',
                         missingCount: 0,
+                    },
+                    {
+                        kind: 'PARTNER',
+                        href: '/lists/groceries/PARTNER',
+                        missingCount: 2,
                     },
                 ],
             },
@@ -66,7 +66,7 @@ describe('Feature: the two grocery cards of the Lists tab (R1, R3)', () => {
 
 describe('Feature: the page of a grocery list', () => {
     it('reads the kind of the list in its address, nothing else', () => {
-        expect(groceryListKindOf('HOME')).toBe('HOME');
+        expect(groceryListKindOf('PARTNER')).toBe('PARTNER');
         expect(groceryListKindOf('MINE')).toBe('MINE');
         expect(groceryListKindOf('chez-nous')).toBeNull();
     });
@@ -76,13 +76,13 @@ describe('Feature: the page of a grocery list', () => {
     });
 
     it('gives the list, its aisles page and the way back', () => {
-        const page = presentGroceryListPage('MINE', ok(A_HOME_GROCERY_LIST));
+        const page = presentGroceryListPage('MINE', ok(A_PARTNER_GROCERY_LIST));
 
         expect(page.viewModel).toEqual({
             step: GroceryListPageStepEnum.LIST,
             screen: {
                 kind: 'MINE',
-                list: A_HOME_GROCERY_LIST,
+                list: A_PARTNER_GROCERY_LIST,
                 listHref: '/lists/groceries/MINE',
                 aislesHref: '/lists/groceries/MINE/aisles',
                 backHref: '/lists',
@@ -91,7 +91,7 @@ describe('Feature: the page of a grocery list', () => {
     });
 
     it('stays on the page when the list could not be read', () => {
-        const page = presentGroceryListPage('HOME', fail(UNREACHABLE));
+        const page = presentGroceryListPage('PARTNER', fail(UNREACHABLE));
 
         expect(page.viewModel).toEqual(
             expect.objectContaining({

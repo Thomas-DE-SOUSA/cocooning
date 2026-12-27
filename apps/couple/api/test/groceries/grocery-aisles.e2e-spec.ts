@@ -1,6 +1,6 @@
 import { GroceriesTestApp } from './groceries-test-app';
 import {
-    HOME,
+    MINE,
     NOW,
     PARTNER_A,
     PARTNER_B,
@@ -63,7 +63,7 @@ describe('Feature: the aisles of the couple (R8, R9)', () => {
             ['Conserves', 2],
         ]);
         expect(
-            listOf(await groceries.list(PARTNER_A, HOME)).aisles.map(
+            listOf(await groceries.list(PARTNER_A, MINE)).aisles.map(
                 ({ name }) => name,
             ),
         ).toEqual(['Fruits', 'Produits frais', 'Conserves']);
@@ -130,7 +130,7 @@ describe('Feature: the aisles of the couple (R8, R9)', () => {
             ['Hygiène', 8],
             ['Entretien', 9],
         ]);
-        const list = listOf(await groceries.list(PARTNER_A, HOME));
+        const list = listOf(await groceries.list(PARTNER_A, MINE));
         expect(list.aisles.flatMap(({ products }) => products)).toHaveLength(
             79,
         );

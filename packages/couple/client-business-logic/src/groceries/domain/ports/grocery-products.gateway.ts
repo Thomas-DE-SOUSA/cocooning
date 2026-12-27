@@ -6,7 +6,7 @@ import type {
 import type { Result } from '@cocooning/shared-kernel/utils';
 import type { GroceryRefusal } from '../models/grocery-refusal';
 
-// The products of the couple, common to the three lists (R5 to R7).
+// The products of the couple, common to both lists (R5 to R7).
 export abstract class GroceryProductsGateway {
     abstract create(
         request: CreateGroceryProductRequest,

@@ -1,17 +1,25 @@
-import { PairedCoupleProvider } from '../../../domain/ports/paired-couple.provider';
+import {
+    type PairedCouple,
+    PairedCoupleProvider,
+} from '../../../domain/ports/paired-couple.provider';
 
-// The formed couples, by partner, as pairing would answer them.
+// The formed couples, by partner, as pairing would answer them: the couple and the other partner.
 export class FakePairedCoupleProvider extends PairedCoupleProvider {
-    private couples: ReadonlyMap<string, string> = new Map();
+    private couples: ReadonlyMap<string, PairedCouple> = new Map();
 
-    givenPairedCouple(coupleId: string, userIds: ReadonlyArray<string>): void {
+    givenPairedCouple(
+        coupleId: string,
+        userIds: readonly [string, string],
+    ): void {
+        const [first, second] = userIds;
         this.couples = new Map([
             ...this.couples,
-            ...userIds.map((userId): [string, string] => [userId, coupleId]),
+            [first, { coupleId, partnerId: second }],
+            [second, { coupleId, partnerId: first }],
         ]);
     }
 
-    override findPairedCoupleIdOf(userId: string): Promise<string | null> {
+    override findPairedCoupleOf(userId: string): Promise<PairedCouple | null> {
         return Promise.resolve(this.couples.get(userId) ?? null);
     }
 }

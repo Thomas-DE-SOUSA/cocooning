@@ -30,7 +30,7 @@ type Props = {
     readonly onNewAisle: () => void;
 };
 
-// R7, R8: « Rayons », common to chez nous and chez moi: the aisles in the order of the shop, each opened on its
+// R7, R8: « Rayons », common to both homes: the aisles in the order of the shop, each opened on its
 // products, then « ＋ Nouveau rayon ».
 export function GroceryAislesView(props: Props) {
     const { t } = useTranslation(GROCERIES_NAMESPACE);

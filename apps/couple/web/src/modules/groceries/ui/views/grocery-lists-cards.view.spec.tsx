@@ -3,20 +3,20 @@ import { WithI18n } from '@/testing/with-i18n';
 import { GroceryListsCardsView } from './grocery-lists-cards.view';
 
 describe('Feature: the two grocery cards of the Lists tab (R1, R3)', () => {
-    it('shows « Chez nous » and « Chez moi », what is to buy and for whom', () => {
+    it('shows « Chez moi » and « Chez mon âme sœur », what is to buy and whose home it is', () => {
         render(
             <WithI18n>
                 <GroceryListsCardsView
                     cards={[
                         {
-                            kind: 'HOME',
-                            href: '/lists/groceries/HOME',
-                            missingCount: 4,
-                        },
-                        {
                             kind: 'MINE',
                             href: '/lists/groceries/MINE',
                             missingCount: 0,
+                        },
+                        {
+                            kind: 'PARTNER',
+                            href: '/lists/groceries/PARTNER',
+                            missingCount: 4,
                         },
                     ]}
                 />
@@ -24,12 +24,12 @@ describe('Feature: the two grocery cards of the Lists tab (R1, R3)', () => {
         );
 
         expect(screen.getByRole('heading', { name: 'Courses' })).toBeTruthy();
-        const home = screen.getByRole('link', { name: /Chez nous/ });
-        expect(home.getAttribute('href')).toBe('/lists/groceries/HOME');
-        expect(home.textContent).toContain('4 à acheter');
-        expect(home.textContent).toContain('À nous deux');
+        const theirs = screen.getByRole('link', { name: /Chez mon âme sœur/ });
+        expect(theirs.getAttribute('href')).toBe('/lists/groceries/PARTNER');
+        expect(theirs.textContent).toContain('4 à acheter');
+        expect(theirs.textContent).toContain('Sa maison');
         const mine = screen.getByRole('link', { name: /Chez moi/ });
         expect(mine.textContent).toContain('Rien à acheter');
-        expect(mine.textContent).toContain("Rien qu'à moi");
+        expect(mine.textContent).toContain('Ma maison');
     });
 });

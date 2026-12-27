@@ -1,5 +1,5 @@
 import {
-    A_HOME_GROCERY_LIST,
+    A_PARTNER_GROCERY_LIST,
     A_HYGIENE_GROCERY_AISLE,
 } from '../../../testing/groceries-fixtures';
 import { GroceryListFilterEnum } from './grocery-list-filter';
@@ -10,7 +10,7 @@ import {
 
 describe('Feature: the aisles screen (R7, R8)', () => {
     it('lists the aisles in order with their product count and chips', () => {
-        const [fresh, hygiene] = presentGroceryAisles(A_HOME_GROCERY_LIST);
+        const [fresh, hygiene] = presentGroceryAisles(A_PARTNER_GROCERY_LIST);
         expect(fresh).toEqual(
             expect.objectContaining({
                 name: 'Produits frais',

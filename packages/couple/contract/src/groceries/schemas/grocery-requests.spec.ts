@@ -134,9 +134,9 @@ describe('Feature: the order of the aisles (R8)', () => {
 
 describe('Feature: the list, product or aisle named in a route', () => {
     it('accepts a kind of list and UUIDs', () => {
-        expect(GroceryListParamsRequestSchema.parse({ kind: 'HOME' })).toEqual({
-            kind: 'HOME',
-        });
+        expect(
+            GroceryListParamsRequestSchema.parse({ kind: 'PARTNER' }),
+        ).toEqual({ kind: 'PARTNER' });
         expect(
             GroceryMissingProductParamsRequestSchema.parse({
                 kind: 'MINE',
@@ -151,11 +151,14 @@ describe('Feature: the list, product or aisle named in a route', () => {
         ).toEqual({ aisleId: UUID });
     });
 
-    it.each([['home'], ['THEIRS'], ['']])('rejects the list %p', (kind) => {
-        expect(GroceryListParamsRequestSchema.safeParse({ kind }).success).toBe(
-            false,
-        );
-    });
+    it.each([['HOME'], ['partner'], ['THEIRS'], ['']])(
+        'rejects the list %p',
+        (kind) => {
+            expect(
+                GroceryListParamsRequestSchema.safeParse({ kind }).success,
+            ).toBe(false);
+        },
+    );
 
     it.each([['order'], ['']])('rejects the identifier %p', (id) => {
         expect(
@@ -163,7 +166,7 @@ describe('Feature: the list, product or aisle named in a route', () => {
         ).toBe(false);
         expect(
             GroceryMissingProductParamsRequestSchema.safeParse({
-                kind: 'HOME',
+                kind: 'PARTNER',
                 productId: id,
             }).success,
         ).toBe(false);

@@ -59,8 +59,8 @@ describe('Feature: the relay tells the common gestures of the other partner', ()
                 {},
             );
 
-    describe('Scenario: R16, the groceries of « Chez nous » in one notification', () => {
-        it('rings the other partner once, two minutes after the last gesture, with the count and three names; never a « Chez moi »', async () => {
+    describe('Scenario: R16, decision 0087, the groceries put in my home by the other partner, in one notification', () => {
+        it('rings the partner whose home it is once, two minutes after the last gesture, with the count and three names; never his own home', async () => {
             const aisle = await createdAisleId('Frais');
             const names = ['Lait', 'Œufs', 'Beurre', 'Yaourts'];
             const ids = await Promise.all(
@@ -69,7 +69,7 @@ describe('Feature: the relay tells the common gestures of the other partner', ()
             // One after the other: the digest names the first products marked.
             await ids.reduce<Promise<unknown>>(
                 (marked, id) =>
-                    marked.then(() => markedBy(PARTNER_B, 'HOME', id)),
+                    marked.then(() => markedBy(PARTNER_B, 'PARTNER', id)),
                 Promise.resolve(),
             );
             await markedBy(PARTNER_B, 'MINE', ids[0] as string);
@@ -84,14 +84,14 @@ describe('Feature: the relay tells the common gestures of the other partner', ()
                     kind: PushNotificationKindEnum.GROCERIES_HOME_CHANGED,
                     title: null,
                     detail: { count: 4, names: ['Lait', 'Œufs', 'Beurre'] },
-                    path: '/lists/groceries/HOME',
+                    path: '/lists/groceries/MINE',
                 },
             ]);
             expect(pushesTo(PHONE_OF_B)).toEqual([
                 expect.objectContaining({
                     kind: PushNotificationKindEnum.GROCERIES_CATALOG_CHANGED,
                     detail: { count: 5, names: [] },
-                    path: '/lists/groceries/HOME/aisles',
+                    path: '/lists/groceries/MINE/aisles',
                 }),
             ]);
         });

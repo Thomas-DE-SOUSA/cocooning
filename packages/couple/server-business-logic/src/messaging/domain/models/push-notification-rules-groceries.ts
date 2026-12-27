@@ -30,7 +30,8 @@ import {
     whether,
 } from './push-notification-rules';
 
-// R16: « Chez nous a été modifiée : Ton âme sœur a ajouté N produits à acheter », -1 for a product found again.
+// R16: « Chez moi a été modifiée : Ton âme sœur a ajouté N produits à acheter », -1 for a product found again; only
+// gestures in the home of who is told reach here (decision 0087).
 const atHome =
     (count: number): GestureOf =>
     ({ data }) => ({

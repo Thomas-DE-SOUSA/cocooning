@@ -17,13 +17,14 @@ import {
     AS_STRANGER,
     COUPLE_ID,
     NOW,
+    PARTNER_A,
     PARTNER_B,
     UNKNOWN_ID,
     idOf,
     metadataAt,
 } from '../../__tests__/fixtures/groceries-test.data';
 
-const { HOME, MINE } = GroceryListKindEnum;
+const { MINE, PARTNER } = GroceryListKindEnum;
 
 describe('Feature: add a product to the couple (R5, R6)', () => {
     let ctx: GroceriesTestContext;
@@ -36,7 +37,7 @@ describe('Feature: add a product to the couple (R5, R6)', () => {
     afterEach(() => GroceryAisleId.resetForTests());
 
     const create = (
-        missingIn: GroceryListKind | null = HOME,
+        missingIn: GroceryListKind | null = PARTNER,
         {
             name = ' Déodorant ',
             aisleId = hygiene.id.getValue(),
@@ -84,8 +85,8 @@ describe('Feature: add a product to the couple (R5, R6)', () => {
     });
 
     it.each([
-        [HOME, GroceryList.home()],
-        [MINE, GroceryList.mineOf(PARTNER_B)],
+        [PARTNER, GroceryList.homeOf(PARTNER_A)],
+        [MINE, GroceryList.homeOf(PARTNER_B)],
     ])('R6: makes it missing right away in %s', async (kind, list) => {
         await create(kind);
         expect(ctx.missingProductRepository.storedRows).toEqual([
@@ -107,7 +108,7 @@ describe('Feature: add a product to the couple (R5, R6)', () => {
     it('R6: refuses the name of a product of the couple, capitals and accents aside, and names it', async () => {
         const deo = ctx.givenProductOf(AS_A, hygiene, 'Déodorant');
         await expect(
-            create(HOME, { name: ' DEODORANT ' }),
+            create(PARTNER, { name: ' DEODORANT ' }),
         ).rejects.toMatchObject({
             code: GroceriesExceptionCodeEnum.GROCERY_PRODUCT_NAME_TAKEN,
             context: { productId: deo.id.getValue() },
@@ -125,7 +126,7 @@ describe('Feature: add a product to the couple (R5, R6)', () => {
         ['an empty name', '  '],
         ['a name too long', 'a'.repeat(GROCERY_PRODUCT_NAME_MAX_LENGTH + 1)],
     ])('R6: refuses %s', async (_label, name) => {
-        await expect(create(HOME, { name })).rejects.toMatchObject({
+        await expect(create(PARTNER, { name })).rejects.toMatchObject({
             code: GroceriesExceptionCodeEnum.GROCERY_PRODUCT_NAME_INVALID,
         });
         expectNothingStored();
@@ -139,7 +140,7 @@ describe('Feature: add a product to the couple (R5, R6)', () => {
             aisleId === 'stranger'
                 ? ctx.givenAisleOf(AS_STRANGER).id.getValue()
                 : aisleId;
-        await expect(create(HOME, { aisleId: id })).rejects.toMatchObject({
+        await expect(create(PARTNER, { aisleId: id })).rejects.toMatchObject({
             code: GroceriesExceptionCodeEnum.GROCERY_AISLE_NOT_FOUND,
         });
         expectNothingStored();

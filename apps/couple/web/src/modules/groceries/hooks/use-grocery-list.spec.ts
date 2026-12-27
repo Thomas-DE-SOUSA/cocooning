@@ -1,4 +1,4 @@
-import { A_HOME_GROCERY_LIST } from '@cocooning/couple-client-business-logic/testing';
+import { A_PARTNER_GROCERY_LIST } from '@cocooning/couple-client-business-logic/testing';
 import { ApiErrorCodeEnum } from '@cocooning/couple-client-business-logic/shared';
 import type { GroceryListResponse } from '@cocooning/couple-contract/groceries';
 import { fail } from '@cocooning/shared-kernel/utils';
@@ -31,8 +31,8 @@ function renderList(
     const view = renderHook(() =>
         useGroceryList({
             gateway,
-            kind: 'HOME',
-            initial: A_HOME_GROCERY_LIST,
+            kind: 'PARTNER',
+            initial: A_PARTNER_GROCERY_LIST,
             onGesture: (productId) => gestures.push(productId),
             onToggleFailed: (missing, error) => {
                 failures.push(`${String(missing)} ${error.code}`);
@@ -59,7 +59,7 @@ describe('Feature: a product toggled at once, then answered by the API (R2)', ()
             await toggling;
         });
 
-        expect(gateway.calls).toEqual(['unmark HOME p-lait']);
+        expect(gateway.calls).toEqual(['unmark PARTNER p-lait']);
         expect(gestures).toEqual(['p-lait']);
         expect(missingOf(result.current.list, 'p-lait')).toBe(false);
     });
@@ -76,7 +76,7 @@ describe('Feature: a product toggled at once, then answered by the API (R2)', ()
 
         expect(missingOf(result.current.list, 'p-gel')).toBe(false);
         expect(failures).toEqual(['true NOT_FOUND']);
-        expect(gateway.calls).toEqual(['mark HOME p-gel', 'read HOME']);
+        expect(gateway.calls).toEqual(['mark PARTNER p-gel', 'read PARTNER']);
     });
 
     it('keeps only the last of two quick touches on a product', async () => {
@@ -107,7 +107,7 @@ describe('Feature: a product toggled at once, then answered by the API (R2)', ()
 
     it('reads the list again without reloading the page', async () => {
         const gateway = new FakeGroceryListGateway();
-        gateway.givenList({ ...A_HOME_GROCERY_LIST, aisles: [] });
+        gateway.givenList({ ...A_PARTNER_GROCERY_LIST, aisles: [] });
         const { result } = renderList(gateway);
 
         await act(() => result.current.reread());

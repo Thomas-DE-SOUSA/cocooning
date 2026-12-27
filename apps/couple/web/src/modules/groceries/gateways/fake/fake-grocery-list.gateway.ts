@@ -1,5 +1,5 @@
 import type { GroceryRefusal } from '@cocooning/couple-client-business-logic/groceries';
-import { A_HOME_GROCERY_LIST } from '@cocooning/couple-client-business-logic/testing';
+import { A_PARTNER_GROCERY_LIST } from '@cocooning/couple-client-business-logic/testing';
 import type { GroceryListResponse } from '@cocooning/couple-contract/groceries';
 import type { GroceryListKind } from '@cocooning/couple-shared-kernel/enums';
 import { fail, ok, type Result } from '@cocooning/shared-kernel/utils';
@@ -7,11 +7,11 @@ import { GroceryListGateway } from '../ports/grocery-list.gateway';
 
 type Answer = Result<null, GroceryRefusal>;
 
-// Reads answer the list given (« Chez nous » by default); a toggle waits for `answerToggle` when `holdToggles()` was
+// Reads answer the list given (« Chez mon âme sœur » by default); a toggle waits for `answerToggle` when `holdToggles()` was
 // called, to see the optimistic row before the API answers.
 export class FakeGroceryListGateway extends GroceryListGateway {
     readonly calls: string[] = [];
-    private list: GroceryListResponse = A_HOME_GROCERY_LIST;
+    private list: GroceryListResponse = A_PARTNER_GROCERY_LIST;
     private refusal: GroceryRefusal | null = null;
     private held: Array<(answer: Answer) => void> | null = null;
 

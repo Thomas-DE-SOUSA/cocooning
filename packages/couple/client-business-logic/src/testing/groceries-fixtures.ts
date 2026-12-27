@@ -43,9 +43,9 @@ const MISSING = {
 };
 const WE_HAVE_IT = { missing: false, markedBy: null, markedAt: null };
 
-// « Chez nous »: eggs and milk missing in the fresh aisle, everything there in hygiene.
-export const A_HOME_GROCERY_LIST: GroceryListResponse = {
-    kind: GroceryListKindEnum.HOME,
+// « Chez mon âme sœur »: eggs and milk missing in the fresh aisle, everything there in hygiene.
+export const A_PARTNER_GROCERY_LIST: GroceryListResponse = {
+    kind: GroceryListKindEnum.PARTNER,
     missingCount: 2,
     aisles: [
         {
@@ -76,7 +76,7 @@ export const A_HOME_GROCERY_LIST: GroceryListResponse = {
 
 export const A_GROCERY_LIST_SUMMARY: GroceryListSummaryResponse = {
     items: [
-        { kind: GroceryListKindEnum.HOME, missingCount: 2 },
         { kind: GroceryListKindEnum.MINE, missingCount: 0 },
+        { kind: GroceryListKindEnum.PARTNER, missingCount: 2 },
     ],
 };

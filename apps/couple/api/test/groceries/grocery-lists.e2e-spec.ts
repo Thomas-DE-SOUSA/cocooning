@@ -2,8 +2,8 @@ import { ApiRouterEnum } from '@cocooning/couple-shared-kernel/routers';
 import { GroceriesTestApp } from './groceries-test-app';
 import {
     ALONE,
-    HOME,
     MINE,
+    PARTNER,
     NOW,
     PARTNER_A,
     PARTNER_B,
@@ -38,10 +38,10 @@ describe('Feature: the grocery lists and « il manque » (R1 to R3)', () => {
     });
 
     it('answers 200 with every product of the couple by aisle, all « on l’a » at first', async () => {
-        await expect(groceries.list(PARTNER_B, HOME)).resolves.toEqual({
+        await expect(groceries.list(PARTNER_B, MINE)).resolves.toEqual({
             status: 200,
             body: {
-                kind: HOME,
+                kind: MINE,
                 missingCount: 0,
                 aisles: [
                     {
@@ -70,16 +70,15 @@ describe('Feature: the grocery lists and « il manque » (R1 to R3)', () => {
         });
     });
 
-    it('R2: marks a product missing with 204, twice as once, says who and when, and « on l’a » takes it back', async () => {
-        await expect(groceries.mark(PARTNER_B, HOME, tuna)).resolves.toEqual({
+    it('R1, R2: marks a product missing with 204, twice as once from either partner, says who and when, and « on l’a » takes it back', async () => {
+        await expect(groceries.mark(PARTNER_B, MINE, tuna)).resolves.toEqual({
             status: 204,
             body: null,
         });
-        await expect(groceries.mark(PARTNER_A, HOME, tuna)).resolves.toEqual({
-            status: 204,
-            body: null,
-        });
-        const list = listOf(await groceries.list(PARTNER_A, HOME));
+        await expect(groceries.mark(PARTNER_A, PARTNER, tuna)).resolves.toEqual(
+            { status: 204, body: null },
+        );
+        const list = listOf(await groceries.list(PARTNER_A, PARTNER));
         expect(list.missingCount).toBe(1);
         expect(list.aisles[0]?.products[1]).toEqual({
             productId: tuna,
@@ -88,24 +87,21 @@ describe('Feature: the grocery lists and « il manque » (R1 to R3)', () => {
             markedBy: PARTNER_B,
             markedAt: NOW.toISOString(),
         });
-        await expect(groceries.unmark(PARTNER_A, HOME, tuna)).resolves.toEqual({
-            status: 204,
-            body: null,
-        });
-        await expect(groceries.unmark(PARTNER_A, HOME, tuna)).resolves.toEqual({
-            status: 204,
-            body: null,
-        });
-        expect(missingNamesOf(await groceries.list(PARTNER_B, HOME))).toEqual(
+        await expect(
+            groceries.unmark(PARTNER_A, PARTNER, tuna),
+        ).resolves.toEqual({ status: 204, body: null });
+        await expect(
+            groceries.unmark(PARTNER_A, PARTNER, tuna),
+        ).resolves.toEqual({ status: 204, body: null });
+        expect(missingNamesOf(await groceries.list(PARTNER_B, MINE))).toEqual(
             [],
         );
     });
 
-    it('R2: what is missing at home says nothing of « Chez moi », and the two counts of the tab say each', async () => {
-        await groceries.mark(PARTNER_A, HOME, tuna);
+    it('R2: what is missing in one home says nothing of the other, and the two counts of the tab say mine then the other', async () => {
+        await groceries.mark(PARTNER_A, PARTNER, tuna);
         await groceries.mark(PARTNER_A, MINE, corn);
         await groceries.mark(PARTNER_A, MINE, tuna);
-        await groceries.mark(PARTNER_B, MINE, corn);
         expect(missingNamesOf(await groceries.list(PARTNER_A, MINE))).toEqual([
             'Maïs',
             'Thon en boîte',
@@ -114,13 +110,19 @@ describe('Feature: the grocery lists and « il manque » (R1 to R3)', () => {
             status: 200,
             body: {
                 items: [
-                    { kind: HOME, missingCount: 1 },
                     { kind: MINE, missingCount: 2 },
+                    { kind: PARTNER, missingCount: 1 },
                 ],
             },
         });
-        await expect(groceries.summary(PARTNER_B)).resolves.toMatchObject({
-            body: { items: [{ missingCount: 1 }, { missingCount: 1 }] },
+        await expect(groceries.summary(PARTNER_B)).resolves.toEqual({
+            status: 200,
+            body: {
+                items: [
+                    { kind: MINE, missingCount: 1 },
+                    { kind: PARTNER, missingCount: 2 },
+                ],
+            },
         });
     });
 
@@ -131,17 +133,17 @@ describe('Feature: the grocery lists and « il manque » (R1 to R3)', () => {
             'Grocery product not found',
         );
         await expect(
-            groceries.mark(PARTNER_A, HOME, UNKNOWN_ID),
+            groceries.mark(PARTNER_A, PARTNER, UNKNOWN_ID),
         ).resolves.toEqual(notFound);
-        await expect(groceries.mark(STRANGER, HOME, tuna)).resolves.toEqual(
+        await expect(groceries.mark(STRANGER, PARTNER, tuna)).resolves.toEqual(
             notFound,
         );
         await expect(groceries.unmark(STRANGER, MINE, tuna)).resolves.toEqual(
             notFound,
         );
-        await expect(groceries.list(STRANGER, HOME)).resolves.toEqual({
+        await expect(groceries.list(STRANGER, MINE)).resolves.toEqual({
             status: 200,
-            body: { kind: HOME, missingCount: 0, aisles: [] },
+            body: { kind: MINE, missingCount: 0, aisles: [] },
         });
     });
 
@@ -150,7 +152,7 @@ describe('Feature: the grocery lists and « il manque » (R1 to R3)', () => {
             groceries.list(PARTNER_A, 'THEIRS'),
         ).resolves.toMatchObject({ status: 422 });
         await expect(
-            groceries.mark(PARTNER_A, HOME, 'thon'),
+            groceries.mark(PARTNER_A, PARTNER, 'thon'),
         ).resolves.toMatchObject({ status: 422 });
     });
 

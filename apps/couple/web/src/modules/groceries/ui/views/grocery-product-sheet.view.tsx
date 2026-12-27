@@ -34,7 +34,7 @@ type Props = {
     readonly onKeep: () => void;
 };
 
-// R7: a product of the couple, the same in the three lists: its name, its aisle, and its deletion confirmed once more.
+// R7: a product of the couple, the same in both lists: its name, its aisle, and its deletion confirmed once more.
 export function GroceryProductSheetView(props: Props) {
     const { t } = useTranslation(GROCERIES_NAMESPACE);
     const { form } = props;

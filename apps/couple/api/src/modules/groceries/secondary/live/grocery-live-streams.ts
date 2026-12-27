@@ -1,12 +1,12 @@
 import { Injectable, type MessageEvent } from '@nestjs/common';
 import type { GroceryLiveEvent } from '@cocooning/couple-contract/groceries';
 import {
+    type GroceriesExecutionContext,
     type GroceryChange,
     GroceryList,
     GroceryLiveNotifier,
 } from '@cocooning/couple-server-business-logic/groceries';
 import type { GroceryListKind } from '@cocooning/couple-shared-kernel/enums';
-import type { ExecutionContext } from '@cocooning/shared-kernel/domain';
 import { Logger } from '@cocooning/shared-kernel/ports';
 import { Observable, interval, map, merge } from 'rxjs';
 import { GroceryLiveViewers } from './grocery-live-viewers';
@@ -30,9 +30,9 @@ export class GroceryLiveStreams extends GroceryLiveNotifier {
         changes.forEach((change) => this.viewers.tell(change));
     }
 
-    // R1: « Chez moi » is always the list of who opens the stream.
+    // R1, decision 0087: a stream watches a home, named from who opens it; both partners may watch either.
     watch(
-        context: ExecutionContext,
+        context: GroceriesExecutionContext,
         kind: GroceryListKind,
     ): Observable<MessageEvent> {
         const events = new Observable<GroceryLiveEvent>((subscriber) => {

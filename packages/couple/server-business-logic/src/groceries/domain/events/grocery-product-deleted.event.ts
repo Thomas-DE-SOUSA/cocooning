@@ -5,7 +5,7 @@ import {
     toGroceriesDomainEventParams,
 } from './groceries-event-params';
 
-// R7: a product taken out of the three lists.
+// R7: a product taken out of both lists.
 export class GroceryProductDeletedEvent extends DomainEventBase<GroceryFactData> {
     static readonly EVENT_NAME = 'groceries.grocery-product.deleted' as const;
 

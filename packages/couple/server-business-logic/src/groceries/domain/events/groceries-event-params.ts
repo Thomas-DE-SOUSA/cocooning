@@ -45,7 +45,8 @@ export type GroceryFactData = {
     readonly title: string;
 };
 
-// R13 of messaging: only whether the new product is missing in « Chez nous »; a « Chez moi » is never told.
+// R13 of messaging, decision 0087: only whether the new product is missing in the home of the other partner, the one
+// told; one's own home is never told.
 export type GroceryProductCreatedData = GroceryFactData & {
     readonly missingAtHome: boolean;
 };

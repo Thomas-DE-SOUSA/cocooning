@@ -4,15 +4,15 @@
         "toBuy_one": "{{count}} à acheter",
         "toBuy_other": "{{count}} à acheter",
         "nothing": "Rien à acheter",
-        "HOME": {
-            "emoji": "🏠",
-            "name": "Chez nous",
-            "badge": "À nous deux"
-        },
         "MINE": {
-            "emoji": "🧺",
+            "emoji": "🏠",
             "name": "Chez moi",
-            "badge": "Rien qu'à moi"
+            "badge": "Ma maison"
+        },
+        "PARTNER": {
+            "emoji": "🏡",
+            "name": "Chez mon âme sœur",
+            "badge": "Sa maison"
         }
     },
     "list": {
@@ -57,8 +57,8 @@
         "name": "Nom",
         "aisle": "Rayon",
         "missing": {
-            "HOME": "Il manque chez nous",
-            "MINE": "Il manque chez moi"
+            "MINE": "Il manque chez moi",
+            "PARTNER": "Il manque chez mon âme sœur"
         },
         "missingHint": "Allumé, il arrive dans « À acheter ». Éteint, il est barré : on l'a.",
         "taken": "« {{name}} » existe déjà dans vos produits.",
@@ -75,7 +75,7 @@
         "title": "Rayons",
         "back": "Retour",
         "done": "OK",
-        "hint": "Les mêmes pour chez nous et chez moi. Glisse-les dans l'ordre du magasin.",
+        "hint": "Les mêmes dans nos deux maisons. Glisse-les dans l'ordre du magasin.",
         "productCount_one": "{{count}} produit",
         "productCount_other": "{{count}} produits",
         "move": "Déplacer « {{aisle}} » (flèches haut et bas)",
@@ -86,29 +86,29 @@
         "newAisle": "Nouveau rayon"
     },
     "productActions": {
-        "description": "Modifier ce produit ou le supprimer des trois listes.",
+        "description": "Modifier ce produit ou le supprimer des deux listes.",
         "edit": "Modifier"
     },
     "productSheet": {
         "createTitle": "Nouveau produit",
         "editTitle": "Produit",
-        "description": "Le nom et le rayon d'un produit, les mêmes dans les trois listes.",
+        "description": "Le nom et le rayon d'un produit, les mêmes dans les deux listes.",
         "cancel": "Annuler",
         "create": "Ajouter",
         "save": "Enregistrer",
         "saving": "Enregistrement en cours",
         "deletion": {
             "ask": "Supprimer le produit",
-            "confirm": "Supprimer des trois listes",
+            "confirm": "Supprimer des deux listes",
             "deleting": "Suppression en cours",
             "keep": "Garder",
-            "warning": "Il disparaît de « Chez nous » et de vos deux « Chez moi »."
+            "warning": "Il disparaît de vos deux maisons."
         }
     },
     "aisleSheet": {
         "createTitle": "Nouveau rayon",
         "renameTitle": "Rayon",
-        "description": "Le nom d'un rayon, le même pour chez nous et chez moi.",
+        "description": "Le nom d'un rayon, le même dans nos deux maisons.",
         "cancel": "Annuler",
         "create": "Créer",
         "save": "Enregistrer",

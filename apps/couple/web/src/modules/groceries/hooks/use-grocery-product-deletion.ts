@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { GroceryCatalogSheetContext } from '../view-models/grocery-catalog-sheet.view-model';
 import { GroceryCommandEnum } from '../view-models/grocery-command.view-model';
 
-// R7: a product leaves the three lists only after « Supprimer des trois listes », asked once more.
+// R7: a product leaves both lists only after « Supprimer des deux listes », asked once more.
 export function useGroceryProductDeletion(context: GroceryCatalogSheetContext) {
     const [isDeletionAsked, setIsDeletionAsked] = useState(false);
     const { catalog, run, report, onDone } = context;

@@ -1,5 +1,5 @@
 import { presentGroceryAisles } from '@cocooning/couple-client-business-logic/groceries';
-import { A_HOME_GROCERY_LIST } from '@cocooning/couple-client-business-logic/testing';
+import { A_PARTNER_GROCERY_LIST } from '@cocooning/couple-client-business-logic/testing';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { WithI18n } from '@/testing/with-i18n';
 import { GroceryAislesView } from './grocery-aisles.view';
@@ -17,8 +17,8 @@ function renderAisles(expandedAisleId: string | null) {
     render(
         <WithI18n>
             <GroceryAislesView
-                listHref="/lists/groceries/HOME"
-                aisles={presentGroceryAisles(A_HOME_GROCERY_LIST)}
+                listHref="/lists/groceries/PARTNER"
+                aisles={presentGroceryAisles(A_PARTNER_GROCERY_LIST)}
                 expandedAisleId={expandedAisleId}
                 draggedAisleId={null}
                 rowRef={() => null}
@@ -52,13 +52,13 @@ describe('Feature: « Rayons », in the order of the shop (R7, R8)', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Nouveau rayon' }));
 
         expect(events).toEqual([
-            `toggle ${A_HOME_GROCERY_LIST.aisles[0]?.aisleId}`,
+            `toggle ${A_PARTNER_GROCERY_LIST.aisles[0]?.aisleId}`,
             'new aisle',
         ]);
     });
 
     it('opens an aisle on its products, « ＋ Produit » and « Renommer »', () => {
-        const fresh = A_HOME_GROCERY_LIST.aisles[0]?.aisleId ?? '';
+        const fresh = A_PARTNER_GROCERY_LIST.aisles[0]?.aisleId ?? '';
         const events = renderAisles(fresh);
 
         fireEvent.click(screen.getByRole('button', { name: 'Beurre' }));
@@ -72,6 +72,6 @@ describe('Feature: « Rayons », in the order of the shop (R7, R8)', () => {
         ]);
         expect(
             screen.getByRole('link', { name: 'OK' }).getAttribute('href'),
-        ).toBe('/lists/groceries/HOME');
+        ).toBe('/lists/groceries/PARTNER');
     });
 });

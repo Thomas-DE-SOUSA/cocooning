@@ -1,6 +1,6 @@
 # Groceries
 
-Les courses du couple depuis la PWA (decisions 0077, 0078) : lire les deux cartes de l'onglet et une liste « Chez nous » ou « Chez moi » par rayon, marquer un produit « il manque » ou « on l'a », creer, modifier, supprimer un produit, creer, renommer, ranger, supprimer un rayon, demander les rayons de depart, et ecouter le signal en direct d'une liste ; presenter la liste, replier les rayons et proposer les produits en tapant, sur le telephone.
+Les courses du couple depuis la PWA (decisions 0077, 0078) : lire les deux cartes de l'onglet et une liste « Chez moi » (`MINE`) ou « Chez mon ame soeur » (`PARTNER`) par rayon, marquer un produit « il manque » ou « on l'a », creer, modifier, supprimer un produit, creer, renommer, ranger, supprimer un rayon, demander les rayons de depart, et ecouter le signal en direct d'une liste ; presenter la liste, replier les rayons et proposer les produits en tapant, sur le telephone.
 
 ## A lire avant de commencer
 
@@ -27,4 +27,4 @@ Architecture :
 
 ## Tests
 
-- Fakes du sous-chemin `testing` : `FakeGroceryListsGateway`, `FakeGroceryProductsGateway`, `FakeGroceryAislesGateway`, chacun avec son journal `calls` et `givenRefusal(refusal)` ; `FakeGroceryLiveGateway` joue le flux (`emit(kind, event)`, `cut(kind)` pour une reconnexion, `watchedKinds`). Donnees : `groceries-fixtures.ts` (`A_HOME_GROCERY_LIST`, `A_GROCERY_LIST_SUMMARY`, `A_FRESH_GROCERY_AISLE`, `A_HYGIENE_GROCERY_AISLE`, `A_GROCERY_AISLE_LIST`, `A_GROCERY_PRODUCT`, `A_GROCERY_PARTNER_ID`, `THE_OTHER_GROCERY_PARTNER_ID`).
+- Fakes du sous-chemin `testing` : `FakeGroceryListsGateway`, `FakeGroceryProductsGateway`, `FakeGroceryAislesGateway`, chacun avec son journal `calls` et `givenRefusal(refusal)` ; `FakeGroceryLiveGateway` joue le flux (`emit(kind, event)`, `cut(kind)` pour une reconnexion, `watchedKinds`). Donnees : `groceries-fixtures.ts` (`A_PARTNER_GROCERY_LIST`, `A_GROCERY_LIST_SUMMARY`, `A_FRESH_GROCERY_AISLE`, `A_HYGIENE_GROCERY_AISLE`, `A_GROCERY_AISLE_LIST`, `A_GROCERY_PRODUCT`, `A_GROCERY_PARTNER_ID`, `THE_OTHER_GROCERY_PARTNER_ID`).

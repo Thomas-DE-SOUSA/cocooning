@@ -105,7 +105,7 @@
             "body": "Ton âme sœur a ajouté une photo à {{title}}"
         },
         "GROCERIES_HOME_CHANGED": {
-            "title": "Chez nous a été modifiée",
+            "title": "Chez moi a été modifiée",
             "body": "Ton âme sœur a ajouté {{count}} produits à acheter : {{names}}",
             "bodyOne": "Ton âme sœur a ajouté 1 produit à acheter : {{names}}"
         },

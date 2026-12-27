@@ -26,7 +26,7 @@ const digest = (
     kind: 'NOTE_SHARED',
     category: 'GROCERIES',
     title: null,
-    path: '/lists/groceries/HOME',
+    path: '/lists/groceries/MINE',
     count: 3,
     names: ['Lait', 'Déodorant', 'Lavettes'],
     lastGestureAt: NOW,
@@ -131,7 +131,7 @@ describe('Feature: the digests of the notifications (R16, decision 0081)', () =>
                         count: 3,
                         names: ['Lait', 'Déodorant', 'Lavettes'],
                     },
-                    path: '/lists/groceries/HOME',
+                    path: '/lists/groceries/MINE',
                 },
             ]);
             expect(

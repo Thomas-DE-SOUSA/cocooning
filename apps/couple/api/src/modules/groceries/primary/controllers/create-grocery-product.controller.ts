@@ -11,13 +11,15 @@ import {
     type GroceryProductResponse,
     GroceryProductResponseSchema,
 } from '@cocooning/couple-contract/groceries';
-import { CreateGroceryProductUseCase } from '@cocooning/couple-server-business-logic/groceries';
+import {
+    CreateGroceryProductUseCase,
+    type GroceriesExecutionContext,
+} from '@cocooning/couple-server-business-logic/groceries';
 import { ApiRouterEnum } from '@cocooning/couple-shared-kernel/routers';
 import {
     ZodResponse,
     ZodValidationPipe,
 } from '@cocooning/server-infrastructure/nest';
-import type { ExecutionContext } from '@cocooning/shared-kernel/domain';
 import { CurrentCouple, GroceriesCoupleGuard } from '../couple';
 import { toGroceryProductResponse } from '../mappers';
 
@@ -32,7 +34,7 @@ export class CreateGroceryProductController {
     @Post(ApiRouterEnum.GROCERY_PRODUCT_CREATE)
     @UseInterceptors(ZodResponse(GroceryProductResponseSchema))
     async handle(
-        @CurrentCouple() couple: ExecutionContext,
+        @CurrentCouple() couple: GroceriesExecutionContext,
         @Body(new ZodValidationPipe(CreateGroceryProductRequestSchema))
         request: CreateGroceryProductRequest,
     ): Promise<GroceryProductResponse> {

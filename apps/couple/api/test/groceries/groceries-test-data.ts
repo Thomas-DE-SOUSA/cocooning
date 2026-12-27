@@ -19,10 +19,17 @@ export const PARTNER_A = '01936b2e-7c4a-7000-8000-00000000000a';
 export const PARTNER_B = '01936b2e-7c4a-7000-8000-00000000000b';
 export const STRANGER = '01936b2e-7c4a-7000-8000-00000000000c';
 export const ALONE = '01936b2e-7c4a-7000-8000-00000000000d';
-export const PARTNERS = [PARTNER_A, PARTNER_B, STRANGER, ALONE] as const;
+export const STRANGER_PARTNER = '01936b2e-7c4a-7000-8000-00000000000e';
+export const PARTNERS = [
+    PARTNER_A,
+    PARTNER_B,
+    STRANGER,
+    STRANGER_PARTNER,
+    ALONE,
+] as const;
 export const UNKNOWN_ID = '01936b2e-7c4a-7000-8000-0000000000ff';
-export const HOME = 'HOME';
 export const MINE = 'MINE';
+export const PARTNER = 'PARTNER';
 
 // The guard loads the account of every session (decision 0034); the groceries never sign in.
 export const partnerAccount = (userId: string): TestAccount => ({
@@ -34,7 +41,7 @@ export const partnerAccount = (userId: string): TestAccount => ({
     deletedAt: null,
 });
 
-// A and B form the couple of the groceries, the stranger another one; ALONE has no couple.
+// A and B form the couple of the groceries, the stranger and his partner another one; ALONE has no couple.
 const pairedCouple = (
     coupleId: string,
     partnerUserIds: string[],
@@ -48,7 +55,7 @@ const pairedCouple = (
 });
 export const COUPLES = [
     pairedCouple(COUPLE_ID, [PARTNER_A, PARTNER_B]),
-    pairedCouple(OTHER_COUPLE_ID, [STRANGER]),
+    pairedCouple(OTHER_COUPLE_ID, [STRANGER, STRANGER_PARTNER]),
 ];
 
 export const refusal = (

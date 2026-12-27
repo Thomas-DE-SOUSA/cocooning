@@ -19,13 +19,13 @@ describe('Feature: folding an aisle by touching its title (R4)', () => {
     it('keeps each touch on this phone, for this list only', () => {
         const store = new FakeGroceryAisleFoldsStore();
         const { result } = renderHook(() =>
-            useGroceryAisleFolds(store, 'HOME'),
+            useGroceryAisleFolds(store, 'PARTNER'),
         );
 
         act(() => result.current.toggle(ALL_THERE));
 
         expect(result.current.folds).toEqual({ hygiene: false });
-        expect(store.read('HOME')).toEqual({ hygiene: false });
+        expect(store.read('PARTNER')).toEqual({ hygiene: false });
         expect(store.read('MINE')).toEqual({});
     });
 });

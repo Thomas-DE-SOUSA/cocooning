@@ -37,7 +37,7 @@ type Props = {
     readonly onUseTaken: (productId: string) => void;
 };
 
-// R6: a new product needs its name and its aisle; « Il manque chez nous » (or « chez moi ») is on by default.
+// R6: a new product needs its name and its aisle; « Il manque chez moi » (or « chez mon âme sœur ») is on by default.
 export function NewGroceryProductSheetView(props: Props) {
     const { t } = useTranslation(GROCERIES_NAMESPACE);
     const { form } = props;

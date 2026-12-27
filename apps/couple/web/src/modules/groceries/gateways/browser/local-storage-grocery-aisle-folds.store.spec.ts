@@ -1,15 +1,17 @@
 import { LocalStorageGroceryAisleFoldsStore } from './local-storage-grocery-aisle-folds.store';
 
-const KEY = 'cocooning.groceries.folds.HOME';
+const KEY = 'cocooning.groceries.folds.PARTNER';
 
 describe('Feature: the folded aisles kept on this phone (R4)', () => {
     beforeEach(() => localStorage.clear());
 
     it('keeps one map per list and gives it back', () => {
-        new LocalStorageGroceryAisleFoldsStore().write('HOME', { fresh: true });
+        new LocalStorageGroceryAisleFoldsStore().write('PARTNER', {
+            fresh: true,
+        });
 
         const store = new LocalStorageGroceryAisleFoldsStore();
-        expect(store.read('HOME')).toEqual({ fresh: true });
+        expect(store.read('PARTNER')).toEqual({ fresh: true });
         expect(store.read('MINE')).toEqual({});
     });
 
@@ -18,26 +20,26 @@ describe('Feature: the folded aisles kept on this phone (R4)', () => {
         const heard: string[] = [];
         const stop = store.subscribe(() => heard.push('write'));
 
-        const first = store.read('HOME');
-        expect(store.read('HOME')).toBe(first);
-        store.write('HOME', { hygiene: false });
+        const first = store.read('PARTNER');
+        expect(store.read('PARTNER')).toBe(first);
+        store.write('PARTNER', { hygiene: false });
         stop();
-        store.write('HOME', { hygiene: true });
+        store.write('PARTNER', { hygiene: true });
 
         expect(heard).toEqual(['write']);
-        expect(store.read('HOME')).toEqual({ hygiene: true });
+        expect(store.read('PARTNER')).toEqual({ hygiene: true });
     });
 
     it('opens with the default folds when the stored value is not a map of booleans', () => {
         localStorage.setItem(KEY, '{"fresh":"yes"}');
-        expect(new LocalStorageGroceryAisleFoldsStore().read('HOME')).toEqual(
-            {},
-        );
+        expect(
+            new LocalStorageGroceryAisleFoldsStore().read('PARTNER'),
+        ).toEqual({});
 
         localStorage.setItem(KEY, 'not json');
-        expect(new LocalStorageGroceryAisleFoldsStore().read('HOME')).toEqual(
-            {},
-        );
+        expect(
+            new LocalStorageGroceryAisleFoldsStore().read('PARTNER'),
+        ).toEqual({});
     });
 
     it('still folds for the page when the storage refuses', () => {
@@ -50,9 +52,9 @@ describe('Feature: the folded aisles kept on this phone (R4)', () => {
         });
         const store = new LocalStorageGroceryAisleFoldsStore();
 
-        expect(store.read('HOME')).toEqual({});
-        store.write('HOME', { fresh: true });
-        expect(store.read('HOME')).toEqual({ fresh: true });
+        expect(store.read('PARTNER')).toEqual({});
+        store.write('PARTNER', { fresh: true });
+        expect(store.read('PARTNER')).toEqual({ fresh: true });
         if (storage !== undefined) {
             Object.defineProperty(window, 'localStorage', storage);
         }

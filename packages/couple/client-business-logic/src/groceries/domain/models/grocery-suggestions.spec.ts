@@ -16,7 +16,7 @@ const product = (name: string, missing = false) => ({
 const listOf = (
     products: ReturnType<typeof product>[],
 ): GroceryListResponse => ({
-    kind: GroceryListKindEnum.HOME,
+    kind: GroceryListKindEnum.PARTNER,
     missingCount: 0,
     aisles: [
         { aisleId: 'fresh', name: 'Produits frais', missingCount: 0, products },

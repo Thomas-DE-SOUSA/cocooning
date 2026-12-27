@@ -1,10 +1,10 @@
 import type { GroceryListKind } from '@cocooning/couple-shared-kernel/enums';
-import type { ExecutionContext } from '@cocooning/shared-kernel/domain';
 import type {
     DateTimeProvider,
     UnitOfWork,
 } from '@cocooning/shared-kernel/ports';
 import { changeOfEveryList } from '../../domain/models/grocery-change';
+import type { GroceriesExecutionContext } from '../../domain/models/groceries-execution-context';
 import { GroceryProduct } from '../../domain/models/grocery-product.aggregate';
 import type { GroceryLiveNotifier } from '../../domain/ports/grocery-live-notifier';
 import type { GroceryMissingProductRepository } from '../../domain/ports/grocery-missing-product.repository';
@@ -37,7 +37,7 @@ export class CreateGroceryProductUseCase {
     ) {}
 
     async execute(
-        context: ExecutionContext,
+        context: GroceriesExecutionContext,
         command: CreateGroceryProductCommand,
     ): Promise<GroceryProductView> {
         await this.productPreconditionService.ensureProductRoomLeft(context);
@@ -52,6 +52,7 @@ export class CreateGroceryProductUseCase {
             command.aisleId,
         );
         const now = this.dateTimeProvider.now();
+        const lists = GroceryList.listedIn(command.missingIn, context);
         const product = GroceryProduct.add(
             {
                 coupleId: context.coupleId,
@@ -59,7 +60,7 @@ export class CreateGroceryProductUseCase {
                 name,
                 aisleId: aisle.id.getValue(),
             },
-            command.missingIn,
+            lists[0] ?? null,
             now,
         );
         const missing = {
@@ -67,7 +68,6 @@ export class CreateGroceryProductUseCase {
             markedBy: context.userId,
             markedAt: now,
         };
-        const lists = GroceryList.listedIn(command.missingIn, context);
         await this.unitOfWork.run(async () => {
             await this.productRepository.save(product);
             await this.missingProductRepository.mark(
