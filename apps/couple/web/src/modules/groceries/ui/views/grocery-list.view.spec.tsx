@@ -6,9 +6,25 @@ import {
 } from '@cocooning/couple-client-business-logic/groceries';
 import { A_HOME_GROCERY_LIST } from '@cocooning/couple-client-business-logic/testing';
 import { fireEvent, render, screen } from '@testing-library/react';
+import type { LongPressHandlers } from '@/shared/application/long-press/long-press-handlers';
+import '@/testing/pointer-event-stub';
 import { WithI18n } from '@/testing/with-i18n';
 import { GroceryListHeader } from '../components/grocery-list-header';
 import { GroceryListView } from './grocery-list.view';
+
+const ignored = () => undefined;
+
+function pressRecorder(events: string[]) {
+    return (productId: string): LongPressHandlers => ({
+        onPointerDown: () => events.push(`press ${productId}`),
+        onPointerMove: ignored,
+        onPointerUp: ignored,
+        onPointerCancel: ignored,
+        onPointerLeave: ignored,
+        onClickCapture: ignored,
+        onContextMenu: ignored,
+    });
+}
 
 function renderList(
     filter: GroceryListFilter,
@@ -25,6 +41,7 @@ function renderList(
                 )}
                 filter={filter}
                 highlightedProductId={highlighted}
+                pressHandlersOf={pressRecorder(events)}
                 onFilter={(chosen) => events.push(`filter ${chosen}`)}
                 onToggleFold={(aisle) => events.push(`fold ${aisle.name}`)}
                 onToggleProduct={(product) =>
@@ -61,6 +78,16 @@ describe('Feature: a grocery list by aisle (R2 to R4, R10)', () => {
         fireEvent.click(screen.getByRole('button', { name: /Hygiène/ }));
 
         expect(events).toEqual(['toggle Beurre', 'fold Hygiène']);
+    });
+
+    it('holds a product down to open its actions (R7, decision 0085)', () => {
+        const events = renderList(GroceryListFilterEnum.ALL);
+
+        fireEvent.pointerDown(
+            screen.getByRole('button', { name: 'Lait, il manque' }),
+        );
+
+        expect(events).toEqual(['press p-lait']);
     });
 
     it('marks the row the other just changed', () => {
