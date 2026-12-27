@@ -21,6 +21,12 @@ export type GroceryProductSheetTarget =
           readonly aisleId: string;
       };
 
+// A product of the couple opened to rename, move or delete, from « Rayons » or from a long press on the list (R7).
+export type GroceryProductEditTarget = Extract<
+    GroceryProductSheetTarget,
+    { readonly mode: typeof GroceryProductSheetModeEnum.EDIT }
+>;
+
 // The sheet of an aisle: a new one, or one to rename or delete (R8).
 export type GroceryAisleSheetTarget =
     | { readonly mode: typeof GroceryProductSheetModeEnum.CREATE }
