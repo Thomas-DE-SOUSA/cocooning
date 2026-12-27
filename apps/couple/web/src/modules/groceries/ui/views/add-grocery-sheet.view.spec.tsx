@@ -1,5 +1,5 @@
 import { suggestGroceryProducts } from '@cocooning/couple-client-business-logic/groceries';
-import { A_HOME_GROCERY_LIST } from '@cocooning/couple-client-business-logic/testing';
+import { A_PARTNER_GROCERY_LIST } from '@cocooning/couple-client-business-logic/testing';
 import { Drawer, DrawerContent } from '@cocooning/design-system';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { createRef } from 'react';
@@ -15,7 +15,7 @@ function renderSheet(text: string) {
                     <AddGrocerySheetView
                         text={text}
                         suggestions={suggestGroceryProducts(
-                            A_HOME_GROCERY_LIST,
+                            A_PARTNER_GROCERY_LIST,
                             text,
                         )}
                         inputRef={createRef<HTMLInputElement>()}

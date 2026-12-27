@@ -3,7 +3,7 @@ import {
     GetGroceryListUseCase,
 } from '@cocooning/couple-client-business-logic/groceries';
 import {
-    A_HOME_GROCERY_LIST,
+    A_PARTNER_GROCERY_LIST,
     FakeGroceryAislesGateway,
     FakeGroceryListsGateway,
 } from '@cocooning/couple-client-business-logic/testing';
@@ -13,7 +13,7 @@ import { ok } from '@cocooning/shared-kernel/utils';
 import { readListWithStarter } from './grocery-starter.service';
 
 const EMPTY: GroceryListResponse = {
-    ...A_HOME_GROCERY_LIST,
+    ...A_PARTNER_GROCERY_LIST,
     aisles: [],
     missingCount: 0,
 };
@@ -42,21 +42,24 @@ const readersOf = (
 
 describe('Feature: the starter aisles of a couple (R9)', () => {
     it('creates them for a couple without any aisle, then reads the list again', async () => {
-        const lists = new SequencedListsGateway([EMPTY, A_HOME_GROCERY_LIST]);
+        const lists = new SequencedListsGateway([
+            EMPTY,
+            A_PARTNER_GROCERY_LIST,
+        ]);
         const aisles = new FakeGroceryAislesGateway();
 
         const reading = await readListWithStarter(
             readersOf(lists, aisles),
-            'HOME',
+            'PARTNER',
         );
 
         expect(aisles.calls).toEqual([{ operation: 'createStarter' }]);
         expect(lists.calls).toHaveLength(2);
-        expect(reading).toEqual(ok(A_HOME_GROCERY_LIST));
+        expect(reading).toEqual(ok(A_PARTNER_GROCERY_LIST));
     });
 
     it('asks nothing more of a couple that has aisles', async () => {
-        const lists = new SequencedListsGateway([A_HOME_GROCERY_LIST]);
+        const lists = new SequencedListsGateway([A_PARTNER_GROCERY_LIST]);
         const aisles = new FakeGroceryAislesGateway();
 
         await readListWithStarter(readersOf(lists, aisles), 'MINE');

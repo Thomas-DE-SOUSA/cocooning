@@ -6,7 +6,7 @@ import {
 import { groceryListHref } from './grocery-href.presenter';
 import { redirectOfRefusal } from './reading-refusal.presenter';
 
-// R1, R3: « Chez nous » then my « Chez moi », in the order of the API, each with what is to buy and its page.
+// R1, R3: my « Chez moi » then « Chez mon âme sœur », in the order of the API, each with what is to buy and its page.
 export function presentGroceryListsPage(
     reading: GroceryListsReading,
 ): GroceryListsPage {

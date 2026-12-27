@@ -25,7 +25,7 @@ function SheetHarness({ created, used, taken }: Harness) {
         <Drawer open>
             <DrawerContent>
                 <NewGroceryProductSheetView
-                    kind="HOME"
+                    kind="PARTNER"
                     form={form}
                     aisles={[A_FRESH_GROCERY_AISLE, A_HYGIENE_GROCERY_AISLE]}
                     newAisle={{
@@ -62,13 +62,13 @@ function renderSheet(taken: TakenGroceryProduct | null = null) {
 }
 
 describe('Feature: « Nouveau produit » (R6)', () => {
-    it('asks for its aisle, « Il manque chez nous » on by default', async () => {
+    it('asks for its aisle, « Il manque chez mon âme sœur » on by default', async () => {
         const { created, user } = renderSheet();
 
         expect(screen.getByLabelText('Nom')).toHaveProperty('value', 'Pâtes');
         expect(
             screen
-                .getByRole('switch', { name: 'Il manque chez nous' })
+                .getByRole('switch', { name: 'Il manque chez mon âme sœur' })
                 .getAttribute('aria-checked'),
         ).toBe('true');
         await user.click(screen.getByRole('button', { name: 'Ajouter' }));

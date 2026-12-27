@@ -14,7 +14,7 @@ import type { Result } from '@cocooning/shared-kernel/utils';
 
 type Answer<T> = Promise<Result<T, GroceryRefusal>>;
 
-// The products and aisles of the couple, common to the three lists (R5 to R8).
+// The products and aisles of the couple, common to both lists (R5 to R8).
 export abstract class GroceryCatalogGateway {
     abstract createProduct(
         form: NewGroceryProductForm,

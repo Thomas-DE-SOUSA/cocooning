@@ -12,7 +12,7 @@ const nameOf = (target: GroceryProductSheetTarget): string =>
     target.mode === GroceryProductSheetModeEnum.EDIT ? target.name : '';
 
 // R6, R7: a product added from « Rayons » starts « on l'a » everywhere; one of the couple is renamed or moved, or
-// deleted from the three lists after « Supprimer des trois listes ».
+// deleted from both lists after « Supprimer des deux listes ».
 export function useGroceryProductSheet(
     target: GroceryProductSheetTarget,
     context: GroceryCatalogSheetContext,

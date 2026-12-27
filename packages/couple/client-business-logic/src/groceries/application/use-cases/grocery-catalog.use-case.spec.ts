@@ -38,7 +38,7 @@ describe('Feature: the products of the couple from the PWA (R6, R7)', () => {
         ).resolves.toEqual(ok({ ...A_GROCERY_PRODUCT, ...COCONUT }));
         await create.execute(
             { ...COCONUT, missing: false },
-            GroceryListKindEnum.HOME,
+            GroceryListKindEnum.PARTNER,
         );
         expect(gateway.calls).toEqual([
             { operation: 'create', request: { ...COCONUT, missingIn: 'MINE' } },

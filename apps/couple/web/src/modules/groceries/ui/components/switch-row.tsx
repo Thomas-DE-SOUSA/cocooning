@@ -10,7 +10,7 @@ type Props = {
     readonly onCheckedChange: (checked: boolean) => void;
 };
 
-// A row with its label, a sub-text under it and a switch on the right: « Il manque chez nous » (R6).
+// A row with its label, a sub-text under it and a switch on the right: « Il manque chez moi » (R6).
 export function SwitchRow({
     id,
     label,

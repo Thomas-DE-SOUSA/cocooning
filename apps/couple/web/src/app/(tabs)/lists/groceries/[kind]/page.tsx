@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 // Read for the signed-in partner on every request, never prerendered at build (decision 0036).
 export const dynamic = 'force-dynamic';
 
-// « Chez nous » or my « Chez moi », under the tab bar with « Listes » active (decision 0079).
+// My « Chez moi » or « Chez mon âme sœur », under the tab bar with « Listes » active (decision 0079).
 export default async function GroceryListPage({ params }: Props) {
     const kind = groceryListKindOf((await params).kind);
     const [couple, reading] = await Promise.all([

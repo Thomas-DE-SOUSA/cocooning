@@ -14,7 +14,7 @@ const product = (productId: string, name: string, missing: boolean) => ({
 
 // Counts left stale on purpose: the presenter counts the products itself.
 const LIST: GroceryListResponse = {
-    kind: GroceryListKindEnum.HOME,
+    kind: GroceryListKindEnum.PARTNER,
     missingCount: 0,
     aisles: [
         {
@@ -47,7 +47,7 @@ describe('Feature: a grocery list by aisle (R3, R4)', () => {
             GroceryListFilterEnum.ALL,
             NO_GROCERY_AISLE_FOLDS,
         );
-        expect(shown.kind).toBe(GroceryListKindEnum.HOME);
+        expect(shown.kind).toBe(GroceryListKindEnum.PARTNER);
         expect(shown.missingCount).toBe(2);
         expect(shown.aisles.map(namesOf)).toEqual([
             ['p0', 'p1', 'p2', 'p3'],

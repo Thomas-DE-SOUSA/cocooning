@@ -1,6 +1,6 @@
 # Groceries
 
-Les courses du couple depuis la PWA (decisions 0077, 0078) : lire les deux cartes de l'onglet et une liste « Chez nous » ou « Chez moi » par rayon, marquer un produit « il manque » ou « on l'a », creer, modifier, supprimer un produit, creer, renommer, ranger, supprimer un rayon, demander les rayons de depart, et ecouter le signal en direct d'une liste ; presenter la liste, replier les rayons et proposer les produits en tapant, sur le telephone.
+Les courses du couple depuis la PWA (decisions 0077, 0078) : lire les deux cartes de l'onglet et une liste « Chez moi » (`MINE`) ou « Chez mon ame soeur » (`PARTNER`) par rayon, marquer un produit « il manque » ou « on l'a », creer, modifier, supprimer un produit, creer, renommer, ranger, supprimer un rayon, demander les rayons de depart, et ecouter le signal en direct d'une liste ; presenter la liste, replier les rayons et proposer les produits en tapant, sur le telephone.
 
 ## A lire avant de commencer
 

@@ -8,7 +8,7 @@ export type GroceryListsReading = Result<
     GroceryRefusal
 >;
 
-// One of the two cards of the Lists tab: « Chez nous » or my « Chez moi », and how many products to buy (R1, R3).
+// One of the two cards of the Lists tab: my « Chez moi » or « Chez mon âme sœur », and how many products to buy (R1, R3).
 export type GroceryListSummaryCard = {
     readonly kind: GroceryListKind;
     readonly href: string;

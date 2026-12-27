@@ -45,7 +45,7 @@ export function editGroceryProduct(
     return useCase.execute(productId, form.data);
 }
 
-// R7: out of the three lists, after the confirmation of the screen.
+// R7: out of both lists, after the confirmation of the screen.
 export function deleteGroceryProduct(
     productIdInput: unknown,
     useCase: DeleteGroceryProductUseCase,

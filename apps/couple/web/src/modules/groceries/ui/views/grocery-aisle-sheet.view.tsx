@@ -31,7 +31,7 @@ type Props = {
     readonly onKeep: () => void;
 };
 
-// R8: the name of an aisle, the same for chez nous and chez moi; an aisle is deleted only once empty.
+// R8: the name of an aisle, the same in both homes; an aisle is deleted only once empty.
 export function GroceryAisleSheetView(props: Props) {
     const { t } = useTranslation(GROCERIES_NAMESPACE);
     const { form } = props;

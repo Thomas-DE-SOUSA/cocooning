@@ -26,7 +26,7 @@ const aStream = (text: string) =>
 
 const relay = (
     fetchStub: typeof fetch,
-    kindInput: unknown = 'HOME',
+    kindInput: unknown = 'PARTNER',
     token: string | null = 'session-token',
 ) =>
     relayGroceryLive({
@@ -47,7 +47,7 @@ describe('Feature: the live stream of a list relayed by the PWA (R10, decision 0
 
         const response = await relay(api.fetch);
 
-        expect(api.sent[0]?.url).toBe(`${API}/grocery-lists/HOME/live`);
+        expect(api.sent[0]?.url).toBe(`${API}/grocery-lists/PARTNER/live`);
         expect(api.sent[0]?.init.headers).toEqual(
             expect.objectContaining({
                 Cookie: 'cocooning_session=session-token',
@@ -82,7 +82,7 @@ describe('Feature: the live stream of a list relayed by the PWA (R10, decision 0
         const api = aFetch(() => Promise.resolve(new Response(null)));
 
         expect((await relay(api.fetch, 'THEIRS')).status).toBe(404);
-        expect((await relay(api.fetch, 'HOME', null)).status).toBe(401);
+        expect((await relay(api.fetch, 'PARTNER', null)).status).toBe(401);
         expect(api.sent).toEqual([]);
     });
 

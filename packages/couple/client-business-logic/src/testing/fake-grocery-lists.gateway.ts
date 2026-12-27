@@ -8,7 +8,7 @@ import type { GroceryRefusal } from '../groceries/domain/models/grocery-refusal'
 import { GroceryListsGateway } from '../groceries/domain/ports/grocery-lists.gateway';
 import {
     A_GROCERY_LIST_SUMMARY,
-    A_HOME_GROCERY_LIST,
+    A_PARTNER_GROCERY_LIST,
 } from './groceries-fixtures';
 
 export type GroceryListsGatewayCall =
@@ -20,7 +20,7 @@ export type GroceryListsGatewayCall =
           readonly productId: string;
       };
 
-// The summary and « Chez nous » (with the asked kind) answer every call, or one refusal does.
+// The summary and « Chez mon âme sœur » (with the asked kind) answer every call, or one refusal does.
 export class FakeGroceryListsGateway extends GroceryListsGateway {
     readonly calls: GroceryListsGatewayCall[] = [];
     private refusal: GroceryRefusal | null = null;
@@ -40,7 +40,7 @@ export class FakeGroceryListsGateway extends GroceryListsGateway {
     ): Promise<Result<GroceryListResponse, GroceryRefusal>> {
         return this.respond(
             { operation: 'get', kind },
-            { ...A_HOME_GROCERY_LIST, kind },
+            { ...A_PARTNER_GROCERY_LIST, kind },
         );
     }
 

@@ -39,16 +39,14 @@ describe('Feature: the actions of a product held down on the list (R7, decision 
         expect(events).toEqual(['edit', 'ask']);
     });
 
-    it('says where the product disappears before deleting it from the three lists', () => {
+    it('says where the product disappears before deleting it from both lists', () => {
         const events = renderActions(true);
 
         expect(
-            screen.getByText(
-                'Il disparaît de « Chez nous » et de vos deux « Chez moi ».',
-            ),
+            screen.getByText('Il disparaît de vos deux maisons.'),
         ).toBeTruthy();
         fireEvent.click(
-            screen.getByRole('button', { name: 'Supprimer des trois listes' }),
+            screen.getByRole('button', { name: 'Supprimer des deux listes' }),
         );
         fireEvent.click(screen.getByRole('button', { name: 'Garder' }));
 

@@ -49,7 +49,7 @@ describe('Feature: the service worker never caches a photo of the couple', () =>
         ],
         [
             'the live stream of a grocery list',
-            '/api/grocery-lists/HOME/live',
+            '/api/grocery-lists/PARTNER/live',
             true,
             true,
         ],

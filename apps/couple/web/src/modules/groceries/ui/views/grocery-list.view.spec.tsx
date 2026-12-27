@@ -4,7 +4,7 @@ import {
     NO_GROCERY_AISLE_FOLDS,
     presentGroceryList,
 } from '@cocooning/couple-client-business-logic/groceries';
-import { A_HOME_GROCERY_LIST } from '@cocooning/couple-client-business-logic/testing';
+import { A_PARTNER_GROCERY_LIST } from '@cocooning/couple-client-business-logic/testing';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { LongPressHandlers } from '@/shared/application/long-press/long-press-handlers';
 import '@/testing/pointer-event-stub';
@@ -35,7 +35,7 @@ function renderList(
         <WithI18n>
             <GroceryListView
                 presentation={presentGroceryList(
-                    A_HOME_GROCERY_LIST,
+                    A_PARTNER_GROCERY_LIST,
                     filter,
                     NO_GROCERY_AISLE_FOLDS,
                 )}
@@ -114,17 +114,20 @@ describe('Feature: the head of a grocery list (R1, R10)', () => {
         render(
             <WithI18n>
                 <GroceryListHeader
-                    kind="HOME"
+                    kind="PARTNER"
                     missingCount={3}
                     isPartnerHere
                     backHref="/lists"
-                    aislesHref="/lists/groceries/HOME/aisles"
+                    aislesHref="/lists/groceries/PARTNER/aisles"
                 />
             </WithI18n>,
         );
 
         expect(
-            screen.getByRole('heading', { level: 1, name: '🏠 Chez nous' }),
+            screen.getByRole('heading', {
+                level: 1,
+                name: '🏡 Chez mon âme sœur',
+            }),
         ).toBeTruthy();
         expect(screen.getByText('3 à acheter')).toBeTruthy();
         expect(screen.getByRole('status').textContent).toBe(
@@ -132,6 +135,6 @@ describe('Feature: the head of a grocery list (R1, R10)', () => {
         );
         expect(
             screen.getByRole('link', { name: 'Rayons' }).getAttribute('href'),
-        ).toBe('/lists/groceries/HOME/aisles');
+        ).toBe('/lists/groceries/PARTNER/aisles');
     });
 });

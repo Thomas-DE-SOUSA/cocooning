@@ -18,7 +18,7 @@ function renderLive() {
         const gestures = useGroceryGestures();
         return {
             gestures,
-            ...useGroceryLive({ watch, kind: 'HOME', gestures, onChanged }),
+            ...useGroceryLive({ watch, kind: 'PARTNER', gestures, onChanged }),
         };
     });
     return { ...view, live, rereads };
@@ -38,7 +38,7 @@ describe('Feature: the live signal of an open list (R10)', () => {
         const { result, live, unmount } = renderLive();
 
         act(() =>
-            live.emit('HOME', { type: 'PRESENCE', partnerPresent: true }),
+            live.emit('PARTNER', { type: 'PRESENCE', partnerPresent: true }),
         );
         expect(result.current.isPartnerHere).toBe(true);
         unmount();
@@ -50,7 +50,10 @@ describe('Feature: the live signal of an open list (R10)', () => {
         const { result, live, rereads } = renderLive();
 
         act(() =>
-            live.emit('HOME', changed(THE_OTHER_GROCERY_PARTNER_ID, 'p-lait')),
+            live.emit(
+                'PARTNER',
+                changed(THE_OTHER_GROCERY_PARTNER_ID, 'p-lait'),
+            ),
         );
         expect(result.current.highlightedProductId).toBe('p-lait');
         expect(rereads).toEqual(['reread']);
@@ -63,9 +66,11 @@ describe('Feature: the live signal of an open list (R10)', () => {
         const { result, live } = renderLive();
 
         act(() => result.current.gestures.remember('p-lait'));
-        act(() => live.emit('HOME', changed(A_GROCERY_PARTNER_ID, 'p-lait')));
+        act(() =>
+            live.emit('PARTNER', changed(A_GROCERY_PARTNER_ID, 'p-lait')),
+        );
         expect(result.current.highlightedProductId).toBeNull();
-        act(() => live.emit('HOME', changed(A_GROCERY_PARTNER_ID, 'p-gel')));
+        act(() => live.emit('PARTNER', changed(A_GROCERY_PARTNER_ID, 'p-gel')));
 
         expect(result.current.highlightedProductId).toBeNull();
         expect(result.current.gestures.viewer().viewerId).toBe(
@@ -76,7 +81,7 @@ describe('Feature: the live signal of an open list (R10)', () => {
     it('reads the list again after a reconnection', () => {
         const { live, rereads } = renderLive();
 
-        act(() => live.cut('HOME'));
+        act(() => live.cut('PARTNER'));
 
         expect(rereads).toEqual(['reread']);
     });
