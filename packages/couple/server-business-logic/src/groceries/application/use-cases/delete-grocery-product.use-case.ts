@@ -13,7 +13,7 @@ export type DeleteGroceryProductCommand = {
     readonly productId: string;
 };
 
-// R7: deleting a product takes it out of the three lists, its rows « il manque » in the same transaction.
+// R7: deleting a product takes it out of both lists, its rows « il manque » in the same transaction.
 export class DeleteGroceryProductUseCase {
     constructor(
         private readonly productRepository: GroceryProductRepository,

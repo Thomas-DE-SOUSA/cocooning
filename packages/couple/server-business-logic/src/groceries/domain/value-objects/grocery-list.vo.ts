@@ -2,55 +2,51 @@ import {
     type GroceryListKind,
     GroceryListKindEnum,
 } from '@cocooning/couple-shared-kernel/enums';
-import {
-    type ExecutionContext,
-    ValueObject,
-} from '@cocooning/shared-kernel/domain';
+import { ValueObject } from '@cocooning/shared-kernel/domain';
+import type { GroceriesExecutionContext } from '../models/groceries-execution-context';
 
 type GroceryListProps = {
-    readonly kind: GroceryListKind;
-    readonly partnerId: string | null;
+    readonly partnerId: string;
 };
 
-// R1: « Chez nous » belongs to the couple; « Chez moi » is always the list of who asks, so the other partner's has
-// no way in. The three lists are fixed, never stored (decision 0078).
+// R1, decision 0087: a list is the home of one partner; both partners see and change it. The two lists are fixed,
+// never stored: two lists are the same when they are the home of the same partner.
 export class GroceryList extends ValueObject<GroceryListProps> {
     private constructor(props: GroceryListProps) {
         super(props);
         Object.freeze(this);
     }
 
-    static of(kind: GroceryListKind, context: ExecutionContext): GroceryList {
-        return kind === GroceryListKindEnum.HOME
-            ? GroceryList.home()
-            : GroceryList.mineOf(context.userId);
+    // « Chez moi » is the home of who asks, « Chez mon âme sœur » the home of the other partner.
+    static of(
+        kind: GroceryListKind,
+        context: GroceriesExecutionContext,
+    ): GroceryList {
+        return GroceryList.homeOf(
+            kind === GroceryListKindEnum.MINE
+                ? context.userId
+                : context.partnerId,
+        );
     }
 
     // R6: the list a new product is missing in right away, or none.
     static listedIn(
         kind: GroceryListKind | null,
-        context: ExecutionContext,
+        context: GroceriesExecutionContext,
     ): ReadonlyArray<GroceryList> {
         return kind === null ? [] : [GroceryList.of(kind, context)];
     }
 
-    static home(): GroceryList {
-        return new GroceryList({
-            kind: GroceryListKindEnum.HOME,
-            partnerId: null,
-        });
+    static homeOf(partnerId: string): GroceryList {
+        return new GroceryList({ partnerId });
     }
 
-    static mineOf(partnerId: string): GroceryList {
-        return new GroceryList({ kind: GroceryListKindEnum.MINE, partnerId });
-    }
-
-    get kind(): GroceryListKind {
-        return this.props.kind;
-    }
-
-    // The partner of a « Chez moi », null for « Chez nous ».
-    get partnerId(): string | null {
+    // The partner whose home this list is.
+    get partnerId(): string {
         return this.props.partnerId;
+    }
+
+    isHomeOf(userId: string): boolean {
+        return this.props.partnerId === userId;
     }
 }

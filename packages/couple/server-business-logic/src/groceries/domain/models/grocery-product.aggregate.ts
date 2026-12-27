@@ -1,8 +1,4 @@
 import {
-    type GroceryListKind,
-    GroceryListKindEnum,
-} from '@cocooning/couple-shared-kernel/enums';
-import {
     AggregateRoot,
     type DomainEventBase,
     EntityMetadata,
@@ -32,8 +28,8 @@ type GroceryProductFactClass = new (
     params: GroceriesEventParams<GroceryFactData>,
 ) => DomainEventBase<GroceryFactData>;
 
-// R5: a product of the couple, in one aisle, offered in the three lists. Whether it is missing is not its state but
-// a row of the list (decision 0078). Its facts on « Chez nous » are told to the other partner (decision 0081).
+// R5: a product of the couple, in one aisle, offered in both lists. Whether it is missing is not its state but a row
+// of the list (decision 0078). What a partner does in the other's home is told to the other (decisions 0081, 0087).
 export class GroceryProduct extends AggregateRoot {
     private constructor(private readonly props: GroceryProductProps) {
         super();
@@ -49,14 +45,15 @@ export class GroceryProduct extends AggregateRoot {
     }
 
     // R5, R6: a product a partner adds, missing right away where it was typed; the starter set uses create, which records
-    // nothing. R13 of messaging: the event says « Chez nous » only, never a « Chez moi ».
+    // nothing. Decision 0087: `missingAtHome` says it is missing in the home of the other partner, the one told.
     static add(
         input: CreateGroceryProductInput,
-        missingIn: GroceryListKind | null,
+        missingIn: GroceryList | null,
         now: Date,
     ): GroceryProduct {
         const product = GroceryProduct.create(input, now);
-        const missingAtHome = missingIn === GroceryListKindEnum.HOME;
+        const missingAtHome =
+            missingIn !== null && !missingIn.isHomeOf(input.ownerId);
         const data = { ...product.fact(), missingAtHome };
         product.addDomainEvent(
             new GroceryProductCreatedEvent(
@@ -96,14 +93,15 @@ export class GroceryProduct extends AggregateRoot {
         this.record(GroceryProductDeletedEvent, userId, now);
     }
 
-    // R2: « il manque » is a row of the list, not a state; R1, R13 of messaging: only « Chez nous » is told.
+    // R2: « il manque » is a row of the list, not a state. R13 of messaging, decision 0087: only a gesture in the home of
+    // the other partner is told; one's own list tells nobody.
     markMissingIn(userId: string, list: GroceryList, now: Date): void {
-        if (list.kind !== GroceryListKindEnum.HOME) return;
+        if (list.isHomeOf(userId)) return;
         this.record(GroceryProductMarkedMissingEvent, userId, now);
     }
 
     unmarkMissingIn(userId: string, list: GroceryList, now: Date): void {
-        if (list.kind !== GroceryListKindEnum.HOME) return;
+        if (list.isHomeOf(userId)) return;
         this.record(GroceryProductUnmarkedMissingEvent, userId, now);
     }
 

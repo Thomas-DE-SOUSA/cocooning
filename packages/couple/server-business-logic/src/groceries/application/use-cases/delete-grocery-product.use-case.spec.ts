@@ -11,7 +11,7 @@ import {
     PARTNER_B,
 } from '../../__tests__/fixtures/groceries-test.data';
 
-const { HOME, MINE } = GroceryListKindEnum;
+const { MINE, PARTNER } = GroceryListKindEnum;
 
 describe('Feature: delete a product (R7)', () => {
     let ctx: GroceriesTestContext;
@@ -23,7 +23,7 @@ describe('Feature: delete a product (R7)', () => {
         const aisle = ctx.givenAisleOf(AS_A);
         tuna = ctx.givenProductOf(AS_A, aisle, 'Thon');
         corn = ctx.givenProductOf(AS_A, aisle, 'Maïs');
-        await ctx.givenMissing(AS_A, HOME, tuna);
+        await ctx.givenMissing(AS_A, PARTNER, tuna);
         await ctx.givenMissing(AS_A, MINE, tuna);
         await ctx.givenMissing(AS_B, MINE, tuna);
         await ctx.givenMissing(AS_B, MINE, corn);
@@ -35,7 +35,7 @@ describe('Feature: delete a product (R7)', () => {
             .deleteGroceryProductUseCase()
             .execute(context, { productId: tuna.id.getValue() });
 
-    it('takes it out of the three lists in one transaction and tells every list', async () => {
+    it('takes it out of both lists in one transaction and tells every list', async () => {
         await expect(remove()).resolves.toBeUndefined();
         expect(
             ctx.productRepository.storedSnapshots.map(({ id }) => id),
@@ -61,7 +61,7 @@ describe('Feature: delete a product (R7)', () => {
             code: GroceriesExceptionCodeEnum.GROCERY_PRODUCT_NOT_FOUND,
         });
         expect(ctx.productRepository.storedSnapshots).toHaveLength(2);
-        expect(ctx.missingProductRepository.storedRows).toHaveLength(4);
+        expect(ctx.missingProductRepository.storedRows).toHaveLength(3);
         expect(ctx.liveNotifier.changes).toEqual([]);
     });
 });

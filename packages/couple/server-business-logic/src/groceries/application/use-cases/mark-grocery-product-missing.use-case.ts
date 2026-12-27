@@ -1,10 +1,10 @@
 import type { GroceryListKind } from '@cocooning/couple-shared-kernel/enums';
-import type { ExecutionContext } from '@cocooning/shared-kernel/domain';
 import type { DateTimeProvider } from '@cocooning/shared-kernel/ports';
 import { changeOfList } from '../../domain/models/grocery-change';
 import type { GroceryLiveNotifier } from '../../domain/ports/grocery-live-notifier';
 import type { GroceryMissingProductRepository } from '../../domain/ports/grocery-missing-product.repository';
 import type { GroceryProductPreconditionService } from '../../domain/services/grocery-product-precondition.service';
+import type { GroceriesExecutionContext } from '../../domain/models/groceries-execution-context';
 import { GroceryList } from '../../domain/value-objects/grocery-list.vo';
 
 export type MarkGroceryProductMissingCommand = {
@@ -22,7 +22,7 @@ export class MarkGroceryProductMissingUseCase {
     ) {}
 
     async execute(
-        context: ExecutionContext,
+        context: GroceriesExecutionContext,
         command: MarkGroceryProductMissingCommand,
     ): Promise<void> {
         const product = await this.productPreconditionService.loadProduct(

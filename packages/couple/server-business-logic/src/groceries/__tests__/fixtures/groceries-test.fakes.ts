@@ -6,6 +6,7 @@ import {
     InMemoryUnitOfWork,
 } from '@cocooning/shared-kernel/testing';
 import { GroceryAisle } from '../../domain/models/grocery-aisle.aggregate';
+import type { GroceriesExecutionContext } from '../../domain/models/groceries-execution-context';
 import { GroceryProduct } from '../../domain/models/grocery-product.aggregate';
 import { GroceryAislePreconditionService } from '../../domain/services/grocery-aisle-precondition.service';
 import { GroceryProductPreconditionService } from '../../domain/services/grocery-product-precondition.service';
@@ -89,7 +90,7 @@ export class GroceriesTestFakes {
 
     // « Il manque » in a list of the context, marked by its partner at the clock.
     async givenMissing(
-        context: ExecutionContext,
+        context: GroceriesExecutionContext,
         kind: GroceryListKind,
         product: GroceryProduct,
     ): Promise<void> {

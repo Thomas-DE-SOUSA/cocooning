@@ -13,7 +13,7 @@ import type {
 
 const INITIAL_VERSION = 1;
 
-// R5, R8: an aisle of the couple, the same in the three lists, at its place in the order of the shop. Its facts are told
+// R5, R8: an aisle of the couple, the same in both lists, at its place in the order of the shop. Its facts are told
 // to the other partner (decision 0081); the live signal is sent by the use cases.
 export class GroceryAisle extends AggregateRoot {
     private constructor(private readonly props: GroceryAisleProps) {
