@@ -52,8 +52,8 @@ Je tape un nom : l'app propose les produits du couple qui le contiennent, sans c
 
 Les deux partenaires renomment un produit ou le changent de rayon. Supprimer un produit le retire des trois listes, après une confirmation.
 
-- Source : décision 0077. Validée par : Thomas De Sousa, 2026-12-09 (« go »).
-- Dans le code : `EditGroceryProductUseCase` (`PUT /grocery-products/:productId`, `GroceryProduct.edit`) ; `DeleteGroceryProductUseCase` (`DELETE`) retire les lignes des trois listes puis le produit dans une transaction. La confirmation est à l'écran. Écran : dans « Rayons », un produit s'ouvre dans une feuille (nom, rayon, « Supprimer des trois listes » après confirmation, `GroceryProductSheetContainer`) ; « ＋ Produit » en crée un, « on l'a » partout.
+- Source : décision 0077, écran de la liste : décision 0085. Validée par : Thomas De Sousa, 2026-12-09 (« go »).
+- Dans le code : `EditGroceryProductUseCase` (`PUT /grocery-products/:productId`, `GroceryProduct.edit`) ; `DeleteGroceryProductUseCase` (`DELETE`) retire les lignes des trois listes puis le produit dans une transaction. La confirmation est à l'écran. Écran : dans « Rayons », un produit s'ouvre dans une feuille (nom, rayon, « Supprimer des trois listes » après confirmation, `GroceryProductSheetContainer`) ; « ＋ Produit » en crée un, « on l'a » partout. Dans la liste, un appui long sur un produit propose « Modifier » (la même feuille) ou « Supprimer le produit » (`GroceryProductActionsContainer`, [décision 0085](../../decisions/frontend/0085-appui-long-sur-un-produit.md)).
 
 ### R8. Les rayons se rangent dans l'ordre du magasin
 

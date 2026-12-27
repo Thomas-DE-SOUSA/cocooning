@@ -85,6 +85,10 @@
         "empty": "Aucun produit dans ce rayon.",
         "newAisle": "Nouveau rayon"
     },
+    "productActions": {
+        "description": "Modifier ce produit ou le supprimer des trois listes.",
+        "edit": "Modifier"
+    },
     "productSheet": {
         "createTitle": "Nouveau produit",
         "editTitle": "Produit",

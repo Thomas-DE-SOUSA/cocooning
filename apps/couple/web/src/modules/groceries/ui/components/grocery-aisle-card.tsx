@@ -6,12 +6,14 @@ import type {
 } from '@cocooning/couple-client-business-logic/groceries';
 import { Card, cn } from '@cocooning/design-system';
 import { useTranslation } from 'react-i18next';
+import type { LongPressHandlers } from '@/shared/application/long-press/long-press-handlers';
 import { GROCERIES_NAMESPACE } from '../../data/groceries-i18n-namespace';
 import { GroceryProductRow } from './grocery-product-row';
 
 type Props = {
     readonly aisle: GroceryAisleSection;
     readonly highlightedProductId: string | null;
+    readonly pressHandlersOf: (productId: string) => LongPressHandlers;
     readonly onToggleFold: (aisle: GroceryAisleSection) => void;
     readonly onToggleProduct: (product: GroceryListProduct) => void;
 };
@@ -58,6 +60,9 @@ export function GroceryAisleCard(props: Props) {
                             isHighlighted={
                                 product.productId === props.highlightedProductId
                             }
+                            pressHandlers={props.pressHandlersOf(
+                                product.productId,
+                            )}
                             onToggle={props.onToggleProduct}
                         />
                     ))}
