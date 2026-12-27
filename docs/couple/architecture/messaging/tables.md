@@ -98,7 +98,7 @@ Les réglages de chaque partenaire (R18, modèle `NotificationPreference`, fichi
 
 ## `messaging_notification_digest`
 
-Les regroupements des notifications (R16, modèle `NotificationDigest`, fichier `messaging-notification-digest.prisma`), créés par la migration `20261210120000_messaging_notification_digest` ([décision 0081](../../decisions/messaging/0081-modele-des-notifications-communes.md)). Seul le relais l'écrit, dans sa transaction : pas de version. Un regroupement n'est jamais supprimé, il est vidé (`count` 0, `names` vide) après son envoi : sa ligne garde `last_sent_at`, qui limite l'écriture d'une note à une notification par heure, et ne compte qu'une ligne par destinataire et par clé (deux pour « Chez nous », deux par note écrite).
+Les regroupements des notifications (R16, modèle `NotificationDigest`, fichier `messaging-notification-digest.prisma`), créés par la migration `20261210120000_messaging_notification_digest` ([décision 0081](../../decisions/messaging/0081-modele-des-notifications-communes.md)). Seul le relais l'écrit, dans sa transaction : pas de version. Un regroupement n'est jamais supprimé, il est vidé (`count` 0, `names` vide) après son envoi : sa ligne garde `last_sent_at`, qui limite l'écriture d'une note à une notification par heure, et ne compte qu'une ligne par destinataire et par clé (deux pour les courses, une par maison, deux par note écrite).
 
 | Colonne | Type | Rôle |
 |---|---|---|

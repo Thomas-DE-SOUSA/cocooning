@@ -8,7 +8,8 @@ export const NOTE_WRITING_NOTIFICATION_MIN_INTERVAL_MS = 60 * 60 * 1000;
 export const NOTIFICATION_DIGEST_MAX_NAMES = 3;
 // R16: the key of the writing in a note, `NOTE:<noteId>`.
 export const NOTE_WRITING_DIGEST_KEY_PREFIX = 'NOTE:';
-// R16: the products to buy in « Chez nous », and the changes of the products and aisles of the couple.
+// R16: the products to buy in my home, put there by the other partner (decision 0087), and the changes of the
+// products and aisles of the couple.
 export const GROCERIES_HOME_DIGEST_KEY = 'GROCERIES:HOME';
 export const GROCERIES_CATALOG_DIGEST_KEY = 'GROCERIES:CATALOG';
 
