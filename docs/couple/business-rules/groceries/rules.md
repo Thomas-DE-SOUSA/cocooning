@@ -1,19 +1,20 @@
 # Règles des courses
 
-Ce que le couple veut que les courses de l'onglet Listes imposent : les listes « Chez nous » et « Chez moi », les rayons, les produits, « il manque » et « on l'a ». À lire avant de toucher au contexte `groceries`. Les listes comme « Noël » sont des notes : [règles des listes](../notes/rules/lists.md). Le lot serveur de la [décision 0078](../../decisions/groceries/0078-modele-des-courses.md) construit R1 à R3 et R5 à R10 côté serveur ; le lot client ajoute R3, R4, R6 et R10 sur le téléphone ; l'écran les montre ([décision 0079](../../decisions/frontend/0079-ecran-des-courses.md)). Chaque lot ajoute ses lignes « Dans le code ».
+Ce que le couple veut que les courses de l'onglet Listes imposent : les listes « Chez moi » et « Chez mon âme sœur », les rayons, les produits, « il manque » et « on l'a ». À lire avant de toucher au contexte `groceries`. Les listes comme « Noël » sont des notes : [règles des listes](../notes/rules/lists.md). Le lot serveur de la [décision 0078](../../decisions/groceries/0078-modele-des-courses.md) construit R1 à R3 et R5 à R10 côté serveur ; le lot client ajoute R3, R4, R6 et R10 sur le téléphone ; l'écran les montre ([décision 0079](../../decisions/frontend/0079-ecran-des-courses.md)). Chaque lot ajoute ses lignes « Dans le code ».
 
 ## Les listes
 
-### R1. Chez nous est à nous deux, Chez moi à moi seul
+### R1. Une liste par maison, que nous changeons tous les deux
 
-Le couple a une liste « Chez nous », que nous voyons et changeons tous les deux. Chaque partenaire a sa liste « Chez moi », que l'autre ne voit jamais, nulle part. Ces trois listes existent dès que le couple est formé ; on ne les crée ni ne les supprime.
+Chaque partenaire a la liste de chez lui. Sur mon téléphone, la mienne s'appelle « Chez moi » et celle de l'autre « Chez mon âme sœur ». Nous voyons et changeons tous les deux les deux listes ; aucune n'est secrète. Ces deux listes existent dès que le couple est formé ; on ne les crée ni ne les supprime.
 
-- Source : [décision 0077](../../decisions/0077-onglet-listes-courses-par-rayon.md). Validée par : Thomas De Sousa, 2026-12-09 (« go »).
-- Dans le code : `GroceryList.of(kind, context)` fait de `MINE` la liste de qui appelle (`partner_id`), de `HOME` celle du couple (`partner_id` nul) ; aucune route ne nomme un partenaire, et `GroceryMissingProductRepository` filtre chaque lecture, écriture et compte sur cette liste (`findByList`, `mark`, `unmark`, `countMissing`). Les trois listes ne sont pas stockées. Les routes demandent un couple formé (`GroceriesCoupleGuardService`, `GROCERY_COUPLE_NOT_PAIRED`, 404). Écran ([décision 0079](../../decisions/frontend/0079-ecran-des-courses.md)) : deux cartes en haut de l'onglet Listes, « Chez nous » « À nous deux » et « Chez moi » « Rien qu'à moi » avec un cadenas (`GroceryListsCardsView`), chacune vers sa page `/lists/groceries/HOME` ou `/lists/groceries/MINE` ; la présence de l'autre n'est montrée que sur « Chez nous ».
+- Source : [décision 0077](../../decisions/0077-onglet-listes-courses-par-rayon.md), remplacée pour les listes par la [décision 0086](../../decisions/groceries/0086-une-liste-par-maison.md). Validée par : Thomas De Sousa, 2026-12-09 (« go ») et 2026-12-27.
+- Le code suit encore l'ancienne règle : [écart groceries 002](../../gaps/groceries.md).
+- Dans le code (règle de la décision 0077) : `GroceryList.of(kind, context)` fait de `MINE` la liste de qui appelle (`partner_id`), de `HOME` celle du couple (`partner_id` nul) ; aucune route ne nomme un partenaire, et `GroceryMissingProductRepository` filtre chaque lecture, écriture et compte sur cette liste (`findByList`, `mark`, `unmark`, `countMissing`). Les trois listes ne sont pas stockées. Les routes demandent un couple formé (`GroceriesCoupleGuardService`, `GROCERY_COUPLE_NOT_PAIRED`, 404). Écran ([décision 0079](../../decisions/frontend/0079-ecran-des-courses.md)) : deux cartes en haut de l'onglet Listes, « Chez nous » « À nous deux » et « Chez moi » « Rien qu'à moi » avec un cadenas (`GroceryListsCardsView`), chacune vers sa page `/lists/groceries/HOME` ou `/lists/groceries/MINE` ; la présence de l'autre n'est montrée que sur « Chez nous ».
 
 ### R2. Un produit est « il manque » ou « on l'a »
 
-Dans une liste, chaque produit du couple est soit barré (on l'a), soit décoché (il manque). Je coche un produit, il se barre ; je le décoche, il manque. Il ne quitte jamais la liste. Un produit qui manque chez nous ne dit rien de « Chez moi », et l'inverse.
+Dans une liste, chaque produit du couple est soit barré (on l'a), soit décoché (il manque). Je coche un produit, il se barre ; je le décoche, il manque. Il ne quitte jamais la liste. Un produit qui manque chez moi ne dit rien de chez mon âme sœur, et l'inverse.
 
 - Source : décision 0077 (« on barre tout, ça veut dire qu'on a tout »). Validée par : Thomas De Sousa, 2026-12-09 (« go »).
 - Dans le code : « il manque » est une ligne de `grocery_missing_product`, « on l'a » son absence ; `MarkGroceryProductMissingUseCase` (`PUT /grocery-lists/:kind/missing/:productId`) et `UnmarkGroceryProductMissingUseCase` (`DELETE`) sont idempotents (clé `grocery_missing_product_key` en `NULLS NOT DISTINCT`, `createMany` avec `skipDuplicates`) ; le premier qui marque est gardé. Écran : un toucher sur une ligne la barre ou la décoche tout de suite (optimiste, `useGroceryList`), puis `PUT` ou `DELETE` ; un refus la remet et le dit en toast. Un produit qui manque a un rond à l'accent et un nom en gras, un produit qu'on a un rond plein et un nom barré (`GroceryProductRow`).
@@ -36,7 +37,7 @@ Je touche le titre d'un rayon : il se replie en une ligne qui dit combien il y a
 
 ### R5. Rayons et produits sont communs au couple
 
-Les rayons et leurs produits sont les mêmes pour « Chez nous » et pour nos deux « Chez moi ». Un produit appartient à un seul rayon. Un produit que j'ajoute depuis « Chez moi » est proposé aussi à l'autre ; l'autre ne sait jamais s'il me manque.
+Les rayons et leurs produits sont les mêmes pour nos deux listes. Un produit appartient à un seul rayon. Un produit que j'ajoute depuis une liste est proposé aussi dans l'autre.
 
 - Source : décision 0077. Validée par : Thomas De Sousa, 2026-12-09 (« go »).
 - Dans le code : `GroceryAisle` et `GroceryProduct` n'ont qu'un `coupleId`, sans liste ; un produit a un seul `aisleId` (clé étrangère `RESTRICT`). `GetGroceryListUseCase` rend tous les produits du couple dans chaque liste. Écran : « Rayons » lit une liste, qui porte tous les rayons et produits du couple (`presentGroceryAisles`).
@@ -50,9 +51,10 @@ Je tape un nom : l'app propose les produits du couple qui le contiennent, sans c
 
 ### R7. Un produit se renomme, change de rayon et se supprime
 
-Les deux partenaires renomment un produit ou le changent de rayon. Supprimer un produit le retire des trois listes, après une confirmation.
+Les deux partenaires renomment un produit ou le changent de rayon. Supprimer un produit le retire des deux listes, après une confirmation.
 
-- Source : décision 0077, écran de la liste : décision 0085. Validée par : Thomas De Sousa, 2026-12-09 (« go »).
+- Source : décision 0077, écran de la liste : décision 0085, deux listes : décision 0086. Validée par : Thomas De Sousa, 2026-12-09 (« go ») et 2026-12-27.
+- Le code suit encore l'ancienne règle : [écart groceries 002](../../gaps/groceries.md).
 - Dans le code : `EditGroceryProductUseCase` (`PUT /grocery-products/:productId`, `GroceryProduct.edit`) ; `DeleteGroceryProductUseCase` (`DELETE`) retire les lignes des trois listes puis le produit dans une transaction. La confirmation est à l'écran. Écran : dans « Rayons », un produit s'ouvre dans une feuille (nom, rayon, « Supprimer des trois listes » après confirmation, `GroceryProductSheetContainer`) ; « ＋ Produit » en crée un, « on l'a » partout. Dans la liste, un appui long sur un produit propose « Modifier » (la même feuille) ou « Supprimer le produit » (`GroceryProductActionsContainer`, [décision 0085](../../decisions/frontend/0085-appui-long-sur-un-produit.md)).
 
 ### R8. Les rayons se rangent dans l'ordre du magasin
@@ -73,9 +75,9 @@ Quand l'onglet arrive, ou quand un couple se forme, le couple a les rayons et le
 
 ### R10. Les changements de l'autre arrivent tout de suite
 
-Pendant que nous sommes tous les deux sur « Chez nous », je vois « Ton âme sœur est là », et ce que l'autre coche, décoche ou ajoute arrive tout de suite, surligné un instant (« Toi, à l'instant »). Rayons et produits changés par l'autre arrivent de la même façon.
+Pendant que nous sommes tous les deux sur la même liste, je vois « Ton âme sœur est là », et ce que l'autre coche, décoche ou ajoute arrive tout de suite, surligné un instant (« Toi, à l'instant »). Rayons et produits changés par l'autre arrivent de la même façon.
 
-- Source : décision 0077 (« c'est indispensable, il faut voir en direct »). Validée par : Thomas De Sousa, 2026-12-09 (« go »).
+- Source : décision 0077 (« c'est indispensable, il faut voir en direct »), les deux listes : décision 0086. Validée par : Thomas De Sousa, 2026-12-09 (« go ») et 2026-12-27. Le code suit encore l'ancienne règle : [écart groceries 002](../../gaps/groceries.md).
 - Dans le code : après chaque écriture validée, le use case appelle `GroceryLiveNotifier` ; `GroceryLiveStreams` envoie sur `GET /grocery-lists/:kind/live` (SSE) `CHANGED` (`productId`, `actorId`) et `PRESENCE` (`partnerPresent`), « Chez nous » aux deux, « Chez moi » à son partenaire seul ([le signal en direct](../../architecture/groceries/live.md)). Sur le téléphone, le port `GroceryLiveGateway` (adaptateur `EventSource` du web, messages lus par `parseGroceryLiveEvent`) et `WatchGroceryListUseCase` écoutent une liste ; `groceryHighlightOf(event, viewerId)` donne le produit changé par l'autre à surligner et `groceryPartnerPresenceOf` « Ton âme sœur est là ». La durée du surlignage est à l'écran. Écran : le navigateur ouvre le flux par le route handler `/api/grocery-lists/:kind/live`, qui le relaie de l'API sans tampon ; chaque `CHANGED` et chaque reconnexion relisent la liste par une server action, sans recharger la page ; « Ton âme sœur est là » au centre de l'en-tête, la ligne changée par l'autre surlignée trois secondes avec « Toi, à l'instant » (`useGroceryLive`, `presentGroceryLiveChange`, qui apprend l'identifiant du téléphone par le signal de son propre geste).
 
 ## Rayons et produits de départ
@@ -97,7 +99,7 @@ Pendant que nous sommes tous les deux sur « Chez nous », je vois « Ton âme s
 
 | Situation | Ce qui s'applique |
 |---|---|
-| Ouvrir ou changer le « Chez moi » de l'autre | Impossible : aucune route ne le nomme, `MINE` est toujours celui de qui appelle (R1) |
+| Ouvrir ou changer la liste de l'autre | Permis : c'est « Chez mon âme sœur » (R1, décision 0086 ; le code le refuse encore, écart groceries 002) |
 | Créer un produit au nom d'un produit existant | Refusé, `GROCERY_PRODUCT_NAME_TAKEN` (409) avec son `productId`, l'app propose le produit existant (R6) |
 | Créer un produit sans rayon ou dans un rayon inconnu | Refusé, 422 ou `GROCERY_AISLE_NOT_FOUND` (404) (R6) |
 | Supprimer un rayon qui a des produits | Refusé, `GROCERY_AISLE_NOT_EMPTY` (409) avec `productCount` (R8) |

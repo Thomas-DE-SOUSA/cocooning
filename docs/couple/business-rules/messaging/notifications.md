@@ -14,7 +14,7 @@ Quand mon âme sœur ajoute, modifie, supprime, coche ou fait quelque chose de c
 | Agenda | un événement commun ajouté, modifié ou supprimé ; une tâche commune ajoutée, modifiée, supprimée ou cochée |
 | Wishlist | une envie de sa liste ajoutée, modifiée ou supprimée ; une de mes envies mise de côté, remise ou retirée (comme aujourd'hui) |
 | Dates | un date de « Nos dates » ajouté, modifié ou supprimé ; « On l'a fait », « On y retourne » ; un souvenir modifié ; une photo ajoutée |
-| Courses | « Chez nous » : un produit qui manque ou qu'on a ; un produit ou un rayon ajouté, modifié ou supprimé |
+| Courses | ma liste « Chez moi », changée par l'autre : un produit qui manque ou qu'on a ; un produit ou un rayon ajouté, modifié ou supprimé |
 | Listes et notes | une liste ou une note commune créée, partagée ou supprimée ; de l'écriture dans une liste ou une note commune |
 
 - Dans le code (serveur B) : chaque contexte écrit ses gestes dans son outbox, dans la transaction du geste ; le relais les lit toutes (`note_event`, `agenda_event`, `messaging_event`, `wishlist_event`, `outing_event`, `grocery_event`) et `pushNotificationsOf` (`messaging/domain/models/push-notification-plan.ts`) en fait une notification par la table de chaque contexte (`push-notification-rules-agenda.ts`, `-wishlist.ts`, `-outings.ts`, `-notes.ts`, `-groceries.ts`). Agenda : `CalendarEventCreatedEvent`, `CalendarEventSharedEvent`, `CalendarEventEditedEvent`, `CalendarEventDeletedEvent`, `CalendarTaskCreatedEvent`, `CalendarTaskEditedEvent`, `CalendarTaskDeletedEvent`, `CalendarTaskCheckedEvent`. Wishlist : `WishCreatedEvent` (`WISH_ADDED`), `WishEditedEvent`, `WishWithdrawnEvent` (`WISH_DELETED`, ou `WISH_WITHDRAWN` pour qui l'avait prise), et la mise de côté comme avant. Dates : `OutingCreatedEvent`, `OutingSharedEvent`, `OutingEditedEvent`, `OutingDeletedEvent`, `OutingMarkedDoneEvent`, `OutingRevisitedEvent`, `OutingMemoryEditedEvent`, `OutingPhotoAddedEvent` (photo nouvelle d'un date ou d'un souvenir). Listes et notes : `NoteCreatedEvent`, `NoteSharedEvent`, `NoteDeletedEvent`, `NoteWrittenEvent` (écrit par `SaveNoteDocumentUseCase` au nom de la connexion qui enregistre). Courses : les événements `groceries.*` de `grocery_event` (produit marqué, retrouvé, créé, modifié, supprimé ; rayon créé, renommé, supprimé ; ordre des rayons). Un geste qui ne change rien (marquer un produit qui manque déjà) n'écrit aucun événement.
@@ -27,12 +27,12 @@ Je ne suis jamais prévenu de ce que l'autre garde pour soi :
 - ses idées de cadeau ;
 - ce qu'il ou elle met de côté dans ma liste d'envies ;
 - ses dates, listes, notes, événements et tâches privés ;
-- son « Chez moi ».
+- ce qu'il ou elle change dans sa propre liste de courses (décision 0086).
 
 Une chose qui devient privée ne prévient pas, comme si elle disparaissait.
 
 - Dans le code (serveur B) : les événements disent la visibilité après le geste, et chaque règle d'une chose qui peut être privée n'envoie que pour `SHARED` (`createdWith`) : un événement, une tâche, un date, une liste ou une note privés, ou rendus privés, ne préviennent personne. Une idée de cadeau n'écrit aucun événement, un « Je m'en occupe » (`WishClaimCreatedEvent`) n'a pas de règle. Un « Chez moi » n'écrit jamais d'événement : `GroceryProduct.markMissingIn` et `unmarkMissingIn` n'enregistrent rien pour `MINE`, et un produit créé ne dit que `missingAtHome`.
-- Source : décision 0080, [règles des envies](../wishlist/rules.md). Validée par : Thomas De Sousa, 2026-12-10 (« allez go »).
+- Source : décision 0080, [règles des envies](../wishlist/rules.md), courses : décision 0086. Validée par : Thomas De Sousa, 2026-12-10 (« allez go ») et 2026-12-27. Pour les courses, le code suit encore l'ancienne règle : [écart groceries 002](../../gaps/groceries.md).
 
 ### R14. Jamais mes propres gestes
 
@@ -52,7 +52,7 @@ La notification dit la catégorie, ce qui s'est passé et le nom de la chose : �
 
 ### R16. Regroupé quand les gestes s'enchaînent
 
-- **Courses** : les gestes de l'autre sur « Chez nous » font une seule notification, deux minutes après son dernier geste : « Chez nous a été modifiée : Ton âme sœur a ajouté 3 produits à acheter : Lait, Déodorant, Lavettes microfibre. » Trois noms au plus, puis « et N autres ».
+- **Courses** : les gestes de l'autre sur ma liste font une seule notification, deux minutes après son dernier geste : « Chez moi a été modifiée : Ton âme sœur a ajouté 3 produits à acheter : Lait, Déodorant, Lavettes microfibre. » Trois noms au plus, puis « et N autres » (décision 0086). Le code suit encore l'ancienne règle : [écart groceries 002](../../gaps/groceries.md).
 - **Écriture** : écrire dans une note ou une liste commune fait une notification quand l'autre s'arrête d'écrire, au plus une par heure et par note : « Noël a été modifiée ».
 - **Le reste** : une notification par geste.
 
@@ -62,7 +62,7 @@ La notification dit la catégorie, ce qui s'est passé et le nom de la chose : �
 
 ### R17. Toucher la notification ouvre la chose
 
-Je touche la notification : l'app ouvre l'envie, le date, le jour de l'agenda, la liste, la note ou « Chez nous ». Une chose supprimée ouvre son onglet.
+Je touche la notification : l'app ouvre l'envie, le date, le jour de l'agenda, la liste, la note ou ma liste de courses « Chez moi » (décision 0086). Une chose supprimée ouvre son onglet.
 
 - Dans le code (serveur A) : `path` est une route de `WebRouterEnum` (`notification-paths.ts`) : `/messages` pour un mot, une photo et l'invitation ; `/agenda?day=` le jour de l'événement quand ses données le disent, sinon `/agenda` (rappel d'une tâche compris) ; `/lists/<noteId>` pour une note partagée (seule page d'une note dans la PWA, décision 0065) ; `/wishlist` pour une envie mise de côté, remise ou retirée. Serveur B : `/wishlist/<wishId>` pour une envie ajoutée ou modifiée, `/wishlist` supprimée ; `/dates/<outingId>` pour un date, `/dates` supprimé ; `/agenda?day=` le jour d'un événement ou d'une tâche, modifiés ou supprimés compris ; `/lists/<noteId>` pour une liste ou une note, `/lists` supprimée ; `/lists/groceries/HOME` pour « Chez nous », `/lists/groceries/HOME/aisles` pour les rayons (`notification-paths.ts`). Le service worker ouvre `path` (`notificationUrlOf` n'accepte qu'une route de l'app), sinon l'onglet du genre.
 - Source : décision 0080. Validée par : Thomas De Sousa, 2026-12-10 (« allez go »).
