@@ -104,7 +104,7 @@ describe('Feature: the Prisma adapters of the groceries (decision 0078)', () => 
         await expect(
             missing.mark(
                 COUPLE_ID,
-                [GroceryList.home()],
+                [GroceryList.homeOf(PARTNER_A)],
                 {
                     productId: corn.id.getValue(),
                     markedBy: PARTNER_A,
@@ -115,13 +115,13 @@ describe('Feature: the Prisma adapters of the groceries (decision 0078)', () => 
         ).rejects.toMatchObject({ code: 'GROCERY_PRODUCT_NOT_FOUND' });
     });
 
-    it('R1, R5: gives nothing to another couple, and the « Chez moi » of one partner to him alone', async () => {
+    it('R1, R5: gives nothing to another couple, and the home of one partner to its list alone', async () => {
         const aisle = await anAisle();
         const corn = aProduct(aisle);
         await products.save(corn);
         await missing.mark(
             COUPLE_ID,
-            [GroceryList.mineOf(PARTNER_A), GroceryList.home()],
+            [GroceryList.homeOf(PARTNER_A)],
             {
                 productId: corn.id.getValue(),
                 markedBy: PARTNER_A,
@@ -134,33 +134,44 @@ describe('Feature: the Prisma adapters of the groceries (decision 0078)', () => 
         ).resolves.toBeNull();
         await expect(products.findAll(OTHER_COUPLE_ID)).resolves.toEqual([]);
         await expect(
-            missing.findByList(COUPLE_ID, GroceryList.mineOf(PARTNER_B)),
+            missing.findByList(COUPLE_ID, GroceryList.homeOf(PARTNER_B)),
         ).resolves.toEqual([]);
         await expect(
-            missing.findByList(OTHER_COUPLE_ID, GroceryList.home()),
+            missing.findByList(OTHER_COUPLE_ID, GroceryList.homeOf(PARTNER_A)),
         ).resolves.toEqual([]);
         await expect(
-            missing.countMissing(COUPLE_ID, PARTNER_B),
-        ).resolves.toEqual({ home: 1, mine: 0 });
+            missing.countMissing(
+                COUPLE_ID,
+                GroceryList.homeOf(PARTNER_B),
+                GroceryList.homeOf(PARTNER_A),
+            ),
+        ).resolves.toEqual({ mine: 0, partner: 1 });
         await expect(
-            missing.countMissing(COUPLE_ID, PARTNER_A),
-        ).resolves.toEqual({ home: 1, mine: 1 });
+            missing.countMissing(
+                COUPLE_ID,
+                GroceryList.homeOf(PARTNER_A),
+                GroceryList.homeOf(PARTNER_B),
+            ),
+        ).resolves.toEqual({ mine: 1, partner: 0 });
     });
 
-    it('R1: the database refuses a « Chez nous » row with a partner', async () => {
+    it('R2, decision 0087: the database keeps one row per home and product', async () => {
         const aisle = await anAisle();
         const corn = aProduct(aisle);
         await products.save(corn);
+        const row = {
+            coupleId: COUPLE_ID,
+            partnerId: PARTNER_A,
+            productId: corn.id.getValue(),
+            markedBy: PARTNER_A,
+            markedAt: NOW,
+        };
+        await groceries.prisma.current.groceryMissingProduct.create({
+            data: row,
+        });
         await expect(
             groceries.prisma.current.groceryMissingProduct.create({
-                data: {
-                    coupleId: COUPLE_ID,
-                    listKind: 'HOME',
-                    partnerId: PARTNER_A,
-                    productId: corn.id.getValue(),
-                    markedBy: PARTNER_A,
-                    markedAt: NOW,
-                },
+                data: { ...row, markedBy: PARTNER_B },
             }),
         ).rejects.toThrow();
     });

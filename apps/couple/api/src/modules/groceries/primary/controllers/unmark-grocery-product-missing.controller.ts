@@ -10,10 +10,12 @@ import {
     type GroceryMissingProductParamsRequest,
     GroceryMissingProductParamsRequestSchema,
 } from '@cocooning/couple-contract/groceries';
-import { UnmarkGroceryProductMissingUseCase } from '@cocooning/couple-server-business-logic/groceries';
+import {
+    UnmarkGroceryProductMissingUseCase,
+    type GroceriesExecutionContext,
+} from '@cocooning/couple-server-business-logic/groceries';
 import { ApiRouterEnum } from '@cocooning/couple-shared-kernel/routers';
 import { ZodValidationPipe } from '@cocooning/server-infrastructure/nest';
-import type { ExecutionContext } from '@cocooning/shared-kernel/domain';
 import { CurrentCouple, GroceriesCoupleGuard } from '../couple';
 
 // R2: « on l'a » in one list, idempotent; the product stays, struck through.
@@ -27,7 +29,7 @@ export class UnmarkGroceryProductMissingController {
     @Delete(ApiRouterEnum.GROCERY_MISSING_PRODUCT_UNMARK)
     @HttpCode(HttpStatus.NO_CONTENT)
     async handle(
-        @CurrentCouple() couple: ExecutionContext,
+        @CurrentCouple() couple: GroceriesExecutionContext,
         @Param(new ZodValidationPipe(GroceryMissingProductParamsRequestSchema))
         params: GroceryMissingProductParamsRequest,
     ): Promise<void> {

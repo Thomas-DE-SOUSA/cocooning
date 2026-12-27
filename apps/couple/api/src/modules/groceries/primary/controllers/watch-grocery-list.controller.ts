@@ -9,9 +9,9 @@ import {
     type GroceryListParamsRequest,
     GroceryListParamsRequestSchema,
 } from '@cocooning/couple-contract/groceries';
+import type { GroceriesExecutionContext } from '@cocooning/couple-server-business-logic/groceries';
 import { ApiRouterEnum } from '@cocooning/couple-shared-kernel/routers';
 import { ZodValidationPipe } from '@cocooning/server-infrastructure/nest';
-import type { ExecutionContext } from '@cocooning/shared-kernel/domain';
 import type { Observable } from 'rxjs';
 import { GroceryLiveStreams } from '../../secondary/live';
 import { CurrentCouple, GroceriesCoupleGuard } from '../couple';
@@ -25,7 +25,7 @@ export class WatchGroceryListController {
 
     @Sse(ApiRouterEnum.GROCERY_LIST_LIVE)
     handle(
-        @CurrentCouple() couple: ExecutionContext,
+        @CurrentCouple() couple: GroceriesExecutionContext,
         @Param(new ZodValidationPipe(GroceryListParamsRequestSchema))
         params: GroceryListParamsRequest,
     ): Observable<MessageEvent> {

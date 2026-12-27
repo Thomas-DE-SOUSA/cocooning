@@ -16,7 +16,7 @@ import { ZodValidationPipe } from '@cocooning/server-infrastructure/nest';
 import type { ExecutionContext } from '@cocooning/shared-kernel/domain';
 import { CurrentCouple, GroceriesCoupleGuard } from '../couple';
 
-// R7: a product leaves the three lists.
+// R7: a product leaves both lists.
 @Controller()
 @UseGuards(GroceriesCoupleGuard)
 export class DeleteGroceryProductController {

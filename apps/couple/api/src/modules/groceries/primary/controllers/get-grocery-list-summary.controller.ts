@@ -3,10 +3,12 @@ import {
     type GroceryListSummaryResponse,
     GroceryListSummaryResponseSchema,
 } from '@cocooning/couple-contract/groceries';
-import { GetGroceryListSummaryUseCase } from '@cocooning/couple-server-business-logic/groceries';
+import {
+    GetGroceryListSummaryUseCase,
+    type GroceriesExecutionContext,
+} from '@cocooning/couple-server-business-logic/groceries';
 import { ApiRouterEnum } from '@cocooning/couple-shared-kernel/routers';
 import { ZodResponse } from '@cocooning/server-infrastructure/nest';
-import type { ExecutionContext } from '@cocooning/shared-kernel/domain';
 import { CurrentCouple, GroceriesCoupleGuard } from '../couple';
 import { toGroceryListSummaryResponse } from '../mappers';
 
@@ -21,7 +23,7 @@ export class GetGroceryListSummaryController {
     @Get(ApiRouterEnum.GROCERY_LIST_SUMMARY)
     @UseInterceptors(ZodResponse(GroceryListSummaryResponseSchema))
     async handle(
-        @CurrentCouple() couple: ExecutionContext,
+        @CurrentCouple() couple: GroceriesExecutionContext,
     ): Promise<GroceryListSummaryResponse> {
         return toGroceryListSummaryResponse(
             await this.getGroceryListSummaryUseCase.execute(couple),
