@@ -5,7 +5,7 @@ import { FileStorageExceptionCodeEnum } from './file-storage-exception-code.enum
 import { FileStorageException } from './file-storage.exception';
 import { resolveFilePath } from './resolve-file-path';
 
-const METADATA_SUFFIX = '.meta.json';
+export const METADATA_SUFFIX = '.meta.json';
 const NOT_FOUND = 'ENOENT';
 
 type FileMetadata = { readonly contentType: string };

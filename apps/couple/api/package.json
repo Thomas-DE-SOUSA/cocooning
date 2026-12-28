@@ -10,6 +10,7 @@
         "create-account": "node dist/commands/create-account/main.js",
         "record-together-periods": "node dist/commands/record-together-periods/main.js",
         "locate-outings": "node dist/commands/locate-outings/main.js",
+        "shrink-photos": "node dist/commands/shrink-photos/main.js",
         "lint": "eslint . --max-warnings=0",
         "check-types": "tsc --noEmit -p tsconfig.json",
         "test": "jest",

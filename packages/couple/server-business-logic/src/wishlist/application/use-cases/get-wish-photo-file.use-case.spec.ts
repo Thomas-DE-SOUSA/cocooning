@@ -10,8 +10,11 @@ import {
     AS_STRANGER,
     COUPLE_ID,
     JPEG_PHOTO,
+    PNG_PHOTO,
     idOf,
 } from '../../__tests__/fixtures/wishlist-test.data';
+
+const UNKNOWN_BYTES = new Uint8Array([1, 2, 3]);
 
 describe('Feature: read the photo of a wish (R1, R2)', () => {
     let ctx: WishlistTestContext;
@@ -47,6 +50,36 @@ describe('Feature: read the photo of a wish (R1, R2)', () => {
                 });
             },
         );
+    });
+
+    describe('Scenario: platform decision 0024, the stored file was shrunk', () => {
+        const givenPngThenStoredFile = async (content: Uint8Array) => {
+            const { photoId } = await ctx.setWishPhotoUseCase().execute(AS_A, {
+                wishId: wish.id.getValue(),
+                content: PNG_PHOTO,
+            });
+            await ctx.fileStorage.store({
+                key: `${COUPLE_ID}/wish-photos/${photoId}`,
+                content,
+                contentType: InstantPhotoContentTypeEnum.JPEG,
+            });
+        };
+
+        it('types the bytes by their own signature', async () => {
+            await givenPngThenStoredFile(JPEG_PHOTO);
+            await expect(read(AS_B)).resolves.toEqual({
+                content: JPEG_PHOTO,
+                contentType: InstantPhotoContentTypeEnum.JPEG,
+            });
+        });
+
+        it('keeps the type detected when stored for bytes no format names', async () => {
+            await givenPngThenStoredFile(UNKNOWN_BYTES);
+            await expect(read(AS_B)).resolves.toEqual({
+                content: UNKNOWN_BYTES,
+                contentType: InstantPhotoContentTypeEnum.PNG,
+            });
+        });
     });
 
     describe('Scenario: no photo to give', () => {

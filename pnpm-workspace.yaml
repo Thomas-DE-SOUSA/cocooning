@@ -168,3 +168,8 @@ catalogs:
     ws: ^8.18.3
     y-protocols: ^1.0.7
     yjs: ^13.6.33
+
+  # Photos shrunk when stored (platform decision 0024). CommonJS entry (`require`), prebuilt libvips for
+  # linux-arm64 glibc and darwin: no install script, so allowBuilds keeps it false.
+  images:
+    sharp: 0.35.5

@@ -5,7 +5,7 @@ Plomberie NestJS et adaptateurs des ports du shared-kernel, sans aucun domaine. 
 - `nest` : `HttpExceptionFilter` (table code -> statut, decision 0020), `ZodValidationPipe`, `ZodException` (422), `ZodResponse(schema)` / `ZodResponseInterceptor`, `RequestIdMiddleware` et `getRequestId()`, `RequestTimingMiddleware` (une ligne `info` « Request finished » par requete : methode, motif de la route, statut, duree, decision plateforme 0023), `@Public()` / `IS_PUBLIC_KEY`.
 - `logging` : `LoggerModule.forRoot({ level, pretty })` ou `forRootAsync({ inject, useFactory })` (l'API lit les options par `ConfigService`), `PinoLoggerAdapter` (port `Logger`, `requestId` ajoute a chaque ligne).
 - `date-time` : `ClockModule` (port `DateTimeProvider`). `identifier` : `IdentifierModule`, `UuidV7GeneratorProvider` (port `UuidGenerator`). `crypto` : `CryptoModule`, `NodeSecureRandomGenerator` (port `SecureRandomGenerator`).
-- `storage` : `StorageModule.forRootAsync({ inject, useFactory })` (global, port `FileStorage`, dossier racine passe par l'API), `LocalDiskFileStorage` (decision 0027), `FileStorageException`.
+- `storage` : `StorageModule.forRootAsync({ inject, useFactory })` (global, port `FileStorage`, dossier racine passe par l'API, `Logger` du `LoggerModule` global), `LocalDiskFileStorage` (decision 0027) enroule dans `PhotoShrinkingFileStorage` (decision plateforme 0024 : chaque `image/*` passe par `shrinkPhoto`, 1 280 px au plus, JPEG qualite 80, orientation EXIF appliquee, blanc sous la transparence, sans metadonnees, type `image/jpeg` ; une photo illisible est gardee telle quelle avec un `warn` qui ne porte que la cle), `isShrunkPhoto`, `shrinkStoredPhotos(rootDirectory)` (photos deja gardees, pour la commande `shrink-photos` de l'API ; rend `StoredPhotosShrinkReport`), `FileStorageException`.
 - `messaging` : `MessagingModule` (global, port `EventPublisher`), `InProcessEventPublisher` : publication apres commit dans le processus. Aucun abonne : il journalise chaque evenement par ses identifiants (jamais ses donnees), le relais de l'outbox du contexte `messaging` livre (decisions 0021 et 0051) ; un abonne qui notifierait doublerait chaque notification.
 
 ## A lire avant de commencer
@@ -30,10 +30,13 @@ Ports et primitives implementes ici :
 
 - Une spec `*.spec.ts` a cote du fichier, style BDD. Les fakes viennent de `@cocooning/shared-kernel/testing` (mappe vers `src` dans `jest.config.mjs`).
 - Le stockage disque se teste dans un dossier temporaire (`mkdtemp`), supprime apres chaque test.
+- La reduction des photos se teste sur de vraies images creees par `sharp({ create })` (PNG avec transparence, JPEG avec orientation EXIF), un fichier qui n'est pas une photo et des octets illisibles.
 
 ## Pieges
 
 - NestJS reste en 11 et `uuid` en 11 : les versions suivantes sont en ESM pur (decision plateforme 0011).
+- `sharp` (catalogue `images`) charge un binaire precompile (`@img/sharp-*`, glibc) sans script d'installation : `allowBuilds` le garde a `false`, l'image `bookworm-slim` de l'API le lit. Une image Alpine (musl) demanderait `@img/sharp-linuxmusl-*`.
+- Le type de la photo servie par l'API est lu sur les octets gardes (`detectInstantPhotoContentType`, dans les mappers `to*PhotoFileView` des contextes), jamais sur le `.meta.json` : une photo envoyee en PNG puis reduite repart en `image/jpeg`.
 - Sous Jest, une erreur systeme Node (`ENOENT`) vient d'un autre realm : `instanceof Error` est faux, tester `code` sur l'objet.
 - `instanceof BaseException` donne un `BaseException<any>` refuse par le lint type : utiliser `isBaseException()`.
 - `Logger` est fourni en `Scope.TRANSIENT` : chaque classe a son adaptateur et son `setContext`. Ne pas le passer en singleton.
@@ -52,5 +55,5 @@ Ports et primitives implementes ici :
 - Tout changement : relire chaque page qui cite le fichier ou la classe modifies, trouvee avec `rg -l '<NomDeClasse>|<chemin/du/fichier>' docs/ _knowledge/ CLAUDE.md`.
 - Filtre et table de statuts : `docs/couple/decisions/0020-statut-http-des-exceptions.md`, `docs/architecture/conventions.md` (section « Erreurs et HTTP »).
 - Pagination : `docs/couple/decisions/0025-pagination.md`.
-- Stockage : `docs/couple/decisions/0027-stockage-des-photos.md`.
+- Stockage : `docs/couple/decisions/0027-stockage-des-photos.md`, `docs/platform/decisions/0024-photos-reduites-a-l-enregistrement.md`, `docs/platform/runbooks/storage/photo-shrinking.md`.
 - Adaptateur ajoute ou renomme : `_knowledge/backend/shared-kernel.md` (tables des ports) et ce fichier.

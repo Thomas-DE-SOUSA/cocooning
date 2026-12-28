@@ -13,6 +13,10 @@ import {
 } from '../../__tests__/fixtures/messaging-test.data';
 
 const FILE_KEY = `${COUPLE_ID}/instant-photos/${FIRST_ID}`;
+const PNG_PHOTO = new Uint8Array([
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+]);
+const UNKNOWN_BYTES = new Uint8Array([1, 2, 3]);
 
 describe('Feature: read the file of an instant photo', () => {
     let ctx: MessagingTestContext;
@@ -41,6 +45,33 @@ describe('Feature: read the file of an instant photo', () => {
                 });
             },
         );
+    });
+
+    describe('Scenario: platform decision 0024, the stored file was shrunk', () => {
+        const givenStoredFile = (content: Uint8Array) =>
+            ctx.fileStorage.store({
+                key: FILE_KEY,
+                content,
+                contentType: JPEG,
+            });
+
+        it('types the bytes by their own signature', async () => {
+            await ctx.givenInstantPhotoOf(AS_A, PNG_PHOTO);
+            await givenStoredFile(JPEG_PHOTO);
+            await expect(read(AS_B)).resolves.toEqual({
+                content: JPEG_PHOTO,
+                contentType: JPEG,
+            });
+        });
+
+        it('keeps the type detected when sent for bytes no format names', async () => {
+            await ctx.givenInstantPhotoOf(AS_A, PNG_PHOTO);
+            await givenStoredFile(UNKNOWN_BYTES);
+            await expect(read(AS_B)).resolves.toEqual({
+                content: UNKNOWN_BYTES,
+                contentType: 'image/png',
+            });
+        });
     });
 
     describe('Scenario: a photo the partner cannot reach', () => {
