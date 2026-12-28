@@ -31,3 +31,4 @@ Le registre des décisions qui touchent tout le monorepo : dépôt, outillage, v
 | 0021 | [L'accent de l'app prend le rose du logo](0021-accent-rose-du-logo.md) | produit | remplacée par 0022 | 2026-12-07 | Thomas De Sousa |
 | 0022 | [Le logo du couple et son vieux rose](0022-logo-du-couple-et-vieux-rose.md) | produit | acceptée | 2026-12-07 | Thomas De Sousa |
 | 0023 | [Le temps de chaque requête est écrit dans les journaux](0023-temps-de-reponse-dans-les-journaux.md) | technique | acceptée | 2026-12-26 | Thomas De Sousa |
+| 0024 | [Les photos sont réduites à l'enregistrement](0024-photos-reduites-a-l-enregistrement.md) | technique | acceptée | 2026-12-28 | Thomas De Sousa |
