@@ -48,6 +48,7 @@
         "pino-pretty": "catalog:logger",
         "reflect-metadata": "catalog:nest",
         "rxjs": "catalog:nest",
+        "sharp": "catalog:images",
         "uuid": "catalog:identifier",
         "zod": "catalog:validation"
     },

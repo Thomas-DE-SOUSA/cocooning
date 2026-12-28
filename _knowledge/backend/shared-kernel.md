@@ -44,7 +44,7 @@ One abstract class per folder under `src/ports/` (core.md rule 18).
 | `UnitOfWork` | `unit-of-work` | `run(work)`: one transaction around several writes |
 | `FileStorage` | `storage` | Store, read, delete a file by key; keys start with the `coupleId` (decision 0027) |
 
-Adapters live in `@cocooning/server-infrastructure`: `SystemDateTimeProvider` (`ClockModule`), `UuidV7GeneratorProvider` (`IdentifierModule`), `NodeSecureRandomGenerator` (`CryptoModule`), `PinoLoggerAdapter` (`LoggerModule`), `LocalDiskFileStorage` (`StorageModule`, root directory passed by the API), `InProcessEventPublisher` (`MessagingModule`: no in-process subscriber, it logs each event by its ids; the outbox relay of `messaging` delivers, never a subscriber, which would notify twice, decision 0051). The `UnitOfWork` adapter is `PrismaUnitOfWork` (`@cocooning/couple-prisma/nest`).
+Adapters live in `@cocooning/server-infrastructure`: `SystemDateTimeProvider` (`ClockModule`), `UuidV7GeneratorProvider` (`IdentifierModule`), `NodeSecureRandomGenerator` (`CryptoModule`), `PinoLoggerAdapter` (`LoggerModule`), `LocalDiskFileStorage` wrapped in `PhotoShrinkingFileStorage` (`StorageModule`, root directory passed by the API; every photo shrunk before it is written, platform decision 0024), `InProcessEventPublisher` (`MessagingModule`: no in-process subscriber, it logs each event by its ids; the outbox relay of `messaging` delivers, never a subscriber, which would notify twice, decision 0051). The `UnitOfWork` adapter is `PrismaUnitOfWork` (`@cocooning/couple-prisma/nest`).
 
 **If a port exists here, use it.** Never recreate `DateTimeProvider` or `Logger` in a bounded context.
 

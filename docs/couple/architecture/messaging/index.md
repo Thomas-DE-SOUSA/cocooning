@@ -47,7 +47,7 @@ Construit aujourd'hui : domaine et application des mots flash, des photos sponta
 | `GetPushPublicKeyUseCase`, `RelayOutboxEventsUseCase` | `execute()` sans contexte : la clé publique VAPID est la même pour tous ; le relais ne sert aucun partenaire | `application/use-cases/` |
 | `PushSubscriptionPrismaRepository`, `OutboxEventPrismaRepository`, `WebPushNotificationSender`, `OutboxRelayScheduler` | Adaptateurs des abonnements, des outbox, de l'envoi Web Push, et tâche du relais | `apps/couple/api/src/modules/messaging/` |
 | `InMemoryUrgentAlertLimiter` | Adaptateur de `UrgentAlertLimiter` : la dernière urgence admise de chaque partenaire, en mémoire de la seule instance de l'API (décision 0083) | `apps/couple/api/src/modules/messaging/secondary/providers/` |
-| `StorageModule`, `LocalDiskFileStorage` | Fournit `FileStorage` à toute l'API, sous `FILE_STORAGE_DIRECTORY` | `packages/server-infrastructure/src/storage/` |
+| `StorageModule`, `LocalDiskFileStorage`, `PhotoShrinkingFileStorage` | Fournit `FileStorage` à toute l'API, sous `FILE_STORAGE_DIRECTORY` ; chaque photo est réduite avant d'être écrite ([décision plateforme 0024](../../../platform/decisions/0024-photos-reduites-a-l-enregistrement.md)) | `packages/server-infrastructure/src/storage/` |
 
 Les chemins sans préfixe partent de `packages/couple/server-business-logic/src/messaging/`.
 
