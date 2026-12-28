@@ -36,7 +36,7 @@ Ports et primitives implementes ici :
 
 - NestJS reste en 11 et `uuid` en 11 : les versions suivantes sont en ESM pur (decision plateforme 0011).
 - `sharp` (catalogue `images`) charge un binaire precompile (`@img/sharp-*`, glibc) sans script d'installation : `allowBuilds` le garde a `false`, l'image `bookworm-slim` de l'API le lit. Une image Alpine (musl) demanderait `@img/sharp-linuxmusl-*`.
-- Le type de la photo servie par l'API vient de la ligne du contexte, pas du `.meta.json` : apres la reduction, une photo enregistree en PNG ou WebP est servie avec ce type et des octets JPEG ; les navigateurs l'affichent.
+- Le type de la photo servie par l'API est lu sur les octets gardes (`detectInstantPhotoContentType`, dans les mappers `to*PhotoFileView` des contextes), jamais sur le `.meta.json` : une photo envoyee en PNG puis reduite repart en `image/jpeg`.
 - Sous Jest, une erreur systeme Node (`ENOENT`) vient d'un autre realm : `instanceof Error` est faux, tester `code` sur l'objet.
 - `instanceof BaseException` donne un `BaseException<any>` refuse par le lint type : utiliser `isBaseException()`.
 - `Logger` est fourni en `Scope.TRANSIENT` : chaque classe a son adaptateur et son `setContext`. Ne pas le passer en singleton.

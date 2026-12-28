@@ -21,7 +21,7 @@ Claude a proposé de réduire les photos à l'enregistrement, et de réduire une
 ## Décision
 
 - **Toute photo est réduite avant d'être écrite** : au plus 1 280 pixels sur son grand côté (jamais agrandie), tournée selon son orientation, en JPEG de qualité 80, fond blanc sous une transparence. Les métadonnées (EXIF, dont la position GPS) ne sont pas gardées.
-- **Un décorateur du port `FileStorage`** dans `server-infrastructure` le fait pour tous les contextes (messages, envies, idées de cadeau, dates, souvenirs) : `StorageModule` l'enroule autour de `LocalDiskFileStorage`. Les contextes ne changent pas ; le type de contenu écrit dans les métadonnées du fichier devient `image/jpeg`.
+- **Un décorateur du port `FileStorage`** dans `server-infrastructure` le fait pour tous les contextes (messages, envies, idées de cadeau, dates, souvenirs) : `StorageModule` l'enroule autour de `LocalDiskFileStorage`. Le type de contenu écrit dans les métadonnées du fichier devient `image/jpeg`. Les contextes ne changent qu'en un point : le type d'une photo servie est lu sur ses octets gardés (`detectInstantPhotoContentType`), et non plus sur sa ligne, pour qu'une photo envoyée en PNG reparte en `image/jpeg`.
 - **Bibliothèque** : `sharp` (libvips), dans le catalogue de `pnpm-workspace.yaml`, binaire précompilé pour Linux ARM (image `bookworm-slim` de l'API).
 - **Une photo que `sharp` ne sait pas lire** est gardée telle quelle, avec un avertissement dans le journal (la clé, jamais le contenu).
 - **Les photos déjà gardées** sont réduites une fois par une commande de l'API, `shrink-photos`, lancée sur la VM après la release, après une copie du dossier des fichiers ; elle dit combien de fichiers elle a réduits et le poids gagné.
