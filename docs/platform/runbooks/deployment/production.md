@@ -48,6 +48,7 @@ La VM a déjà Docker et Tailscale pour Cadence ([guide de Cadence](https://gith
    - Si GitHub ne construit pas, ou pour une première installation sans paquet : `docker compose -f infrastructure/compose/docker-compose.prod.yml up -d --build` construit sur la VM (12 à 15 minutes).
    - `pull` répond « denied » ou « unauthorized » : le paquet `cocooning` est redevenu privé ; GitHub, profil, Packages, `cocooning`, Package settings, Change visibility, Public.
 4. `docker image prune -f` pour libérer la place des anciennes images.
+5. Une seule fois, après la release qui réduit les photos à l'enregistrement ([décision plateforme 0024](../../decisions/0024-photos-reduites-a-l-enregistrement.md)) : copier le dossier des fichiers, puis réduire les photos déjà gardées par le [runbook de la réduction des photos](../storage/photo-shrinking.md).
 
 ### Sauvegarder la base
 

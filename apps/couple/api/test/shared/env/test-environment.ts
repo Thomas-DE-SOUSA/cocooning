@@ -9,6 +9,11 @@ import {
     TEST_VAPID_PUBLIC_KEY,
 } from './test-secrets';
 
+// One fresh directory per spec file, left to the system's temporary folder; read by the spec of shrink-photos.
+export const TEST_FILE_STORAGE_DIRECTORY = mkdtempSync(
+    join(tmpdir(), 'cocooning-e2e-files-'),
+);
+
 // The only place the E2E environment is set. DATABASE_POSTGRES_URL comes from the global setup's container.
 const TEST_ENVIRONMENT = {
     PORT: '3100',
@@ -16,8 +21,7 @@ const TEST_ENVIRONMENT = {
     LOG_PRETTY: 'false',
     DB_TX_TIMEOUT_MS: '5000',
     DB_TX_MAX_WAIT_MS: '2000',
-    // One fresh directory per spec file, left to the system's temporary folder.
-    FILE_STORAGE_DIRECTORY: mkdtempSync(join(tmpdir(), 'cocooning-e2e-files-')),
+    FILE_STORAGE_DIRECTORY: TEST_FILE_STORAGE_DIRECTORY,
     AUTH_JWT_SECRET: TEST_AUTH_JWT_SECRET,
     AUTH_SESSION_TTL_DAYS: '90',
     PAIRING_INVITATION_CODE_TTL_HOURS: '48',

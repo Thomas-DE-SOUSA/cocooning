@@ -1,4 +1,7 @@
-import type { InstantPhotoContentType } from '@cocooning/couple-shared-kernel/enums';
+import {
+    type InstantPhotoContentType,
+    detectInstantPhotoContentType,
+} from '@cocooning/couple-shared-kernel/enums';
 import type { OutingPhotoFile } from '../../domain/services/outing-photo-file.service';
 
 export type OutingPhotoFileView = {
@@ -6,11 +9,13 @@ export type OutingPhotoFileView = {
     readonly contentType: InstantPhotoContentType;
 };
 
-// The content type comes from the row, detected from the bytes when the photo was stored.
+// Platform decision 0024: the stored bytes may have been shrunk to JPEG, so their own signature gives the type; a photo
+// sharp could not read was kept as sent, and keeps the type detected when it was stored.
 export const toOutingPhotoFileView = ({
     photo,
     file,
 }: OutingPhotoFile): OutingPhotoFileView => ({
     content: file.content,
-    contentType: photo.contentType,
+    contentType:
+        detectInstantPhotoContentType(file.content) ?? photo.contentType,
 });
